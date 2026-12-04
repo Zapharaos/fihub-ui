@@ -1,4 +1,4 @@
-import {Component, ViewChild} from '@angular/core';
+import {Component, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {Router} from "@angular/router";
 import {ModelsUserWithPassword} from "@core/api";
 import {finalize} from "rxjs";
@@ -14,6 +14,7 @@ import {NotificationService} from "@shared/services/notification.service";
         AuthFormComponent
     ],
     templateUrl: './login.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './login.component.scss'
 })
 export class LoginComponent {

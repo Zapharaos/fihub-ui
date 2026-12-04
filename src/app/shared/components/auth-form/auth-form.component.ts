@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
+import {Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy} from '@angular/core';
 import {Button} from "primeng/button";
 import {CardModule} from "primeng/card";
 import {InputTextModule} from "primeng/inputtext";
@@ -67,6 +67,7 @@ export interface AuthFormFieldConfig {
     InputOtp
 ],
     templateUrl: './auth-form.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './auth-form.component.scss'
 })
 export class AuthFormComponent implements OnInit {

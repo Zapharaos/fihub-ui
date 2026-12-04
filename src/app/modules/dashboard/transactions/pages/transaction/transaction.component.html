@@ -49,8 +49,8 @@
                   <div class="flex flex-row gap-3">
                     @if (transaction?.broker?.imageUrl) {
                       <img
-                        [src]="transaction?.broker?.imageUrl"
-                        [alt]="transaction?.broker?.name"
+                        [src]="$safeNavigationMigration(transaction?.broker?.imageUrl)"
+                        [alt]="$safeNavigationMigration(transaction?.broker?.name)"
                         class="rounded-full w-7 h-7"
                         />
                     }
@@ -60,9 +60,9 @@
                   <p>{{transaction?.transaction_type}}</p>
                   <p>{{transaction?.asset}}</p>
                   <p>{{transaction?.quantity}}</p>
-                  <p>{{transaction?.price | currency}}</p>
-                  <p>{{transaction?.price_unit | currency}}</p>
-                  <p>{{transaction?.fee | currency}}</p>
+                  <p>{{$safeNavigationMigration(transaction?.price) | currency}}</p>
+                  <p>{{$safeNavigationMigration(transaction?.price_unit) | currency}}</p>
+                  <p>{{$safeNavigationMigration(transaction?.fee) | currency}}</p>
                 </div>
               }
               @if (loading) {

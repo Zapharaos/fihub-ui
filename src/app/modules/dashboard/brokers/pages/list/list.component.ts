@@ -1,4 +1,4 @@
-import {Component, OnInit, ViewChild} from '@angular/core';
+import {Component, OnInit, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {TranslatePipe} from "@ngx-translate/core";
 import {ButtonModule} from "primeng/button";
 import {Table, TableModule} from "primeng/table";
@@ -42,6 +42,7 @@ export interface TableBroker extends ModelsBrokerUser {
     Skeleton
 ],
     templateUrl: './list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './list.component.scss'
 })
 export class ListComponent implements OnInit {

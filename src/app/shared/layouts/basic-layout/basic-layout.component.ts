@@ -1,4 +1,4 @@
-import {Component, Input, TemplateRef} from '@angular/core';
+import {Component, Input, TemplateRef, ChangeDetectionStrategy} from '@angular/core';
 import {Router, RouterLink, RouterLinkActive, RouterOutlet} from "@angular/router";
 import {ButtonModule} from "primeng/button";
 import { NgClass } from "@angular/common";
@@ -31,6 +31,7 @@ import {CallbackPipe} from "@shared/pipes/callback.pipe";
     CallbackPipe
 ],
     templateUrl: './basic-layout.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './basic-layout.component.scss'
 })
 export class BasicLayoutComponent {

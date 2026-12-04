@@ -1,4 +1,4 @@
-import {Component, OnInit, ViewChild} from '@angular/core';
+import {Component, OnInit, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {
   DashboardContentLayoutComponent
 } from "@modules/dashboard/layouts/dashboard-content-layout/dashboard-content-layout.component";
@@ -52,6 +52,7 @@ import {PermissionDirective} from "@shared/directives/permission.directive";
     NgTemplateOutlet
 ],
     templateUrl: './brokers.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './brokers.component.scss'
 })
 export class BrokersComponent implements OnInit {

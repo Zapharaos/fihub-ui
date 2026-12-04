@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {ModelsBroker, ModelsBrokerUserInput, BrokerService} from "@core/api";
 import {FormBuilder, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
 import {finalize} from "rxjs";
@@ -31,6 +31,7 @@ import {handleErrors, ResponseError} from "@shared/utils/errors";
     Message
 ],
     templateUrl: './add.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './add.component.scss'
 })
 export class AddComponent implements OnInit {

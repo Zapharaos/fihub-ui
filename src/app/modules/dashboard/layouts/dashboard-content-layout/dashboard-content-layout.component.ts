@@ -1,4 +1,4 @@
-import {Component, Input, TemplateRef} from '@angular/core';
+import {Component, Input, TemplateRef, ChangeDetectionStrategy} from '@angular/core';
 import {Button} from "primeng/button";
 import {FormsModule} from "@angular/forms";
 import { NgTemplateOutlet } from "@angular/common";
@@ -17,6 +17,7 @@ import {RouterLink} from "@angular/router";
     RouterLink
 ],
     templateUrl: './dashboard-content-layout.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './dashboard-content-layout.component.scss'
 })
 export class DashboardContentLayoutComponent {

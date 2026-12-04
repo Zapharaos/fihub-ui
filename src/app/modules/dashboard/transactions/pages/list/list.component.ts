@@ -1,4 +1,4 @@
-import {Component, OnInit, ViewChild} from '@angular/core';
+import {Component, OnInit, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {
   DashboardContentLayoutComponent
 } from "@modules/dashboard/layouts/dashboard-content-layout/dashboard-content-layout.component";
@@ -37,6 +37,7 @@ import {Skeleton} from "primeng/skeleton";
     Skeleton
 ],
     templateUrl: './list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './list.component.scss'
 })
 export class ListComponent implements OnInit {

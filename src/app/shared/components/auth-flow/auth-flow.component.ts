@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, Input, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, Input, OnInit, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {AuthFormComponent, AuthFormFieldConfig} from "@shared/components/auth-form/auth-form.component";
 import {FormGroup} from "@angular/forms";
 import {AuthOtpStore, AuthRequestKey} from "@shared/stores/auth-otp.service";
@@ -17,6 +17,7 @@ export interface AuthFlowStep {
     AuthFormComponent
   ],
   templateUrl: './auth-flow.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './auth-flow.component.scss'
 })
 export class AuthFlowComponent implements OnInit, AfterViewInit {

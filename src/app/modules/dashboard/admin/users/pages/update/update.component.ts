@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {
     DashboardContentLayoutComponent
 } from "@modules/dashboard/layouts/dashboard-content-layout/dashboard-content-layout.component";
@@ -39,6 +39,7 @@ import {AuthService} from "@core/services/auth.service";
     TableModule
 ],
   templateUrl: './update.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './update.component.scss'
 })
 export class UpdateComponent implements OnInit {

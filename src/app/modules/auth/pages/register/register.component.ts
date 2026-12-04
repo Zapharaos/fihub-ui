@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import {Component, ChangeDetectionStrategy} from '@angular/core';
 import {Router} from "@angular/router";
 import {firstValueFrom} from "rxjs";
 import {AuthService} from "@core/api";
@@ -14,6 +14,7 @@ import {LanguageService} from "@shared/services/language.service";
     AuthFlowComponent
   ],
     templateUrl: './register.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './register.component.scss'
 })
 export class RegisterComponent {

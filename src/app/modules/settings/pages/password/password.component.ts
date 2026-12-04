@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import {Component, ChangeDetectionStrategy} from '@angular/core';
 import {AuthFlowComponent, AuthFlowStep} from "@shared/components/auth-flow/auth-flow.component";
 import {FormGroup} from "@angular/forms";
 import {AuthOtpStore, AuthRequestKey} from "@shared/stores/auth-otp.service";
@@ -14,6 +14,7 @@ import {LanguageService} from "@shared/services/language.service";
         AuthFlowComponent
     ],
   templateUrl: './password.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './password.component.scss'
 })
 export class PasswordComponent {

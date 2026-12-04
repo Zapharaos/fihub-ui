@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import {Component, ChangeDetectionStrategy} from '@angular/core';
 import {TranslateModule} from "@ngx-translate/core";
 import {BasicLayoutComponent} from "@shared/layouts/basic-layout/basic-layout.component";
 import {LayoutItem} from "@shared/models/layout-item";
@@ -10,6 +10,7 @@ import {LayoutItem} from "@shared/models/layout-item";
     BasicLayoutComponent,
   ],
     templateUrl: './dashboard-layout.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './dashboard-layout.component.scss'
 })
 export class DashboardLayoutComponent {

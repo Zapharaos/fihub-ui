@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {
   TransactionsService,
   ModelsTransactionInput,
@@ -40,6 +40,7 @@ import {handleErrors, ResponseError} from "@shared/utils/errors";
     Button
 ],
     templateUrl: './form-layout.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './form-layout.component.scss'
 })
 export class FormLayoutComponent implements OnInit {
