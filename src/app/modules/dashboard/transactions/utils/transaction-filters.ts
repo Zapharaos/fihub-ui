@@ -17,6 +17,7 @@ export interface TransactionFilters {
   page: number;
   pageSize: number;
   brokerId?: string;
+  accountId?: string;
   assetId?: string;
   types: ModelsTransactionType[];
   from?: string;
@@ -54,6 +55,7 @@ export function queryParamsToFilters(params: Params): TransactionFilters {
   const pageSize = positiveInt(params['page_size']);
   filters.pageSize = pageSize && PAGE_SIZES.includes(pageSize) ? pageSize : DEFAULT_PAGE_SIZE;
   filters.brokerId = single(params['broker_id']);
+  filters.accountId = single(params['account_id']);
   filters.assetId = single(params['asset_id']);
   const rawTypes = params['type'];
   const types = (Array.isArray(rawTypes) ? rawTypes : rawTypes ? [rawTypes] : []) as string[];
@@ -74,6 +76,7 @@ export function filtersToQueryParams(filters: TransactionFilters): Params {
   if (filters.page > 1) params['page'] = String(filters.page);
   if (filters.pageSize !== DEFAULT_PAGE_SIZE) params['page_size'] = String(filters.pageSize);
   if (filters.brokerId) params['broker_id'] = filters.brokerId;
+  if (filters.accountId) params['account_id'] = filters.accountId;
   if (filters.assetId) params['asset_id'] = filters.assetId;
   if (filters.types.length) params['type'] = [...filters.types];
   if (filters.from) params['from'] = filters.from;
@@ -91,6 +94,7 @@ export function filtersToQuery(filters: TransactionFilters, withPagination = tru
     page: withPagination ? filters.page : undefined,
     pageSize: withPagination ? filters.pageSize : undefined,
     brokerId: filters.brokerId,
+    accountId: filters.accountId,
     assetId: filters.assetId,
     type: filters.types.length ? filters.types : undefined,
     from: from ? toUtcMidnightIso(from) : undefined,

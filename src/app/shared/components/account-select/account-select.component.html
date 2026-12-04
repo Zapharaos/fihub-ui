@@ -1,0 +1,45 @@
+<p-select
+  [options]="groups"
+  [group]="true"
+  optionGroupLabel="label"
+  optionGroupChildren="items"
+  optionLabel="name"
+  optionValue="id"
+  [filter]="true"
+  filterBy="name,broker.name"
+  [ngModel]="value"
+  (ngModelChange)="onModelChange($event)"
+  (onBlur)="blur()"
+  [disabled]="disabled"
+  [loading]="loading"
+  [showClear]="showClear"
+  [inputId]="inputId"
+  [ariaLabel]="placeholder | translate"
+  placeholder="{{ placeholder | translate }}"
+  [fluid]="true">
+  <ng-template #group let-group>
+    <div class="flex items-center gap-2">
+      @if (group.broker?.imageUrl) {
+        <img [src]="group.broker.imageUrl" [alt]="group.label" class="rounded-full w-5 h-5" />
+      }
+      <span class="font-semibold">{{ group.label }}</span>
+    </div>
+  </ng-template>
+  <ng-template #item let-account>
+    <div class="flex items-center justify-between gap-2 w-full">
+      <span>{{ account.name }}</span>
+      <small class="text-light">{{ accountTypeLabel(account.type) | translate }} · {{ account.currency }}</small>
+    </div>
+  </ng-template>
+  <ng-template #selectedItem let-account>
+    @if (account) {
+      <div class="flex items-center gap-2">
+        @if (account.broker?.imageUrl) {
+          <img [src]="account.broker.imageUrl" [alt]="account.broker?.name" class="rounded-full w-6 h-6" />
+        }
+        <span>{{ account.name }}</span>
+        <small class="text-light">({{ account.broker?.name }})</small>
+      </div>
+    }
+  </ng-template>
+</p-select>

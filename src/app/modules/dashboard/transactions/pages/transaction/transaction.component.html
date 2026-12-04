@@ -47,6 +47,14 @@
                   </div>
                 }
               </dd>
+              <dt class="text-light">{{'transactions.transaction.overview.account' | translate}}</dt>
+              <dd class="font-medium">
+                @if (loading) {
+                  <p-skeleton width="10rem" />
+                } @else {
+                  {{ transaction?.account?.name ?? '-' }}
+                }
+              </dd>
               <dt class="text-light">{{'transactions.transaction.overview.date' | translate}}</dt>
               <dd class="font-medium">
                 @if (loading) {

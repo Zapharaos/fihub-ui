@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import {
+  AccountsService,
   BrokerService,
+  ModelsAccount,
   ModelsBroker,
   ModelsBrokerUser,
   TransactionsService,
@@ -8,13 +10,14 @@ import {
   ModelsTransactionPage,
   ModelsTransactionType,
 } from "@core/api";
-import {forkJoin, map, Observable, of, switchMap, tap} from "rxjs";
+import {catchError, forkJoin, map, Observable, of, switchMap, tap} from "rxjs";
 import {BrokerImageStore} from "@shared/stores/broker-image.service";
 
 // Export a type that extends BrokersBroker and adds an imageUrl property
 export type BrokerWithImage = ModelsBroker & { imageUrl?: string };
 export type UserBrokerWithImage = Omit<ModelsBrokerUser, 'broker'> & { broker: BrokerWithImage };
 export type TransactionWithImage = Omit<ModelsTransaction, 'broker'> & { broker: BrokerWithImage };
+export type AccountWithImage = Omit<ModelsAccount, 'broker'> & { broker: BrokerWithImage };
 export interface TransactionPageWithImage {
   items: TransactionWithImage[];
   total: number;
@@ -28,6 +31,7 @@ export interface TransactionQuery {
   page?: number;
   pageSize?: number;
   brokerId?: string;
+  accountId?: string;
   assetId?: string;
   type?: ModelsTransactionType[];
   currency?: string;
@@ -45,8 +49,57 @@ export class BrokerImageService {
   constructor(
     private brokerImageStore: BrokerImageStore,
     private brokerService: BrokerService,
-    private transactionService: TransactionsService
+    private transactionService: TransactionsService,
+    private accountsService: AccountsService,
   ) {}
+
+  /** Returns the broker with its (cached) image url. */
+  getBrokerWithImage(broker: ModelsBroker | undefined): Observable<BrokerWithImage> {
+    if (!broker?.id || !broker.image_id) {
+      return of({...broker, imageUrl: undefined});
+    }
+    const cachedImage = this.brokerImageStore.brokerImages.get(broker.image_id);
+    if (cachedImage) {
+      return of({...broker, imageUrl: cachedImage});
+    }
+    return this.brokerService.getBrokerImage(broker.id, broker.image_id).pipe(
+      map(image => {
+        const imageUrl = URL.createObjectURL(image);
+        this.brokerImageStore.brokerImages.set(broker.image_id!, imageUrl);
+        return {...broker, imageUrl};
+      }),
+      catchError(() => of({...broker, imageUrl: undefined})),
+    );
+  }
+
+  /** Returns the user's accounts with the image of their broker (archived ones only if requested). */
+  getAccountsWithImages(includeArchived = false): Observable<AccountWithImage[]> {
+    return this.accountsService.getAccounts(includeArchived ? true : false).pipe(
+      switchMap((accounts: ModelsAccount[]) => {
+        if (!accounts.length) {
+          return of([] as AccountWithImage[]);
+        }
+        // One image request per broker (not per account)
+        const brokers = new Map<string, ModelsBroker>();
+        accounts.forEach(account => {
+          if (account.broker?.id) {
+            brokers.set(account.broker.id, account.broker);
+          }
+        });
+        const brokerIds = [...brokers.keys()];
+        const images$ = brokerIds.length
+          ? forkJoin(brokerIds.map(id => this.getBrokerWithImage(brokers.get(id))))
+          : of([] as BrokerWithImage[]);
+        return images$.pipe(map(withImages => {
+          const byId = new Map(withImages.map(b => [b.id, b]));
+          return accounts.map(account => ({
+            ...account,
+            broker: (account.broker?.id ? byId.get(account.broker.id) : undefined) ?? {...account.broker},
+          }) as AccountWithImage);
+        }));
+      })
+    );
+  }
 
   getBrokersWithImages(enabledOnly?: boolean): Observable<BrokerWithImage[]> {
     // Fetch brokers from the service
@@ -167,7 +220,7 @@ export class BrokerImageService {
 
     // Fetch a page of transactions from the service
     return this.transactionService.getTransactions(
-      query.page, query.pageSize, query.brokerId ? [query.brokerId] : undefined, undefined, query.assetId ? [query.assetId] : undefined, query.type, query.currency,
+      query.page, query.pageSize, query.brokerId ? [query.brokerId] : undefined, query.accountId ? [query.accountId] : undefined, query.assetId ? [query.assetId] : undefined, query.type, query.currency,
       query.from, query.to, query.search, query.sort
     ).pipe(
       switchMap((page: ModelsTransactionPage) => {

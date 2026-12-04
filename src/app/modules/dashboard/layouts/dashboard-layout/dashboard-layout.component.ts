@@ -51,14 +51,19 @@ export class DashboardLayoutComponent {
         ]
       },
       {
-        label: 'brokers.title',
-        route: '/dashboard/brokers',
+        label: 'accounts.title',
+        route: '/dashboard/accounts',
         icon: 'pi-wallet',
       },
       {
         label: 'transactions.title',
         route: '/dashboard/transactions',
         icon: 'pi-book',
+      },
+      {
+        label: 'imports.title',
+        route: '/dashboard/imports',
+        icon: 'pi-upload',
       },
       {
         label: 'settings.title',
