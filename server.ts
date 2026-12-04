@@ -14,8 +14,6 @@ export function app(): express.Express {
   const browserDistFolder = resolve(serverDistFolder, '../browser');
   const indexHtml = join(serverDistFolder, 'index.server.html');
 
-  const commonEngine = new CommonEngine();
-
   const isProduction = process.env['NODE_ENV'] === 'production' || environment.production;
 
   // Hosts allowed to be used to build the SSR rendering URL (comma separated, e.g. "fihub.com,www.fihub.com")
@@ -24,6 +22,8 @@ export function app(): express.Express {
     .map((host) => host.trim().toLowerCase())
     .filter((host) => host.length > 0);
   const defaultHost = allowedHosts[0] ?? 'localhost';
+
+  const commonEngine = new CommonEngine({ allowedHosts });
 
   let apiOrigin: string | undefined;
   try {
@@ -63,12 +63,14 @@ export function app(): express.Express {
   }));
 
   // Serve static files from /browser
-  server.get('*.*', express.static(browserDistFolder, {
-    maxAge: '1y'
+  server.use(express.static(browserDistFolder, {
+    maxAge: '1y',
+    index: false,
+    redirect: false,
   }));
 
-  // All regular routes use the Angular engine
-  server.get('*', (req, res, next) => {
+  // All regular routes use the Angular engine (Express 5 / path-to-regexp v8 wildcard syntax)
+  server.get('/{*splat}', (req, res, next) => {
     const { protocol, originalUrl, baseUrl } = req;
     // Never trust the Host header blindly: only use it if it is in the allow-list
     const requestHost = (req.hostname || '').toLowerCase();

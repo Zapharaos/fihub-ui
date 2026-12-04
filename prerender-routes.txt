@@ -1,0 +1,6 @@
+/
+/auth
+/auth/register
+/auth/password
+/terms
+/privacy
