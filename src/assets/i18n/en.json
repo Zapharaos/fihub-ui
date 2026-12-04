@@ -482,7 +482,8 @@
       "clear": "Clear filters"
     },
     "export": {
-      "button": "Export"
+      "button": "Export",
+      "truncated": "The export was limited to the first 50,000 transactions."
     }
   },
   "home": {

@@ -22,7 +22,7 @@ import {DatePicker} from "primeng/datepicker";
 import {Skeleton} from "primeng/skeleton";
 import {Menu} from "primeng/menu";
 import {MenuItem} from "primeng/api";
-import {AssetService, ModelsAsset, TransactionsService} from "@core/api";
+import {AssetsService, ModelsAsset, TransactionsService} from "@core/api";
 import {NotificationService} from "@shared/services/notification.service";
 import {TransactionStore} from "@modules/dashboard/transactions/stores/transaction.service";
 import {
@@ -50,6 +50,11 @@ import {
 } from "@modules/dashboard/transactions/utils/transaction-filters";
 
 export type ExportFormat = 'csv' | 'xlsx';
+
+export const EXPORT_MIME_TYPES = {
+  csv: 'text/csv',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+} as const;
 
 @Component({
     selector: 'app-transactions-list',
@@ -110,7 +115,7 @@ export class ListComponent implements OnInit {
     private notificationService: NotificationService,
     private brokerImageService: BrokerImageService,
     private transactionsService: TransactionsService,
-    private assetService: AssetService,
+    private assetService: AssetsService,
     private transactionStore: TransactionStore,
     private router: Router,
     private route: ActivatedRoute,
@@ -178,7 +183,7 @@ export class ListComponent implements OnInit {
     } else if (this.selectedAsset?.id !== this.filters.assetId) {
       const assetId = this.filters.assetId;
       this.assetService.getAsset(assetId).subscribe({
-        next: asset => {
+        next: (asset: ModelsAsset) => {
           if (this.filters.assetId === assetId) {
             this.selectedAsset = asset;
           }
@@ -280,12 +285,15 @@ export class ListComponent implements OnInit {
     const q = filtersToQuery(this.filters, false);
     this.exporting = true;
     this.transactionsService.exportTransactions(
-      format, q.brokerId, q.assetId, q.type, q.currency, q.from, q.to, q.search, q.sort,
-      'response', false, {httpHeaderAccept: 'application/octet-stream'}
+      format, q.brokerId ? [q.brokerId] : undefined, q.assetId ? [q.assetId] : undefined, q.type, q.currency, q.from, q.to, q.search, q.sort,
+      'response', false, {httpHeaderAccept: EXPORT_MIME_TYPES[format]}
     ).pipe(finalize(() => {
       this.exporting = false;
     })).subscribe({
       next: (response: HttpResponse<Blob>) => {
+        if (response.headers.get('X-Export-Truncated') === 'true') {
+          this.notificationService.showToastWarn('transactions.export.truncated');
+        }
         if (response.body) {
           this.downloadBlob(response.body, exportFilename(response.headers.get('Content-Disposition'), format));
         }

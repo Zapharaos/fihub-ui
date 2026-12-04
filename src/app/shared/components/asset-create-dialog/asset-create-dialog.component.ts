@@ -7,7 +7,7 @@ import {Select} from "primeng/select";
 import {Button} from "primeng/button";
 import {Message} from "primeng/message";
 import {finalize} from "rxjs";
-import {AssetService, ModelsAsset, ModelsAssetInput, ModelsAssetType} from "@core/api";
+import {AssetsService, HandlersAssetConflictResponse, ModelsAsset, ModelsAssetInput, ModelsAssetType} from "@core/api";
 import {isinValidator} from "@shared/validators/decimal";
 import {NotificationService} from "@shared/services/notification.service";
 import {handleErrors, ResponseError} from "@shared/utils/errors";
@@ -33,13 +33,13 @@ export class AssetCreateDialogComponent {
 
   constructor(
     private fb: FormBuilder,
-    private assetService: AssetService,
+    private assetService: AssetsService,
     private notificationService: NotificationService,
   ) {
     this.form = this.fb.group({
       symbol: ['', [Validators.required, Validators.maxLength(32)]],
       name: ['', [Validators.required, Validators.maxLength(255)]],
-      type: [ModelsAssetType.Other, Validators.required],
+      type: [ModelsAssetType.AssetOther, Validators.required],
       isin: ['', [isinValidator()]],
     });
   }
@@ -81,14 +81,14 @@ export class AssetCreateDialogComponent {
       next: (asset: ModelsAsset) => {
         this.notificationService.showToastSuccess('assets.messages.create-success', {symbol: asset.symbol});
         this.created.emit(asset);
-        this.form.reset({symbol: '', name: '', type: ModelsAssetType.Other, isin: ''});
+        this.form.reset({symbol: '', name: '', type: ModelsAssetType.AssetOther, isin: ''});
         this.close();
       },
-      error: (error: ResponseError & {error?: ModelsAsset & {message?: string}}) => {
+      error: (error: ResponseError & {error?: HandlersAssetConflictResponse}) => {
         // Duplicate: reuse the existing asset when the API sends it back
         if (error.status === 409) {
-          if (error.error?.id) {
-            this.created.emit(error.error);
+          if (error.error?.asset?.id) {
+            this.created.emit(error.error.asset);
             this.close();
             return;
           }

@@ -3,7 +3,7 @@ import {ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR} from "@angular/for
 import {TranslatePipe} from "@ngx-translate/core";
 import {AutoComplete, AutoCompleteCompleteEvent} from "primeng/autocomplete";
 import {Button} from "primeng/button";
-import {AssetService, ModelsAsset} from "@core/api";
+import {AssetsService, ModelsAsset, ModelsAssetPage} from "@core/api";
 import {AssetCreateDialogComponent} from "@shared/components/asset-create-dialog/asset-create-dialog.component";
 
 /**
@@ -35,12 +35,12 @@ export class AssetSelectComponent implements ControlValueAccessor {
   private onChange: (value: ModelsAsset | null) => void = () => undefined;
   private onTouched: () => void = () => undefined;
 
-  constructor(private assetService: AssetService) {}
+  constructor(private assetService: AssetsService) {}
 
   search(event: AutoCompleteCompleteEvent) {
     this.lastQuery = event.query;
-    this.assetService.getAssets(event.query, undefined, 1, 20).subscribe({
-      next: page => this.suggestions = page.items ?? [],
+    this.assetService.listAssets(event.query, undefined, 1, 20).subscribe({
+      next: (page: ModelsAssetPage) => this.suggestions = page.items ?? [],
       error: () => this.suggestions = [],
     });
   }

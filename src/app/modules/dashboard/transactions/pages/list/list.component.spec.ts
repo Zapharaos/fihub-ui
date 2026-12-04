@@ -10,6 +10,7 @@ describe('Transactions ListComponent', () => {
   let transactionsService: { exportTransactions: jest.Mock };
   let assetService: { getAsset: jest.Mock };
   let component: ListComponent;
+  let notificationService: { showToastError: jest.Mock, showToastWarn: jest.Mock };
 
   const createComponent = (params: Params = {}) => {
     queryParams$ = new BehaviorSubject<Params>(params);
@@ -22,8 +23,9 @@ describe('Transactions ListComponent', () => {
     assetService = {getAsset: jest.fn().mockReturnValue(of({id: 'a1', symbol: 'BTC', name: 'Bitcoin'}))};
     const destroyRef = {onDestroy: jest.fn()};
     const document = {createElement: jest.fn(), body: {appendChild: jest.fn()}};
+    notificationService = {showToastError: jest.fn(), showToastWarn: jest.fn()};
     component = new ListComponent(
-      {showToastError: jest.fn()} as never,
+      notificationService as never,
       brokerImageService as never,
       transactionsService as never,
       assetService as never,
@@ -110,10 +112,21 @@ describe('Transactions ListComponent', () => {
     component.export('csv');
 
     expect(transactionsService.exportTransactions).toHaveBeenCalledWith(
-      'csv', 'b1', undefined, ['BUY'], undefined, undefined, undefined, undefined, '-date',
-      'response', false, {httpHeaderAccept: 'application/octet-stream'});
+      'csv', ['b1'], undefined, ['BUY'], undefined, undefined, undefined, undefined, '-date',
+      'response', false, {httpHeaderAccept: 'text/csv'});
     expect(download).toHaveBeenCalledWith(expect.any(Blob), 'transactions-20261204.csv');
     expect(component.exporting).toBe(false);
+  });
+
+  it('should warn when the export is truncated', () => {
+    createComponent();
+    jest.spyOn(component as never, 'downloadBlob' as never).mockImplementation(() => undefined as never);
+    transactionsService.exportTransactions.mockReturnValue(of(new HttpResponse({
+      body: new Blob(['a']),
+      headers: new HttpHeaders({'X-Export-Truncated': 'true'}),
+    })));
+    component.export('xlsx');
+    expect(notificationService.showToastWarn).toHaveBeenCalledWith('transactions.export.truncated');
   });
 
   it('should compute a default export filename', () => {

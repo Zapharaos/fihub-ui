@@ -441,7 +441,8 @@
       "clear": "Effacer les filtres"
     },
     "export": {
-      "button": "Exporter"
+      "button": "Exporter",
+      "truncated": "L'export a été limité aux 50 000 premières transactions."
     },
     "table-column": {
       "date": "Date",
