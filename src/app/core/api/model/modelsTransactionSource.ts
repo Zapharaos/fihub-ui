@@ -12,8 +12,8 @@
 export type ModelsTransactionSource = 'manual' | 'csv' | 'api';
 
 export const ModelsTransactionSource = {
-    Manual: 'manual' as ModelsTransactionSource,
-    Csv: 'csv' as ModelsTransactionSource,
-    Api: 'api' as ModelsTransactionSource
+    SourceManual: 'manual' as ModelsTransactionSource,
+    SourceCSV: 'csv' as ModelsTransactionSource,
+    SourceAPI: 'api' as ModelsTransactionSource
 };
 

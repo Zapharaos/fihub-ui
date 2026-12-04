@@ -19,9 +19,9 @@ export const ModelsTransactionType = {
     DIVIDEND: 'DIVIDEND' as ModelsTransactionType,
     INTEREST: 'INTEREST' as ModelsTransactionType,
     FEE: 'FEE' as ModelsTransactionType,
-    TRANSFER_IN: 'TRANSFER_IN' as ModelsTransactionType,
-    TRANSFER_OUT: 'TRANSFER_OUT' as ModelsTransactionType,
-    STAKING_REWARD: 'STAKING_REWARD' as ModelsTransactionType,
+    TransferIn: 'TRANSFER_IN' as ModelsTransactionType,
+    TransferOut: 'TRANSFER_OUT' as ModelsTransactionType,
+    StakingReward: 'STAKING_REWARD' as ModelsTransactionType,
     SPLIT: 'SPLIT' as ModelsTransactionType
 };
 

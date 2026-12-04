@@ -12,12 +12,12 @@
 export type ModelsAssetType = 'crypto' | 'stock' | 'etf' | 'fund' | 'bond' | 'cash' | 'other';
 
 export const ModelsAssetType = {
-    Crypto: 'crypto' as ModelsAssetType,
-    Stock: 'stock' as ModelsAssetType,
-    Etf: 'etf' as ModelsAssetType,
-    Fund: 'fund' as ModelsAssetType,
-    Bond: 'bond' as ModelsAssetType,
-    Cash: 'cash' as ModelsAssetType,
-    Other: 'other' as ModelsAssetType
+    AssetCrypto: 'crypto' as ModelsAssetType,
+    AssetStock: 'stock' as ModelsAssetType,
+    AssetETF: 'etf' as ModelsAssetType,
+    AssetFund: 'fund' as ModelsAssetType,
+    AssetBond: 'bond' as ModelsAssetType,
+    AssetCash: 'cash' as ModelsAssetType,
+    AssetOther: 'other' as ModelsAssetType
 };
 

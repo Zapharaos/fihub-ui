@@ -10,7 +10,7 @@
 import { ModelsAsset } from './modelsAsset';
 
 
-export interface ModelsPageModelsAsset { 
+export interface ModelsAssetPage { 
     items?: Array<ModelsAsset>;
     page?: number;
     page_size?: number;

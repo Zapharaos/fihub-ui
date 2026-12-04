@@ -7,13 +7,12 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
-import { ModelsTransaction } from './modelsTransaction';
+import { ModelsAsset } from './modelsAsset';
 
 
-export interface ModelsPageModelsTransaction { 
-    items?: Array<ModelsTransaction>;
-    page?: number;
-    page_size?: number;
-    total?: number;
+export interface HandlersAssetConflictResponse { 
+    asset?: ModelsAsset;
+    message?: string;
+    title?: string;
 }
 

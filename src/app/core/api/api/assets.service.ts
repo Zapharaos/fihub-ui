@@ -17,13 +17,13 @@ import { CustomHttpParameterCodec }                          from '../encoder';
 import { Observable }                                        from 'rxjs';
 
 // @ts-ignore
+import { HandlersAssetConflictResponse } from '../model/handlersAssetConflictResponse';
+// @ts-ignore
 import { ModelsAsset } from '../model/modelsAsset';
 // @ts-ignore
 import { ModelsAssetInput } from '../model/modelsAssetInput';
 // @ts-ignore
-import { ModelsAssetType } from '../model/modelsAssetType';
-// @ts-ignore
-import { ModelsPageModelsAsset } from '../model/modelsPageModelsAsset';
+import { ModelsAssetPage } from '../model/modelsAssetPage';
 // @ts-ignore
 import { RenderErrorResponse } from '../model/renderErrorResponse';
 
@@ -36,7 +36,7 @@ import { Configuration }                                     from '../configurat
 @Injectable({
   providedIn: 'root'
 })
-export class AssetService {
+export class AssetsService {
 
     protected basePath = 'http://localhost:8080';
     public defaultHeaders = new HttpHeaders();
@@ -99,8 +99,8 @@ export class AssetService {
     }
 
     /**
-     * Create a new asset
-     * Create a new asset.
+     * Create an asset
+     * Create a new asset (any authenticated user).
      * @param asset asset (json)
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
@@ -182,15 +182,15 @@ export class AssetService {
 
     /**
      * Delete an asset
-     * Delete an asset.
+     * Delete an asset not used by any transaction. (Permission: &lt;b&gt;admin.assets.delete&lt;/b&gt;)
      * @param id asset ID
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public deleteAsset(id: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<string>>;
-    public deleteAsset(id: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<string>>>;
-    public deleteAsset(id: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<string>>>;
-    public deleteAsset(id: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public deleteAsset(id: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: '*/*', context?: HttpContext, transferCache?: boolean}): Observable<string>;
+    public deleteAsset(id: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: '*/*', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<string>>;
+    public deleteAsset(id: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: '*/*', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<string>>;
+    public deleteAsset(id: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: '*/*', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (id === null || id === undefined) {
             throw new Error('Required parameter id was null or undefined when calling deleteAsset.');
         }
@@ -208,7 +208,7 @@ export class AssetService {
         if (localVarHttpHeaderAcceptSelected === undefined) {
             // to determine the Accept header
             const httpHeaderAccepts: string[] = [
-                'application/json'
+                '*/*'
             ];
             localVarHttpHeaderAcceptSelected = this.configuration.selectHeaderAccept(httpHeaderAccepts);
         }
@@ -239,7 +239,7 @@ export class AssetService {
         }
 
         let localVarPath = `/api/v1/asset/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}`;
-        return this.httpClient.request<Array<string>>('delete', `${this.configuration.basePath}${localVarPath}`,
+        return this.httpClient.request<string>('delete', `${this.configuration.basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 responseType: <any>responseType_,
@@ -326,18 +326,18 @@ export class AssetService {
 
     /**
      * List assets
-     * Search assets by symbol, name or ISIN.
-     * @param search search on symbol/name/isin
-     * @param type filter by asset type
-     * @param page page number (default 1)
-     * @param pageSize page size (default 25, max 200)
+     * Gets a page of assets (case-insensitive search on symbol, name and isin).
+     * @param search search text
+     * @param type crypto | stock | etf | fund | bond | cash | other
+     * @param page page (default 1)
+     * @param pageSize page size (default 20, max 200)
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getAssets(search?: string, type?: ModelsAssetType, page?: number, pageSize?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ModelsPageModelsAsset>;
-    public getAssets(search?: string, type?: ModelsAssetType, page?: number, pageSize?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ModelsPageModelsAsset>>;
-    public getAssets(search?: string, type?: ModelsAssetType, page?: number, pageSize?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ModelsPageModelsAsset>>;
-    public getAssets(search?: string, type?: ModelsAssetType, page?: number, pageSize?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public listAssets(search?: string, type?: string, page?: number, pageSize?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ModelsAssetPage>;
+    public listAssets(search?: string, type?: string, page?: number, pageSize?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ModelsAssetPage>>;
+    public listAssets(search?: string, type?: string, page?: number, pageSize?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ModelsAssetPage>>;
+    public listAssets(search?: string, type?: string, page?: number, pageSize?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
 
         let localVarQueryParameters = new HttpParams({encoder: this.encoder});
         if (search !== undefined && search !== null) {
@@ -401,7 +401,7 @@ export class AssetService {
         }
 
         let localVarPath = `/api/v1/asset`;
-        return this.httpClient.request<ModelsPageModelsAsset>('get', `${this.configuration.basePath}${localVarPath}`,
+        return this.httpClient.request<ModelsAssetPage>('get', `${this.configuration.basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 params: localVarQueryParameters,
@@ -417,7 +417,7 @@ export class AssetService {
 
     /**
      * Update an asset
-     * Update an asset.
+     * Update an asset. (Permission: &lt;b&gt;admin.assets.update&lt;/b&gt;)
      * @param id asset ID
      * @param asset asset (json)
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
