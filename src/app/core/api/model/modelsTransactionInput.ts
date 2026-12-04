@@ -11,16 +11,17 @@ import { ModelsTransactionType } from './modelsTransactionType';
 
 
 export interface ModelsTransactionInput { 
-    asset?: string;
+    asset_id?: string;
     broker_id?: string;
+    currency?: string;
     date?: string;
-    fee?: number;
-    id?: string;
-    price?: number;
-    price_unit?: number;
-    quantity?: number;
+    fee?: string;
+    fee_currency?: string;
+    notes?: string;
+    price?: string;
+    price_unit?: string;
+    quantity?: string;
     transaction_type?: ModelsTransactionType;
-    user_id?: string;
 }
 export namespace ModelsTransactionInput {
 }

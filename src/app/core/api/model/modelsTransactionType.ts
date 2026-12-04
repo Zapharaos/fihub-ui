@@ -9,10 +9,19 @@
  */
 
 
-export type ModelsTransactionType = 'BUY' | 'SELL';
+export type ModelsTransactionType = 'BUY' | 'SELL' | 'DEPOSIT' | 'WITHDRAWAL' | 'DIVIDEND' | 'INTEREST' | 'FEE' | 'TRANSFER_IN' | 'TRANSFER_OUT' | 'STAKING_REWARD' | 'SPLIT';
 
 export const ModelsTransactionType = {
     BUY: 'BUY' as ModelsTransactionType,
-    SELL: 'SELL' as ModelsTransactionType
+    SELL: 'SELL' as ModelsTransactionType,
+    DEPOSIT: 'DEPOSIT' as ModelsTransactionType,
+    WITHDRAWAL: 'WITHDRAWAL' as ModelsTransactionType,
+    DIVIDEND: 'DIVIDEND' as ModelsTransactionType,
+    INTEREST: 'INTEREST' as ModelsTransactionType,
+    FEE: 'FEE' as ModelsTransactionType,
+    TRANSFER_IN: 'TRANSFER_IN' as ModelsTransactionType,
+    TRANSFER_OUT: 'TRANSFER_OUT' as ModelsTransactionType,
+    STAKING_REWARD: 'STAKING_REWARD' as ModelsTransactionType,
+    SPLIT: 'SPLIT' as ModelsTransactionType
 };
 

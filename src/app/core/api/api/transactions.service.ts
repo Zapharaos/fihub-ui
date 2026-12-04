@@ -17,9 +17,13 @@ import { CustomHttpParameterCodec }                          from '../encoder';
 import { Observable }                                        from 'rxjs';
 
 // @ts-ignore
+import { ModelsPageModelsTransaction } from '../model/modelsPageModelsTransaction';
+// @ts-ignore
 import { ModelsTransaction } from '../model/modelsTransaction';
 // @ts-ignore
 import { ModelsTransactionInput } from '../model/modelsTransactionInput';
+// @ts-ignore
+import { ModelsTransactionType } from '../model/modelsTransactionType';
 // @ts-ignore
 import { RenderErrorResponse } from '../model/renderErrorResponse';
 
@@ -249,6 +253,124 @@ export class TransactionsService {
     }
 
     /**
+     * Export transactions
+     * Export the filtered transactions as a CSV or XLSX file.
+     * @param format export format
+     * @param brokerId filter by broker ID
+     * @param assetId filter by asset ID
+     * @param type filter by transaction types
+     * @param currency filter by currency
+     * @param from lower bound on date (RFC3339, inclusive)
+     * @param to upper bound on date (RFC3339, inclusive)
+     * @param search search on asset symbol/name and notes
+     * @param sort sort order
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     */
+    public exportTransactions(format?: 'csv' | 'xlsx', brokerId?: string, assetId?: string, type?: Array<ModelsTransactionType>, currency?: string, from?: string, to?: string, search?: string, sort?: 'date' | '-date' | 'price' | '-price' | 'quantity' | '-quantity' | 'asset' | '-asset', observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/octet-stream', context?: HttpContext, transferCache?: boolean}): Observable<Blob>;
+    public exportTransactions(format?: 'csv' | 'xlsx', brokerId?: string, assetId?: string, type?: Array<ModelsTransactionType>, currency?: string, from?: string, to?: string, search?: string, sort?: 'date' | '-date' | 'price' | '-price' | 'quantity' | '-quantity' | 'asset' | '-asset', observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/octet-stream', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Blob>>;
+    public exportTransactions(format?: 'csv' | 'xlsx', brokerId?: string, assetId?: string, type?: Array<ModelsTransactionType>, currency?: string, from?: string, to?: string, search?: string, sort?: 'date' | '-date' | 'price' | '-price' | 'quantity' | '-quantity' | 'asset' | '-asset', observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/octet-stream', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Blob>>;
+    public exportTransactions(format?: 'csv' | 'xlsx', brokerId?: string, assetId?: string, type?: Array<ModelsTransactionType>, currency?: string, from?: string, to?: string, search?: string, sort?: 'date' | '-date' | 'price' | '-price' | 'quantity' | '-quantity' | 'asset' | '-asset', observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/octet-stream', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+
+        let localVarQueryParameters = new HttpParams({encoder: this.encoder});
+        if (format !== undefined && format !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>format, 'format');
+        }
+        if (brokerId !== undefined && brokerId !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>brokerId, 'broker_id');
+        }
+        if (assetId !== undefined && assetId !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>assetId, 'asset_id');
+        }
+        if (type) {
+            type.forEach((element) => {
+                localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+                  <any>element, 'type');
+            })
+        }
+        if (currency !== undefined && currency !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>currency, 'currency');
+        }
+        if (from !== undefined && from !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>from, 'from');
+        }
+        if (to !== undefined && to !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>to, 'to');
+        }
+        if (search !== undefined && search !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>search, 'search');
+        }
+        if (sort !== undefined && sort !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>sort, 'sort');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        let localVarCredential: string | undefined;
+        // authentication (Bearer) required
+        localVarCredential = this.configuration.lookupCredential('Bearer');
+        if (localVarCredential) {
+            localVarHeaders = localVarHeaders.set('Authorization', localVarCredential);
+        }
+
+        let localVarHttpHeaderAcceptSelected: string | undefined = options && options.httpHeaderAccept;
+        if (localVarHttpHeaderAcceptSelected === undefined) {
+            // to determine the Accept header
+            const httpHeaderAccepts: string[] = [
+                'application/octet-stream'
+            ];
+            localVarHttpHeaderAcceptSelected = this.configuration.selectHeaderAccept(httpHeaderAccepts);
+        }
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        let localVarHttpContext: HttpContext | undefined = options && options.context;
+        if (localVarHttpContext === undefined) {
+            localVarHttpContext = new HttpContext();
+        }
+
+        let localVarTransferCache: boolean | undefined = options && options.transferCache;
+        if (localVarTransferCache === undefined) {
+            localVarTransferCache = true;
+        }
+
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v1/transaction/export`;
+        return this.httpClient.request<Blob>('get', `${this.configuration.basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                params: localVarQueryParameters,
+                responseType: <any>responseType_,
+                withCredentials: this.configuration.withCredentials,
+                headers: localVarHeaders,
+                observe: observe,
+                transferCache: localVarTransferCache,
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
      * Get a transaction
      * Get a transaction.
      * @param id transaction id
@@ -321,15 +443,69 @@ export class TransactionsService {
     }
 
     /**
-     * List all transactions
-     * Gets a list of all transactions.
+     * List transactions
+     * Gets a paginated, filtered and sorted list of transactions.
+     * @param page page number (default 1)
+     * @param pageSize page size (default 25, max 200)
+     * @param brokerId filter by broker ID
+     * @param assetId filter by asset ID
+     * @param type filter by transaction types
+     * @param currency filter by currency
+     * @param from lower bound on date (RFC3339, inclusive)
+     * @param to upper bound on date (RFC3339, inclusive)
+     * @param search search on asset symbol/name and notes
+     * @param sort sort order
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getTransactions(observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<ModelsTransaction>>;
-    public getTransactions(observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<ModelsTransaction>>>;
-    public getTransactions(observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<ModelsTransaction>>>;
-    public getTransactions(observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public getTransactions(page?: number, pageSize?: number, brokerId?: string, assetId?: string, type?: Array<ModelsTransactionType>, currency?: string, from?: string, to?: string, search?: string, sort?: 'date' | '-date' | 'price' | '-price' | 'quantity' | '-quantity' | 'asset' | '-asset', observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ModelsPageModelsTransaction>;
+    public getTransactions(page?: number, pageSize?: number, brokerId?: string, assetId?: string, type?: Array<ModelsTransactionType>, currency?: string, from?: string, to?: string, search?: string, sort?: 'date' | '-date' | 'price' | '-price' | 'quantity' | '-quantity' | 'asset' | '-asset', observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ModelsPageModelsTransaction>>;
+    public getTransactions(page?: number, pageSize?: number, brokerId?: string, assetId?: string, type?: Array<ModelsTransactionType>, currency?: string, from?: string, to?: string, search?: string, sort?: 'date' | '-date' | 'price' | '-price' | 'quantity' | '-quantity' | 'asset' | '-asset', observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ModelsPageModelsTransaction>>;
+    public getTransactions(page?: number, pageSize?: number, brokerId?: string, assetId?: string, type?: Array<ModelsTransactionType>, currency?: string, from?: string, to?: string, search?: string, sort?: 'date' | '-date' | 'price' | '-price' | 'quantity' | '-quantity' | 'asset' | '-asset', observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+
+        let localVarQueryParameters = new HttpParams({encoder: this.encoder});
+        if (page !== undefined && page !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>page, 'page');
+        }
+        if (pageSize !== undefined && pageSize !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>pageSize, 'page_size');
+        }
+        if (brokerId !== undefined && brokerId !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>brokerId, 'broker_id');
+        }
+        if (assetId !== undefined && assetId !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>assetId, 'asset_id');
+        }
+        if (type) {
+            type.forEach((element) => {
+                localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+                  <any>element, 'type');
+            })
+        }
+        if (currency !== undefined && currency !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>currency, 'currency');
+        }
+        if (from !== undefined && from !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>from, 'from');
+        }
+        if (to !== undefined && to !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>to, 'to');
+        }
+        if (search !== undefined && search !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>search, 'search');
+        }
+        if (sort !== undefined && sort !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>sort, 'sort');
+        }
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -375,9 +551,10 @@ export class TransactionsService {
         }
 
         let localVarPath = `/api/v1/transaction`;
-        return this.httpClient.request<Array<ModelsTransaction>>('get', `${this.configuration.basePath}${localVarPath}`,
+        return this.httpClient.request<ModelsPageModelsTransaction>('get', `${this.configuration.basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
+                params: localVarQueryParameters,
                 responseType: <any>responseType_,
                 withCredentials: this.configuration.withCredentials,
                 headers: localVarHeaders,
@@ -396,10 +573,10 @@ export class TransactionsService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public updateTransaction(id: string, transaction: ModelsTransaction, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ModelsTransaction>;
-    public updateTransaction(id: string, transaction: ModelsTransaction, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ModelsTransaction>>;
-    public updateTransaction(id: string, transaction: ModelsTransaction, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ModelsTransaction>>;
-    public updateTransaction(id: string, transaction: ModelsTransaction, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public updateTransaction(id: string, transaction: ModelsTransactionInput, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ModelsTransaction>;
+    public updateTransaction(id: string, transaction: ModelsTransactionInput, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ModelsTransaction>>;
+    public updateTransaction(id: string, transaction: ModelsTransactionInput, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ModelsTransaction>>;
+    public updateTransaction(id: string, transaction: ModelsTransactionInput, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (id === null || id === undefined) {
             throw new Error('Required parameter id was null or undefined when calling updateTransaction.');
         }
