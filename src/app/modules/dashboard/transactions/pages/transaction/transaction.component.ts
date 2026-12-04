@@ -8,28 +8,36 @@ import {Button} from "primeng/button";
 import {TransactionStore} from "@modules/dashboard/transactions/stores/transaction.service";
 import {finalize} from "rxjs";
 import {NotificationService} from "@shared/services/notification.service";
-import { CommonModule } from '@angular/common';
 import { TabsModule } from 'primeng/tabs';
 import {TranslatePipe} from "@ngx-translate/core";
 import {ConfirmService} from "@shared/services/confirm.service";
 import {BrokerImageService, TransactionWithImage} from "@shared/services/broker-image.service";
 import {handleErrors} from "@shared/utils/errors";
 import {Skeleton} from "primeng/skeleton";
+import {Tag} from "primeng/tag";
+import {UtcDatePipe} from "@shared/pipes/utc-date.pipe";
+import {DecimalAmountPipe} from "@shared/pipes/decimal-amount.pipe";
+import {transactionTypeLabel, transactionTypeSeverity} from "@shared/utils/transaction-types";
 
 @Component({
     selector: 'app-transaction',
   imports: [
     DashboardContentLayoutComponent,
     Button,
-    CommonModule,
     TabsModule,
     TranslatePipe,
     Skeleton,
+    Tag,
+    UtcDatePipe,
+    DecimalAmountPipe,
   ],
     templateUrl: './transaction.component.html',
     styleUrl: './transaction.component.scss'
 })
 export class TransactionComponent implements OnInit {
+
+  protected readonly transactionTypeLabel = transactionTypeLabel;
+  protected readonly transactionTypeSeverity = transactionTypeSeverity;
 
   loading = false;
   transaction: TransactionWithImage | undefined;

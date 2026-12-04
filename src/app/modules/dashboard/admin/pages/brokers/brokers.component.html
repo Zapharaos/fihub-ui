@@ -144,7 +144,7 @@
                           <label for="disabled" class="font-medium">{{'admin.brokers.dialog.disabled' | translate}}</label>
                           <p-toggleswitch formControlName="disabled" class="flex flex-end"/>
                         </div>
-                        <p class="text-light">Forbid users from interacting with the broker.</p>
+                        <p class="text-light">{{ 'admin.brokers.dialog.disabled-description' | translate }}</p>
                       </div>
                     </div>
                     @if (dialogService.isActive(DialogMode.UPDATE)) {

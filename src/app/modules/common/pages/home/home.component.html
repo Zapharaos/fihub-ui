@@ -1,1 +1,8 @@
-<p>home works!</p>
+<section class="flex flex-col items-center text-center gap-6 py-16 px-4">
+  <h1 class="text-4xl font-semibold">{{ 'home.title' | translate }}</h1>
+  <p class="text-lg text-light max-w-xl">{{ 'home.sub-title' | translate }}</p>
+  <div class="flex flex-row gap-3">
+    <p-button [routerLink]="'/auth'" label="{{ 'actions.sign-in' | translate }}" icon="pi pi-sign-in" />
+    <p-button [routerLink]="'/auth/register'" severity="secondary" [outlined]="true" label="{{ 'actions.sign-up' | translate }}" />
+  </div>
+</section>

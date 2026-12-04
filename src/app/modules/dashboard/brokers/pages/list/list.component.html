@@ -22,7 +22,7 @@
     <ng-template #contentTemplate>
       <p-table
         #dt
-        dataKey="id"
+        dataKey="broker.id"
         editMode="row"
         [value]="userBrokers"
         [globalFilterFields]="tablePropertiesFilter"
@@ -34,8 +34,6 @@
         <ng-template pTemplate="header">
           <tr>
             <th>{{ 'brokers.table-column.name' | translate }}</th>
-            <th>{{ 'brokers.table-column.api-key' | translate }}</th>
-            <th>{{ 'brokers.table-column.api-secret' | translate }}</th>
             <th></th>
           </tr>
         </ng-template>
@@ -45,8 +43,6 @@
             <tr>
               <td><p-skeleton width="100%"></p-skeleton></td>
               <td><p-skeleton width="100%"></p-skeleton></td>
-              <td><p-skeleton width="100%"></p-skeleton></td>
-              <td><p-skeleton width="100%"></p-skeleton></td>
             </tr>
           }
         </ng-template>
@@ -54,7 +50,7 @@
         <ng-template pTemplate="body" let-userBroker let-editing="editing" let-ri="rowIndex">
           <tr [pEditableRow]="userBroker">
             <td>
-              <div class="flex flex-row gap-3">
+              <div class="flex flex-row items-center gap-3">
                 @if (userBroker.broker.imageUrl) {
                   <img
                     [src]="userBroker.broker.imageUrl"
@@ -62,41 +58,27 @@
                     class="rounded-full w-7 h-7"
                     />
                 }
-                {{ userBroker.broker.name }}
-              </div>
-            </td>
-            <td>
-              <p-cellEditor>
-                <ng-template pTemplate="input">
-                  <input
-                    pInputText type="text"
-                    [(ngModel)]="userBroker.broker.apiKey"
-                    required />
-                  </ng-template>
-                  <ng-template pTemplate="output">
-                    {{userBroker.broker.apiKey || '-' }}
-                  </ng-template>
-                </p-cellEditor>
-              </td>
-              <td>
                 <p-cellEditor>
                   <ng-template pTemplate="input">
                     <input
                       pInputText type="text"
-                      [(ngModel)]="userBroker.broker.apiSecret"
+                      [(ngModel)]="userBroker.broker.name"
+                      [attr.aria-label]="'brokers.table-column.name' | translate"
                       required />
-                    </ng-template>
-                    <ng-template pTemplate="output">
-                      {{userBroker.broker.apiSecret || '-' }}
-                    </ng-template>
-                  </p-cellEditor>
-                </td>
+                  </ng-template>
+                  <ng-template pTemplate="output">
+                    {{ userBroker.broker.name }}
+                  </ng-template>
+                </p-cellEditor>
+              </div>
+            </td>
                 <td>
                   <div class="flex items-center justify-center gap-2">
-                    @if (!editing) {
+                    @if (!editing && canEdit) {
                       <p-button
                         pInitEditableRow
-                        (click)="onRowEditInit(clonedUserBrokers, userBroker)"
+                        [ariaLabel]="'actions.edit' | translate"
+                        (click)="onRowEditInit(userBroker)"
                         icon="pi pi-pencil"
                         severity="secondary"
                         [rounded]="true" />
@@ -112,7 +94,7 @@
                     @if (editing) {
                       <p-button
                         pCancelEditableRow
-                        (click)="onRowEditCancel(userBrokers, clonedUserBrokers, userBroker, ri)"
+                        (click)="onRowEditCancel(userBroker)"
                         icon="pi pi-times"
                         severity="secondary"
                         [rounded]="true"/>

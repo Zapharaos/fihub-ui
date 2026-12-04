@@ -33,51 +33,108 @@
         </p-tablist>
         <p-tabpanels>
           <p-tabpanel value="0">
-            <div class="flex flex-row gap-10 my-5">
-              <div class="flex flex-col gap-5 text-light">
-                <p>{{'transactions.transaction.overview.broker' | translate}}</p>
-                <p>{{'transactions.transaction.overview.date' | translate}}</p>
-                <p>{{'transactions.transaction.overview.type' | translate}}</p>
-                <p>{{'transactions.transaction.overview.asset' | translate}}</p>
-                <p>{{'transactions.transaction.overview.quantity' | translate}}</p>
-                <p>{{'transactions.transaction.overview.price' | translate}}</p>
-                <p>{{'transactions.transaction.overview.priceUnit' | translate}}</p>
-                <p>{{'transactions.transaction.overview.fee' | translate}}</p>
-              </div>
-              @if (!loading) {
-                <div class="flex flex-col gap-5 font-medium">
+            <dl class="grid grid-cols-[auto_1fr] gap-x-10 gap-y-5 my-5">
+              <dt class="text-light">{{'transactions.transaction.overview.broker' | translate}}</dt>
+              <dd class="font-medium">
+                @if (loading) {
+                  <p-skeleton width="10rem" />
+                } @else {
                   <div class="flex flex-row gap-3">
                     @if (transaction?.broker?.imageUrl) {
-                      <img
-                        [src]="transaction?.broker?.imageUrl"
-                        [alt]="transaction?.broker?.name"
-                        class="rounded-full w-7 h-7"
-                        />
+                      <img [src]="transaction?.broker?.imageUrl" [alt]="transaction?.broker?.name" class="rounded-full w-7 h-7" />
                     }
-                    <div>{{ transaction?.broker?.name }}</div>
+                    <span>{{ transaction?.broker?.name }}</span>
                   </div>
-                  <p>{{transaction?.date}}</p>
-                  <p>{{transaction?.transaction_type}}</p>
-                  <p>{{transaction?.asset}}</p>
-                  <p>{{transaction?.quantity}}</p>
-                  <p>{{transaction?.price | currency}}</p>
-                  <p>{{transaction?.price_unit | currency}}</p>
-                  <p>{{transaction?.fee | currency}}</p>
-                </div>
-              }
-              @if (loading) {
-                <div class="flex flex-col gap-5 font-medium">
-                  <p-skeleton width="10rem" styleClass="mb-2" />
-                  <p-skeleton width="10rem" styleClass="mb-2" />
-                  <p-skeleton width="10rem" styleClass="mb-2" />
-                  <p-skeleton width="10rem" styleClass="mb-2" />
-                  <p-skeleton width="10rem" styleClass="mb-2" />
-                  <p-skeleton width="10rem" styleClass="mb-2" />
-                  <p-skeleton width="10rem" styleClass="mb-2" />
-                  <p-skeleton width="10rem" styleClass="mb-2" />
-                </div>
-              }
-            </div>
+                }
+              </dd>
+              <dt class="text-light">{{'transactions.transaction.overview.date' | translate}}</dt>
+              <dd class="font-medium">
+                @if (loading) {
+                  <p-skeleton width="10rem" />
+                } @else {
+                  {{ transaction?.date | utcDate: {dateStyle: 'long'} }}
+                }
+              </dd>
+              <dt class="text-light">{{'transactions.transaction.overview.type' | translate}}</dt>
+              <dd class="font-medium">
+                @if (loading) {
+                  <p-skeleton width="10rem" />
+                } @else {
+                  @if (transaction?.transaction_type) {
+                    <p-tag [value]="transactionTypeLabel(transaction?.transaction_type) | translate"
+                      [severity]="transactionTypeSeverity(transaction?.transaction_type)" />
+                  }
+                }
+              </dd>
+              <dt class="text-light">{{'transactions.transaction.overview.asset' | translate}}</dt>
+              <dd class="font-medium">
+                @if (loading) {
+                  <p-skeleton width="10rem" />
+                } @else {
+                  <span>{{ transaction?.asset?.symbol }}</span>
+                  <span class="text-light font-normal"> · {{ transaction?.asset?.name }}</span>
+                  @if (transaction?.asset?.isin) {
+                    <span class="text-light font-normal"> · {{ transaction?.asset?.isin }}</span>
+                  }
+                }
+              </dd>
+              <dt class="text-light">{{'transactions.transaction.overview.quantity' | translate}}</dt>
+              <dd class="font-medium">
+                @if (loading) {
+                  <p-skeleton width="10rem" />
+                } @else {
+                  {{ transaction?.quantity | decimalAmount }}
+                }
+              </dd>
+              <dt class="text-light">{{'transactions.transaction.overview.priceUnit' | translate}}</dt>
+              <dd class="font-medium">
+                @if (loading) {
+                  <p-skeleton width="10rem" />
+                } @else {
+                  {{ transaction?.price_unit | decimalAmount: transaction?.currency }}
+                }
+              </dd>
+              <dt class="text-light">{{'transactions.transaction.overview.price' | translate}}</dt>
+              <dd class="font-medium">
+                @if (loading) {
+                  <p-skeleton width="10rem" />
+                } @else {
+                  {{ transaction?.price | decimalAmount: transaction?.currency }}
+                }
+              </dd>
+              <dt class="text-light">{{'transactions.transaction.overview.fee' | translate}}</dt>
+              <dd class="font-medium">
+                @if (loading) {
+                  <p-skeleton width="10rem" />
+                } @else {
+                  {{ transaction?.fee | decimalAmount: (transaction?.fee_currency || transaction?.currency) }}
+                }
+              </dd>
+              <dt class="text-light">{{'transactions.transaction.overview.currency' | translate}}</dt>
+              <dd class="font-medium">
+                @if (loading) {
+                  <p-skeleton width="10rem" />
+                } @else {
+                  {{ transaction?.currency }}
+                }
+              </dd>
+              <dt class="text-light">{{'transactions.transaction.overview.source' | translate}}</dt>
+              <dd class="font-medium">
+                @if (loading) {
+                  <p-skeleton width="10rem" />
+                } @else {
+                  {{ transaction?.source ? ('transactions.sources.' + transaction?.source | translate) : '-' }}
+                }
+              </dd>
+              <dt class="text-light">{{'transactions.transaction.overview.notes' | translate}}</dt>
+              <dd class="font-medium">
+                @if (loading) {
+                  <p-skeleton width="10rem" />
+                } @else {
+                  <span class="whitespace-pre-line">{{ transaction?.notes || '-' }}</span>
+                }
+              </dd>
+            </dl>
           </p-tabpanel>
         </p-tabpanels>
       </p-tabs>

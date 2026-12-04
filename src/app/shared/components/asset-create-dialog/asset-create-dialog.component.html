@@ -1,0 +1,44 @@
+<p-dialog [visible]="visible"
+  (visibleChange)="visibleChange.emit($event)"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '32rem' }"
+  header="{{'assets.dialog.title' | translate}}">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-5 pt-2">
+    <div class="flex flex-col gap-2">
+      <label for="asset-symbol" class="font-medium">{{'assets.form.label.symbol' | translate}}</label>
+      <input pInputText id="asset-symbol" formControlName="symbol" autocomplete="off" />
+      @if (hasError('symbol', 'required')) {
+        <p-message severity="error" variant="simple" size="small">{{'error.required' | translate}}</p-message>
+      }
+      @if (form.get('symbol')?.errors?.['exists']) {
+        <p-message severity="error" variant="simple" size="small">{{'assets.form.error.exists' | translate}}</p-message>
+      }
+    </div>
+    <div class="flex flex-col gap-2">
+      <label for="asset-name" class="font-medium">{{'assets.form.label.name' | translate}}</label>
+      <input pInputText id="asset-name" formControlName="name" autocomplete="off" />
+      @if (hasError('name', 'required')) {
+        <p-message severity="error" variant="simple" size="small">{{'error.required' | translate}}</p-message>
+      }
+    </div>
+    <div class="flex flex-col gap-2">
+      <label for="asset-type" class="font-medium">{{'assets.form.label.type' | translate}}</label>
+      <p-select formControlName="type" [options]="assetTypes" inputId="asset-type" appendTo="body">
+        <ng-template #selectedItem let-type>{{ 'assets.types.' + type | translate }}</ng-template>
+        <ng-template #item let-type>{{ 'assets.types.' + type | translate }}</ng-template>
+      </p-select>
+    </div>
+    <div class="flex flex-col gap-2">
+      <label for="asset-isin" class="font-medium">{{'assets.form.label.isin' | translate}}</label>
+      <input pInputText id="asset-isin" formControlName="isin" autocomplete="off" maxlength="12" placeholder="US0378331005" />
+      @if (hasError('isin', 'isin')) {
+        <p-message severity="error" variant="simple" size="small">{{'assets.form.error.isin' | translate}}</p-message>
+      }
+    </div>
+    <div class="flex justify-end gap-2">
+      <p-button type="button" severity="secondary" (click)="close()" label="{{'actions.cancel' | translate}}" />
+      <p-button type="submit" [loading]="loading" icon="pi pi-check" label="{{'actions.create' | translate}}" />
+    </div>
+  </form>
+</p-dialog>

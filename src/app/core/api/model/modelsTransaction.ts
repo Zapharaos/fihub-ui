@@ -7,20 +7,31 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { ModelsTransactionSource } from './modelsTransactionSource';
+import { ModelsAsset } from './modelsAsset';
 import { ModelsTransactionType } from './modelsTransactionType';
 import { ModelsBroker } from './modelsBroker';
 
 
 export interface ModelsTransaction { 
-    asset?: string;
+    asset?: ModelsAsset;
+    asset_id?: string;
     broker?: ModelsBroker;
+    broker_id?: string;
+    created_at?: string;
+    currency?: string;
     date?: string;
-    fee?: number;
+    external_id?: string;
+    fee?: string;
+    fee_currency?: string;
     id?: string;
-    price?: number;
-    price_unit?: number;
-    quantity?: number;
+    notes?: string;
+    price?: string;
+    price_unit?: string;
+    quantity?: string;
+    source?: ModelsTransactionSource;
     transaction_type?: ModelsTransactionType;
+    updated_at?: string;
     user_id?: string;
 }
 export namespace ModelsTransaction {
