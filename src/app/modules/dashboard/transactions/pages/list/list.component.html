@@ -29,15 +29,13 @@
         [attr.aria-label]="'transactions.filters.search' | translate"
         placeholder="{{'transactions.filters.search' | translate}}" />
     </p-iconfield>
-    <p-select
-      [options]="brokers"
-      [ngModel]="selectedBroker"
-      (ngModelChange)="onBrokerChange($event)"
-      optionLabel="name"
+    <app-account-select
+      inputId="filter-account"
+      placeholder="transactions.filters.account"
+      [groups]="accountGroups"
       [showClear]="true"
-      [ariaLabel]="'transactions.filters.broker' | translate"
-      placeholder="{{'transactions.filters.broker' | translate}}"
-      [fluid]="true" />
+      [ngModel]="selectedAccountId"
+      (ngModelChange)="onAccountChange($event)" />
     <app-asset-select
       inputId="filter-asset"
       placeholder="transactions.filters.asset"
@@ -54,10 +52,9 @@
       [fluid]="true">
       <ng-template #item let-type>{{ type.label | translate }}</ng-template>
       <ng-template #selecteditems let-values>
+        <!-- Empty selection: the placeholder is already rendered by p-multiselect -->
         @if (values?.length) {
           {{ 'transactions.filters.types-selected' | translate: {count: values.length} }}
-        } @else {
-          {{ 'transactions.filters.types' | translate }}
         }
       </ng-template>
     </p-multiselect>
@@ -113,7 +110,7 @@
         <th class="text-right">{{ 'transactions.table-column.priceUnit' | translate }}</th>
         <th pSortableColumn="price" class="text-right">{{ 'transactions.table-column.price' | translate }} <p-sortIcon field="price" /></th>
         <th class="text-right">{{ 'transactions.table-column.fee' | translate }}</th>
-        <th>{{ 'transactions.table-column.broker' | translate }}</th>
+        <th>{{ 'transactions.table-column.account' | translate }}</th>
       </tr>
     </ng-template>
 
@@ -147,11 +144,13 @@
           </div>
         </td>
         <td class="text-right">{{ transaction.quantity | decimalAmount }}</td>
-        <td class="text-right">{{ transaction.price_unit | decimalAmount: transaction.currency }}</td>
+        <td class="text-right">
+          <span [pTooltip]="transaction.price_unit | decimalAmount: transaction.currency" tooltipPosition="top">{{ transaction.price_unit | decimalAmount: transaction.currency : displayDigits }}</span>
+        </td>
         <td class="text-right">{{ transaction.price | decimalAmount: transaction.currency }}</td>
         <td class="text-right">{{ transaction.fee | decimalAmount: (transaction.fee_currency || transaction.currency) }}</td>
         <td>
-          <div class="flex flex-row gap-3">
+          <div class="flex flex-row items-center gap-3">
             @if (transaction.broker.imageUrl) {
               <img
                 [src]="transaction.broker.imageUrl"
@@ -159,7 +158,12 @@
                 class="rounded-full w-7 h-7"
                 />
             }
-            <div>{{ transaction.broker.name }}</div>
+            <div class="flex flex-col">
+              <span>{{ transaction.account?.name ?? transaction.broker.name }}</span>
+              @if (transaction.account) {
+                <span class="text-sm text-light">{{ transaction.broker.name }}</span>
+              }
+            </div>
           </div>
         </td>
       </tr>

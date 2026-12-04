@@ -27,6 +27,6 @@ export class OverviewComponent {
   protected readonly shortcuts: Shortcut[] = [
     {route: '/dashboard/transactions/add', icon: 'pi-plus', title: 'dashboard.shortcuts.add-transaction.title', description: 'dashboard.shortcuts.add-transaction.description'},
     {route: '/dashboard/transactions', icon: 'pi-book', title: 'dashboard.shortcuts.transactions.title', description: 'dashboard.shortcuts.transactions.description'},
-    {route: '/dashboard/brokers', icon: 'pi-wallet', title: 'dashboard.shortcuts.brokers.title', description: 'dashboard.shortcuts.brokers.description'},
+    {route: '/dashboard/accounts', icon: 'pi-wallet', title: 'dashboard.shortcuts.accounts.title', description: 'dashboard.shortcuts.accounts.description'},
   ];
 }

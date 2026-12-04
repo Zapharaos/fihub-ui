@@ -1,0 +1,293 @@
+<app-dashboard-content-layout
+  title="imports.wizard.title"
+  subTitle="imports.wizard.sub-title"
+  backRoute="/dashboard/imports"
+  backTitle="imports.title"
+  [actionsTemplate]="actionsTemplate"
+  [contentTemplate]="contentTemplate"
+></app-dashboard-content-layout>
+
+<ng-template #actionsTemplate></ng-template>
+
+<ng-template #contentTemplate>
+  <p-stepper [value]="step" [linear]="true">
+    <p-step-list>
+      <p-step [value]="Step.Upload">{{ 'imports.wizard.steps.upload' | translate }}</p-step>
+      <p-step [value]="Step.Mapping" [disabled]="!isGeneric">{{ 'imports.wizard.steps.mapping' | translate }}</p-step>
+      <p-step [value]="Step.Preview">{{ 'imports.wizard.steps.preview' | translate }}</p-step>
+      <p-step [value]="Step.Result">{{ 'imports.wizard.steps.result' | translate }}</p-step>
+    </p-step-list>
+
+    <p-step-panels>
+      <!-- 1. Account, file and preset -->
+      <p-step-panel [value]="Step.Upload">
+        <ng-template #content>
+          <div class="flex flex-col gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="flex flex-col gap-2">
+                <label for="import-account" class="font-medium">{{ 'imports.wizard.label.account' | translate }}</label>
+                <app-account-select inputId="import-account" [groups]="accountGroups" [loading]="accountsLoading" [(ngModel)]="accountId" />
+                @if (!accountsLoading && !accountGroups.length) {
+                  <small class="text-light">
+                    {{ 'imports.wizard.hint.no-account' | translate }}
+                    <a routerLink="/dashboard/accounts">{{ 'accounts.title' | translate }}</a>
+                  </small>
+                }
+              </div>
+              <div class="flex flex-col gap-2">
+                <label for="import-preset" class="font-medium">{{ 'imports.wizard.label.preset' | translate }}</label>
+                <p-select inputId="import-preset" [options]="presetOptions" optionLabel="name" optionValue="id" [(ngModel)]="preset" [fluid]="true">
+                  <ng-template #item let-p>
+                    <div class="flex flex-col gap-1 w-full">
+                      <div class="flex items-center justify-between gap-2">
+                        <span>{{ p.name }}</span>
+                        @if (p.validated === false) {
+                          <p-tag severity="warn" [value]="'imports.wizard.preset-not-validated' | translate" />
+                        }
+                      </div>
+                      @if (p.description) {
+                        <small class="text-light">{{ p.description }}</small>
+                      }
+                    </div>
+                  </ng-template>
+                  <ng-template #selectedItem let-p>
+                    @if (p) {
+                      <div class="flex items-center gap-2">
+                        <span>{{ p.name }}</span>
+                        @if (p.validated === false) {
+                          <p-tag severity="warn" [value]="'imports.wizard.preset-not-validated' | translate" />
+                        }
+                      </div>
+                    }
+                  </ng-template>
+                </p-select>
+                <small class="text-light">{{ 'imports.wizard.hint.preset' | translate }}</small>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <span class="font-medium" id="import-file-label">{{ 'imports.wizard.label.file' | translate }}</span>
+              <label for="import-file"
+                class="flex flex-col items-center justify-center gap-2 p-8 border-2 border-dashed rounded-lg cursor-pointer text-center"
+                [class.border-primary]="dragOver"
+                (dragover)="onDragOver($event)"
+                (dragleave)="onDragLeave()"
+                (drop)="onDrop($event)">
+                <i class="pi pi-cloud-upload !text-3xl"></i>
+                @if (file) {
+                  <span class="font-medium">{{ file.name }}</span>
+                  <small class="text-light">{{ formatSize(file.size) }}</small>
+                } @else {
+                  <span>{{ 'imports.wizard.dropzone' | translate }}</span>
+                  <small class="text-light">{{ 'imports.wizard.hint.file' | translate: {size: maxSizeMiB} }}</small>
+                }
+                <input id="import-file" type="file" class="sr-only" [accept]="accept" (change)="onFileInput($event)" aria-labelledby="import-file-label" />
+              </label>
+              @if (fileError) {
+                <p-message severity="error" variant="simple" size="small">{{ 'imports.errors.' + fileError | translate: {size: maxSizeMiB} }}</p-message>
+              }
+            </div>
+
+            <div class="flex justify-end">
+              <p-button [disabled]="!canContinueUpload()" [loading]="loading" icon="pi pi-arrow-right" iconPos="right"
+                label="{{ 'imports.wizard.next' | translate }}" (click)="next()" />
+            </div>
+          </div>
+        </ng-template>
+      </p-step-panel>
+
+      <!-- 2. Mapping (generic preset) -->
+      <p-step-panel [value]="Step.Mapping">
+        <ng-template #content>
+          <div class="flex flex-col gap-6">
+            <p-message severity="info">{{ 'imports.wizard.mapping.description' | translate }}</p-message>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              @for (field of mappingFields; track field.key) {
+                <div class="flex flex-col gap-2">
+                  <label [for]="'map-' + field.key" class="font-medium">
+                    {{ 'imports.wizard.mapping.fields.' + field.key | translate }}
+                    @if (field.required) { <span aria-hidden="true">*</span> }
+                  </label>
+                  <p-select [inputId]="'map-' + field.key" [options]="columns" [editable]="true" [showClear]="true"
+                    [(ngModel)]="mapping.columns[field.key]"
+                    placeholder="{{ 'imports.wizard.mapping.column-placeholder' | translate }}" [fluid]="true" />
+                </div>
+              }
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+              <div class="flex flex-col gap-2">
+                <label for="map-date-format" class="font-medium">{{ 'imports.wizard.mapping.date-format' | translate }}</label>
+                <p-select inputId="map-date-format" [options]="dateFormats" [editable]="true" [(ngModel)]="mapping.date_format" [fluid]="true" />
+                <small class="text-light">{{ 'imports.wizard.mapping.date-format-hint' | translate }}</small>
+              </div>
+              <div class="flex flex-col gap-2">
+                <span class="font-medium">{{ 'imports.wizard.mapping.decimal-separator' | translate }}</span>
+                <p-selectbutton [options]="decimalSeparators" optionLabel="label" optionValue="value" [allowEmpty]="false"
+                  [(ngModel)]="mapping.decimal_separator" [ariaLabel]="'imports.wizard.mapping.decimal-separator' | translate" />
+              </div>
+              <div class="flex flex-col gap-2">
+                <label for="map-default-type" class="font-medium">{{ 'imports.wizard.mapping.default-type' | translate }}</label>
+                <p-select inputId="map-default-type" [options]="transactionTypes" [showClear]="true" [(ngModel)]="mapping.default_type" [fluid]="true">
+                  <ng-template #selectedItem let-type>{{ transactionTypeLabel(type) | translate }}</ng-template>
+                  <ng-template #item let-type>{{ transactionTypeLabel(type) | translate }}</ng-template>
+                </p-select>
+              </div>
+              <div class="flex flex-col gap-2">
+                <label for="map-default-currency" class="font-medium">{{ 'imports.wizard.mapping.default-currency' | translate }}</label>
+                <p-select inputId="map-default-currency" [options]="currencies" [editable]="true" [showClear]="true" [(ngModel)]="mapping.default_currency" [fluid]="true" />
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-3">
+              <span class="font-medium">{{ 'imports.wizard.mapping.type-values' | translate }}</span>
+              <small class="text-light">{{ 'imports.wizard.mapping.type-values-hint' | translate }}</small>
+              @for (tv of mapping.type_values; track $index; let i = $index) {
+                <div class="flex flex-row items-center gap-2">
+                  <input pInputText [(ngModel)]="tv.value" [attr.aria-label]="'imports.wizard.mapping.type-value' | translate"
+                    placeholder="{{ 'imports.wizard.mapping.type-value' | translate }}" />
+                  <i class="pi pi-arrow-right"></i>
+                  <p-select [options]="transactionTypes" [(ngModel)]="tv.type" [ariaLabel]="'imports.wizard.mapping.default-type' | translate"
+                    placeholder="{{ 'transactions.form.label.transaction-type' | translate }}">
+                    <ng-template #selectedItem let-type>{{ transactionTypeLabel(type) | translate }}</ng-template>
+                    <ng-template #item let-type>{{ transactionTypeLabel(type) | translate }}</ng-template>
+                  </p-select>
+                  <p-button icon="pi pi-times" severity="secondary" [text]="true" [rounded]="true"
+                    [ariaLabel]="'actions.delete' | translate" (click)="removeTypeValue(i)" />
+                </div>
+              }
+              <p-button icon="pi pi-plus" severity="secondary" [outlined]="true" class="w-fit"
+                label="{{ 'imports.wizard.mapping.add-type-value' | translate }}" (click)="addTypeValue()" />
+            </div>
+
+            @if (missingFields.length) {
+              <p-message severity="warn" variant="simple" size="small">{{ 'imports.wizard.mapping.missing' | translate }}</p-message>
+            }
+
+            <div class="flex justify-between">
+              <p-button severity="secondary" [outlined]="true" icon="pi pi-arrow-left" label="{{ 'actions.back' | translate }}" (click)="back()" />
+              <p-button [disabled]="missingFields.length > 0" [loading]="loading" icon="pi pi-arrow-right" iconPos="right"
+                label="{{ 'imports.wizard.next' | translate }}" (click)="submitMapping()" />
+            </div>
+          </div>
+        </ng-template>
+      </p-step-panel>
+
+      <!-- 3. Preview -->
+      <p-step-panel [value]="Step.Preview">
+        <ng-template #content>
+          @if (preview) {
+            <div class="flex flex-col gap-4">
+              <div class="flex flex-wrap gap-4 items-center">
+                <span><b>{{ preview.filename }}</b></span>
+                @if (preview.detected_preset) {
+                  <p-tag severity="info" [value]="'imports.wizard.detected' | translate: {preset: preview.detected_preset}" />
+                }
+              </div>
+              <div class="grid grid-cols-2 md:grid-cols-5 gap-3" role="status">
+                <div class="flex flex-col"><small class="text-light">{{ 'imports.summary.total' | translate }}</small><b>{{ preview.summary?.total ?? 0 }}</b></div>
+                <div class="flex flex-col"><small class="text-light">{{ 'imports.summary.new' | translate }}</small><b>{{ preview.summary?.['new'] ?? 0 }}</b></div>
+                <div class="flex flex-col"><small class="text-light">{{ 'imports.summary.duplicate' | translate }}</small><b>{{ preview.summary?.duplicate ?? 0 }}</b></div>
+                <div class="flex flex-col"><small class="text-light">{{ 'imports.summary.error' | translate }}</small><b>{{ preview.summary?.error ?? 0 }}</b></div>
+                <div class="flex flex-col"><small class="text-light">{{ 'imports.summary.assets-to-create' | translate }}</small><b>{{ preview.summary?.assets_to_create ?? 0 }}</b></div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <p-selectbutton [options]="statusOptions" optionLabel="label" optionValue="value" [multiple]="true"
+                  [ngModel]="statusFilter" (ngModelChange)="onStatusFilterChange($event)"
+                  [ariaLabel]="'imports.wizard.filter-status' | translate">
+                  <ng-template #item let-option>{{ option.label | translate }}</ng-template>
+                </p-selectbutton>
+                <div class="flex gap-2">
+                  <p-button size="small" severity="secondary" [text]="true" label="{{ 'imports.wizard.include-all' | translate }}" (click)="setAllIncluded(true)" />
+                  <p-button size="small" severity="secondary" [text]="true" label="{{ 'imports.wizard.exclude-all' | translate }}" (click)="setAllIncluded(false)" />
+                </div>
+              </div>
+
+              <p-table [value]="visibleRows" dataKey="line" [scrollable]="true" scrollHeight="28rem"
+                [virtualScroll]="true" [virtualScrollItemSize]="48" styleClass="p-datatable-sm">
+                <ng-template #header>
+                  <tr>
+                    <th style="width: 3rem"><span class="sr-only">{{ 'imports.table-column.include' | translate }}</span></th>
+                    <th style="width: 5rem">{{ 'imports.table-column.line' | translate }}</th>
+                    <th>{{ 'imports.table-column.status' | translate }}</th>
+                    <th>{{ 'transactions.table-column.date' | translate }}</th>
+                    <th>{{ 'transactions.table-column.type' | translate }}</th>
+                    <th>{{ 'transactions.table-column.asset' | translate }}</th>
+                    <th class="text-right">{{ 'transactions.table-column.quantity' | translate }}</th>
+                    <th class="text-right">{{ 'transactions.table-column.price' | translate }}</th>
+                    <th class="text-right">{{ 'transactions.table-column.fee' | translate }}</th>
+                    <th>{{ 'imports.table-column.errors' | translate }}</th>
+                  </tr>
+                </ng-template>
+                <ng-template #body let-row>
+                  <tr style="height: 48px" [class.opacity-60]="!isIncluded(row)">
+                    <td>
+                      <p-checkbox [binary]="true" [disabled]="!isSelectable(row)" [ngModel]="isIncluded(row)"
+                        (ngModelChange)="setIncluded(row, $event)"
+                        [ariaLabel]="'imports.table-column.include-line' | translate: {line: row.line}" />
+                    </td>
+                    <td>{{ row.line }}</td>
+                    <td><p-tag [severity]="rowStatusSeverity(row.status)" [value]="'imports.status.' + row.status | translate" /></td>
+                    <td>{{ row.transaction?.date | utcDate }}</td>
+                    <td>
+                      @if (row.transaction?.transaction_type) {
+                        <p-tag [value]="transactionTypeLabel(row.transaction.transaction_type) | translate"
+                          [severity]="transactionTypeSeverity(row.transaction.transaction_type)" />
+                      }
+                    </td>
+                    <td>{{ row.transaction?.asset_symbol }}</td>
+                    <td class="text-right">{{ row.transaction?.quantity | decimalAmount }}</td>
+                    <td class="text-right">{{ row.transaction?.price | decimalAmount: row.transaction?.currency }}</td>
+                    <td class="text-right">{{ row.transaction?.fee | decimalAmount: (row.transaction?.fee_currency || row.transaction?.currency) }}</td>
+                    <td>
+                      @for (code of row.errors ?? []; track code) {
+                        <p-tag severity="danger" class="mr-1" [value]="rowErrorLabel(code)" />
+                      }
+                    </td>
+                  </tr>
+                </ng-template>
+                <ng-template #emptymessage>
+                  <tr><td colspan="10" class="text-center">{{ 'search.no-results' | translate }}</td></tr>
+                </ng-template>
+              </p-table>
+
+              <div class="flex flex-wrap justify-between items-center gap-3">
+                <p-button severity="secondary" [outlined]="true" icon="pi pi-arrow-left" label="{{ 'actions.back' | translate }}" (click)="back()" />
+                <span>{{ 'imports.wizard.to-import' | translate: {count: toImport, skipped: skipLines.length} }}</span>
+                <p-button [disabled]="toImport === 0" [loading]="loading" icon="pi pi-check"
+                  label="{{ 'imports.wizard.commit' | translate: {count: toImport} }}" (click)="commit()" />
+              </div>
+            </div>
+          }
+        </ng-template>
+      </p-step-panel>
+
+      <!-- 4. Result -->
+      <p-step-panel [value]="Step.Result">
+        <ng-template #content>
+          @if (result) {
+            <div class="flex flex-col gap-4 items-start">
+              <p-message severity="success" icon="pi pi-check-circle">{{ 'imports.messages.commit-success' | translate: {count: result.imported ?? 0} }}</p-message>
+              <dl class="grid grid-cols-[auto_1fr] gap-x-10 gap-y-2">
+                <dt class="text-light">{{ 'imports.result.imported' | translate }}</dt><dd>{{ result.imported ?? 0 }}</dd>
+                <dt class="text-light">{{ 'imports.result.skipped' | translate }}</dt><dd>{{ result.skipped ?? 0 }}</dd>
+                <dt class="text-light">{{ 'imports.result.duplicates' | translate }}</dt><dd>{{ result.duplicates ?? 0 }}</dd>
+                <dt class="text-light">{{ 'imports.result.errors' | translate }}</dt><dd>{{ result.errors ?? 0 }}</dd>
+                <dt class="text-light">{{ 'imports.result.assets-created' | translate }}</dt><dd>{{ result.assets_created ?? 0 }}</dd>
+              </dl>
+              <div class="flex flex-wrap gap-2">
+                <p-button icon="pi pi-book" label="{{ 'imports.result.see-transactions' | translate }}"
+                  routerLink="/dashboard/transactions" [queryParams]="{account_id: accountId}" />
+                <p-button icon="pi pi-history" severity="secondary" [outlined]="true" label="{{ 'imports.history.title' | translate }}"
+                  routerLink="/dashboard/imports" />
+                <p-button icon="pi pi-upload" severity="secondary" [text]="true" label="{{ 'imports.new-button' | translate }}" (click)="restart()" />
+              </div>
+            </div>
+          }
+        </ng-template>
+      </p-step-panel>
+    </p-step-panels>
+  </p-stepper>
+</ng-template>

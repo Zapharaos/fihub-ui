@@ -1,0 +1,104 @@
+<app-dashboard-content-layout
+  title="accounts.title"
+  subTitle="accounts.sub-title"
+  [actionsTemplate]="actionsTemplate"
+  [contentTemplate]="contentTemplate"
+></app-dashboard-content-layout>
+
+<ng-template #actionsTemplate>
+  <div class="flex items-center gap-2">
+    <p-toggleswitch inputId="show-archived" [ngModel]="showArchived" (ngModelChange)="onShowArchivedChange($event)" />
+    <label for="show-archived">{{ 'accounts.show-archived' | translate: {count: archivedCount} }}</label>
+  </div>
+  <p-button [routerLink]="'/dashboard/imports/new'" severity="secondary" [outlined]="true"
+    label="{{ 'imports.new-button' | translate }}" icon="pi pi-upload" />
+  <p-button (click)="openCreate()" [disabled]="loading" label="{{ 'accounts.add-button' | translate }}" icon="pi pi-plus" />
+</ng-template>
+
+<ng-template #contentTemplate>
+  @if (loading && !groups.length) {
+    <div class="flex flex-col gap-3">
+      @for (i of [1, 2, 3]; track i) {
+        <p-skeleton height="4rem" />
+      }
+    </div>
+  } @else if (!groups.length) {
+    <div class="flex flex-col items-center gap-4 py-10 text-center">
+      <i class="pi pi-wallet !text-4xl text-light"></i>
+      <span>{{ 'accounts.empty' | translate }}</span>
+      <p-button (click)="openCreate()" label="{{ 'accounts.add-button' | translate }}" icon="pi pi-plus" />
+    </div>
+  } @else {
+    <div class="flex flex-col gap-8">
+      @for (group of groups; track group.value) {
+        <section class="flex flex-col gap-3" [attr.aria-label]="group.label">
+          <div class="flex items-center gap-3">
+            @if (group.broker.imageUrl) {
+              <img [src]="group.broker.imageUrl" [alt]="group.label" class="rounded-full w-8 h-8" />
+            }
+            <h2 class="text-xl font-semibold m-0">{{ group.label }}</h2>
+          </div>
+          <p-table [value]="group.items" dataKey="id" [rowHover]="true" [styleClass]="'p-datatable-sm'">
+            <ng-template #header>
+              <tr>
+                <th>{{ 'accounts.table-column.name' | translate }}</th>
+                <th>{{ 'accounts.table-column.type' | translate }}</th>
+                <th>{{ 'accounts.table-column.currency' | translate }}</th>
+                <th class="text-right">{{ 'accounts.table-column.transactions' | translate }}</th>
+                <th></th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-account>
+              <tr [class.opacity-60]="account.archived">
+                <td>
+                  <div class="flex flex-col">
+                    <span class="font-medium flex items-center gap-2">
+                      {{ account.name }}
+                      @if (account.has_credentials) {
+                        <i class="pi pi-key text-sm" [pTooltip]="'accounts.credentials.configured-short' | translate"></i>
+                      }
+                      @if (account.archived) {
+                        <p-tag severity="secondary" [value]="'accounts.archived' | translate" />
+                      }
+                    </span>
+                    @if (account.external_ref) {
+                      <span class="text-sm text-light">{{ account.external_ref }}</span>
+                    }
+                  </div>
+                </td>
+                <td><p-tag severity="info" [value]="accountTypeLabel(account.type) | translate" /></td>
+                <td>{{ account.currency }}</td>
+                <td class="text-right">
+                  <a [routerLink]="'/dashboard/transactions'" [queryParams]="{account_id: account.id}">{{ account.transactions_count ?? 0 }}</a>
+                </td>
+                <td>
+                  <div class="flex items-center justify-end gap-2">
+                    <p-button icon="pi pi-upload" severity="secondary" [text]="true" [rounded]="true"
+                      [routerLink]="'/dashboard/imports/new'" [queryParams]="{account_id: account.id}"
+                      [ariaLabel]="'accounts.actions.import' | translate" [pTooltip]="'accounts.actions.import' | translate" />
+                    <p-button icon="pi pi-pencil" severity="secondary" [rounded]="true"
+                      (click)="openEdit(account)"
+                      [ariaLabel]="'actions.edit' | translate" />
+                    <p-button [icon]="account.archived ? 'pi pi-replay' : 'pi pi-inbox'" severity="secondary" [outlined]="true" [rounded]="true"
+                      (click)="toggleArchived(account)"
+                      [ariaLabel]="(account.archived ? 'accounts.actions.unarchive' : 'accounts.actions.archive') | translate"
+                      [pTooltip]="(account.archived ? 'accounts.actions.unarchive' : 'accounts.actions.archive') | translate" />
+                    <p-button icon="pi pi-trash" severity="danger" [outlined]="true" [rounded]="true"
+                      (click)="onDelete($event, account)"
+                      [ariaLabel]="'actions.delete' | translate" />
+                  </div>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </section>
+      }
+    </div>
+  }
+
+  <app-account-form-dialog
+    [(visible)]="dialogVisible"
+    [account]="editedAccount"
+    [brokers]="brokers"
+    (saved)="onSaved()" />
+</ng-template>

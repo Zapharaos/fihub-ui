@@ -71,3 +71,16 @@ describe('decimal utils', () => {
     });
   });
 });
+
+describe('display scale', () => {
+  it('should limit the displayed decimals to the significant digits', () => {
+    const {displayScale, formatDecimal} = jest.requireActual('./decimal');
+    expect(displayScale('0.8636363636363636', 8)).toBe(8);
+    expect(displayScale('0.000012345678912', 8)).toBe(12);
+    expect(displayScale('12345.678912', 8)).toBe(3);
+    expect(displayScale('1.5', 8)).toBe(1);
+    expect(displayScale('123456789.12', 8)).toBe(0);
+    expect(formatDecimal('0.8636363636363636', 'en', undefined, 8)).toBe('0.86363636');
+    expect(formatDecimal('0.8636363636363636', 'en')).toBe('0.8636363636363636');
+  });
+});

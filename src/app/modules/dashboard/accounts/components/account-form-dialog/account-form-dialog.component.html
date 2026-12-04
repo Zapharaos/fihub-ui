@@ -1,0 +1,93 @@
+<p-dialog
+  [visible]="visible"
+  (visibleChange)="$event ? null : close()"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{width: '40rem'}"
+  [breakpoints]="{'640px': '95vw'}"
+  header="{{ (isEdit ? 'accounts.form.title-update' : 'accounts.form.title-create') | translate }}">
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-5" id="account-form">
+    <div class="flex flex-col gap-2">
+      <label for="account-broker" class="font-medium">{{ 'accounts.form.label.broker' | translate }}</label>
+      <p-select formControlName="broker_id"
+        [options]="brokers"
+        optionLabel="name"
+        optionValue="id"
+        [filter]="true"
+        filterBy="name"
+        inputId="account-broker"
+        appendTo="body"
+        placeholder="{{ 'accounts.form.label.broker' | translate }}"
+        [fluid]="true">
+        <ng-template #item let-broker>
+          <div class="flex items-center gap-2">
+            @if (broker.imageUrl) {
+              <img [src]="broker.imageUrl" [alt]="broker.name" class="rounded-full w-6 h-6" />
+            }
+            <span>{{ broker.name }}</span>
+          </div>
+        </ng-template>
+      </p-select>
+      @if (form.get('broker_id')?.touched && form.get('broker_id')?.invalid) {
+        <p-message severity="error" variant="simple" size="small">{{ 'accounts.form.error.broker-required' | translate }}</p-message>
+      }
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="flex flex-col gap-2">
+        <label for="account-name" class="font-medium">{{ 'accounts.form.label.name' | translate }}</label>
+        <input pInputText id="account-name" formControlName="name" [maxlength]="nameMaxLength" autocomplete="off" />
+        @if (form.get('name')?.touched && form.get('name')?.hasError('required')) {
+          <p-message severity="error" variant="simple" size="small">{{ 'error.required' | translate }}</p-message>
+        }
+        @if (form.get('name')?.hasError('used')) {
+          <p-message severity="error" variant="simple" size="small">{{ 'accounts.form.error.name-used' | translate }}</p-message>
+        }
+        @if (form.get('name')?.hasError('invalid')) {
+          <p-message severity="error" variant="simple" size="small">{{ 'accounts.form.error.name-invalid' | translate }}</p-message>
+        }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="account-type" class="font-medium">{{ 'accounts.form.label.type' | translate }}</label>
+        <p-select formControlName="type" [options]="accountTypes" inputId="account-type" appendTo="body" [fluid]="true">
+          <ng-template #selectedItem let-type>{{ accountTypeLabel(type) | translate }}</ng-template>
+          <ng-template #item let-type>{{ accountTypeLabel(type) | translate }}</ng-template>
+        </p-select>
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="account-currency" class="font-medium">{{ 'accounts.form.label.currency' | translate }}</label>
+        <p-select formControlName="currency" [options]="currencies" [editable]="true" inputId="account-currency" appendTo="body" [fluid]="true" />
+        @if (form.get('currency')?.invalid) {
+          <p-message severity="error" variant="simple" size="small">{{ 'error.currency' | translate }}</p-message>
+        }
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="account-ref" class="font-medium">{{ 'accounts.form.label.external-ref' | translate }}</label>
+        <input pInputText id="account-ref" formControlName="external_ref" [maxlength]="externalRefMaxLength" autocomplete="off" />
+        <small class="text-light">{{ 'accounts.form.hint.external-ref' | translate }}</small>
+        @if (form.get('external_ref')?.hasError('invalid') || form.get('external_ref')?.hasError('maxlength')) {
+          <p-message severity="error" variant="simple" size="small">{{ 'accounts.form.error.external-ref-invalid' | translate }}</p-message>
+        }
+      </div>
+    </div>
+
+    @if (isEdit) {
+      <div class="flex items-center gap-3">
+        <p-toggleswitch formControlName="archived" inputId="account-archived" />
+        <label for="account-archived">{{ 'accounts.form.label.archived' | translate }}</label>
+      </div>
+    }
+  </form>
+
+  @if (isEdit && account?.id) {
+    <p-divider />
+    <app-account-credentials [accountId]="account!.id!" />
+  }
+
+  <ng-template #footer>
+    <p-button severity="secondary" [outlined]="true" label="{{ 'actions.cancel' | translate }}" (click)="close()" />
+    <p-button type="submit" form="account-form" icon="pi pi-check" [loading]="saving"
+      label="{{ (isEdit ? 'actions.save' : 'actions.create') | translate }}" />
+  </ng-template>
+</p-dialog>
