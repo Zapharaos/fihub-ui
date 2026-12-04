@@ -7,7 +7,8 @@ import {TranslateModule, TranslateLoader} from "@ngx-translate/core";
 import {TranslateHttpLoader} from '@ngx-translate/http-loader';
 import { routes } from './app.routes';
 import {ConfirmationService, MessageService} from "primeng/api";
-import {ApiModule, Configuration} from "@core/api";
+import {ApiModule, BASE_PATH, Configuration} from "@core/api";
+import {environment} from "../environments/environment";
 import {AuthService} from "@core/services/auth.service";
 import {authInterceptor} from "@core/interceptors/auth.interceptor";
 import {providePrimeNG} from "primeng/config";
@@ -47,6 +48,7 @@ export const appConfig: ApplicationConfig = {
       },
     })]),
     importProvidersFrom(ApiModule),
+    {provide: BASE_PATH, useValue: environment.apiUrl},
     {
       provide: Configuration,
       useFactory: (authService: AuthService) => new Configuration({

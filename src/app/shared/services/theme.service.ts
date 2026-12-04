@@ -1,4 +1,6 @@
-import {Injectable} from '@angular/core';
+import {inject, Injectable, PLATFORM_ID} from '@angular/core';
+import {isPlatformBrowser} from '@angular/common';
+
 import {LocalStorageKeys} from "@shared/models/local-storage";
 
 @Injectable({
@@ -7,8 +9,12 @@ import {LocalStorageKeys} from "@shared/models/local-storage";
 export class ThemeService {
   private isDarkTheme = false;
   private readonly localStorageKey = LocalStorageKeys.Theme;
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   init() {
+    if (!this.isBrowser) {
+      return;
+    }
     // Trying to retrieve the theme from local storage
     const storedTheme = this.getTheme();
     if (storedTheme) {
@@ -33,10 +39,13 @@ export class ThemeService {
   }
 
   private getTheme(): string | undefined {
-    return localStorage.getItem(this.localStorageKey) || undefined;
+    return this.isBrowser ? (localStorage.getItem(this.localStorageKey) || undefined) : undefined;
   }
 
   private applyTheme(): void {
+    if (!this.isBrowser) {
+      return;
+    }
     const element = document.querySelector('html');
     if (this.isDarkTheme) {
       element?.classList.add('p-dark');
@@ -46,6 +55,8 @@ export class ThemeService {
   }
 
   private saveTheme(): void {
-    localStorage.setItem(this.localStorageKey, this.isDarkTheme ? 'dark' : 'light');
+    if (this.isBrowser) {
+      localStorage.setItem(this.localStorageKey, this.isDarkTheme ? 'dark' : 'light');
+    }
   }
 }

@@ -13,6 +13,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(
     catchError((error) => {
       if (error.status === 401) {
+        // Clear the (invalid or expired) token
+        authService.logout();
         // Set the redirect url so that the auth-guard can redirect after login
         authService.setRedirectUrl(location.path());
 

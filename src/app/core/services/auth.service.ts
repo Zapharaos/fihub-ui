@@ -1,4 +1,5 @@
-import {Injectable} from '@angular/core';
+import {inject, Injectable, PLATFORM_ID} from '@angular/core';
+import {isPlatformBrowser} from '@angular/common';
 import {ModelsUser, ModelsRoleWithPermissions} from "@core/api";
 import {hasPermissions} from "@shared/utils/permissions";
 import {BehaviorSubject} from "rxjs";
@@ -15,6 +16,7 @@ export class AuthService {
   private _permissions = new BehaviorSubject<Set<string>>(new Set<string>());
   permissions$ = this._permissions.asObservable();
   private readonly localStorageKey = LocalStorageKeys.AuthToken;
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   /**
    * Returns whether the authentication service has been loaded
@@ -33,11 +35,51 @@ export class AuthService {
   }
 
   getToken(): string | undefined {
+    if (!this.isBrowser) {
+      return undefined;
+    }
     return localStorage.getItem(this.localStorageKey) || undefined;
   }
 
   setToken(token: string): void {
-    localStorage.setItem(this.localStorageKey, token);
+    if (this.isBrowser) {
+      localStorage.setItem(this.localStorageKey, token);
+    }
+  }
+
+  /**
+   * Returns whether the stored token exists and is not expired (based on the JWT `exp` claim).
+   * Tokens without a readable `exp` claim are considered valid (the API remains the source of truth).
+   */
+  hasValidToken(): boolean {
+    const token = this.getToken();
+    if (!token) {
+      return false;
+    }
+    const exp = AuthService.getTokenExpiration(token);
+    if (exp === null) {
+      return true;
+    }
+    return exp * 1000 > Date.now();
+  }
+
+  /**
+   * Decodes the JWT payload and returns its `exp` claim (seconds since epoch), or null if unavailable.
+   * Note: the signature is NOT verified here, this is only used for client-side UX decisions.
+   */
+  static getTokenExpiration(token: string): number | null {
+    try {
+      const payload = token.split('.')[1];
+      if (!payload) {
+        return null;
+      }
+      const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64 + '='.repeat((4 - base64.length % 4) % 4);
+      const decoded = JSON.parse(atob(padded));
+      return typeof decoded?.exp === 'number' ? decoded.exp : null;
+    } catch {
+      return null;
+    }
   }
 
   isAuthenticated(): boolean {
@@ -69,7 +111,10 @@ export class AuthService {
 
   logout() {
     this.setCurrentUser(undefined);
-    localStorage.removeItem(this.localStorageKey);
+    this.setLoaded(false);
+    if (this.isBrowser) {
+      localStorage.removeItem(this.localStorageKey);
+    }
   }
 
   setRedirectUrl(url?: string) {

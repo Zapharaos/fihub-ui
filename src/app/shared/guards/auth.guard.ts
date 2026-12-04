@@ -13,7 +13,7 @@ export const noAuthGuard: CanActivateFn = (route, state) => {
 
   // If there is a user or token, then redirect to the overview's guard
   // If not, then there is no way to retrieve any user's data so pass
-  if (authService.isAuthenticated() || authService.getToken()) {
+  if (authService.isAuthenticated() || authService.hasValidToken()) {
     router.navigate(['/dashboard']);
     return false;
   }
@@ -31,6 +31,15 @@ export const authGuard: CanActivateFn = (_route, state) => {
     const token = authService.getToken();
     if (!token) {
       return redirectToLogin(router, authService, notificationService, state.url);
+    }
+    if (!authService.hasValidToken()) {
+      // Token expired: clean it up and ask the user to log in again
+      authService.logout();
+      authService.setRedirectUrl(state.url);
+      router.navigate(['/auth']).then(() => {
+        notificationService.showToastWarn('auth.messages.session-expired');
+      });
+      return false;
     }
 
     return new Observable<boolean>(subscriber => {
