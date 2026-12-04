@@ -1,4 +1,4 @@
-import {Component, OnInit, ViewChild, ChangeDetectionStrategy} from '@angular/core';
+import {Component, OnInit, ViewChild} from '@angular/core';
 import {
   DashboardContentLayoutComponent
 } from "@modules/dashboard/layouts/dashboard-content-layout/dashboard-content-layout.component";
@@ -20,7 +20,7 @@ import {DialogMode, DialogService} from "@shared/services/dialog.service";
 import {Dialog} from "primeng/dialog";
 import { NgTemplateOutlet } from "@angular/common";
 import {ToggleSwitch} from "primeng/toggleswitch";
-import {ButtonDirectiveOptions} from "primeng/types/button";
+import {ButtonProps} from "primeng/types/button";
 import {ConfirmService} from "@shared/services/confirm.service";
 import {FormService} from "@shared/services/form.service";
 import {Message} from "primeng/message";
@@ -52,7 +52,6 @@ import {PermissionDirective} from "@shared/directives/permission.directive";
     NgTemplateOutlet
 ],
     templateUrl: './brokers.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './brokers.component.scss'
 })
 export class BrokersComponent implements OnInit {
@@ -70,13 +69,13 @@ export class BrokersComponent implements OnInit {
   broker!: BrokerWithImage;
 
   // File upload
-  fileUploadPropsUpdate: ButtonDirectiveOptions = {
-    severity: 'contrast',
+  fileUploadPropsUpdate: ButtonProps = {
+    severity: 'contrast',
     outlined: true,
     size: 'small',
   }
-  fileUploadPropsCreate: ButtonDirectiveOptions = {
-    severity: 'primary',
+  fileUploadPropsCreate: ButtonProps = {
+    severity: 'primary',
   }
 
   constructor(

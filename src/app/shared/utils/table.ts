@@ -30,8 +30,8 @@ export function multipleSortWithTableCheckbox(event: SortEvent, table: Table) {
       let value1, value2;
 
       if (meta.field === 'tableCheckbox') {
-        value1 = table.selection()?.includes(data1) ? 1 : 0;
-        value2 = table.selection()?.includes(data2) ? 1 : 0;
+        value1 = table.selection?.includes(data1) ? 1 : 0;
+        value2 = table.selection?.includes(data2) ? 1 : 0;
       } else {
         value1 = data1[meta.field];
         value2 = data2[meta.field];

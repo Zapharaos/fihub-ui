@@ -1,4 +1,4 @@
-import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import {
   DashboardContentLayoutComponent
 } from "@modules/dashboard/layouts/dashboard-content-layout/dashboard-content-layout.component";
@@ -27,7 +27,6 @@ import {Skeleton} from "primeng/skeleton";
     Skeleton,
   ],
     templateUrl: './transaction.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './transaction.component.scss'
 })
 export class TransactionComponent implements OnInit {

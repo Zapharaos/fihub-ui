@@ -16,7 +16,7 @@ module.exports = tseslint.config(
     ],
     processor: angular.processInlineTemplates,
     rules: {
-      // Rules added to the recommended set by angular-eslint 20+/22: disabled for now to keep the
+      // Rules added to the recommended set by angular-eslint 20: disabled for now to keep the
       // Angular upgrade free of functional refactoring (follow-up: inject() + OnPush migration).
       "@angular-eslint/prefer-inject": "off",
       "@angular-eslint/prefer-on-push-component-change-detection": "off",

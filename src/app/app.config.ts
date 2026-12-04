@@ -1,6 +1,6 @@
 import {ApplicationConfig, importProvidersFrom, inject, PLATFORM_ID, provideAppInitializer} from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { provideClientHydration, withNoIncrementalHydration } from '@angular/platform-browser';
+import { provideClientHydration } from '@angular/platform-browser';
 import {provideAnimationsAsync} from "@angular/platform-browser/animations/async";
 import {provideHttpClient, withInterceptors, withFetch} from "@angular/common/http";
 import {provideTranslateService} from "@ngx-translate/core";
@@ -22,7 +22,7 @@ import {FormService} from "@shared/services/form.service";
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
-    provideClientHydration(withNoIncrementalHydration()),
+    provideClientHydration(),
     provideAnimationsAsync(),
     providePrimeNG({
       ripple: true,

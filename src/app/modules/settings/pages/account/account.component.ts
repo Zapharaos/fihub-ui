@@ -1,4 +1,4 @@
-import {Component, ViewChild, ChangeDetectionStrategy} from '@angular/core';
+import {Component, ViewChild} from '@angular/core';
 import {Button} from "primeng/button";
 import {Router, RouterLink} from "@angular/router";
 import {AuthService} from "@core/services/auth.service";
@@ -33,7 +33,6 @@ import {finalize} from "rxjs";
     RouterLink,
   ],
     templateUrl: './account.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './account.component.scss'
 })
 export class AccountComponent {

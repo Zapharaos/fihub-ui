@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 import {TableModule} from "primeng/table";
 
 interface PersonalInfoUSA {
@@ -13,7 +13,6 @@ interface PersonalInfoUSA {
         TableModule,
     ],
     templateUrl: './privacy.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './privacy.component.scss'
 })
 export class PrivacyComponent {

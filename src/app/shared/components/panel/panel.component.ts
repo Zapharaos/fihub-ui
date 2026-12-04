@@ -1,4 +1,4 @@
-import {Component, Input, TemplateRef, ChangeDetectionStrategy} from '@angular/core';
+import {Component, Input, TemplateRef} from '@angular/core';
 import { NgTemplateOutlet } from "@angular/common";
 
 @Component({
@@ -7,7 +7,6 @@ import { NgTemplateOutlet } from "@angular/common";
     NgTemplateOutlet
 ],
   templateUrl: './panel.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './panel.component.scss'
 })
 export class PanelComponent {

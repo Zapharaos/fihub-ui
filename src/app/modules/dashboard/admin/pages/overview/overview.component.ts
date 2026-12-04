@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 import {
   DashboardContentLayoutComponent
 } from "@modules/dashboard/layouts/dashboard-content-layout/dashboard-content-layout.component";
@@ -15,7 +15,6 @@ import {RouterLink} from "@angular/router";
         RouterLink
     ],
     templateUrl: './overview.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './overview.component.scss'
 })
 export class OverviewComponent {

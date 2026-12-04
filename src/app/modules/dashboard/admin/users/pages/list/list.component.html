@@ -24,15 +24,15 @@
       [loading]="loading"
       [showLoader]="false"
       [rowHover]="true"
-      [class]="'p-datatable-lg'"
+      [styleClass]="'p-datatable-lg'"
       sortField="updated_at" [sortOrder]="-1"
       selectionMode="single" [(selection)]="user" (onRowSelect)="onRowSelect()">
       <ng-template pTemplate="header">
         <tr>
-          <th pSortableColumn="email">{{ 'admin.users.table-column.email' | translate }} <p-sort-icon field="email" /></th>
-          <th pSortableColumn="roleValues">{{ 'admin.users.table-column.roles' | translate }} <p-sort-icon field="roleValues" /></th>
-          <th pSortableColumn="created_at">{{ 'admin.users.table-column.created' | translate }} <p-sort-icon field="created_at" /></th>
-          <th pSortableColumn="updated_at">{{ 'admin.users.table-column.updated' | translate }} <p-sort-icon field="updated_at" /></th>
+          <th pSortableColumn="email">{{ 'admin.users.table-column.email' | translate }} <p-sortIcon field="email" /></th>
+          <th pSortableColumn="roleValues">{{ 'admin.users.table-column.roles' | translate }} <p-sortIcon field="roleValues" /></th>
+          <th pSortableColumn="created_at">{{ 'admin.users.table-column.created' | translate }} <p-sortIcon field="created_at" /></th>
+          <th pSortableColumn="updated_at">{{ 'admin.users.table-column.updated' | translate }} <p-sortIcon field="updated_at" /></th>
         </tr>
       </ng-template>
 

@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 
 @Component({
@@ -7,7 +7,6 @@ import { ButtonModule } from 'primeng/button';
         ButtonModule
     ],
     templateUrl: './overview.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './overview.component.scss'
 })
 export class OverviewComponent {

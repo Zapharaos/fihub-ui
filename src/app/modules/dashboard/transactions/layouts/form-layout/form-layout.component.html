@@ -64,7 +64,7 @@
     <div class="col-span-12 grid grid-cols-1 md:grid-cols-2 gap-4">
       <div class="flex flex-col gap-2">
         <label for="date" class="font-medium">{{'transactions.form.label.date' | translate}}</label>
-        <p-date-picker formControlName="date" fluid />
+        <p-datePicker formControlName="date" fluid />
         @if (formService.hasErrorTouched('date')) {
           <p-message severity="error" variant="simple" size="small">
             {{'error.required' | translate}}
@@ -118,7 +118,7 @@
           <!-- Quantity -->
           <div class="flex flex-col gap-2">
             <label for="quantity" class="font-medium">{{'transactions.form.label.quantity' | translate}}</label>
-            <p-input-number formControlName="quantity" inputId="quantity" locale="en-US" [min]="0" [minFractionDigits]="0" [maxFractionDigits]="20"/>
+            <p-inputNumber formControlName="quantity" inputId="quantity" locale="en-US" [min]="0" [minFractionDigits]="0" [maxFractionDigits]="20"/>
             @if (formService.hasSpecifiedErrors('quantity', ['invalid'], ['submit-invalid'])) {
               <p-message
                 severity="error" variant="simple" size="small">
@@ -130,7 +130,7 @@
           <!-- Price -->
           <div class="flex flex-col gap-2">
             <label for="price" class="font-medium">{{'transactions.form.label.price' | translate}}</label>
-            <p-input-number formControlName="price" inputId="price" mode="currency" currency="USD" locale="en-US" [min]="0"/>
+            <p-inputNumber formControlName="price" inputId="price" mode="currency" currency="USD" locale="en-US" [min]="0"/>
             @if (formService.hasSpecifiedErrors('price', ['invalid'], ['submit-invalid'])) {
               <p-message
                 severity="error" variant="simple" size="small">
@@ -145,7 +145,7 @@
           <div class="flex flex-col gap-2">
             <label for="fee" class="font-medium">{{'transactions.form.label.fee' | translate}}</label>
 
-            <p-input-number formControlName="fee" inputId="fee" mode="currency" currency="USD" locale="en-US" [min]="0"/>
+            <p-inputNumber formControlName="fee" inputId="fee" mode="currency" currency="USD" locale="en-US" [min]="0"/>
             @if (formService.hasSpecifiedErrors('fee', ['min'], ['submit-invalid'])) {
               <p-message
                 severity="error" variant="simple" size="small">

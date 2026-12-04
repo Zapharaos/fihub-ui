@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 import {
   DashboardContentLayoutComponent
 } from "@modules/dashboard/layouts/dashboard-content-layout/dashboard-content-layout.component";
@@ -12,7 +12,6 @@ import {ActivatedRoute} from "@angular/router";
         FormLayoutComponent
     ],
     templateUrl: './update.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './update.component.scss'
 })
 export class UpdateComponent {

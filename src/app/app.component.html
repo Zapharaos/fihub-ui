@@ -1,8 +1,5 @@
-@defer (on immediate) {
-  <!-- Client-only: PrimeNG 22 Toast measures the DOM in ngAfterViewInit and fails during SSR -->
-  <p-toast key="main-toast" />
-}
-<p-confirm-dialog #cd>
+<p-toast key="main-toast" />
+<p-confirmDialog #cd>
   <ng-template #headless let-message let-onAccept="onAccept" let-onReject="onReject">
     <div class="flex flex-col items-center p-8 rounded">
       <div
@@ -28,5 +25,5 @@
       </div>
     </div>
   </ng-template>
-</p-confirm-dialog>
+</p-confirmDialog>
 <router-outlet />

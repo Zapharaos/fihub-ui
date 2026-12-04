@@ -1,4 +1,4 @@
-import {Component, ChangeDetectionStrategy} from '@angular/core';
+import {Component} from '@angular/core';
 import {Router} from "@angular/router";
 import {AuthService} from "@core/api";
 import {NotificationService} from "@shared/services/notification.service";
@@ -14,7 +14,6 @@ import {firstValueFrom} from "rxjs";
     AuthFlowComponent
   ],
   templateUrl: './password.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './password.component.scss'
 })
 export class PasswordComponent {

@@ -1,4 +1,4 @@
-import {Component, Input, ChangeDetectionStrategy} from '@angular/core';
+import {Component, Input} from '@angular/core';
 import {TranslatePipe} from "@ngx-translate/core";
 import { NgClass } from "@angular/common";
 import {RadioButton} from "primeng/radiobutton";
@@ -24,7 +24,6 @@ export interface RadioCardItem {
     Message
 ],
     templateUrl: './radio-cards.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './radio-cards.component.scss'
 })
 export class RadioCardsComponent {

@@ -1,4 +1,4 @@
-import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import {RouterOutlet} from '@angular/router';
 import {ToastModule} from "primeng/toast";
 import {ThemeService} from "@shared/services/theme.service";
@@ -12,7 +12,6 @@ import {LanguageService} from "@shared/services/language.service";
     selector: 'app-root',
     imports: [RouterOutlet, ToastModule, ConfirmDialog, Button, ReactiveFormsModule],
     templateUrl: './app.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './app.component.scss'
 })
 export class AppComponent implements OnInit {
