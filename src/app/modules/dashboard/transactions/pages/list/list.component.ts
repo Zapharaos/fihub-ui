@@ -1,24 +1,55 @@
-import {Component, OnInit, ViewChild} from '@angular/core';
+import {Component, DestroyRef, Inject, OnInit} from '@angular/core';
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import {DOCUMENT} from "@angular/common";
+import {FormsModule} from "@angular/forms";
+import {ActivatedRoute, Router, RouterLink} from "@angular/router";
+import {HttpResponse} from "@angular/common/http";
+import {Subject, debounceTime, distinctUntilChanged, finalize, switchMap, tap, catchError, EMPTY} from "rxjs";
 import {
   DashboardContentLayoutComponent
 } from "@modules/dashboard/layouts/dashboard-content-layout/dashboard-content-layout.component";
 import {Button} from "primeng/button";
 import {TranslatePipe} from "@ngx-translate/core";
 import {PrimeTemplate} from "primeng/api";
-import {Table, TableModule} from "primeng/table";
+import {TableLazyLoadEvent, TableModule} from "primeng/table";
 import {Tag} from "primeng/tag";
 import {IconField} from "primeng/iconfield";
 import {InputIcon} from "primeng/inputicon";
-import {applyFilterGlobal} from "@shared/utils/table";
 import {InputTextModule} from "primeng/inputtext";
-import {Router, RouterLink} from "@angular/router";
-import { CurrencyPipe } from "@angular/common";
-import {finalize} from "rxjs";
+import {Select} from "primeng/select";
+import {MultiSelect} from "primeng/multiselect";
+import {DatePicker} from "primeng/datepicker";
+import {Skeleton} from "primeng/skeleton";
+import {Menu} from "primeng/menu";
+import {MenuItem} from "primeng/api";
+import {AssetService, ModelsAsset, TransactionsService} from "@core/api";
 import {NotificationService} from "@shared/services/notification.service";
 import {TransactionStore} from "@modules/dashboard/transactions/stores/transaction.service";
-import {BrokerImageService, TransactionWithImage} from "@shared/services/broker-image.service";
+import {
+  BrokerImageService,
+  BrokerWithImage,
+  TransactionPageWithImage,
+  TransactionWithImage
+} from "@shared/services/broker-image.service";
 import {handleErrors} from "@shared/utils/errors";
-import {Skeleton} from "primeng/skeleton";
+import {UtcDatePipe} from "@shared/pipes/utc-date.pipe";
+import {DecimalAmountPipe} from "@shared/pipes/decimal-amount.pipe";
+import {TRANSACTION_TYPES, transactionTypeLabel, transactionTypeSeverity} from "@shared/utils/transaction-types";
+import {AssetSelectComponent} from "@shared/components/asset-select/asset-select.component";
+import {fromIsoDay, toIsoDay} from "@shared/utils/date";
+import {
+  defaultFilters,
+  filtersToQuery,
+  filtersToQueryParams,
+  PAGE_SIZES,
+  queryParamsToFilters,
+  sameFilters,
+  sortToTableSort,
+  tableSortToSort,
+  TransactionFilters
+} from "@modules/dashboard/transactions/utils/transaction-filters";
+
+export type ExportFormat = 'csv' | 'xlsx';
 
 @Component({
     selector: 'app-transactions-list',
@@ -32,68 +63,207 @@ import {Skeleton} from "primeng/skeleton";
     IconField,
     InputIcon,
     InputTextModule,
+    FormsModule,
+    Select,
+    MultiSelect,
+    DatePicker,
+    Menu,
     RouterLink,
-    CurrencyPipe,
-    Skeleton
+    Skeleton,
+    UtcDatePipe,
+    DecimalAmountPipe,
+    AssetSelectComponent,
 ],
     templateUrl: './list.component.html',
     styleUrl: './list.component.scss'
 })
 export class ListComponent implements OnInit {
 
-  // TODO : export?
-  // TODO : filter?
-  // TODO : stateful?
-  // TODO : pagination?
-
-  protected readonly tablePropertiesFilter = ['date', 'broker.name', 'transaction_type', 'asset', 'quantity', 'price', 'priceUnit', 'fee']
+  protected readonly pageSizes = PAGE_SIZES;
+  protected readonly transactionTypes = TRANSACTION_TYPES.map(type => ({value: type, label: transactionTypeLabel(type)}));
+  protected readonly transactionTypeLabel = transactionTypeLabel;
+  protected readonly transactionTypeSeverity = transactionTypeSeverity;
 
   loading = false;
-  transactions!: TransactionWithImage[];
+  exporting = false;
+  transactions: TransactionWithImage[] = [];
+  totalRecords = 0;
   selectedTransaction: TransactionWithImage | undefined;
-  @ViewChild('dt') dt: Table | undefined;
+  brokers: BrokerWithImage[] = [];
+
+  // Current state (mirrors the URL query params)
+  filters: TransactionFilters = defaultFilters();
+
+  // Filter inputs
+  selectedBroker: BrokerWithImage | null = null;
+  selectedAsset: ModelsAsset | null = null;
+  dateRange: Date[] | null = null;
+  searchText = '';
+  private readonly search$ = new Subject<string>();
+
+  exportItems: MenuItem[] = [
+    {label: 'CSV', icon: 'pi pi-file', command: () => this.export('csv')},
+    {label: 'XLSX', icon: 'pi pi-file-excel', command: () => this.export('xlsx')},
+  ];
 
   constructor(
     private notificationService: NotificationService,
     private brokerImageService: BrokerImageService,
+    private transactionsService: TransactionsService,
+    private assetService: AssetService,
     private transactionStore: TransactionStore,
     private router: Router,
+    private route: ActivatedRoute,
+    private destroyRef: DestroyRef,
+    @Inject(DOCUMENT) private document: Document,
   ) { }
 
   ngOnInit(): void {
-    this.loadTransactions()
-  }
+    this.loadBrokers();
 
-  // Transactions
+    // Debounced search
+    this.search$.pipe(
+      debounceTime(300),
+      distinctUntilChanged(),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(search => this.applyFilters({search: search.trim() || undefined}));
 
-  loadTransactions() {
-    this.loading = true;
-    this.brokerImageService.cacheImagesAndGetTransactionsWithImages().pipe(finalize(() => {
+    // The URL query params are the source of truth: each change reloads the page of transactions
+    this.route.queryParams.pipe(
+      tap(params => {
+        this.filters = queryParamsToFilters(params);
+        this.syncInputs();
+        this.loading = true;
+      }),
+      switchMap(() => this.brokerImageService.cacheImagesAndGetTransactionsWithImages(filtersToQuery(this.filters)).pipe(
+        catchError((error) => {
+          handleErrors(error, this.notificationService);
+          this.loading = false;
+          return EMPTY;
+        })
+      )),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe((page: TransactionPageWithImage) => {
+      this.transactions = page.items;
+      this.totalRecords = page.total;
       this.loading = false;
-    })).subscribe({
-      next: (transactions: TransactionWithImage[]) => {
-        this.transactions = transactions;
-      },
-      error: (error: Error) => {
-        handleErrors(error, this.notificationService);
-      }
     });
   }
 
-  // Utils
+  // Brokers (filter options)
 
-  getTypeSeverity(status: string) {
-    switch (status) {
-      case 'BUY':
-        return 'success';
-      case 'SELL':
-        return 'danger';
-      default:
-        return undefined;
+  loadBrokers() {
+    this.brokerImageService.getUsersBrokersWithImages().subscribe({
+      next: userBrokers => {
+        this.brokers = userBrokers.map(userBroker => userBroker.broker);
+        this.syncInputs();
+      },
+      error: (error: Error) => handleErrors(error, this.notificationService),
+    });
+  }
+
+  // Filters
+
+  /** Updates the filters inputs from the current state. */
+  private syncInputs() {
+    this.selectedBroker = this.brokers.find(broker => broker.id === this.filters.brokerId) ?? null;
+    this.searchText = this.filters.search ?? '';
+    const from = fromIsoDay(this.filters.from);
+    const to = fromIsoDay(this.filters.to);
+    this.dateRange = from ? (to ? [from, to] : [from]) : null;
+
+    // Load the asset when only its id is known (e.g. page opened from a URL)
+    if (!this.filters.assetId) {
+      this.selectedAsset = null;
+    } else if (this.selectedAsset?.id !== this.filters.assetId) {
+      const assetId = this.filters.assetId;
+      this.assetService.getAsset(assetId).subscribe({
+        next: asset => {
+          if (this.filters.assetId === assetId) {
+            this.selectedAsset = asset;
+          }
+        },
+        error: () => this.selectedAsset = null,
+      });
     }
   }
 
+  /** Applies a filters change: back to the first page and updates the URL. */
+  applyFilters(changes: Partial<TransactionFilters>, resetPage = true) {
+    const next: TransactionFilters = {...this.filters, ...changes};
+    if (resetPage) {
+      next.page = 1;
+    }
+    this.navigate(next);
+  }
+
+  navigate(filters: TransactionFilters) {
+    if (sameFilters(filters, this.filters)) {
+      return;
+    }
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: filtersToQueryParams(filters),
+      replaceUrl: true,
+    });
+  }
+
+  onSearchInput(value: string) {
+    this.search$.next(value);
+  }
+
+  onBrokerChange(broker: BrokerWithImage | null) {
+    this.applyFilters({brokerId: broker?.id});
+  }
+
+  onAssetChange(asset: ModelsAsset | null) {
+    this.selectedAsset = asset;
+    this.applyFilters({assetId: asset?.id});
+  }
+
+  onTypesChange(types: TransactionFilters['types']) {
+    this.applyFilters({types: types ?? []});
+  }
+
+  onDateRangeChange(range: (Date | null)[] | null) {
+    const from = range?.[0] ?? null;
+    const to = range?.[1] ?? null;
+    // Wait for the second date of the range before filtering
+    if (from && !to) {
+      return;
+    }
+    this.applyFilters({from: from ? toIsoDay(from) : undefined, to: to ? toIsoDay(to) : undefined});
+  }
+
+  clearFilters() {
+    this.navigate({...defaultFilters(), pageSize: this.filters.pageSize});
+  }
+
+  hasFilters(): boolean {
+    const f = this.filters;
+    return !!(f.brokerId || f.assetId || f.types.length || f.from || f.to || f.search);
+  }
+
   // Table
+
+  get first(): number {
+    return (this.filters.page - 1) * this.filters.pageSize;
+  }
+
+  get tableSort() {
+    return sortToTableSort(this.filters.sort);
+  }
+
+  onLazyLoad(event: TableLazyLoadEvent) {
+    const pageSize = event.rows ?? this.filters.pageSize;
+    const page = Math.floor((event.first ?? 0) / pageSize) + 1;
+    const field = Array.isArray(event.sortField) ? event.sortField[0] : event.sortField;
+    const sort = tableSortToSort(field, event.sortOrder);
+    const changes = {page, pageSize, sort};
+    // Changing the page size or the sort goes back to the first page
+    const resetPage = pageSize !== this.filters.pageSize || sort !== this.filters.sort;
+    this.applyFilters(changes, resetPage);
+  }
 
   onRowSelect() {
 
@@ -104,5 +274,45 @@ export class ListComponent implements OnInit {
     this.router.navigate(['/dashboard/transactions', this.selectedTransaction?.id]);
   }
 
-  protected readonly applyFilterGlobal = applyFilterGlobal;
+  // Export
+
+  export(format: ExportFormat) {
+    const q = filtersToQuery(this.filters, false);
+    this.exporting = true;
+    this.transactionsService.exportTransactions(
+      format, q.brokerId, q.assetId, q.type, q.currency, q.from, q.to, q.search, q.sort,
+      'response', false, {httpHeaderAccept: 'application/octet-stream'}
+    ).pipe(finalize(() => {
+      this.exporting = false;
+    })).subscribe({
+      next: (response: HttpResponse<Blob>) => {
+        if (response.body) {
+          this.downloadBlob(response.body, exportFilename(response.headers.get('Content-Disposition'), format));
+        }
+      },
+      error: (error) => handleErrors(error, this.notificationService),
+    });
+  }
+
+  private downloadBlob(blob: Blob, filename: string) {
+    const url = URL.createObjectURL(blob);
+    const link = this.document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    this.document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+}
+
+/**
+ * Filename of an export: from the Content-Disposition header when readable, else "transactions-YYYYMMDD.<format>".
+ */
+export function exportFilename(contentDisposition: string | null, format: ExportFormat, now = new Date()): string {
+  const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(contentDisposition ?? '');
+  if (match) {
+    return decodeURIComponent(match[1]);
+  }
+  return `transactions-${toIsoDay(now).replace(/-/g, '')}.${format}`;
 }

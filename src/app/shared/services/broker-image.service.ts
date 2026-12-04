@@ -5,6 +5,8 @@ import {
   ModelsBrokerUser,
   TransactionsService,
   ModelsTransaction,
+  ModelsPageModelsTransaction,
+  ModelsTransactionType,
 } from "@core/api";
 import {forkJoin, map, Observable, of, switchMap, tap} from "rxjs";
 import {BrokerImageStore} from "@shared/stores/broker-image.service";
@@ -13,6 +15,27 @@ import {BrokerImageStore} from "@shared/stores/broker-image.service";
 export type BrokerWithImage = ModelsBroker & { imageUrl?: string };
 export type UserBrokerWithImage = Omit<ModelsBrokerUser, 'broker'> & { broker: BrokerWithImage };
 export type TransactionWithImage = Omit<ModelsTransaction, 'broker'> & { broker: BrokerWithImage };
+export interface TransactionPageWithImage {
+  items: TransactionWithImage[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+export type TransactionSort = 'date' | '-date' | 'price' | '-price' | 'quantity' | '-quantity' | 'asset' | '-asset';
+
+/** Arguments of `GET /transaction` (pagination, filters and sort). */
+export interface TransactionQuery {
+  page?: number;
+  pageSize?: number;
+  brokerId?: string;
+  assetId?: string;
+  type?: ModelsTransactionType[];
+  currency?: string;
+  from?: string;
+  to?: string;
+  search?: string;
+  sort?: TransactionSort;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -130,34 +153,40 @@ export class BrokerImageService {
     );
   }
 
-  cacheImagesAndGetTransactionsWithImages(): Observable<TransactionWithImage[]> {
+  cacheImagesAndGetTransactionsWithImages(query: TransactionQuery = {}): Observable<TransactionPageWithImage> {
 
-    // Note : Didn't find a way to run all observables in parallel to check for cached images and update the cache.
-    // Please cache the user brokers images before calling this function since it will be faster.
-    // It might have 10K+ transactions with the same broker image === 10K+ requests to the same image.
+    // Note : cache the user brokers images first, so that the transactions of a page don't request the same image
+    // multiple times.
 
     return this.brokerImageStore.brokerImages.size === 0
-      ? this.getUsersBrokersWithImages().pipe(switchMap(() => this.getTransactionsWithImages()))
-      : this.getTransactionsWithImages();
+      ? this.getUsersBrokersWithImages().pipe(switchMap(() => this.getTransactionsWithImages(query)))
+      : this.getTransactionsWithImages(query);
   }
 
-  private getTransactionsWithImages(): Observable<TransactionWithImage[]> {
+  private getTransactionsWithImages(query: TransactionQuery): Observable<TransactionPageWithImage> {
 
-    // Fetch transactions from the service
-    return this.transactionService.getTransactions().pipe(
-      switchMap((transactions: ModelsTransaction[]) => {
+    // Fetch a page of transactions from the service
+    return this.transactionService.getTransactions(
+      query.page, query.pageSize, query.brokerId, query.assetId, query.type, query.currency,
+      query.from, query.to, query.search, query.sort
+    ).pipe(
+      switchMap((page: ModelsPageModelsTransaction) => {
+        const transactions = page.items ?? [];
 
         // For each transaction, fetch the corresponding image
         const transactionImageRequests = transactions.map(transaction =>
           this.mapTransactionWithImage(transaction)
         );
 
-        // Combine all image requests into a single observable
-        return forkJoin(transactionImageRequests).pipe(
-          // Cache the transactions with images and return them
-          tap({
-            next: transactionsWithImages => transactionsWithImages
-          })
+        // Combine all image requests into a single observable (forkJoin of nothing never emits)
+        const items$ = transactionImageRequests.length ? forkJoin(transactionImageRequests) : of([]);
+        return items$.pipe(
+          map(items => ({
+            items,
+            total: page.total ?? items.length,
+            page: page.page ?? 1,
+            pageSize: page.page_size ?? items.length,
+          }))
         );
       })
     );

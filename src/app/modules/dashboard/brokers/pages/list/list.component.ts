@@ -8,23 +8,18 @@ import {InputTextModule} from "primeng/inputtext";
 
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {finalize} from "rxjs";
-import {BrokerService, ModelsBrokerUser} from "@core/api";
+import {BrokerService, ModelsBroker, ModelsBrokerUser} from "@core/api";
+import {AuthService} from "@core/services/auth.service";
 import {NotificationService} from "@shared/services/notification.service";
 import {RouterLink} from "@angular/router";
 import {
   DashboardContentLayoutComponent
 } from "@modules/dashboard/layouts/dashboard-content-layout/dashboard-content-layout.component";
-import {applyFilterGlobal, onRowEditCancel, onRowEditInit, onRowEditSave} from "@shared/utils/table";
+import {applyFilterGlobal} from "@shared/utils/table";
 import {ConfirmService} from "@shared/services/confirm.service";
 import {BrokerImageService, UserBrokerWithImage} from "@shared/services/broker-image.service";
 import {handleErrors} from "@shared/utils/errors";
 import {Skeleton} from "primeng/skeleton";
-
-// TODO : temp fields
-export interface TableBroker extends ModelsBrokerUser {
-  apiKey?: string;
-  apiSecret?: string;
-}
 
 @Component({
     selector: 'app-brokers-list',
@@ -48,11 +43,16 @@ export class ListComponent implements OnInit {
 
   loading = true;
   userBrokers!: UserBrokerWithImage[];
-  clonedUserBrokers: Record<string, ModelsBrokerUser> = {};
+  /** Original broker names of the rows being edited, by broker ID. */
+  editedNames: Record<string, string | undefined> = {};
   protected readonly tablePropertiesFilter = ['broker.name']
   @ViewChild('dt') dt: Table | undefined;
 
+  /** Editing a broker (PUT /broker/{id}) requires the admin permission. */
+  canEdit = false;
+
   constructor(
+    private authService: AuthService,
     private notificationService: NotificationService,
     private confirmService: ConfirmService,
     private brokerService: BrokerService,
@@ -60,6 +60,7 @@ export class ListComponent implements OnInit {
   ) { }
 
   ngOnInit() {
+    this.canEdit = this.authService.currentUserHasPermission('admin.brokers.update');
     this.loadBrokers()
   }
 
@@ -98,11 +99,41 @@ export class ListComponent implements OnInit {
 
   // Table
 
-  onWrapperRowEditSave(broker: ModelsBrokerUser) {
-    // TODO : PUT
-    this.notificationService.showToastSuccess('brokers.messages.edit-success', {name: broker.broker?.name})
+  onRowEditInit(userBroker: UserBrokerWithImage) {
+    this.editedNames[userBroker.broker.id as string] = userBroker.broker.name;
+  }
 
-    onRowEditSave(this.clonedUserBrokers, broker)
+  onRowEditCancel(userBroker: UserBrokerWithImage) {
+    userBroker.broker.name = this.editedNames[userBroker.broker.id as string];
+    delete this.editedNames[userBroker.broker.id as string];
+  }
+
+  onWrapperRowEditSave(userBroker: UserBrokerWithImage) {
+    const broker = userBroker.broker;
+    const originalName = this.editedNames[broker.id as string];
+    delete this.editedNames[broker.id as string];
+
+    const name = broker.name?.trim();
+    if (!broker.id || !name) {
+      // Invalid name: restore the original value
+      broker.name = originalName;
+      return;
+    }
+
+    const input: ModelsBroker = {name, disabled: broker.disabled, image_id: broker.image_id};
+    this.loading = true;
+    this.brokerService.updateBroker(broker.id, input).pipe(finalize(() => {
+      this.loading = false;
+    })).subscribe({
+      next: (updated: ModelsBroker) => {
+        broker.name = updated.name;
+        this.notificationService.showToastSuccess('brokers.messages.edit-success', {name: updated.name});
+      },
+      error: (error: Error) => {
+        broker.name = originalName;
+        handleErrors(error, this.notificationService);
+      }
+    })
   }
 
   onRowDelete(event: Event, broker: ModelsBrokerUser) {
@@ -114,7 +145,5 @@ export class ListComponent implements OnInit {
   }
 
   // Utils - Table
-  protected readonly onRowEditInit = onRowEditInit;
   protected readonly applyFilterGlobal = applyFilterGlobal;
-  protected readonly onRowEditCancel = onRowEditCancel;
 }

@@ -34,7 +34,10 @@
     "min-length": "This field must be at least {{length}} characters long.",
     "number-positive": "Number must be at least 0.",
     "number-positive-strict": "Number must be superior to 0.",
-    "no-permission": "You do not have the permission to access this page."
+    "no-permission": "You do not have the permission to access this page.",
+    "max-length": "This field must be at most {{length}} characters long.",
+    "decimal": "Enter a positive number (\".\" or \",\" as separator, up to 18 decimals).",
+    "currency": "Enter a valid currency code (e.g. EUR, USD, BTC)."
   },
   "http": {
     "400": {
@@ -74,14 +77,14 @@
     "terms": "Terms",
     "privacy": "Privacy"
   },
-
   "admin": {
     "title": "Admin",
     "overview": {
       "title": "Overview",
       "actions": {
         "brokers": "Manage the brokers"
-      }
+      },
+      "wip": "Analytics will be available soon."
     },
     "brokers": {
       "title": "Brokers",
@@ -102,7 +105,8 @@
         "image": {
           "label": "Broker's image",
           "description": "Upload a new image representing the broker."
-        }
+        },
+        "disabled-description": "Forbid users from interacting with the broker."
       },
       "error": {
         "name-required": "Please provide a name.",
@@ -294,9 +298,7 @@
     "sub-title": "A broker is a third-party service that facilitates transactions between buyers and sellers.",
     "add-button": "Add broker",
     "table-column": {
-      "name": "Name",
-      "api-key": "API Key",
-      "api-secret": "API Secret"
+      "name": "Name"
     },
     "add": {
       "back": "Brokers",
@@ -329,7 +331,26 @@
     }
   },
   "dashboard": {
-    "title": "Dashboard"
+    "title": "Dashboard",
+    "welcome": {
+      "title": "Welcome",
+      "sub-title": "Your portfolio analytics will be available here soon. In the meantime, here are some shortcuts."
+    },
+    "shortcuts": {
+      "title": "Shortcuts",
+      "add-transaction": {
+        "title": "Add a transaction",
+        "description": "Manually record a buy, sell, dividend..."
+      },
+      "transactions": {
+        "title": "My transactions",
+        "description": "Browse, filter and export your transactions."
+      },
+      "brokers": {
+        "title": "My brokers",
+        "description": "Manage the brokers you are using."
+      }
+    }
   },
   "settings": {
     "title": "Settings",
@@ -360,7 +381,7 @@
       "type": "Type",
       "asset": "Asset",
       "quantity": "Quantity",
-      "price": "Price",
+      "price": "Total",
       "priceUnit": "Price/unit",
       "fee": "Fee"
     },
@@ -370,23 +391,36 @@
         "transaction-type": "Select a transaction type",
         "asset": "Asset",
         "quantity": "Quantity",
-        "price": "Price",
+        "price": "Total amount",
         "fee": "Fee",
         "broker": "Select a broker",
         "submit-add": "Add transaction",
-        "submit-update": "Edit the transaction"
+        "submit-update": "Edit the transaction",
+        "price-unit": "Unit price",
+        "currency": "Currency",
+        "fee-currency": "Fee currency",
+        "notes": "Notes"
       },
       "error": {
         "broker-required": "Please select a broker.",
         "broker-invalid": "Broker is invalid.",
         "type-required": "Please select a transaction type.",
-        "type-invalid": "Transaction type is invalid."
+        "type-invalid": "Transaction type is invalid.",
+        "asset-required": "Please select an asset.",
+        "date-invalid": "Please select a valid date."
+      },
+      "hint": {
+        "date-utc": "The day is saved as is, regardless of your time zone.",
+        "price": "Total amount of the operation.",
+        "price-unit": "Optional: computed from the total and the quantity if empty.",
+        "fee-currency": "Same as the currency"
       }
     },
     "messages": {
       "add-success": "Transaction has been added.",
       "update-success": "Transaction has been saved.",
-      "delete-success": "Transaction has been removed."
+      "delete-success": "Transaction has been removed.",
+      "invalid-id": "Invalid transaction."
     },
     "add": {
       "back": "Transactions",
@@ -404,18 +438,89 @@
       "sub-title": "Everything there is to see about this transaction.",
       "overview": {
         "title": "Overview",
-        "date": "Date of purchase",
+        "date": "Date",
         "broker": "Broker",
         "type": "Transaction type",
-        "asset": "Asset traded",
-        "quantity": "Quantity purchased",
-        "price": "Total spent",
+        "asset": "Asset",
+        "quantity": "Quantity",
+        "price": "Total amount",
         "priceUnit": "Price per unit",
-        "fee": "Fee"
+        "fee": "Fee",
+        "currency": "Currency",
+        "source": "Source",
+        "notes": "Notes"
       },
       "analytics": {
         "title": "Analytics"
       }
+    },
+    "types": {
+      "BUY": "Buy",
+      "SELL": "Sell",
+      "DEPOSIT": "Deposit",
+      "WITHDRAWAL": "Withdrawal",
+      "DIVIDEND": "Dividend",
+      "INTEREST": "Interest",
+      "FEE": "Fee",
+      "TRANSFER_IN": "Transfer in",
+      "TRANSFER_OUT": "Transfer out",
+      "STAKING_REWARD": "Staking reward",
+      "SPLIT": "Split"
+    },
+    "sources": {
+      "manual": "Manual",
+      "csv": "CSV import",
+      "api": "Synchronization"
+    },
+    "filters": {
+      "search": "Search (asset, notes)",
+      "broker": "Broker",
+      "asset": "Asset",
+      "types": "Types",
+      "types-selected": "{{count}} type(s)",
+      "period": "Period",
+      "clear": "Clear filters"
+    },
+    "export": {
+      "button": "Export"
+    }
+  },
+  "home": {
+    "title": "Welcome to Fihub",
+    "sub-title": "Gather the transactions of all your brokers in one place."
+  },
+  "assets": {
+    "types": {
+      "crypto": "Crypto",
+      "stock": "Stock",
+      "etf": "ETF",
+      "fund": "Fund",
+      "bond": "Bond",
+      "cash": "Cash",
+      "other": "Other"
+    },
+    "select": {
+      "placeholder": "Search an asset (symbol, name, ISIN)",
+      "create": "Create an asset"
+    },
+    "dialog": {
+      "title": "New asset"
+    },
+    "form": {
+      "label": {
+        "symbol": "Symbol",
+        "name": "Name",
+        "type": "Type",
+        "isin": "ISIN (optional)"
+      },
+      "error": {
+        "isin": "Invalid ISIN (12 characters, e.g. US0378331005).",
+        "exists": "This asset already exists.",
+        "invalid": "The asset is invalid."
+      }
+    },
+    "messages": {
+      "create-success": "Asset {{symbol}} has been created."
     }
   }
 }
