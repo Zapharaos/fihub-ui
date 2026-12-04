@@ -16,6 +16,10 @@ module.exports = tseslint.config(
     ],
     processor: angular.processInlineTemplates,
     rules: {
+      // Rules added to the recommended set by angular-eslint 20+/22: disabled for now to keep the
+      // Angular upgrade free of functional refactoring (follow-up: inject() + OnPush migration).
+      "@angular-eslint/prefer-inject": "off",
+      "@angular-eslint/prefer-on-push-component-change-detection": "off",
       "@angular-eslint/directive-selector": [
         "error",
         {
@@ -40,6 +44,9 @@ module.exports = tseslint.config(
       ...angular.configs.templateRecommended,
       ...angular.configs.templateAccessibility,
     ],
-    rules: {},
+    rules: {
+      // Newly enabled by angular-eslint 20+: existing UX relies on autofocus in forms.
+      "@angular-eslint/template/no-autofocus": "off",
+    },
   }
 );

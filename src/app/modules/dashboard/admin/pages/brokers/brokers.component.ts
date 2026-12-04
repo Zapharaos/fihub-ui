@@ -20,7 +20,7 @@ import {DialogMode, DialogService} from "@shared/services/dialog.service";
 import {Dialog} from "primeng/dialog";
 import { NgTemplateOutlet } from "@angular/common";
 import {ToggleSwitch} from "primeng/toggleswitch";
-import {ButtonProps} from "primeng/button/button.interface";
+import {ButtonDirectiveOptions} from "primeng/types/button";
 import {ConfirmService} from "@shared/services/confirm.service";
 import {FormService} from "@shared/services/form.service";
 import {Message} from "primeng/message";
@@ -70,15 +70,13 @@ export class BrokersComponent implements OnInit {
   broker!: BrokerWithImage;
 
   // File upload
-  fileUploadPropsUpdate: ButtonProps = {
-    severity: 'contrast',
-    loading: !this.loading,
+  fileUploadPropsUpdate: ButtonDirectiveOptions = {
+    severity: 'contrast',
     outlined: true,
     size: 'small',
   }
-  fileUploadPropsCreate: ButtonProps = {
-    severity: 'primary',
-    loading: !this.loading,
+  fileUploadPropsCreate: ButtonDirectiveOptions = {
+    severity: 'primary',
   }
 
   constructor(

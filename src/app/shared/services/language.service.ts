@@ -2,7 +2,7 @@ import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import {isPlatformBrowser} from '@angular/common';
 
 import {TranslateService} from "@ngx-translate/core";
-import languages from 'assets/config/languages.json';
+import languages from '../../../assets/config/languages.json';
 import {LocalStorageKeys} from "@shared/models/local-storage";
 
 interface Language {
@@ -31,7 +31,7 @@ export class LanguageService {
 
     // Setup translate service
     this.translateService.addLangs(languageCodes);
-    this.translateService.setDefaultLang(this.defaultLanguage);
+    this.translateService.setFallbackLang(this.defaultLanguage);
   }
 
   init() {

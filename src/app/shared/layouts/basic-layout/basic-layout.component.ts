@@ -3,7 +3,7 @@ import {Router, RouterLink, RouterLinkActive, RouterOutlet} from "@angular/route
 import {ButtonModule} from "primeng/button";
 import { NgClass } from "@angular/common";
 import {Ripple} from "primeng/ripple";
-import {TranslateModule} from "@ngx-translate/core";
+import {TranslatePipe} from "@ngx-translate/core";
 import {LayoutItem} from "@shared/models/layout-item";
 import {FooterComponent} from "@shared/components/footer/footer.component";
 import {ThemeService} from "@shared/services/theme.service";
@@ -22,7 +22,7 @@ import {CallbackPipe} from "@shared/pipes/callback.pipe";
     RouterLink,
     RouterLinkActive,
     RouterOutlet,
-    TranslateModule,
+    TranslatePipe,
     NgClass,
     FooterComponent,
     Listbox,

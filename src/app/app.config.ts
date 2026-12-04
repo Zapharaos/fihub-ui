@@ -2,9 +2,9 @@ import {ApplicationConfig, importProvidersFrom} from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideClientHydration, withNoIncrementalHydration } from '@angular/platform-browser';
 import {provideAnimationsAsync} from "@angular/platform-browser/animations/async";
-import {provideHttpClient, HttpClient, withInterceptors, withFetch} from "@angular/common/http";
-import {TranslateModule, TranslateLoader} from "@ngx-translate/core";
-import {TranslateHttpLoader} from '@ngx-translate/http-loader';
+import {provideHttpClient, withInterceptors, withFetch} from "@angular/common/http";
+import {provideTranslateService} from "@ngx-translate/core";
+import {provideTranslateHttpLoader} from '@ngx-translate/http-loader';
 import { routes } from './app.routes';
 import {ConfirmationService, MessageService} from "primeng/api";
 import {ApiModule, BASE_PATH, Configuration} from "@core/api";
@@ -17,9 +17,6 @@ import {NotificationService} from "@shared/services/notification.service";
 import {DialogService} from "@shared/services/dialog.service";
 import {ConfirmService} from "@shared/services/confirm.service";
 import {FormService} from "@shared/services/form.service";
-
-const httpLoaderFactory: (http: HttpClient) => TranslateHttpLoader = (http: HttpClient) =>
-  new TranslateHttpLoader(http, './assets/i18n/', '.json');
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -40,13 +37,9 @@ export const appConfig: ApplicationConfig = {
       }
     }),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
-    importProvidersFrom([TranslateModule.forRoot({
-      loader: {
-        provide: TranslateLoader,
-        useFactory: httpLoaderFactory,
-        deps: [HttpClient],
-      },
-    })]),
+    provideTranslateService({
+      loader: provideTranslateHttpLoader({prefix: './assets/i18n/', suffix: '.json'}),
+    }),
     importProvidersFrom(ApiModule),
     {provide: BASE_PATH, useValue: environment.apiUrl},
     {

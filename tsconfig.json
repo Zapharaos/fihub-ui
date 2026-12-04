@@ -2,16 +2,15 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
-    "baseUrl": "src",
     "paths": {
       "@core/*": [
-        "app/core/*"
+        "./src/app/core/*"
       ],
       "@modules/*": [
-        "app/modules/*"
+        "./src/app/modules/*"
       ],
       "@shared/*": [
-        "app/shared/*"
+        "./src/app/shared/*"
       ]
     },
     "outDir": "./dist/out-tsc",

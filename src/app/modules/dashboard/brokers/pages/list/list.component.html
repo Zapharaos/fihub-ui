@@ -28,7 +28,7 @@
         [globalFilterFields]="tablePropertiesFilter"
         [loading]="loading"
         [showLoader]="false"
-        [styleClass]="'p-datatable-lg'"
+        [class]="'p-datatable-lg'"
         [rowHover]="true"
         sortField="broker.name" [sortOrder]="1">
         <ng-template pTemplate="header">
@@ -66,7 +66,7 @@
               </div>
             </td>
             <td>
-              <p-cellEditor>
+              <p-cell-editor>
                 <ng-template pTemplate="input">
                   <input
                     pInputText type="text"
@@ -76,10 +76,10 @@
                   <ng-template pTemplate="output">
                     {{userBroker.broker.apiKey || '-' }}
                   </ng-template>
-                </p-cellEditor>
+                </p-cell-editor>
               </td>
               <td>
-                <p-cellEditor>
+                <p-cell-editor>
                   <ng-template pTemplate="input">
                     <input
                       pInputText type="text"
@@ -89,7 +89,7 @@
                     <ng-template pTemplate="output">
                       {{userBroker.broker.apiSecret || '-' }}
                     </ng-template>
-                  </p-cellEditor>
+                  </p-cell-editor>
                 </td>
                 <td>
                   <div class="flex items-center justify-center gap-2">

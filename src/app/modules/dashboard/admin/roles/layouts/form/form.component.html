@@ -30,7 +30,7 @@
         (onRowSelect)="onRowSelect($event)" (onRowUnselect)="onRowUnselect($event)"
         (onHeaderCheckboxToggle)="onHeaderCheckboxToggle($event)"
         [loading]="loading" [showLoader]="false"
-        [rowHover]="true" [styleClass]="'checkable-override-selectable p-datatable-lg'"
+        [rowHover]="true" [class]="'checkable-override-selectable p-datatable-lg'"
         [sortMode]="'multiple'" [multiSortMeta]="[{field: 'value', order: 1}]"
         [paginator]="true" [rows]="25" [rowsPerPageOptions]="[25, 50, 100]" [showCurrentPageReport]="true"
         >
@@ -53,10 +53,10 @@
 
             <ng-template pTemplate="header">
               <tr>
-                <th style="width: 4rem"><p-tableHeaderCheckbox /></th>
-                <th pSortableColumn="value">{{ 'admin.roles.form.label.permissions.value' | translate }} <p-sortIcon field="value" /></th>
-                <th pSortableColumn="scope">{{ 'admin.roles.form.label.permissions.scope' | translate }} <p-sortIcon field="scope" /></th>
-                <th pSortableColumn="description">{{ 'admin.roles.form.label.permissions.description' | translate }} <p-sortIcon field="description" /></th>
+                <th style="width: 4rem"><p-table-header-checkbox /></th>
+                <th pSortableColumn="value">{{ 'admin.roles.form.label.permissions.value' | translate }} <p-sort-icon field="value" /></th>
+                <th pSortableColumn="scope">{{ 'admin.roles.form.label.permissions.scope' | translate }} <p-sort-icon field="scope" /></th>
+                <th pSortableColumn="description">{{ 'admin.roles.form.label.permissions.description' | translate }} <p-sort-icon field="description" /></th>
               </tr>
             </ng-template>
 
@@ -74,7 +74,7 @@
             <ng-template pTemplate="body" let-permission>
               <tr [pSelectableRow]="permission">
                 <td>
-                  <p-tableCheckbox [value]="permission" />
+                  <p-table-checkbox [value]="permission" />
                 </td>
                 <td>
                   {{permission.value}}

@@ -1,7 +1,6 @@
 import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {RouterOutlet} from '@angular/router';
 import {ToastModule} from "primeng/toast";
-import {TranslateModule} from "@ngx-translate/core";
 import {ThemeService} from "@shared/services/theme.service";
 import {ConfirmDialog} from "primeng/confirmdialog";
 import {Button} from "primeng/button";
@@ -11,7 +10,7 @@ import {LanguageService} from "@shared/services/language.service";
 
 @Component({
     selector: 'app-root',
-    imports: [RouterOutlet, ToastModule, TranslateModule, ConfirmDialog, Button, ReactiveFormsModule],
+    imports: [RouterOutlet, ToastModule, ConfirmDialog, Button, ReactiveFormsModule],
     templateUrl: './app.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './app.component.scss'

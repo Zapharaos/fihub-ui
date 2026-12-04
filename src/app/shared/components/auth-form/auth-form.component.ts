@@ -16,7 +16,6 @@ import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import { NgClass } from "@angular/common";
 import {DividerModule} from "primeng/divider";
 import {CheckboxModule} from "primeng/checkbox";
-import {MessagesModule} from 'primeng/messages';
 import {ModelsUserInputCreate} from "@core/api";
 import {IconField} from "primeng/iconfield";
 import {InputIcon} from "primeng/inputicon";
@@ -59,7 +58,6 @@ export interface AuthFormFieldConfig {
     FormsModule,
     DividerModule,
     CheckboxModule,
-    MessagesModule,
     Message,
     InputIcon,
     IconField,
