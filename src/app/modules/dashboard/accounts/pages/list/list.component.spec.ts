@@ -1,4 +1,5 @@
 import {of, throwError} from 'rxjs';
+import {SYNC_POLL_INTERVAL_MS} from './list.component';
 import {ListComponent} from './list.component';
 import {DeleteConfirmationProps} from '@shared/services/confirm.service';
 
@@ -8,6 +9,7 @@ describe('Accounts ListComponent', () => {
   let accountsService: { deleteAccount: jest.Mock, updateAccount: jest.Mock };
   let confirmService: { showDeleteConfirmation: jest.Mock };
   let notificationService: { showToastSuccess: jest.Mock, showToastError: jest.Mock };
+  let syncService: { runAccountSync: jest.Mock, getAccountSync: jest.Mock };
   let component: ListComponent;
   const event = {target: null} as unknown as Event;
 
@@ -19,7 +21,10 @@ describe('Accounts ListComponent', () => {
       getAccountsWithImages: jest.fn().mockReturnValue(of([account, archived])),
       getBrokersWithImages: jest.fn().mockReturnValue(of([])),
     };
-    component = new ListComponent(accountsService as never, brokerImageService as never, notificationService as never, confirmService as never);
+    syncService = {runAccountSync: jest.fn().mockReturnValue(of({status: 'queued'})), getAccountSync: jest.fn()};
+    const translateService = {instant: jest.fn((key: string) => `t:${key}`)};
+    component = new ListComponent(accountsService as never, brokerImageService as never, notificationService as never,
+      confirmService as never, syncService as never, translateService as never);
     component.ngOnInit();
   });
 
@@ -70,5 +75,56 @@ describe('Accounts ListComponent', () => {
   it('should archive an account', () => {
     component.toggleArchived(account);
     expect(accountsService.updateAccount).toHaveBeenCalledWith('acc1', expect.objectContaining({archived: true, name: 'PEA'}));
+  });
+
+  describe('sync', () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => {
+      component.ngOnDestroy();
+      jest.useRealTimers();
+    });
+
+    it('should run a sync, poll while running, then refresh the list', () => {
+      const loadSpy = jest.spyOn(component, 'loadAccounts');
+      syncService.getAccountSync
+        .mockReturnValueOnce(of({running: true}))
+        .mockReturnValueOnce(of({running: false, last_run: {status: 'success', imported: 4}}));
+      component.runSync(account);
+      expect(syncService.runAccountSync).toHaveBeenCalledWith('acc1');
+      expect(component.isSyncing(account)).toBe(true);
+      // A second click while running does nothing
+      component.runSync(account);
+      expect(syncService.runAccountSync).toHaveBeenCalledTimes(1);
+
+      jest.advanceTimersByTime(SYNC_POLL_INTERVAL_MS);
+      expect(component.isSyncing(account)).toBe(true);
+      expect(loadSpy).not.toHaveBeenCalled();
+      jest.advanceTimersByTime(SYNC_POLL_INTERVAL_MS);
+      expect(component.isSyncing(account)).toBe(false);
+      expect(loadSpy).toHaveBeenCalled();
+      expect(notificationService.showToastSuccess).toHaveBeenLastCalledWith('accounts.sync.messages.run-success', {name: 'PEA', imported: 4});
+      jest.advanceTimersByTime(SYNC_POLL_INTERVAL_MS * 3);
+      expect(syncService.getAccountSync).toHaveBeenCalledTimes(2);
+    });
+
+    it('should report a failed run with its translated error code', () => {
+      syncService.getAccountSync.mockReturnValue(of({running: false, last_run: {status: 'error', error_code: 'credentials-invalid'}}));
+      component.runSync(account);
+      jest.advanceTimersByTime(SYNC_POLL_INTERVAL_MS);
+      expect(notificationService.showToastError).toHaveBeenCalledWith('accounts.sync.messages.run-error',
+        {name: 'PEA', error: 't:accounts.sync.errors.credentials-invalid'});
+    });
+
+    it('should follow an already running sync on 409 and translate 400 codes', () => {
+      syncService.runAccountSync.mockReturnValueOnce(throwError(() => ({status: 409, error: {message: 'sync-already-running'}})));
+      component.runSync(account);
+      expect(component.isSyncing(account)).toBe(true);
+      component.stopPolling('acc1');
+
+      syncService.runAccountSync.mockReturnValueOnce(throwError(() => ({status: 400, error: {message: 'sync-not-configured'}})));
+      component.runSync(account);
+      expect(component.isSyncing(account)).toBe(false);
+      expect(notificationService.showToastError).toHaveBeenCalledWith('accounts.sync.errors.sync-not-configured');
+    });
   });
 });
