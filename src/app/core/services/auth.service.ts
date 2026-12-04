@@ -1,7 +1,7 @@
 import {inject, Injectable, PLATFORM_ID} from '@angular/core';
 import {isPlatformBrowser} from '@angular/common';
-import {HttpClient, HttpContext, HttpContextToken} from "@angular/common/http";
-import {BASE_PATH, ModelsUser, ModelsRoleWithPermissions, UserService} from "@core/api";
+import {HttpContext, HttpContextToken} from "@angular/common/http";
+import {AuthService as AuthApiService, ModelsUser, ModelsRoleWithPermissions, UserService} from "@core/api";
 import {hasPermissions} from "@shared/utils/permissions";
 import {BehaviorSubject, catchError, finalize, map, Observable, of, shareReplay, switchMap, tap} from "rxjs";
 
@@ -33,9 +33,8 @@ export class AuthService {
   permissions$ = this._permissions.asObservable();
 
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-  private readonly http = inject(HttpClient);
+  private readonly authApi = inject(AuthApiService);
   private readonly userService = inject(UserService);
-  private readonly basePath = inject(BASE_PATH, {optional: true}) ?? '';
 
   constructor() {
     // Clean up any JWT persisted by previous versions of the UI
@@ -130,7 +129,7 @@ export class AuthService {
    * Asks the backend to clear the auth cookie, then resets the local state (even if the call fails).
    */
   logout(): Observable<void> {
-    return this.http.post<void>(`${this.basePath}/api/v1/auth/logout`, null, {
+    return this.authApi.logout('body', false, {
       context: new HttpContext().set(SKIP_AUTH_REDIRECT, true),
     }).pipe(
       catchError(() => of(undefined)),
