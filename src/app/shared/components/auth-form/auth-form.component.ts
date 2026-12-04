@@ -13,7 +13,7 @@ import {
 import {Ripple} from "primeng/ripple";
 import {RouterLink} from "@angular/router";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
-import {NgClass, NgIf} from "@angular/common";
+import { NgClass } from "@angular/common";
 import {DividerModule} from "primeng/divider";
 import {CheckboxModule} from "primeng/checkbox";
 import {MessagesModule} from 'primeng/messages';
@@ -56,7 +56,6 @@ export interface AuthFormFieldConfig {
     Ripple,
     RouterLink,
     TranslatePipe,
-    NgIf,
     FormsModule,
     DividerModule,
     CheckboxModule,
@@ -66,7 +65,7 @@ export interface AuthFormFieldConfig {
     IconField,
     NgClass,
     InputOtp
-  ],
+],
     templateUrl: './auth-form.component.html',
     styleUrl: './auth-form.component.scss'
 })

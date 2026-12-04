@@ -8,30 +8,36 @@
       <div class="col-span-12 lg:col-span-6 flex flex-col gap-2">
         <label for="broker" class="font-medium">{{'brokers.add.label.broker' | translate}}</label>
         <p-select formControlName="broker"
-                  [options]="brokers"
-                  [loading]="loading"
-                  [filter]="true"
-                  filterBy="name"
-                  optionLabel="name"
-                  placeholder="{{'brokers.add.label.broker' | translate}}"
-                  id="broker">
+          [options]="brokers"
+          [loading]="loading"
+          [filter]="true"
+          filterBy="name"
+          optionLabel="name"
+          placeholder="{{'brokers.add.label.broker' | translate}}"
+          id="broker">
           <ng-template #selectedItem let-selectedOption>
-            <div class="flex items-center gap-2" *ngIf="selectedOption">
-              <img *ngIf="selectedOption.imageUrl"
-                   [src]="selectedOption.imageUrl"
-                   [alt]="selectedOption.name"
-                   class="rounded-full w-7 h-7"
-              />
-              <div>{{ selectedOption.name }}</div>
-            </div>
+            @if (selectedOption) {
+              <div class="flex items-center gap-2">
+                @if (selectedOption.imageUrl) {
+                  <img
+                    [src]="selectedOption.imageUrl"
+                    [alt]="selectedOption.name"
+                    class="rounded-full w-7 h-7"
+                    />
+                }
+                <div>{{ selectedOption.name }}</div>
+              </div>
+            }
           </ng-template>
           <ng-template let-broker #item>
             <div class="flex items-center gap-2">
-              <img *ngIf="broker.imageUrl"
-                   [src]="broker.imageUrl"
-                   [alt]="broker.name"
-                   class="rounded-full w-7 h-7"
-              />
+              @if (broker.imageUrl) {
+                <img
+                  [src]="broker.imageUrl"
+                  [alt]="broker.name"
+                  class="rounded-full w-7 h-7"
+                  />
+              }
               <div>{{ broker.name }}</div>
             </div>
           </ng-template>
@@ -39,77 +45,85 @@
             <i class="pi pi-chevron-down"></i>
           </ng-template>
         </p-select>
-        <p-message *ngIf="formService.hasSpecifiedErrors('broker', ['required'], ['submit-required'])"
-                   severity="error" variant="simple" size="small">
-          {{'brokers.add.error.broker-required' | translate}}
-        </p-message>
-        <p-message *ngIf="formService.hasSpecifiedError('broker', 'submit-used')"
-                   severity="error" variant="simple" size="small">
-          {{'brokers.add.error.broker-used' | translate}}
-        </p-message>
+        @if (formService.hasSpecifiedErrors('broker', ['required'], ['submit-required'])) {
+          <p-message
+            severity="error" variant="simple" size="small">
+            {{'brokers.add.error.broker-required' | translate}}
+          </p-message>
+        }
+        @if (formService.hasSpecifiedError('broker', 'submit-used')) {
+          <p-message
+            severity="error" variant="simple" size="small">
+            {{'brokers.add.error.broker-used' | translate}}
+          </p-message>
+        }
       </div>
 
       <!-- Configuration selection -->
-      <app-radio-cards *ngIf="formService.isFieldValuable('broker')"
-                       [fieldLabel]="'brokers.add.label.type'"
-                       [items]="configs"
-                       [form]="formService.getForm()"
-                       [control]="'config'"
-                       [controlError]="'brokers.add.error.type'"
-                       class="col-span-12"
-      ></app-radio-cards>
+      @if (formService.isFieldValuable('broker')) {
+        <app-radio-cards
+          [fieldLabel]="'brokers.add.label.type'"
+          [items]="configs"
+          [form]="formService.getForm()"
+          [control]="'config'"
+          [controlError]="'brokers.add.error.type'"
+          class="col-span-12"
+        ></app-radio-cards>
+      }
 
       <!-- ConfigurationType - Synchronized -->
-      <div *ngIf="formService.isFieldValueEqual('config', configSynchronized)"
-        class="col-span-12 grid grid-cols-1 lg:grid-cols-2 gap-4">
+      @if (formService.isFieldValueEqual('config', configSynchronized)) {
+        <div
+          class="col-span-12 grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- API Key -->
+          <div class="flex flex-col gap-2">
+            <label for="apiKey" class="font-medium">{{'brokers.add.label.api-key' | translate}}</label>
+            <input formControlName="apiKey"
+              pInputText
+              type="text"
+              id="apiKey"
+              />
+              @if (formService.hasErrorTouched('apiKey')) {
+                <p-message severity="error" variant="simple" size="small">
+                  {{'error.required' | translate}}
+                </p-message>
+              }
+            </div>
+            <!-- API Secret -->
+            <div class="flex flex-col gap-2">
+              <label for="apiSecret" class="font-medium">{{'brokers.add.label.api-secret' | translate}}</label>
+              <input formControlName="apiSecret"
+                pInputText
+                type="text"
+                id="apiSecret"
+                />
+                @if (formService.hasErrorTouched('apiSecret')) {
+                  <p-message severity="error" variant="simple" size="small">
+                    {{'error.required' | translate}}
+                  </p-message>
+                }
+              </div>
+            </div>
+          }
 
-        <!-- API Key -->
-        <div class="flex flex-col gap-2">
-          <label for="apiKey" class="font-medium">{{'brokers.add.label.api-key' | translate}}</label>
-          <input formControlName="apiKey"
-
-                 pInputText
-                 type="text"
-                 id="apiKey"
-          />
-          <p-message *ngIf="formService.hasErrorTouched('apiKey')" severity="error" variant="simple" size="small">
-            {{'error.required' | translate}}
-          </p-message>
         </div>
 
-        <!-- API Secret -->
-        <div class="flex flex-col gap-2">
-          <label for="apiSecret" class="font-medium">{{'brokers.add.label.api-secret' | translate}}</label>
-          <input formControlName="apiSecret"
-
-                 pInputText
-                 type="text"
-                 id="apiSecret"
+        <!--  Submit  -->
+        <p-button [disabled]="formService.isSubmitDisabled()"
+          [loading]="loading"
+          label="{{'brokers.add.label.submit' | translate}}"
+          icon="pi pi-check"
+          type="submit"
+          class="w-fit"
           />
-          <p-message *ngIf="formService.hasErrorTouched('apiSecret')" severity="error" variant="simple" size="small">
-            {{'error.required' | translate}}
-          </p-message>
-        </div>
-      </div>
 
-    </div>
+        </form>
+      </ng-template>
 
-    <!--  Submit  -->
-    <p-button [disabled]="formService.isSubmitDisabled()"
-            [loading]="loading"
-            label="{{'brokers.add.label.submit' | translate}}"
-            icon="pi pi-check"
-            type="submit"
-            class="w-fit"
-    />
-
-  </form>
-</ng-template>
-
-<app-dashboard-content-layout
-  title="brokers.add.title"
-  subTitle="brokers.add.sub-title"
-  backRoute="/dashboard/brokers"
-  backTitle="brokers.add.back"
-  [contentTemplate]="contentTemplate"
-></app-dashboard-content-layout>
+      <app-dashboard-content-layout
+        title="brokers.add.title"
+        subTitle="brokers.add.sub-title"
+        backRoute="/dashboard/brokers"
+        backTitle="brokers.add.back"
+        [contentTemplate]="contentTemplate"
+      ></app-dashboard-content-layout>

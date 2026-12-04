@@ -18,7 +18,7 @@ import {Tag} from "primeng/tag";
 import {FileUploadHandlerEvent, FileUploadModule} from "primeng/fileupload";
 import {DialogMode, DialogService} from "@shared/services/dialog.service";
 import {Dialog} from "primeng/dialog";
-import {NgForOf, NgIf, NgTemplateOutlet} from "@angular/common";
+import { NgTemplateOutlet } from "@angular/common";
 import {ToggleSwitch} from "primeng/toggleswitch";
 import {ButtonProps} from "primeng/button/button.interface";
 import {ConfirmService} from "@shared/services/confirm.service";
@@ -45,14 +45,12 @@ import {PermissionDirective} from "@shared/directives/permission.directive";
     Tag,
     FileUploadModule,
     Dialog,
-    NgIf,
     ToggleSwitch,
     Message,
     Skeleton,
-    NgForOf,
     PermissionDirective,
     NgTemplateOutlet
-  ],
+],
     templateUrl: './brokers.component.html',
     styleUrl: './brokers.component.scss'
 })

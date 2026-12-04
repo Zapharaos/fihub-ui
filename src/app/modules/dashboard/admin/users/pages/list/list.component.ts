@@ -9,7 +9,7 @@ import {TranslatePipe} from "@ngx-translate/core";
 import {applyFilterGlobal} from "@shared/utils/table";
 import {Router} from "@angular/router";
 import {Table, TableModule} from "primeng/table";
-import {NgForOf, NgIf, NgTemplateOutlet} from "@angular/common";
+import { NgTemplateOutlet } from "@angular/common";
 import {PrimeTemplate} from "primeng/api";
 import {Skeleton} from "primeng/skeleton";
 import {ModelsUser, SecurityService, ModelsUserWithRoles} from "@core/api";
@@ -28,15 +28,13 @@ import {PermissionDirective} from "@shared/directives/permission.directive";
     InputIcon,
     InputText,
     TranslatePipe,
-    NgForOf,
     PrimeTemplate,
     Skeleton,
     TableModule,
-    NgIf,
     Tag,
     PermissionDirective,
     NgTemplateOutlet
-  ],
+],
   templateUrl: './list.component.html',
   styleUrl: './list.component.scss'
 })

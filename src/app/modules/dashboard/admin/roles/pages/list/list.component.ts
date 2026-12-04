@@ -18,7 +18,7 @@ import {
 import {finalize} from "rxjs";
 import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {FileUploadModule} from "primeng/fileupload";
-import {NgForOf, NgTemplateOutlet} from "@angular/common";
+import { NgTemplateOutlet } from "@angular/common";
 import {ConfirmService} from "@shared/services/confirm.service";
 import {FormService} from "@shared/services/form.service";
 import {handleErrors} from "@shared/utils/errors";
@@ -41,12 +41,11 @@ import {PermissionDirective} from "@shared/directives/permission.directive";
     FormsModule,
     FileUploadModule,
     Skeleton,
-    NgForOf,
     Button,
     RouterLink,
     PermissionDirective,
-    NgTemplateOutlet,
-  ],
+    NgTemplateOutlet
+],
     templateUrl: './list.component.html',
     styleUrl: './list.component.scss'
 })

@@ -1,12 +1,14 @@
 <div class="flex flex-col gap-10">
   <!--  Header  -->
   <div class="flex flex-col gap-8">
-    <p-button *ngIf="backRoute"
-              [link]="true"
-              [routerLink]="backRoute"
-              label="{{backTitle | translate}}"
-              icon="pi pi-angle-left"
-              class="w-min"/>
+    @if (backRoute) {
+      <p-button
+        [link]="true"
+        [routerLink]="backRoute"
+        label="{{backTitle | translate}}"
+        icon="pi pi-angle-left"
+        class="w-min"/>
+    }
     <div class="flex justify-between">
       <!--  Title  -->
       <h1 class="text-3xl font-semibold">
@@ -21,9 +23,11 @@
   </div>
 
   <!-- Subtitle -->
-  <div *ngIf="subTitle" class="whitespace-pre-line text-light">
-    {{subTitle | translate}}
-  </div>
+  @if (subTitle) {
+    <div class="whitespace-pre-line text-light">
+      {{subTitle | translate}}
+    </div>
+  }
 
   <!--  Content  -->
   <ng-container *ngTemplateOutlet="contentTemplate"></ng-container>

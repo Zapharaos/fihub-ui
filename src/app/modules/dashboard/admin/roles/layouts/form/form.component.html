@@ -8,9 +8,11 @@
       <div class="flex flex-col gap-2">
         <label for="name" class="font-medium">{{'admin.roles.form.label.name' | translate}}</label>
         <input pInputText id="name" formControlName="name" autocomplete="off" />
-        <p-message *ngIf="formService.hasErrorTouched('name')" severity="error" variant="simple" size="small">
-          {{'error.min-length' | translate: { length: nameLengthMin } }}
-        </p-message>
+        @if (formService.hasErrorTouched('name')) {
+          <p-message severity="error" variant="simple" size="small">
+            {{'error.min-length' | translate: { length: nameLengthMin } }}
+          </p-message>
+        }
       </div>
     </div>
 
@@ -31,70 +33,72 @@
         [rowHover]="true" [styleClass]="'checkable-override-selectable p-datatable-lg'"
         [sortMode]="'multiple'" [multiSortMeta]="[{field: 'value', order: 1}]"
         [paginator]="true" [rows]="25" [rowsPerPageOptions]="[25, 50, 100]" [showCurrentPageReport]="true"
-      >
+        >
         <ng-template #caption>
           <div class="flex justify-between">
 
             <p-button [outlined]="true" (click)="toggleSelectedPermissionsOnly()" pRipple
-                      icon="pi {{ showSelectedPermissionsOnly ? 'pi-eye' : 'pi-eye-slash' }}"
-                      label="{{ (showSelectedPermissionsOnly ? 'admin.roles.actions.show-selected' : 'admin.roles.actions.hide-selected') | translate }}"
-            />
-            <p-iconfield styleClass="flex h-fit">
-              <p-inputicon styleClass="pi pi-search" />
-              <input pInputText type="text"
-                     (input)="applyFilterGlobal($event, dt, 'contains')"
-                     placeholder="{{'actions.search-placeholder' | translate}}"
+              icon="pi {{ showSelectedPermissionsOnly ? 'pi-eye' : 'pi-eye-slash' }}"
+              label="{{ (showSelectedPermissionsOnly ? 'admin.roles.actions.show-selected' : 'admin.roles.actions.hide-selected') | translate }}"
               />
-            </p-iconfield>
-          </div>
-        </ng-template>
+              <p-iconfield styleClass="flex h-fit">
+                <p-inputicon styleClass="pi pi-search" />
+                <input pInputText type="text"
+                  (input)="applyFilterGlobal($event, dt, 'contains')"
+                  placeholder="{{'actions.search-placeholder' | translate}}"
+                  />
+                </p-iconfield>
+              </div>
+            </ng-template>
 
-        <ng-template pTemplate="header">
-          <tr>
-            <th style="width: 4rem"><p-tableHeaderCheckbox /></th>
-            <th pSortableColumn="value">{{ 'admin.roles.form.label.permissions.value' | translate }} <p-sortIcon field="value" /></th>
-            <th pSortableColumn="scope">{{ 'admin.roles.form.label.permissions.scope' | translate }} <p-sortIcon field="scope" /></th>
-            <th pSortableColumn="description">{{ 'admin.roles.form.label.permissions.description' | translate }} <p-sortIcon field="description" /></th>
-          </tr>
-        </ng-template>
+            <ng-template pTemplate="header">
+              <tr>
+                <th style="width: 4rem"><p-tableHeaderCheckbox /></th>
+                <th pSortableColumn="value">{{ 'admin.roles.form.label.permissions.value' | translate }} <p-sortIcon field="value" /></th>
+                <th pSortableColumn="scope">{{ 'admin.roles.form.label.permissions.scope' | translate }} <p-sortIcon field="scope" /></th>
+                <th pSortableColumn="description">{{ 'admin.roles.form.label.permissions.description' | translate }} <p-sortIcon field="description" /></th>
+              </tr>
+            </ng-template>
 
-        <ng-template pTemplate="loadingbody">
-          <tr *ngFor="let i of [1, 2, 3, 4, 5]">
-            <td><p-skeleton width="100%"></p-skeleton></td>
-            <td><p-skeleton width="100%"></p-skeleton></td>
-            <td><p-skeleton width="100%"></p-skeleton></td>
-            <td><p-skeleton width="100%"></p-skeleton></td>
-          </tr>
-        </ng-template>
+            <ng-template pTemplate="loadingbody">
+              @for (i of [1, 2, 3, 4, 5]; track i) {
+                <tr>
+                  <td><p-skeleton width="100%"></p-skeleton></td>
+                  <td><p-skeleton width="100%"></p-skeleton></td>
+                  <td><p-skeleton width="100%"></p-skeleton></td>
+                  <td><p-skeleton width="100%"></p-skeleton></td>
+                </tr>
+              }
+            </ng-template>
 
-        <ng-template pTemplate="body" let-permission>
-          <tr [pSelectableRow]="permission">
-            <td>
-              <p-tableCheckbox [value]="permission" />
-            </td>
-            <td>
-              {{permission.value}}
-            </td>
-            <td>
-              {{permission.scope}}
-            </td>
-            <td>
-              {{permission.description}}
-            </td>
-          </tr>
-        </ng-template>
-      </p-table>
-    </div>
-  </div>
+            <ng-template pTemplate="body" let-permission>
+              <tr [pSelectableRow]="permission">
+                <td>
+                  <p-tableCheckbox [value]="permission" />
+                </td>
+                <td>
+                  {{permission.value}}
+                </td>
+                <td>
+                  {{permission.scope}}
+                </td>
+                <td>
+                  {{permission.description}}
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </div>
 
-  <!--  Submit  -->
-  <p-button [disabled]="formService.isSubmitDisabled()"
-            [loading]="loading"
-            (click)="submit()"
-            icon="pi {{submitIcon}}"
-            label="{{submitLabel | translate}}"
-            pRipple
-            type="submit"
-            class="w-fit"
-  />
-</form>
+      <!--  Submit  -->
+      <p-button [disabled]="formService.isSubmitDisabled()"
+        [loading]="loading"
+        (click)="submit()"
+        icon="pi {{submitIcon}}"
+        label="{{submitLabel | translate}}"
+        pRipple
+        type="submit"
+        class="w-fit"
+        />
+      </form>

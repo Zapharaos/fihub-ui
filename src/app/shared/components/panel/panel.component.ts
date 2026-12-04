@@ -1,12 +1,11 @@
 import {Component, Input, TemplateRef} from '@angular/core';
-import {NgIf, NgTemplateOutlet} from "@angular/common";
+import { NgTemplateOutlet } from "@angular/common";
 
 @Component({
   selector: 'app-panel',
   imports: [
-    NgTemplateOutlet,
-    NgIf
-  ],
+    NgTemplateOutlet
+],
   templateUrl: './panel.component.html',
   styleUrl: './panel.component.scss'
 })
