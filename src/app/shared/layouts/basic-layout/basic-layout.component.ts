@@ -1,9 +1,9 @@
 import {Component, Input, TemplateRef} from '@angular/core';
 import {Router, RouterLink, RouterLinkActive, RouterOutlet} from "@angular/router";
 import {ButtonModule} from "primeng/button";
-import {NgClass, NgForOf, NgIf} from "@angular/common";
+import { NgClass } from "@angular/common";
 import {Ripple} from "primeng/ripple";
-import {TranslateModule} from "@ngx-translate/core";
+import {TranslatePipe} from "@ngx-translate/core";
 import {LayoutItem} from "@shared/models/layout-item";
 import {FooterComponent} from "@shared/components/footer/footer.component";
 import {ThemeService} from "@shared/services/theme.service";
@@ -18,20 +18,18 @@ import {CallbackPipe} from "@shared/pipes/callback.pipe";
     selector: 'app-basic-layout',
   imports: [
     ButtonModule,
-    NgIf,
     Ripple,
     RouterLink,
     RouterLinkActive,
     RouterOutlet,
-    TranslateModule,
+    TranslatePipe,
     NgClass,
-    NgForOf,
     FooterComponent,
     Listbox,
     FormsModule,
     PanelComponent,
-    CallbackPipe,
-  ],
+    CallbackPipe
+],
     templateUrl: './basic-layout.component.html',
     styleUrl: './basic-layout.component.scss'
 })

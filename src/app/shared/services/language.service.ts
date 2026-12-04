@@ -1,6 +1,8 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable, PLATFORM_ID } from '@angular/core';
+import {isPlatformBrowser} from '@angular/common';
+
 import {TranslateService} from "@ngx-translate/core";
-import languages from 'assets/config/languages.json';
+import languages from '../../../assets/config/languages.json';
 import {LocalStorageKeys} from "@shared/models/local-storage";
 
 interface Language {
@@ -13,6 +15,7 @@ interface Language {
 })
 export class LanguageService {
   private readonly localStorageKey = LocalStorageKeys.Language;
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private defaultLanguage = 'en';
   languages: Language[] = [];
   language: Language | undefined;
@@ -28,7 +31,7 @@ export class LanguageService {
 
     // Setup translate service
     this.translateService.addLangs(languageCodes);
-    this.translateService.setDefaultLang(this.defaultLanguage);
+    this.translateService.setFallbackLang(this.defaultLanguage);
   }
 
   init() {
@@ -56,7 +59,9 @@ export class LanguageService {
 
     // Save the language
     this.language = language;
-    localStorage.setItem(this.localStorageKey, language.code);
+    if (this.isBrowser) {
+      localStorage.setItem(this.localStorageKey, language.code);
+    }
     this.applyLanguage();
   }
 
@@ -65,7 +70,7 @@ export class LanguageService {
   }
 
   private getLanguage(): string | undefined {
-    return localStorage.getItem(this.localStorageKey) || undefined;
+    return this.isBrowser ? (localStorage.getItem(this.localStorageKey) || undefined) : undefined;
   }
 
   private applyLanguage() {

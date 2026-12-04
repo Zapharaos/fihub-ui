@@ -1,13 +1,15 @@
-import {ApplicationConfig, importProvidersFrom} from '@angular/core';
+import {ApplicationConfig, importProvidersFrom, inject, PLATFORM_ID, provideAppInitializer} from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideClientHydration } from '@angular/platform-browser';
 import {provideAnimationsAsync} from "@angular/platform-browser/animations/async";
-import {provideHttpClient, HttpClient, withInterceptors, withFetch} from "@angular/common/http";
-import {TranslateModule, TranslateLoader} from "@ngx-translate/core";
-import {TranslateHttpLoader} from '@ngx-translate/http-loader';
+import {provideHttpClient, withInterceptors, withFetch} from "@angular/common/http";
+import {provideTranslateService} from "@ngx-translate/core";
+import {provideTranslateHttpLoader} from '@ngx-translate/http-loader';
 import { routes } from './app.routes';
 import {ConfirmationService, MessageService} from "primeng/api";
-import {ApiModule, Configuration} from "@core/api";
+import {ApiModule, BASE_PATH} from "@core/api";
+import {isPlatformBrowser} from "@angular/common";
+import {environment} from "../environments/environment";
 import {AuthService} from "@core/services/auth.service";
 import {authInterceptor} from "@core/interceptors/auth.interceptor";
 import {providePrimeNG} from "primeng/config";
@@ -16,9 +18,6 @@ import {NotificationService} from "@shared/services/notification.service";
 import {DialogService} from "@shared/services/dialog.service";
 import {ConfirmService} from "@shared/services/confirm.service";
 import {FormService} from "@shared/services/form.service";
-
-const httpLoaderFactory: (http: HttpClient) => TranslateHttpLoader = (http: HttpClient) =>
-  new TranslateHttpLoader(http, './assets/i18n/', '.json');
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -39,24 +38,17 @@ export const appConfig: ApplicationConfig = {
       }
     }),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
-    importProvidersFrom([TranslateModule.forRoot({
-      loader: {
-        provide: TranslateLoader,
-        useFactory: httpLoaderFactory,
-        deps: [HttpClient],
-      },
-    })]),
+    provideTranslateService({
+      loader: provideTranslateHttpLoader({prefix: './assets/i18n/', suffix: '.json'}),
+    }),
     importProvidersFrom(ApiModule),
-    {
-      provide: Configuration,
-      useFactory: (authService: AuthService) => new Configuration({
-        credentials: {
-          'Bearer': authService.getToken.bind(authService),
-        }
-      }),
-      deps: [AuthService],
-      multi: false
-    },
+    {provide: BASE_PATH, useValue: environment.apiUrl},
+    // Browser only: check the cookie session in the background (guards share the same request)
+    provideAppInitializer(() => {
+      if (isPlatformBrowser(inject(PLATFORM_ID))) {
+        inject(AuthService).loadSession().subscribe();
+      }
+    }),
     MessageService,
     ConfirmationService,
     NotificationService,

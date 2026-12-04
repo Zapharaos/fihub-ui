@@ -5,7 +5,7 @@ import {Table, TableModule} from "primeng/table";
 import {IconField} from "primeng/iconfield";
 import {InputIcon} from "primeng/inputicon";
 import {InputTextModule} from "primeng/inputtext";
-import {CommonModule} from "@angular/common";
+
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {finalize} from "rxjs";
 import {BrokerService, ModelsBrokerUser} from "@core/api";
@@ -29,19 +29,18 @@ export interface TableBroker extends ModelsBrokerUser {
 @Component({
     selector: 'app-brokers-list',
     imports: [
-        TranslatePipe,
-        TableModule,
-        IconField,
-        InputIcon,
-        InputTextModule,
-        CommonModule,
-        ButtonModule,
-        FormsModule,
-        ReactiveFormsModule,
-        RouterLink,
-        DashboardContentLayoutComponent,
-        Skeleton,
-    ],
+    TranslatePipe,
+    TableModule,
+    IconField,
+    InputIcon,
+    InputTextModule,
+    ButtonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    RouterLink,
+    DashboardContentLayoutComponent,
+    Skeleton
+],
     templateUrl: './list.component.html',
     styleUrl: './list.component.scss'
 })

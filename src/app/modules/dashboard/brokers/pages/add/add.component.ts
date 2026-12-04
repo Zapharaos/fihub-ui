@@ -4,7 +4,7 @@ import {FormBuilder, FormsModule, ReactiveFormsModule, Validators} from "@angula
 import {finalize} from "rxjs";
 import {NotificationService} from "@shared/services/notification.service";
 import {TranslatePipe} from "@ngx-translate/core";
-import {CommonModule} from "@angular/common";
+
 import {ButtonModule} from "primeng/button";
 import {Select} from "primeng/select";
 import {
@@ -20,17 +20,16 @@ import {handleErrors, ResponseError} from "@shared/utils/errors";
 @Component({
     selector: 'app-brokers-add',
     imports: [
-        TranslatePipe,
-        CommonModule,
-        ButtonModule,
-        FormsModule,
-        ReactiveFormsModule,
-        Select,
-        DashboardContentLayoutComponent,
-        InputText,
-        RadioCardsComponent,
-        Message
-    ],
+    TranslatePipe,
+    ButtonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    Select,
+    DashboardContentLayoutComponent,
+    InputText,
+    RadioCardsComponent,
+    Message
+],
     templateUrl: './add.component.html',
     styleUrl: './add.component.scss'
 })

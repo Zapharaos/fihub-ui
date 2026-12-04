@@ -1,4 +1,5 @@
-import {Injectable} from '@angular/core';
+import {inject, Injectable, PLATFORM_ID} from '@angular/core';
+import {isPlatformBrowser} from '@angular/common';
 import {BehaviorSubject, Observable} from "rxjs";
 import {LocalStorageKeys} from "@shared/models/local-storage";
 
@@ -21,6 +22,7 @@ export enum AuthRequestKey {
 export class AuthOtpStore {
 
   private readonly localStorageKey = LocalStorageKeys.AuthOtp;
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private lsRequests = new Map<string, AuthOtpStoreRequest>();
   private readonly _requests = new Map<string, BehaviorSubject<AuthOtpStoreRequest | null>>();
 
@@ -71,6 +73,9 @@ export class AuthOtpStore {
   }
 
   private getLocalStorage(key: string): AuthOtpStoreRequest | undefined{
+    if (!this.isBrowser) {
+      return undefined;
+    }
     // Retrieve the stored data from localStorage
     const storedData = localStorage.getItem(this.localStorageKey);
     // If no data is found or it's undefined, return undefined
@@ -95,6 +100,9 @@ export class AuthOtpStore {
       this.lsRequests.set(key, data);
     }
     // Save the updated map to localStorage
+    if (!this.isBrowser) {
+      return;
+    }
     localStorage.setItem(this.localStorageKey, JSON.stringify(Array.from(this.lsRequests.entries())));
   }
 }

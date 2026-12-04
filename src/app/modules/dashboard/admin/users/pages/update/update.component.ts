@@ -18,7 +18,7 @@ import {applyFilterGlobal} from "@shared/utils/table";
 import {IconField} from "primeng/iconfield";
 import {InputIcon} from "primeng/inputicon";
 import {InputText} from "primeng/inputtext";
-import {NgForOf, NgIf} from "@angular/common";
+
 import {PrimeTemplate} from "primeng/api";
 import {Skeleton} from "primeng/skeleton";
 import {AuthService} from "@core/services/auth.service";
@@ -26,20 +26,18 @@ import {AuthService} from "@core/services/auth.service";
 @Component({
   selector: 'app-update',
     imports: [
-        DashboardContentLayoutComponent,
-        ReactiveFormsModule,
-        Button,
-        Ripple,
-        TranslatePipe,
-        IconField,
-        InputIcon,
-        InputText,
-        NgForOf,
-        PrimeTemplate,
-        Skeleton,
-        TableModule,
-        NgIf
-    ],
+    DashboardContentLayoutComponent,
+    ReactiveFormsModule,
+    Button,
+    Ripple,
+    TranslatePipe,
+    IconField,
+    InputIcon,
+    InputText,
+    PrimeTemplate,
+    Skeleton,
+    TableModule
+],
   templateUrl: './update.component.html',
   styleUrl: './update.component.scss'
 })

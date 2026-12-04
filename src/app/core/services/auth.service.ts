@@ -1,9 +1,25 @@
-import {Injectable} from '@angular/core';
-import {ModelsUser, ModelsRoleWithPermissions} from "@core/api";
+import {inject, Injectable, PLATFORM_ID} from '@angular/core';
+import {isPlatformBrowser} from '@angular/common';
+import {HttpContext, HttpContextToken} from "@angular/common/http";
+import {AuthService as AuthApiService, ModelsUser, ModelsRoleWithPermissions, UserService} from "@core/api";
 import {hasPermissions} from "@shared/utils/permissions";
-import {BehaviorSubject} from "rxjs";
-import {LocalStorageKeys} from "@shared/models/local-storage";
+import {BehaviorSubject, catchError, finalize, map, Observable, of, shareReplay, switchMap, tap} from "rxjs";
 
+/**
+ * When set on a request, a 401 response does not trigger the global "session expired" redirect.
+ * Used by the session probe (`GET /user/me`), which is expected to fail for anonymous visitors.
+ */
+export const SKIP_AUTH_REDIRECT = new HttpContextToken<boolean>(() => false);
+
+/** Former localStorage key of the JWT (now stored by the backend in an HttpOnly cookie). */
+const LEGACY_TOKEN_STORAGE_KEY = 'authToken';
+
+/**
+ * Holds the authentication state of the current user.
+ *
+ * The JWT lives in an HttpOnly cookie set by the backend: it is never readable nor stored by the UI.
+ * The "logged in" state is derived from `GET /api/v1/user/me` (cached here).
+ */
 @Injectable({
   providedIn: 'root'
 })
@@ -12,36 +28,78 @@ export class AuthService {
   currentUserRoles: ModelsRoleWithPermissions[] = [];
   redirectUrl?: string;
   private loaded = false;
+  private pendingSession$?: Observable<boolean>;
   private _permissions = new BehaviorSubject<Set<string>>(new Set<string>());
   permissions$ = this._permissions.asObservable();
-  private readonly localStorageKey = LocalStorageKeys.AuthToken;
+
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly authApi = inject(AuthApiService);
+  private readonly userService = inject(UserService);
+
+  constructor() {
+    // Clean up any JWT persisted by previous versions of the UI
+    if (this.isBrowser) {
+      try {
+        localStorage.removeItem(LEGACY_TOKEN_STORAGE_KEY);
+      } catch {
+        // storage unavailable: nothing to clean
+      }
+    }
+  }
 
   /**
-   * Returns whether the authentication service has been loaded
-   * (i.e. the current user has been fetched from the API)
+   * Returns whether the session has been checked against the API
    */
   isLoaded(): boolean {
     return this.loaded;
   }
 
-  /**
-   * Set the loaded status of the authentication service
-   * @param loaded
-   */
   setLoaded(loaded: boolean): void {
     this.loaded = loaded;
   }
 
-  getToken(): string | undefined {
-    return localStorage.getItem(this.localStorageKey) || undefined;
-  }
-
-  setToken(token: string): void {
-    localStorage.setItem(this.localStorageKey, token);
-  }
-
   isAuthenticated(): boolean {
     return !!this.currentUser;
+  }
+
+  /**
+   * Resolves whether the user is authenticated, calling the API only once (cached afterwards).
+   * Never calls the API during server-side rendering (the auth cookie is not forwarded): resolves false.
+   */
+  ensureSession(): Observable<boolean> {
+    if (this.loaded) {
+      return of(this.isAuthenticated());
+    }
+    return this.loadSession();
+  }
+
+  /**
+   * Fetches the current user and his roles from the API (cookie authentication).
+   * Concurrent calls share the same in-flight request.
+   */
+  loadSession(): Observable<boolean> {
+    if (!this.isBrowser) {
+      return of(false);
+    }
+    if (!this.pendingSession$) {
+      const context = new HttpContext().set(SKIP_AUTH_REDIRECT, true);
+      this.pendingSession$ = this.userService.getUserSelf('body', false, {context}).pipe(
+        switchMap(user => this.userService.listRolesWithPermissionsForUser(user.ID!, 'body', false, {context}).pipe(
+          tap(roles => this.setCurrentUser(user, roles)),
+        )),
+        map(() => true),
+        catchError(() => {
+          this.setCurrentUser(undefined);
+          return of(false);
+        }),
+        finalize(() => {
+          this.loaded = true;
+          this.pendingSession$ = undefined;
+        }),
+        shareReplay({bufferSize: 1, refCount: false}),
+      );
+    }
+    return this.pendingSession$;
   }
 
   setCurrentUser(user?: ModelsUser, roles?: ModelsRoleWithPermissions[]): void {
@@ -67,9 +125,27 @@ export class AuthService {
     this.notifyPermissionsChanged();
   }
 
-  logout() {
+  /**
+   * Asks the backend to clear the auth cookie, then resets the local state (even if the call fails).
+   */
+  logout(): Observable<void> {
+    return this.authApi.logout('body', false, {
+      context: new HttpContext().set(SKIP_AUTH_REDIRECT, true),
+    }).pipe(
+      catchError(() => of(undefined)),
+      map(() => undefined),
+      tap(() => this.clearSession()),
+    );
+  }
+
+  /**
+   * Resets the local authentication state (no API call).
+   * The session is considered checked: the user is anonymous until the next login.
+   */
+  clearSession(): void {
     this.setCurrentUser(undefined);
-    localStorage.removeItem(this.localStorageKey);
+    this.pendingSession$ = undefined;
+    this.loaded = true;
   }
 
   setRedirectUrl(url?: string) {

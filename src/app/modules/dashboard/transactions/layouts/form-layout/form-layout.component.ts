@@ -17,7 +17,7 @@ import {numberPositiveValidator} from "@shared/validators/number";
 import {finalize} from "rxjs";
 import {TranslatePipe} from "@ngx-translate/core";
 import {Select} from "primeng/select";
-import {NgIf} from "@angular/common";
+
 import {Message} from "primeng/message";
 import {DatePicker} from "primeng/datepicker";
 import {InputNumber} from "primeng/inputnumber";
@@ -33,13 +33,12 @@ import {handleErrors, ResponseError} from "@shared/utils/errors";
     ReactiveFormsModule,
     TranslatePipe,
     Select,
-    NgIf,
     Message,
     DatePicker,
     InputNumber,
     InputText,
-    Button,
-  ],
+    Button
+],
     templateUrl: './form-layout.component.html',
     styleUrl: './form-layout.component.scss'
 })

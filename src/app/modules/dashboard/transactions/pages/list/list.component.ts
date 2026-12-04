@@ -12,7 +12,7 @@ import {InputIcon} from "primeng/inputicon";
 import {applyFilterGlobal} from "@shared/utils/table";
 import {InputTextModule} from "primeng/inputtext";
 import {Router, RouterLink} from "@angular/router";
-import {CurrencyPipe, NgForOf, NgIf} from "@angular/common";
+import { CurrencyPipe } from "@angular/common";
 import {finalize} from "rxjs";
 import {NotificationService} from "@shared/services/notification.service";
 import {TransactionStore} from "@modules/dashboard/transactions/stores/transaction.service";
@@ -23,21 +23,19 @@ import {Skeleton} from "primeng/skeleton";
 @Component({
     selector: 'app-transactions-list',
     imports: [
-        DashboardContentLayoutComponent,
-        TranslatePipe,
-        PrimeTemplate,
-        TableModule,
-        Button,
-        Tag,
-        IconField,
-        InputIcon,
-        InputTextModule,
-        RouterLink,
-        CurrencyPipe,
-        NgIf,
-        NgForOf,
-        Skeleton,
-    ],
+    DashboardContentLayoutComponent,
+    TranslatePipe,
+    PrimeTemplate,
+    TableModule,
+    Button,
+    Tag,
+    IconField,
+    InputIcon,
+    InputTextModule,
+    RouterLink,
+    CurrencyPipe,
+    Skeleton
+],
     templateUrl: './list.component.html',
     styleUrl: './list.component.scss'
 })

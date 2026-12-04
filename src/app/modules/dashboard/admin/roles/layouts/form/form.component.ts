@@ -13,7 +13,7 @@ import {
   UserService,
 } from "@core/api";
 import {Message} from "primeng/message";
-import {NgForOf, NgIf} from "@angular/common";
+
 import {InputText} from "primeng/inputtext";
 import {PrimeTemplate} from "primeng/api";
 import {Skeleton} from "primeng/skeleton";
@@ -35,15 +35,13 @@ import {AuthService} from "@core/services/auth.service";
     Ripple,
     TranslatePipe,
     Message,
-    NgIf,
     InputText,
-    NgForOf,
     PrimeTemplate,
     Skeleton,
     TableModule,
     IconField,
     InputIcon
-  ],
+],
   templateUrl: './form.component.html',
   styleUrl: './form.component.scss'
 })
