@@ -12,10 +12,10 @@
 export type ModelsAccountType = 'bank' | 'brokerage' | 'exchange' | 'wallet' | 'other';
 
 export const ModelsAccountType = {
-    AccountBank: 'bank' as ModelsAccountType,
-    AccountBrokerage: 'brokerage' as ModelsAccountType,
-    AccountExchange: 'exchange' as ModelsAccountType,
-    AccountWallet: 'wallet' as ModelsAccountType,
-    AccountOther: 'other' as ModelsAccountType
+    AccountTypeBank: 'bank' as ModelsAccountType,
+    AccountTypeBrokerage: 'brokerage' as ModelsAccountType,
+    AccountTypeExchange: 'exchange' as ModelsAccountType,
+    AccountTypeWallet: 'wallet' as ModelsAccountType,
+    AccountTypeOther: 'other' as ModelsAccountType
 };
 

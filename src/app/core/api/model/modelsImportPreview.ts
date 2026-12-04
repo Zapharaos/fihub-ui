@@ -14,12 +14,21 @@ import { ModelsImportSummary } from './modelsImportSummary';
 export interface ModelsImportPreview { 
     account_id?: string;
     columns?: Array<string>;
-    detected_preset?: string | null;
+    detected_preset?: string;
+    expires_at?: string;
     filename?: string;
-    format?: string;
+    format?: ModelsImportPreview.FormatEnum;
     id?: string;
     preset?: string;
     rows?: Array<ModelsImportRow>;
     summary?: ModelsImportSummary;
 }
+export namespace ModelsImportPreview {
+    export type FormatEnum = 'csv' | 'xlsx';
+    export const FormatEnum = {
+        Csv: 'csv' as FormatEnum,
+        Xlsx: 'xlsx' as FormatEnum
+    };
+}
+
 

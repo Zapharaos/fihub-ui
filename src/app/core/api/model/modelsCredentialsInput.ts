@@ -9,10 +9,10 @@
  */
 
 
-export interface ModelsAccountCredentialsStatus { 
-    has_credentials?: boolean;
-    hint?: string;
+export interface ModelsCredentialsInput { 
+    api_key?: string;
+    api_secret?: string;
     kind?: string;
-    updated_at?: string;
+    passphrase?: string;
 }
 

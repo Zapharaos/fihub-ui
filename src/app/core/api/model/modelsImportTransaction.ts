@@ -10,25 +10,23 @@
 import { ModelsTransactionType } from './modelsTransactionType';
 
 
-export interface ModelsImportMapping { 
+export interface ModelsImportTransaction { 
+    account_id?: string;
+    asset_id?: string;
     asset_isin?: string;
+    asset_name?: string;
     asset_symbol?: string;
     currency?: string;
     date?: string;
-    date_format?: string;
-    decimal_separator?: string;
-    default_currency?: string;
-    default_type?: ModelsTransactionType;
-    external_id?: string;
     fee?: string;
     fee_currency?: string;
     notes?: string;
     price?: string;
     price_unit?: string;
     quantity?: string;
-    type?: string;
-    type_values?: { [key: string]: ModelsTransactionType; };
+    transaction_type?: ModelsTransactionType;
 }
-export namespace ModelsImportMapping {
+export namespace ModelsImportTransaction {
 }
+
 

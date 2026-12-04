@@ -7,11 +7,11 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { ModelsAccountSummary } from './modelsAccountSummary';
 import { ModelsTransactionSource } from './modelsTransactionSource';
 import { ModelsAsset } from './modelsAsset';
 import { ModelsTransactionType } from './modelsTransactionType';
 import { ModelsBroker } from './modelsBroker';
-import { ModelsAccountSummary } from './modelsAccountSummary';
 
 
 export interface ModelsTransaction { 

@@ -8,7 +8,7 @@
  * Do not edit the class manually.
  */
 import { ModelsImportRowStatus } from './modelsImportRowStatus';
-import { ModelsImportRowTransaction } from './modelsImportRowTransaction';
+import { ModelsImportTransaction } from './modelsImportTransaction';
 
 
 export interface ModelsImportRow { 
@@ -16,8 +16,9 @@ export interface ModelsImportRow {
     external_id?: string;
     line?: number;
     status?: ModelsImportRowStatus;
-    transaction?: ModelsImportRowTransaction | null;
+    transaction?: ModelsImportTransaction;
 }
 export namespace ModelsImportRow {
 }
+
 

@@ -14,10 +14,11 @@ export interface ModelsAccountInput {
     archived?: boolean;
     broker_id?: string;
     currency?: string;
-    external_ref?: string | null;
+    external_ref?: string;
     name?: string;
     type?: ModelsAccountType;
 }
 export namespace ModelsAccountInput {
 }
+
 

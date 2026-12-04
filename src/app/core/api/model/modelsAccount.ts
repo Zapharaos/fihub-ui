@@ -17,7 +17,7 @@ export interface ModelsAccount {
     broker_id?: string;
     created_at?: string;
     currency?: string;
-    external_ref?: string | null;
+    external_ref?: string;
     has_credentials?: boolean;
     id?: string;
     name?: string;
@@ -28,4 +28,5 @@ export interface ModelsAccount {
 }
 export namespace ModelsAccount {
 }
+
 

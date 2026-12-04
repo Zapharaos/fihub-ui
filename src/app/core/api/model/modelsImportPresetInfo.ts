@@ -10,7 +10,7 @@
 import { ModelsImportPresetColumn } from './modelsImportPresetColumn';
 
 
-export interface ModelsImportPreset { 
+export interface ModelsImportPresetInfo { 
     columns?: Array<ModelsImportPresetColumn>;
     description?: string;
     formats?: Array<string>;
