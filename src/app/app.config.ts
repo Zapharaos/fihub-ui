@@ -1,4 +1,4 @@
-import {ApplicationConfig, importProvidersFrom} from '@angular/core';
+import {ApplicationConfig, importProvidersFrom, inject, PLATFORM_ID, provideAppInitializer} from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideClientHydration, withNoIncrementalHydration } from '@angular/platform-browser';
 import {provideAnimationsAsync} from "@angular/platform-browser/animations/async";
@@ -7,7 +7,8 @@ import {provideTranslateService} from "@ngx-translate/core";
 import {provideTranslateHttpLoader} from '@ngx-translate/http-loader';
 import { routes } from './app.routes';
 import {ConfirmationService, MessageService} from "primeng/api";
-import {ApiModule, BASE_PATH, Configuration} from "@core/api";
+import {ApiModule, BASE_PATH} from "@core/api";
+import {isPlatformBrowser} from "@angular/common";
 import {environment} from "../environments/environment";
 import {AuthService} from "@core/services/auth.service";
 import {authInterceptor} from "@core/interceptors/auth.interceptor";
@@ -42,16 +43,12 @@ export const appConfig: ApplicationConfig = {
     }),
     importProvidersFrom(ApiModule),
     {provide: BASE_PATH, useValue: environment.apiUrl},
-    {
-      provide: Configuration,
-      useFactory: (authService: AuthService) => new Configuration({
-        credentials: {
-          'Bearer': authService.getToken.bind(authService),
-        }
-      }),
-      deps: [AuthService],
-      multi: false
-    },
+    // Browser only: check the cookie session in the background (guards share the same request)
+    provideAppInitializer(() => {
+      if (isPlatformBrowser(inject(PLATFORM_ID))) {
+        inject(AuthService).loadSession().subscribe();
+      }
+    }),
     MessageService,
     ConfirmationService,
     NotificationService,

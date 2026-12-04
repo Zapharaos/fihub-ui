@@ -1,99 +1,50 @@
 import {CanActivateFn, Router} from '@angular/router';
-import {inject} from "@angular/core";
-import {finalize, Observable} from "rxjs";
+import {inject, PLATFORM_ID} from "@angular/core";
+import {isPlatformBrowser} from "@angular/common";
+import {map} from "rxjs";
 import {AuthService} from "@core/services/auth.service";
-import {UserService} from "@core/api";
 import {NotificationService} from "@shared/services/notification.service";
-import {ResponseError} from "@shared/utils/errors";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export const noAuthGuard: CanActivateFn = (route, state) => {
+/**
+ * Public-only routes (login, register...): redirects authenticated users to the dashboard.
+ * Server side: always allowed (public content, no API call).
+ */
+export const noAuthGuard: CanActivateFn = () => {
+  if (!isPlatformBrowser(inject(PLATFORM_ID))) {
+    return true;
+  }
+
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  // If there is a user or token, then redirect to the overview's guard
-  // If not, then there is no way to retrieve any user's data so pass
-  if (authService.isAuthenticated() || authService.hasValidToken()) {
-    router.navigate(['/dashboard']);
+  return authService.ensureSession().pipe(
+    map(authenticated => authenticated ? router.createUrlTree(['/dashboard']) : true)
+  );
+}
+
+/**
+ * Protected routes: the session is checked against the API (`GET /user/me`, cached in the AuthService).
+ * Server side: the auth cookie is not available, so private content is never rendered (the browser
+ * re-runs the guard after bootstrap and renders the page if the session is valid).
+ */
+export const authGuard: CanActivateFn = (_route, state) => {
+  if (!isPlatformBrowser(inject(PLATFORM_ID))) {
     return false;
   }
 
-  return true;
-}
-
-export const authGuard: CanActivateFn = (_route, state) => {
   const authService = inject(AuthService);
-  const userService = inject(UserService);
   const notificationService = inject(NotificationService);
   const router = inject(Router);
 
-  if (!authService.isLoaded()) {
-    const token = authService.getToken();
-    if (!token) {
-      return redirectToLogin(router, authService, notificationService, state.url);
-    }
-    if (!authService.hasValidToken()) {
-      // Token expired: clean it up and ask the user to log in again
-      authService.logout();
+  return authService.ensureSession().pipe(
+    map(authenticated => {
+      if (authenticated) {
+        return true;
+      }
+      // Set the redirect url so that the user comes back after login
       authService.setRedirectUrl(state.url);
-      router.navigate(['/auth']).then(() => {
-        notificationService.showToastWarn('auth.messages.session-expired');
-      });
-      return false;
-    }
-
-    return new Observable<boolean>(subscriber => {
-      userService.getUserSelf().pipe(
-        finalize(() => {
-          authService.setLoaded(true);
-        })
-      ).subscribe({
-        next: user => {
-          userService.listRolesWithPermissionsForUser(user.ID!).subscribe({
-            next: roles => {
-              authService.setCurrentUser(user, roles);
-              subscriber.next(true);
-              subscriber.complete();
-            },
-            error: (error: ResponseError) => {
-              if (error.status === 401) {
-                authService.logout();
-                router.navigate(['/auth']).then(() => {
-                  notificationService.showToastWarn('auth.messages.session-expired');
-                })
-              }
-              subscriber.next(false);
-              subscriber.complete();
-            }
-          });
-        },
-        error: (error: ResponseError) => {
-          if (error.status === 401) {
-            authService.logout();
-            router.navigate(['/auth']).then(() => {
-              notificationService.showToastWarn('auth.messages.session-expired');
-            })
-          }
-          subscriber.next(false);
-          subscriber.complete();
-        }
-      });
-    });
-  }
-
-  if (!authService.isAuthenticated()) {
-    return redirectToLogin(router, authService, notificationService, state.url);
-  }
-
-  return true;
+      notificationService.showToastError('auth.messages.not-authenticated');
+      return router.createUrlTree(['/auth']);
+    })
+  );
 };
-
-function redirectToLogin(router: Router, authService: AuthService, notificationService: NotificationService, url: string): boolean {
-  // Set the redirect url so that the auth-guard can redirect after login
-  authService.setRedirectUrl(url);
-  // Redirect to the login page
-  router.navigate(['/auth']).then(() => {
-    notificationService.showToastError('auth.messages.not-authenticated');
-  });
-  return false;
-}

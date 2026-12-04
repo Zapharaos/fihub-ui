@@ -1,5 +1,5 @@
 import {Injectable} from '@angular/core';
-import {UserService, ModelsUser, ModelsUserWithPassword} from "@core/api";
+import {ModelsUser, ModelsUserWithPassword} from "@core/api";
 import {firstValueFrom, from, Observable} from "rxjs";
 import {AuthService as JwtAuthService} from "@core/api/api/auth.service";
 import {AuthService} from "@core/services/auth.service";
@@ -11,35 +11,26 @@ export class LoginService {
 
   constructor(
     private authService: AuthService,
-    private userService: UserService,
     private JwtAuthService: JwtAuthService
   ) {
   }
 
+  /**
+   * Logs the user in: the backend sets the HttpOnly auth cookie.
+   * The token returned in the body (kept by the backend for compatibility) is deliberately ignored.
+   */
   login(user: ModelsUserWithPassword): Observable<ModelsUser> {
     return from((async () => {
-      const jwt = await firstValueFrom(this.JwtAuthService.getToken(user));
-      return await firstValueFrom(this.setToken(jwt));
-    })());
-  }
+      await firstValueFrom(this.JwtAuthService.getToken(user));
 
-  private setToken(jwt: string): Observable<ModelsUser> {
-    return from((async () => {
-
-      if (!jwt) {
-        throw new Error('Token is missing');
+      // Load the current user and his roles using the freshly set cookie
+      this.authService.clearSession();
+      this.authService.setLoaded(false);
+      const authenticated = await firstValueFrom(this.authService.loadSession());
+      if (!authenticated || !this.authService.currentUser) {
+        throw new Error('Unable to load the authenticated user');
       }
-
-      // Set token
-      this.authService.setToken(jwt);
-
-      // Get current user and his roles
-      const user = await firstValueFrom(this.userService.getUserSelf());
-      const userRoles = await firstValueFrom(this.userService.listRolesWithPermissionsForUser(user.ID!))
-      this.authService.setCurrentUser(user, userRoles);
-      this.authService.setLoaded(true);
-
-      return user;
+      return this.authService.currentUser;
     })());
   }
 }

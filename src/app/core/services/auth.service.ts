@@ -1,10 +1,25 @@
 import {inject, Injectable, PLATFORM_ID} from '@angular/core';
 import {isPlatformBrowser} from '@angular/common';
-import {ModelsUser, ModelsRoleWithPermissions} from "@core/api";
+import {HttpClient, HttpContext, HttpContextToken} from "@angular/common/http";
+import {BASE_PATH, ModelsUser, ModelsRoleWithPermissions, UserService} from "@core/api";
 import {hasPermissions} from "@shared/utils/permissions";
-import {BehaviorSubject} from "rxjs";
-import {LocalStorageKeys} from "@shared/models/local-storage";
+import {BehaviorSubject, catchError, finalize, map, Observable, of, shareReplay, switchMap, tap} from "rxjs";
 
+/**
+ * When set on a request, a 401 response does not trigger the global "session expired" redirect.
+ * Used by the session probe (`GET /user/me`), which is expected to fail for anonymous visitors.
+ */
+export const SKIP_AUTH_REDIRECT = new HttpContextToken<boolean>(() => false);
+
+/** Former localStorage key of the JWT (now stored by the backend in an HttpOnly cookie). */
+const LEGACY_TOKEN_STORAGE_KEY = 'authToken';
+
+/**
+ * Holds the authentication state of the current user.
+ *
+ * The JWT lives in an HttpOnly cookie set by the backend: it is never readable nor stored by the UI.
+ * The "logged in" state is derived from `GET /api/v1/user/me` (cached here).
+ */
 @Injectable({
   providedIn: 'root'
 })
@@ -13,77 +28,79 @@ export class AuthService {
   currentUserRoles: ModelsRoleWithPermissions[] = [];
   redirectUrl?: string;
   private loaded = false;
+  private pendingSession$?: Observable<boolean>;
   private _permissions = new BehaviorSubject<Set<string>>(new Set<string>());
   permissions$ = this._permissions.asObservable();
-  private readonly localStorageKey = LocalStorageKeys.AuthToken;
+
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly http = inject(HttpClient);
+  private readonly userService = inject(UserService);
+  private readonly basePath = inject(BASE_PATH, {optional: true}) ?? '';
+
+  constructor() {
+    // Clean up any JWT persisted by previous versions of the UI
+    if (this.isBrowser) {
+      try {
+        localStorage.removeItem(LEGACY_TOKEN_STORAGE_KEY);
+      } catch {
+        // storage unavailable: nothing to clean
+      }
+    }
+  }
 
   /**
-   * Returns whether the authentication service has been loaded
-   * (i.e. the current user has been fetched from the API)
+   * Returns whether the session has been checked against the API
    */
   isLoaded(): boolean {
     return this.loaded;
   }
 
-  /**
-   * Set the loaded status of the authentication service
-   * @param loaded
-   */
   setLoaded(loaded: boolean): void {
     this.loaded = loaded;
   }
 
-  getToken(): string | undefined {
-    if (!this.isBrowser) {
-      return undefined;
-    }
-    return localStorage.getItem(this.localStorageKey) || undefined;
-  }
-
-  setToken(token: string): void {
-    if (this.isBrowser) {
-      localStorage.setItem(this.localStorageKey, token);
-    }
-  }
-
-  /**
-   * Returns whether the stored token exists and is not expired (based on the JWT `exp` claim).
-   * Tokens without a readable `exp` claim are considered valid (the API remains the source of truth).
-   */
-  hasValidToken(): boolean {
-    const token = this.getToken();
-    if (!token) {
-      return false;
-    }
-    const exp = AuthService.getTokenExpiration(token);
-    if (exp === null) {
-      return true;
-    }
-    return exp * 1000 > Date.now();
-  }
-
-  /**
-   * Decodes the JWT payload and returns its `exp` claim (seconds since epoch), or null if unavailable.
-   * Note: the signature is NOT verified here, this is only used for client-side UX decisions.
-   */
-  static getTokenExpiration(token: string): number | null {
-    try {
-      const payload = token.split('.')[1];
-      if (!payload) {
-        return null;
-      }
-      const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
-      const padded = base64 + '='.repeat((4 - base64.length % 4) % 4);
-      const decoded = JSON.parse(atob(padded));
-      return typeof decoded?.exp === 'number' ? decoded.exp : null;
-    } catch {
-      return null;
-    }
-  }
-
   isAuthenticated(): boolean {
     return !!this.currentUser;
+  }
+
+  /**
+   * Resolves whether the user is authenticated, calling the API only once (cached afterwards).
+   * Never calls the API during server-side rendering (the auth cookie is not forwarded): resolves false.
+   */
+  ensureSession(): Observable<boolean> {
+    if (this.loaded) {
+      return of(this.isAuthenticated());
+    }
+    return this.loadSession();
+  }
+
+  /**
+   * Fetches the current user and his roles from the API (cookie authentication).
+   * Concurrent calls share the same in-flight request.
+   */
+  loadSession(): Observable<boolean> {
+    if (!this.isBrowser) {
+      return of(false);
+    }
+    if (!this.pendingSession$) {
+      const context = new HttpContext().set(SKIP_AUTH_REDIRECT, true);
+      this.pendingSession$ = this.userService.getUserSelf('body', false, {context}).pipe(
+        switchMap(user => this.userService.listRolesWithPermissionsForUser(user.ID!, 'body', false, {context}).pipe(
+          tap(roles => this.setCurrentUser(user, roles)),
+        )),
+        map(() => true),
+        catchError(() => {
+          this.setCurrentUser(undefined);
+          return of(false);
+        }),
+        finalize(() => {
+          this.loaded = true;
+          this.pendingSession$ = undefined;
+        }),
+        shareReplay({bufferSize: 1, refCount: false}),
+      );
+    }
+    return this.pendingSession$;
   }
 
   setCurrentUser(user?: ModelsUser, roles?: ModelsRoleWithPermissions[]): void {
@@ -109,12 +126,27 @@ export class AuthService {
     this.notifyPermissionsChanged();
   }
 
-  logout() {
+  /**
+   * Asks the backend to clear the auth cookie, then resets the local state (even if the call fails).
+   */
+  logout(): Observable<void> {
+    return this.http.post<void>(`${this.basePath}/api/v1/auth/logout`, null, {
+      context: new HttpContext().set(SKIP_AUTH_REDIRECT, true),
+    }).pipe(
+      catchError(() => of(undefined)),
+      map(() => undefined),
+      tap(() => this.clearSession()),
+    );
+  }
+
+  /**
+   * Resets the local authentication state (no API call).
+   * The session is considered checked: the user is anonymous until the next login.
+   */
+  clearSession(): void {
     this.setCurrentUser(undefined);
-    this.setLoaded(false);
-    if (this.isBrowser) {
-      localStorage.removeItem(this.localStorageKey);
-    }
+    this.pendingSession$ = undefined;
+    this.loaded = true;
   }
 
   setRedirectUrl(url?: string) {

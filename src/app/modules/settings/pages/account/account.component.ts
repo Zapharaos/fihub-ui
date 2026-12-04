@@ -117,9 +117,10 @@ export class AccountComponent {
   // User
 
   logout() {
-    this.authService.logout();
-    this.router.navigate(['/']).then(() => {
-      this.notificationService.showToastSuccess('auth.messages.logout-success')
+    this.authService.logout().subscribe(() => {
+      this.router.navigate(['/']).then(() => {
+        this.notificationService.showToastSuccess('auth.messages.logout-success')
+      });
     });
   }
 
@@ -148,9 +149,10 @@ export class AccountComponent {
   deleteAccount() {
     this.userService.deleteUserSelf().subscribe({
       next: () => {
-        this.authService.logout();
-        this.router.navigate(['/']).then(() => {
-          this.notificationService.showToastSuccess('auth.messages.delete-success')
+        this.authService.logout().subscribe(() => {
+          this.router.navigate(['/']).then(() => {
+            this.notificationService.showToastSuccess('auth.messages.delete-success')
+          });
         });
       },
       error: (error: Error) => {
