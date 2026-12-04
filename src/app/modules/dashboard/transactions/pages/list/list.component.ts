@@ -285,7 +285,7 @@ export class ListComponent implements OnInit {
     const q = filtersToQuery(this.filters, false);
     this.exporting = true;
     this.transactionsService.exportTransactions(
-      format, q.brokerId ? [q.brokerId] : undefined, q.assetId ? [q.assetId] : undefined, q.type, q.currency, q.from, q.to, q.search, q.sort,
+      format, q.brokerId ? [q.brokerId] : undefined, undefined, q.assetId ? [q.assetId] : undefined, q.type, q.currency, q.from, q.to, q.search, q.sort,
       'response', false, {httpHeaderAccept: EXPORT_MIME_TYPES[format]}
     ).pipe(finalize(() => {
       this.exporting = false;

@@ -167,7 +167,7 @@ export class BrokerImageService {
 
     // Fetch a page of transactions from the service
     return this.transactionService.getTransactions(
-      query.page, query.pageSize, query.brokerId ? [query.brokerId] : undefined, query.assetId ? [query.assetId] : undefined, query.type, query.currency,
+      query.page, query.pageSize, query.brokerId ? [query.brokerId] : undefined, undefined, query.assetId ? [query.assetId] : undefined, query.type, query.currency,
       query.from, query.to, query.search, query.sort
     ).pipe(
       switchMap((page: ModelsTransactionPage) => {
