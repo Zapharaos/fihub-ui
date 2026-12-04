@@ -60,7 +60,7 @@ export class AccountFormDialogComponent implements OnChanges {
     this.form = fb.group({
       broker_id: [null as string | null, Validators.required],
       name: ['', [Validators.required, Validators.maxLength(ACCOUNT_NAME_MAX_LENGTH)]],
-      type: [ModelsAccountType.AccountBrokerage as ModelsAccountType, Validators.required],
+      type: [ModelsAccountType.AccountTypeBrokerage as ModelsAccountType, Validators.required],
       currency: [DEFAULT_CURRENCY, [Validators.required, currencyValidator()]],
       external_ref: ['', [Validators.maxLength(ACCOUNT_EXTERNAL_REF_MAX_LENGTH)]],
       archived: [false],
@@ -82,7 +82,7 @@ export class AccountFormDialogComponent implements OnChanges {
     this.form.reset({
       broker_id: account?.broker_id ?? account?.broker?.id ?? null,
       name: account?.name ?? '',
-      type: account?.type ?? ModelsAccountType.AccountBrokerage,
+      type: account?.type ?? ModelsAccountType.AccountTypeBrokerage,
       currency: account?.currency ?? DEFAULT_CURRENCY,
       external_ref: account?.external_ref ?? '',
       archived: account?.archived ?? false,
@@ -101,7 +101,7 @@ export class AccountFormDialogComponent implements OnChanges {
       name: (value.name ?? '').trim(),
       type: value.type,
       currency: normalizeCurrency(value.currency) ?? DEFAULT_CURRENCY,
-      external_ref: (value.external_ref ?? '').trim() || null,
+      external_ref: (value.external_ref ?? '').trim(),
     };
     if (this.isEdit) {
       input.archived = !!value.archived;
@@ -145,6 +145,7 @@ export class AccountFormDialogComponent implements OnChanges {
     switch (code) {
       case 'name-required':
       case 'name-invalid':
+      case 'account-name-invalid':
         this.form.get('name')?.setErrors({invalid: true});
         break;
       case 'name-used':
@@ -152,10 +153,14 @@ export class AccountFormDialogComponent implements OnChanges {
         this.form.get('name')?.setErrors({used: true});
         break;
       case 'type-invalid':
+      case 'account-type-invalid':
         this.form.get('type')?.setErrors({invalid: true});
         break;
       case 'currency-invalid':
         this.form.get('currency')?.setErrors({currency: true});
+        break;
+      case 'external-ref-invalid':
+        this.form.get('external_ref')?.setErrors({invalid: true});
         break;
       case 'broker-required':
       case 'broker-invalid':

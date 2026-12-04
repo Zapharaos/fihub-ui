@@ -14,7 +14,7 @@ import {Message} from "primeng/message";
 import {InputText} from "primeng/inputtext";
 import {
   ImportsService,
-  ModelsImportPreset,
+  ModelsImportPresetInfo,
   ModelsImportPreview,
   ModelsImportResult,
   ModelsImportRow,
@@ -61,8 +61,8 @@ import {
 } from "@modules/dashboard/imports/utils/import-wizard";
 
 /** Error codes of the preview / commit endpoints that bring the user back to a given step. */
-const PRESET_NOT_DETECTED = ['preset-not-detected', 'preset-unknown-format'];
-const PREVIEW_EXPIRED = ['import-not-found', 'import-expired', 'preview-expired'];
+const PRESET_NOT_DETECTED = ['preset-not-detected'];
+const PREVIEW_EXPIRED = ['import-not-found'];
 
 @Component({
   selector: 'app-import-wizard',
@@ -108,7 +108,7 @@ export class WizardComponent implements OnInit {
   accountGroups: AccountGroup[] = [];
   accountsLoading = true;
   accountId: string | null = null;
-  presets: ModelsImportPreset[] = [];
+  presets: ModelsImportPresetInfo[] = [];
   preset: string = AUTO_PRESET;
   file: File | null = null;
   fileError: FileError | null = null;
@@ -157,14 +157,14 @@ export class WizardComponent implements OnInit {
   }
 
   loadPresets() {
-    this.importsService.getImportPresets().subscribe({
+    this.importsService.listImportPresets().subscribe({
       next: presets => this.presets = presets,
       error: (error: ResponseError) => handleErrors(error, this.notificationService),
     });
   }
 
   /** Preset options: automatic detection first. */
-  get presetOptions(): ModelsImportPreset[] {
+  get presetOptions(): ModelsImportPresetInfo[] {
     return [{id: AUTO_PRESET, name: this.translateService.instant('imports.wizard.preset-auto'), validated: true}, ...this.presets];
   }
 
@@ -403,7 +403,7 @@ export class WizardComponent implements OnInit {
       this.showCodeError('import-already-committed');
       return;
     }
-    if (error.status === 404 || error.status === 410 || PREVIEW_EXPIRED.includes(code)) {
+    if (error.status === 404 || PREVIEW_EXPIRED.includes(code)) {
       // The preview expired (30 min): upload the file again
       this.showCodeError('preview-expired');
       this.preview = null;

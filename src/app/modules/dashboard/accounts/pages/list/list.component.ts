@@ -125,7 +125,7 @@ export class ListComponent implements OnInit {
     }
     const archived = !account.archived;
     this.accountsService.updateAccount(account.id, {
-      name: account.name, type: account.type, currency: account.currency, external_ref: account.external_ref ?? null, archived,
+      name: account.name, type: account.type, currency: account.currency, external_ref: account.external_ref ?? '', archived,
     }).subscribe({
       next: () => {
         this.notificationService.showToastSuccess(

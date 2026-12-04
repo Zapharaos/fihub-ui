@@ -96,3 +96,12 @@ describe('import wizard utils', () => {
     });
   });
 });
+
+describe('deleted transactions header', () => {
+  it('should read the X-Deleted-Transactions header', () => {
+    const {deletedTransactions} = jest.requireActual('@modules/dashboard/imports/pages/history/history.component');
+    expect(deletedTransactions('12')).toBe(12);
+    expect(deletedTransactions(null)).toBeNull();
+    expect(deletedTransactions('abc')).toBeNull();
+  });
+});

@@ -32,6 +32,8 @@ import {
 import {handleErrors} from "@shared/utils/errors";
 import {UtcDatePipe} from "@shared/pipes/utc-date.pipe";
 import {DecimalAmountPipe} from "@shared/pipes/decimal-amount.pipe";
+import {DISPLAY_SIGNIFICANT_DIGITS} from "@shared/utils/decimal";
+import {Tooltip} from "primeng/tooltip";
 import {TRANSACTION_TYPES, transactionTypeLabel, transactionTypeSeverity} from "@shared/utils/transaction-types";
 import {AssetSelectComponent} from "@shared/components/asset-select/asset-select.component";
 import {AccountSelectComponent} from "@shared/components/account-select/account-select.component";
@@ -76,6 +78,7 @@ export const EXPORT_MIME_TYPES = {
     Skeleton,
     UtcDatePipe,
     DecimalAmountPipe,
+    Tooltip,
     AssetSelectComponent,
     AccountSelectComponent,
 ],
@@ -83,6 +86,8 @@ export const EXPORT_MIME_TYPES = {
     styleUrl: './list.component.scss'
 })
 export class ListComponent implements OnInit {
+
+  protected readonly displayDigits = DISPLAY_SIGNIFICANT_DIGITS;
 
   protected readonly pageSizes = PAGE_SIZES;
   protected readonly transactionTypes = TRANSACTION_TYPES.map(type => ({value: type, label: transactionTypeLabel(type)}));
@@ -286,7 +291,7 @@ export class ListComponent implements OnInit {
     const q = filtersToQuery(this.filters, false);
     this.exporting = true;
     this.transactionsService.exportTransactions(
-      format, q.brokerId ? [q.brokerId] : undefined, q.accountId ? [q.accountId] : undefined, q.assetId ? [q.assetId] : undefined, q.type, q.currency, q.from, q.to, q.search, q.sort,
+      format, q.accountId ? [q.accountId] : undefined, q.brokerId ? [q.brokerId] : undefined, q.assetId ? [q.assetId] : undefined, q.type, q.currency, q.from, q.to, q.search, q.sort,
       'response', false, {httpHeaderAccept: EXPORT_MIME_TYPES[format]}
     ).pipe(finalize(() => {
       this.exporting = false;

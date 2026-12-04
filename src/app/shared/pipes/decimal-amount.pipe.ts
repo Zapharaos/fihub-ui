@@ -14,7 +14,8 @@ import {formatDecimal} from "@shared/utils/decimal";
 export class DecimalAmountPipe implements PipeTransform {
   constructor(private translateService: TranslateService) {}
 
-  transform(value: string | null | undefined, currency?: string | null): string {
-    return formatDecimal(value, this.translateService.getCurrentLang() ?? 'en', currency);
+  /** @param maxSignificant limits the displayed decimals (rounded for display only, see displayScale) */
+  transform(value: string | null | undefined, currency?: string | null, maxSignificant?: number): string {
+    return formatDecimal(value, this.translateService.getCurrentLang() ?? 'en', currency, maxSignificant);
   }
 }

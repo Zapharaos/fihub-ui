@@ -52,10 +52,9 @@
       [fluid]="true">
       <ng-template #item let-type>{{ type.label | translate }}</ng-template>
       <ng-template #selecteditems let-values>
+        <!-- Empty selection: the placeholder is already rendered by p-multiselect -->
         @if (values?.length) {
           {{ 'transactions.filters.types-selected' | translate: {count: values.length} }}
-        } @else {
-          {{ 'transactions.filters.types' | translate }}
         }
       </ng-template>
     </p-multiselect>
@@ -145,7 +144,9 @@
           </div>
         </td>
         <td class="text-right">{{ transaction.quantity | decimalAmount }}</td>
-        <td class="text-right">{{ transaction.price_unit | decimalAmount: transaction.currency }}</td>
+        <td class="text-right">
+          <span [pTooltip]="transaction.price_unit | decimalAmount: transaction.currency" tooltipPosition="top">{{ transaction.price_unit | decimalAmount: transaction.currency : displayDigits }}</span>
+        </td>
         <td class="text-right">{{ transaction.price | decimalAmount: transaction.currency }}</td>
         <td class="text-right">{{ transaction.fee | decimalAmount: (transaction.fee_currency || transaction.currency) }}</td>
         <td>

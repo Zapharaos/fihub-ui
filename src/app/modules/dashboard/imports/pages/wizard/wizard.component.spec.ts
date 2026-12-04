@@ -3,7 +3,7 @@ import {ImportStep} from '@modules/dashboard/imports/utils/import-wizard';
 import {WizardComponent} from './wizard.component';
 
 describe('Import WizardComponent', () => {
-  let importsService: { getImportPresets: jest.Mock, previewImport: jest.Mock, commitImport: jest.Mock };
+  let importsService: { listImportPresets: jest.Mock, previewImport: jest.Mock, commitImport: jest.Mock };
   let notificationService: { showToastSuccess: jest.Mock, showToastError: jest.Mock, showToastWarn: jest.Mock };
   let component: WizardComponent;
 
@@ -20,7 +20,7 @@ describe('Import WizardComponent', () => {
 
   beforeEach(() => {
     importsService = {
-      getImportPresets: jest.fn().mockReturnValue(of([{id: 'generic', name: 'Generic', validated: true}])),
+      listImportPresets: jest.fn().mockReturnValue(of([{id: 'generic', name: 'Generic', validated: true}])),
       previewImport: jest.fn().mockReturnValue(of(preview)),
       commitImport: jest.fn().mockReturnValue(of({id: 'p1', imported: 1, skipped: 1, duplicates: 1, errors: 1})),
     };

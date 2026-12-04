@@ -1,5 +1,6 @@
 import {Component} from '@angular/core';
 import {RouterLink} from "@angular/router";
+import {HttpResponse} from "@angular/common/http";
 import {TranslatePipe} from "@ngx-translate/core";
 import {finalize} from "rxjs";
 import {Button} from "primeng/button";
@@ -15,6 +16,12 @@ import {handleErrors, ResponseError} from "@shared/utils/errors";
 import {UtcDatePipe} from "@shared/pipes/utc-date.pipe";
 
 export const IMPORTS_PAGE_SIZE = 20;
+/** Number of transactions deleted by the cancellation (must be exposed by the backend CORS config to be readable cross-origin). */
+export const DELETED_TRANSACTIONS_HEADER = 'X-Deleted-Transactions';
+
+export function deletedTransactions(value: string | null | undefined): number | null {
+  return value && /^\d+$/.test(value.trim()) ? Number(value.trim()) : null;
+}
 
 /** Imports history (paginated), with the cancellation of an import. */
 @Component({
@@ -45,7 +52,7 @@ export class HistoryComponent {
   load(page = this.page) {
     this.page = page;
     this.loading = true;
-    this.importsService.getImports(page, IMPORTS_PAGE_SIZE).pipe(finalize(() => {
+    this.importsService.listImports(page, IMPORTS_PAGE_SIZE).pipe(finalize(() => {
       this.loading = false;
     })).subscribe({
       next: (result: ModelsImportRecordPage) => {
@@ -72,11 +79,16 @@ export class HistoryComponent {
       return;
     }
     this.loading = true;
-    this.importsService.deleteImport(record.id).pipe(finalize(() => {
+    this.importsService.deleteImport(record.id, 'response').pipe(finalize(() => {
       this.loading = false;
     })).subscribe({
-      next: () => {
-        this.notificationService.showToastSuccess('imports.history.cancel-success', {filename: record.filename ?? ''});
+      next: (response: HttpResponse<unknown>) => {
+        const deleted = deletedTransactions(response.headers?.get(DELETED_TRANSACTIONS_HEADER));
+        if (deleted === null) {
+          this.notificationService.showToastSuccess('imports.history.cancel-success', {filename: record.filename ?? ''});
+        } else {
+          this.notificationService.showToastSuccess('imports.history.cancel-success-count', {filename: record.filename ?? '', count: deleted});
+        }
         // Stay on the same page unless it is now empty
         const page = this.records.length === 1 && this.page > 1 ? this.page - 1 : this.page;
         this.load(page);

@@ -580,7 +580,8 @@
       "error": {
         "broker-required": "Veuillez sélectionner un fournisseur.",
         "name-used": "Vous avez déjà un compte portant ce nom.",
-        "name-invalid": "Le nom est invalide (1 à 100 caractères)."
+        "name-invalid": "Le nom est invalide (1 à 100 caractères).",
+        "external-ref-invalid": "La référence est invalide (200 caractères max)."
       }
     },
     "messages": {
@@ -644,7 +645,6 @@
     },
     "row-errors": {
       "date-invalid": "Date invalide",
-      "date-missing": "Date manquante",
       "quantity-invalid": "Quantité invalide",
       "quantity-missing": "Quantité manquante",
       "price-invalid": "Prix invalide",
@@ -675,7 +675,17 @@
       "account-required": "Veuillez sélectionner un compte.",
       "account-invalid": "Le compte est invalide.",
       "import-already-committed": "Cet import a déjà été validé.",
-      "preview-expired": "L'aperçu a expiré (30 min) : veuillez renvoyer le fichier."
+      "preview-expired": "L'aperçu a expiré (30 min) : veuillez renvoyer le fichier.",
+      "file-too-many-rows": "Le fichier dépasse 50 000 lignes.",
+      "format-invalid": "Ce format de fichier n'est pas accepté par le preset choisi (ex. Ledger Live : CSV uniquement).",
+      "skip-lines-invalid": "Les lignes exclues sont invalides.",
+      "operation-not-confirmed": "L'opération n'a pas été confirmée.",
+      "credentials-invalid": "Les clés API sont invalides.",
+      "broker-invalid": "Le fournisseur est invalide.",
+      "account-name-invalid": "Le nom du compte est invalide.",
+      "account-type-invalid": "Le type de compte est invalide.",
+      "external-ref-invalid": "La référence est invalide (200 caractères max).",
+      "import-not-found": "L'aperçu a expiré (30 min) : veuillez renvoyer le fichier."
     },
     "wizard": {
       "title": "Importer un fichier",
@@ -759,7 +769,8 @@
         "account": "Compte",
         "file": "Fichier",
         "preset": "Format"
-      }
+      },
+      "cancel-success-count": "L'import {{filename}} a été annulé : {{count}} transaction(s) supprimée(s)."
     }
   }
 }

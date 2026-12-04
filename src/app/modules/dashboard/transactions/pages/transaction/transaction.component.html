@@ -99,7 +99,7 @@
                 @if (loading) {
                   <p-skeleton width="10rem" />
                 } @else {
-                  {{ transaction?.price_unit | decimalAmount: transaction?.currency }}
+                  <span [pTooltip]="transaction?.price_unit | decimalAmount: transaction?.currency" tooltipPosition="top">{{ transaction?.price_unit | decimalAmount: transaction?.currency : displayDigits }}</span>
                 }
               </dd>
               <dt class="text-light">{{'transactions.transaction.overview.price' | translate}}</dt>

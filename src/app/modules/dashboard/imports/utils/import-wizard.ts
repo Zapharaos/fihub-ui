@@ -1,4 +1,25 @@
-import {ModelsImportMapping, ModelsImportRow, ModelsImportRowStatus, ModelsTransactionType} from "@core/api";
+import {ModelsImportRow, ModelsImportRowStatus, ModelsTransactionType} from "@core/api";
+
+/** Mapping of the generic preset, sent as JSON in the `mapping` form field (not described in the swagger). */
+export interface ModelsImportMapping {
+  date?: string;
+  type?: string;
+  asset_symbol?: string;
+  asset_isin?: string;
+  quantity?: string;
+  price?: string;
+  price_unit?: string;
+  currency?: string;
+  fee?: string;
+  fee_currency?: string;
+  external_id?: string;
+  notes?: string;
+  date_format?: string;
+  decimal_separator?: string;
+  default_type?: ModelsTransactionType;
+  default_currency?: string;
+  type_values?: Record<string, ModelsTransactionType>;
+}
 
 /** Steps of the import wizard. */
 export enum ImportStep {

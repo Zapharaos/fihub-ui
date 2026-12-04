@@ -6,7 +6,7 @@ import {Button} from "primeng/button";
 import {InputText} from "primeng/inputtext";
 import {Message} from "primeng/message";
 import {Skeleton} from "primeng/skeleton";
-import {AccountsService, ModelsAccountCredentialsInput, ModelsAccountCredentialsStatus} from "@core/api";
+import {AccountsService, ModelsCredentialsInput, ModelsCredentialsStatus} from "@core/api";
 import {NotificationService} from "@shared/services/notification.service";
 import {ConfirmService} from "@shared/services/confirm.service";
 import {handleErrors} from "@shared/utils/errors";
@@ -26,7 +26,7 @@ export class AccountCredentialsComponent implements OnChanges {
 
   @Input({required: true}) accountId!: string;
 
-  status: ModelsAccountCredentialsStatus | null = null;
+  status: ModelsCredentialsStatus | null = null;
   loading = false;
   saving = false;
   readonly form: FormGroup;
@@ -76,7 +76,7 @@ export class AccountCredentialsComponent implements OnChanges {
       return;
     }
     const value = this.form.getRawValue();
-    const input: ModelsAccountCredentialsInput = {
+    const input: ModelsCredentialsInput = {
       kind: 'api_key',
       api_key: value.api_key.trim(),
       api_secret: value.api_secret.trim(),

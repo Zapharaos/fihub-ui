@@ -580,7 +580,8 @@
       "error": {
         "broker-required": "Please select a provider.",
         "name-used": "You already have an account with this name.",
-        "name-invalid": "The name is invalid (1 to 100 characters)."
+        "name-invalid": "The name is invalid (1 to 100 characters).",
+        "external-ref-invalid": "The reference is invalid (200 characters max)."
       }
     },
     "messages": {
@@ -644,7 +645,6 @@
     },
     "row-errors": {
       "date-invalid": "Invalid date",
-      "date-missing": "Missing date",
       "quantity-invalid": "Invalid quantity",
       "quantity-missing": "Missing quantity",
       "price-invalid": "Invalid price",
@@ -675,7 +675,17 @@
       "account-required": "Please select an account.",
       "account-invalid": "The account is invalid.",
       "import-already-committed": "This import has already been committed.",
-      "preview-expired": "The preview expired (30 min): please upload the file again."
+      "preview-expired": "The preview expired (30 min): please upload the file again.",
+      "file-too-many-rows": "The file exceeds 50,000 rows.",
+      "format-invalid": "This file format is not accepted by the selected preset (e.g. Ledger Live: CSV only).",
+      "skip-lines-invalid": "The excluded lines are invalid.",
+      "operation-not-confirmed": "The operation was not confirmed.",
+      "credentials-invalid": "The API keys are invalid.",
+      "broker-invalid": "The provider is invalid.",
+      "account-name-invalid": "The account name is invalid.",
+      "account-type-invalid": "The account type is invalid.",
+      "external-ref-invalid": "The reference is invalid (200 characters max).",
+      "import-not-found": "The preview expired (30 min): please upload the file again."
     },
     "wizard": {
       "title": "Import a file",
@@ -759,7 +769,8 @@
         "account": "Account",
         "file": "File",
         "preset": "Format"
-      }
+      },
+      "cancel-success-count": "The import {{filename}} has been cancelled: {{count}} transaction(s) deleted."
     }
   }
 }

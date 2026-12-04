@@ -17,6 +17,8 @@ import {Skeleton} from "primeng/skeleton";
 import {Tag} from "primeng/tag";
 import {UtcDatePipe} from "@shared/pipes/utc-date.pipe";
 import {DecimalAmountPipe} from "@shared/pipes/decimal-amount.pipe";
+import {DISPLAY_SIGNIFICANT_DIGITS} from "@shared/utils/decimal";
+import {Tooltip} from "primeng/tooltip";
 import {transactionTypeLabel, transactionTypeSeverity} from "@shared/utils/transaction-types";
 
 @Component({
@@ -30,11 +32,14 @@ import {transactionTypeLabel, transactionTypeSeverity} from "@shared/utils/trans
     Tag,
     UtcDatePipe,
     DecimalAmountPipe,
+    Tooltip,
   ],
     templateUrl: './transaction.component.html',
     styleUrl: './transaction.component.scss'
 })
 export class TransactionComponent implements OnInit {
+
+  protected readonly displayDigits = DISPLAY_SIGNIFICANT_DIGITS;
 
   protected readonly transactionTypeLabel = transactionTypeLabel;
   protected readonly transactionTypeSeverity = transactionTypeSeverity;

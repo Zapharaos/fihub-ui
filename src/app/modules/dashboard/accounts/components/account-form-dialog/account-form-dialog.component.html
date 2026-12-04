@@ -66,6 +66,9 @@
         <label for="account-ref" class="font-medium">{{ 'accounts.form.label.external-ref' | translate }}</label>
         <input pInputText id="account-ref" formControlName="external_ref" [maxlength]="externalRefMaxLength" autocomplete="off" />
         <small class="text-light">{{ 'accounts.form.hint.external-ref' | translate }}</small>
+        @if (form.get('external_ref')?.hasError('invalid') || form.get('external_ref')?.hasError('maxlength')) {
+          <p-message severity="error" variant="simple" size="small">{{ 'accounts.form.error.external-ref-invalid' | translate }}</p-message>
+        }
       </div>
     </div>
 

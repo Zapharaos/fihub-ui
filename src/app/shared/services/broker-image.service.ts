@@ -74,7 +74,7 @@ export class BrokerImageService {
 
   /** Returns the user's accounts with the image of their broker (archived ones only if requested). */
   getAccountsWithImages(includeArchived = false): Observable<AccountWithImage[]> {
-    return this.accountsService.getAccounts(includeArchived ? true : false).pipe(
+    return this.accountsService.listAccounts(includeArchived ? true : false).pipe(
       switchMap((accounts: ModelsAccount[]) => {
         if (!accounts.length) {
           return of([] as AccountWithImage[]);
@@ -220,7 +220,7 @@ export class BrokerImageService {
 
     // Fetch a page of transactions from the service
     return this.transactionService.getTransactions(
-      query.page, query.pageSize, query.brokerId ? [query.brokerId] : undefined, query.accountId ? [query.accountId] : undefined, query.assetId ? [query.assetId] : undefined, query.type, query.currency,
+      query.page, query.pageSize, query.accountId ? [query.accountId] : undefined, query.brokerId ? [query.brokerId] : undefined, query.assetId ? [query.assetId] : undefined, query.type, query.currency,
       query.from, query.to, query.search, query.sort
     ).pipe(
       switchMap((page: ModelsTransactionPage) => {

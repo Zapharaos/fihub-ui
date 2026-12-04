@@ -113,7 +113,7 @@ describe('Transactions ListComponent', () => {
     component.export('csv');
 
     expect(transactionsService.exportTransactions).toHaveBeenCalledWith(
-      'csv', ['b1'], ['acc1'], undefined, ['BUY'], undefined, undefined, undefined, undefined, '-date',
+      'csv', ['acc1'], ['b1'], undefined, ['BUY'], undefined, undefined, undefined, undefined, '-date',
       'response', false, {httpHeaderAccept: 'text/csv'});
     expect(download).toHaveBeenCalledWith(expect.any(Blob), 'transactions-20261204.csv');
     expect(component.exporting).toBe(false);
