@@ -33,7 +33,9 @@ describe('AccountCredentialsComponent', () => {
     });
     expect(component.form.getRawValue()).toEqual({api_key: '', api_secret: '', passphrase: ''});
     expect(component.status?.has_credentials).toBe(true);
-    expect(component.status?.hint).toBe('••••1234');
+    expect(component.maskedHint).toBe('••••1234');
+    component.status = {has_credentials: true, hint: '5678'};
+    expect(component.maskedHint).toBe('••••5678');
     // The secrets are not kept anywhere in the component
     expect(JSON.stringify(component.status)).not.toContain('secret');
   });

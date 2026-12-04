@@ -598,7 +598,7 @@
       "title": "Clés API",
       "description": "Utilisées pour la synchronisation automatique (bientôt disponible). Elles sont chiffrées et ne sont jamais réaffichées.",
       "read-only-warning": "Utilisez uniquement des clés en LECTURE SEULE : n'activez jamais les droits de retrait ou de trading.",
-      "configured": "Configurée ••••{{hint}}",
+      "configured": "Configurée {{hint}}",
       "configured-short": "Clés API configurées",
       "not-configured": "Aucune clé configurée.",
       "label": {

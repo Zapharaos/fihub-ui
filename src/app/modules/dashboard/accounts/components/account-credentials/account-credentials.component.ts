@@ -118,6 +118,12 @@ export class AccountCredentialsComponent implements OnChanges {
     });
   }
 
+  /** Masked hint: the backend returns "••••1234", a bare "1234" is masked too. */
+  get maskedHint(): string {
+    const hint = this.status?.hint ?? '';
+    return !hint || hint.startsWith('•') ? hint : `••••${hint}`;
+  }
+
   resetForm() {
     this.form.reset({api_key: '', api_secret: '', passphrase: ''});
   }

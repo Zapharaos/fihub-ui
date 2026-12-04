@@ -598,7 +598,7 @@
       "title": "API keys",
       "description": "Used for the automatic synchronization (coming soon). They are encrypted and never displayed again.",
       "read-only-warning": "Only use READ-ONLY keys: never enable withdrawal or trading permissions.",
-      "configured": "Configured ••••{{hint}}",
+      "configured": "Configured {{hint}}",
       "configured-short": "API keys configured",
       "not-configured": "No key configured.",
       "label": {
