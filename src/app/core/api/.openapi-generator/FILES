@@ -11,6 +11,7 @@ api/imports.service.ts
 api/permission.service.ts
 api/role.service.ts
 api/security.service.ts
+api/sync.service.ts
 api/transactions.service.ts
 api/user.service.ts
 configuration.ts
@@ -20,6 +21,7 @@ index.ts
 model/handlersAssetConflictResponse.ts
 model/models.ts
 model/modelsAccount.ts
+model/modelsAccountBalance.ts
 model/modelsAccountInput.ts
 model/modelsAccountSummary.ts
 model/modelsAccountType.ts
@@ -50,6 +52,16 @@ model/modelsResponseRequestUserOtp.ts
 model/modelsResponseValidateUserOtp.ts
 model/modelsRole.ts
 model/modelsRoleWithPermissions.ts
+model/modelsSyncConfig.ts
+model/modelsSyncProvider.ts
+model/modelsSyncProviderConfig.ts
+model/modelsSyncRun.ts
+model/modelsSyncRunPage.ts
+model/modelsSyncRunStatus.ts
+model/modelsSyncSettings.ts
+model/modelsSyncSettingsInput.ts
+model/modelsSyncTestResult.ts
+model/modelsSyncTrigger.ts
 model/modelsTransaction.ts
 model/modelsTransactionInput.ts
 model/modelsTransactionPage.ts

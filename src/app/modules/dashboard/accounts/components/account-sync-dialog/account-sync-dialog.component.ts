@@ -12,17 +12,8 @@ import {Tag} from "primeng/tag";
 import {ToggleSwitch} from "primeng/toggleswitch";
 import {TableLazyLoadEvent, TableModule} from "primeng/table";
 import {Tab, TabList, TabPanel, TabPanels, Tabs} from "primeng/tabs";
-import {
-  isValidAddress,
-  ModelsAccountBalance,
-  ModelsAccountWithSync,
-  ModelsSyncProvider,
-  ModelsSyncRun,
-  ModelsSyncSettings,
-  syncErrorKey,
-  SyncService,
-  syncStatusSeverity,
-} from "@core/api-sync";
+import {ModelsAccount, ModelsAccountBalance, ModelsSyncProvider, ModelsSyncRun, ModelsSyncSettings, SyncService} from "@core/api";
+import {isValidAddress, syncErrorKey, syncStatusSeverity} from "../../sync.utils";
 import {NotificationService} from "@shared/services/notification.service";
 import {ConfirmService} from "@shared/services/confirm.service";
 import {handleErrors, ResponseError} from "@shared/utils/errors";
@@ -47,7 +38,7 @@ export class AccountSyncDialogComponent implements OnChanges {
   protected readonly runsPageSize = RUNS_PAGE_SIZE;
 
   @Input() visible = false;
-  @Input() account: ModelsAccountWithSync | null = null;
+  @Input() account: ModelsAccount | null = null;
   @Output() visibleChange = new EventEmitter<boolean>();
   /** Settings saved / disabled: the account list must be refreshed. */
   @Output() saved = new EventEmitter<void>();

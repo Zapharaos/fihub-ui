@@ -23,7 +23,8 @@ import {handleErrors, ResponseError} from "@shared/utils/errors";
 import {
   AccountSyncDialogComponent
 } from "@modules/dashboard/accounts/components/account-sync-dialog/account-sync-dialog.component";
-import {ModelsAccountWithSync, syncErrorKey, SyncService, syncStatusSeverity} from "@core/api-sync";
+import {ModelsAccount, SyncService} from "@core/api";
+import {syncErrorKey, syncStatusSeverity} from "../../sync.utils";
 import {UtcDatePipe} from "@shared/pipes/utc-date.pipe";
 import {AccountGroup, accountTypeLabel, groupAccountsByBroker} from "@shared/utils/accounts";
 
@@ -208,8 +209,8 @@ export class ListComponent implements OnInit, OnDestroy {
 
   // Sync
 
-  sync(account: AccountWithImage): ModelsAccountWithSync {
-    return account as ModelsAccountWithSync;
+  sync(account: AccountWithImage): ModelsAccount {
+    return account as ModelsAccount;
   }
 
   isSyncActive(account: AccountWithImage): boolean {

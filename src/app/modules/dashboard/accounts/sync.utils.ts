@@ -1,4 +1,4 @@
-import {ModelsSyncRunStatus} from './sync.models';
+import {ModelsSyncRunStatus} from '@core/api';
 
 /** Error codes of the sync API (contract phase 2), each has a `accounts.sync.errors.<code>` translation. */
 export const SYNC_ERROR_CODES = [
