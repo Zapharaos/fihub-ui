@@ -229,6 +229,8 @@ export class AccountSyncDialogComponent implements OnChanges {
   // History
 
   loadRuns(event?: TableLazyLoadEvent) {
+    // The lazy table fires on creation, before any account is selected
+    if (!this.accountId) return;
     const first = event?.first ?? 0;
     const rows = event?.rows ?? RUNS_PAGE_SIZE;
     this.runsLoading = true;
@@ -255,6 +257,8 @@ export class AccountSyncDialogComponent implements OnChanges {
   onTabChange(tab: string | number | undefined) {
     if (tab === 'balances') {
       this.loadBalances();
+    } else if (tab === 'history') {
+      this.loadRuns();
     }
   }
 
