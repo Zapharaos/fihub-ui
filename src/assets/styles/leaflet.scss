@@ -1,0 +1,41 @@
+/* Leaflet: app font, transparent frame, custom pin and themed popups. */
+.leaflet-container {
+  font-family: inherit;
+  background: transparent;
+}
+
+.lf-pin {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #10b981;
+  border: 2px solid #fff;
+  box-shadow:
+    0 0 0 4px rgba(16, 185, 129, 0.25),
+    0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.lf-popup {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.lf-popup img {
+  border-radius: 2px;
+}
+
+html.dark .leaflet-popup-content-wrapper,
+html.dark .leaflet-popup-tip {
+  background: #18181b;
+  color: #fafafa;
+}
+
+html.dark .leaflet-bar a {
+  background: #27272a;
+  color: #fafafa;
+  border-color: #3f3f46;
+}

@@ -34,6 +34,20 @@ export const routes: Routes = [
     loadChildren: () => import('./modules/settings/settings.routes').then(m => m.routes),
   },
   {
+    path: 'profile',
+    canActivate: [authGuard],
+    component: DashboardLayoutComponent,
+    loadChildren: () => import('./modules/profile/profile.routes').then(m => m.routes),
+  },
+  {
+    path: 'notifications',
+    canActivate: [authGuard],
+    component: DashboardLayoutComponent,
+    children: [
+      {path: '', loadComponent: () => import('./modules/notifications/notifications.component').then(m => m.NotificationsComponent)},
+    ],
+  },
+  {
     path: '**',
     redirectTo: '',
   },

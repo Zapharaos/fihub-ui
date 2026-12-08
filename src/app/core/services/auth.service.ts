@@ -1,4 +1,4 @@
-import {inject, Injectable, PLATFORM_ID} from '@angular/core';
+import {inject, Injectable, PLATFORM_ID, signal} from '@angular/core';
 import {isPlatformBrowser} from '@angular/common';
 import {HttpContext, HttpContextToken} from "@angular/common/http";
 import {AuthService as AuthApiService, ModelsUser, ModelsRoleWithPermissions, UserService} from "@core/api";
@@ -24,7 +24,9 @@ const LEGACY_TOKEN_STORAGE_KEY = 'authToken';
   providedIn: 'root'
 })
 export class AuthService {
-  currentUser: ModelsUser | undefined;
+  /** Reactive view of the current user (profile, preferences). */
+  private readonly _user = signal<ModelsUser | undefined>(undefined);
+  readonly user = this._user.asReadonly();
   currentUserRoles: ModelsRoleWithPermissions[] = [];
   redirectUrl?: string;
   private loaded = false;
@@ -45,6 +47,14 @@ export class AuthService {
         // storage unavailable: nothing to clean
       }
     }
+  }
+
+  get currentUser(): ModelsUser | undefined {
+    return this._user();
+  }
+
+  set currentUser(user: ModelsUser | undefined) {
+    this._user.set(user);
   }
 
   /**

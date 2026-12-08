@@ -38,7 +38,8 @@
             }
             <h2 class="text-xl font-semibold m-0">{{ group.label }}</h2>
           </div>
-          <p-table [value]="group.items" dataKey="id" [rowHover]="true" [styleClass]="'p-datatable-sm'">
+          <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
+          <p-table size="small" [tableStyle]="{ 'min-width': '56rem' }" [value]="group.items" dataKey="id" [rowHover]="true">
             <ng-template #header>
               <tr>
                 <th>{{ 'accounts.table-column.name' | translate }}</th>
@@ -85,7 +86,7 @@
                           <i class="pi pi-clock text-sm" [pTooltip]="'accounts.sync.label.auto-sync' | translate"></i>
                         }
                       </div>
-                      <small class="text-light">
+                      <small class="text-surface-500">
                         @if (s.last_sync_at) {
                           {{ s.last_sync_at | utcDate: {dateStyle: 'short', timeStyle: 'short'} }}
                         } @else {
@@ -94,7 +95,7 @@
                       </small>
                     </div>
                   } @else {
-                    <span class="text-light text-sm">{{ 'accounts.sync.not-configured' | translate }}</span>
+                    <span class="text-surface-500 text-sm">{{ 'accounts.sync.not-configured' | translate }}</span>
                   }
                 </td>
                 <td>
@@ -125,6 +126,7 @@
               </tr>
             </ng-template>
           </p-table>
+          </div>
         </section>
       }
     </div>

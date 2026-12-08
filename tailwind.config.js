@@ -1,22 +1,11 @@
+import PrimeUI from 'tailwindcss-primeui';
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: [
-    "./src/**/*.{html,ts}",
-  ],
+  content: ['./src/**/*.{html,ts}'],
+  darkMode: ['selector', '[class~="dark"]'],
   theme: {
-    extend: {
-      colors: {
-        'primary': 'var(--primary-color)',
-        'muted': 'var(--p-text-muted-color)',
-      }
-    },
+    extend: {},
   },
-  plugins: [
-    require('tailwindcss-primeui'),
-    require('tailwind-scrollbar')({
-      nocompatible: true,
-      preferredStrategy: 'pseudoelements',
-    }),
-  ]
-}
-
+  plugins: [PrimeUI],
+};

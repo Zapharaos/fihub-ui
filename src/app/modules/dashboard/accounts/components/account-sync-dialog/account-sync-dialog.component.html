@@ -23,7 +23,7 @@
         } @else {
           <div class="flex flex-col gap-5">
             <div class="flex flex-col gap-2">
-              <label for="sync-provider" class="font-medium">{{ 'accounts.sync.label.provider' | translate }}</label>
+              <label for="sync-provider" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'accounts.sync.label.provider' | translate }}</label>
               <p-select [ngModel]="provider" (ngModelChange)="onProviderChange($event)"
                 [options]="compatibleProviders" optionLabel="name" optionValue="id" optionDisabled="disabled"
                 inputId="sync-provider" appendTo="body" [fluid]="true"
@@ -32,13 +32,13 @@
                   <div class="flex flex-col" [class.opacity-60]="!p.available">
                     <span>{{ p.name }}</span>
                     @if (!p.available) {
-                      <small class="text-light">{{ 'accounts.sync.provider-unavailable' | translate }}</small>
+                      <small class="text-surface-500">{{ 'accounts.sync.provider-unavailable' | translate }}</small>
                     }
                   </div>
                 </ng-template>
               </p-select>
               @if (!compatibleProviders.length) {
-                <small class="text-light">{{ 'accounts.sync.no-provider' | translate }}</small>
+                <small class="text-surface-500">{{ 'accounts.sync.no-provider' | translate }}</small>
               }
               @if (selectedProvider && !selectedProvider.available) {
                 <p-message severity="warn" size="small">{{ 'accounts.sync.provider-unavailable' | translate }}</p-message>
@@ -58,7 +58,7 @@
 
             @if (needsAddresses) {
               <div class="flex flex-col gap-2">
-                <label for="sync-address" class="font-medium">{{ 'accounts.sync.label.addresses' | translate }}</label>
+                <label for="sync-address" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'accounts.sync.label.addresses' | translate }}</label>
                 @for (address of addresses; track address; let i = $index) {
                   <div class="flex items-center gap-2">
                     <code class="break-all flex-1" [class.text-red-500]="!isValidAddress(address)">{{ address }}</code>
@@ -73,7 +73,7 @@
                   <p-button icon="pi pi-plus" severity="secondary" (click)="addAddress()" [disabled]="!newAddress.trim()"
                     label="{{ 'accounts.sync.add-address' | translate }}" />
                 </div>
-                <small class="text-light">{{ 'accounts.sync.hint.addresses' | translate }}</small>
+                <small class="text-surface-500">{{ 'accounts.sync.hint.addresses' | translate }}</small>
                 @if (invalidAddresses.length) {
                   <p-message severity="error" variant="simple" size="small">{{ 'accounts.sync.errors.address-invalid' | translate }}</p-message>
                 }
@@ -102,7 +102,7 @@
                 }
               </div>
               @if (settings?.last_success_at) {
-                <small class="text-light">{{ 'accounts.sync.last-success' | translate: {date: (settings?.last_success_at | utcDate: {dateStyle: 'medium', timeStyle: 'short'})} }}</small>
+                <small class="text-surface-500">{{ 'accounts.sync.last-success' | translate: {date: (settings?.last_success_at | utcDate: {dateStyle: 'medium', timeStyle: 'short'})} }}</small>
               }
             }
           </div>
@@ -110,8 +110,9 @@
       </p-tabpanel>
 
       <p-tabpanel value="history">
-        <p-table [value]="runs" [lazy]="true" (onLazyLoad)="loadRuns($event)" [paginator]="true" [rows]="runsPageSize"
-          [totalRecords]="runsTotal" [loading]="runsLoading" dataKey="id" [styleClass]="'p-datatable-sm'">
+        <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
+        <p-table size="small" [value]="runs" [lazy]="true" (onLazyLoad)="loadRuns($event)" [paginator]="true" [rows]="runsPageSize"
+          [totalRecords]="runsTotal" [loading]="runsLoading" dataKey="id">
           <ng-template #header>
             <tr>
               <th>{{ 'accounts.sync.runs.date' | translate }}</th>
@@ -129,7 +130,7 @@
                 <div class="flex flex-col gap-1">
                   <p-tag [severity]="syncStatusSeverity(run.status)" [value]="('accounts.sync.status.' + run.status) | translate" />
                   @if (run.error_code) {
-                    <small class="text-light">{{ syncErrorKey(run.error_code) | translate }}</small>
+                    <small class="text-surface-500">{{ syncErrorKey(run.error_code) | translate }}</small>
                   }
                 </div>
               </td>
@@ -138,13 +139,15 @@
             </tr>
           </ng-template>
           <ng-template #emptymessage>
-            <tr><td colspan="5">{{ 'accounts.sync.runs.empty' | translate }}</td></tr>
+            <tr><td colspan="5" class="text-center text-surface-500 py-8">{{ 'accounts.sync.runs.empty' | translate }}</td></tr>
           </ng-template>
         </p-table>
+        </div>
       </p-tabpanel>
 
       <p-tabpanel value="balances">
-        <p-table [value]="balances" [loading]="balancesLoading" [styleClass]="'p-datatable-sm'">
+        <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
+        <p-table size="small" [value]="balances" [loading]="balancesLoading">
           <ng-template #header>
             <tr>
               <th>{{ 'accounts.sync.balances.asset' | translate }}</th>
@@ -156,16 +159,17 @@
             <tr>
               <td>
                 <span class="font-medium">{{ balance.asset?.symbol }}</span>
-                <span class="text-light text-sm ml-2">{{ balance.asset?.name }}</span>
+                <span class="text-surface-500 text-sm ml-2">{{ balance.asset?.name }}</span>
               </td>
               <td class="text-right">{{ balance.quantity | decimalAmount }}</td>
               <td>{{ balance.as_of | utcDate: {dateStyle: 'short', timeStyle: 'short'} }}</td>
             </tr>
           </ng-template>
           <ng-template #emptymessage>
-            <tr><td colspan="3">{{ 'accounts.sync.balances.empty' | translate }}</td></tr>
+            <tr><td colspan="3" class="text-center text-surface-500 py-8">{{ 'accounts.sync.balances.empty' | translate }}</td></tr>
           </ng-template>
         </p-table>
+        </div>
       </p-tabpanel>
     </p-tabpanels>
   </p-tabs>

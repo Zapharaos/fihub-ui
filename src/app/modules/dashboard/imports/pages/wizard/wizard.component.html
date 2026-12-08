@@ -88,6 +88,14 @@
               }
             </div>
 
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-light text-sm">{{ 'imports.wizard.template.label' | translate }}</span>
+              <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-download" label="CSV"
+                [loading]="templateLoading === 'csv'" (click)="downloadTemplate('csv')" />
+              <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-download" label="XLSX"
+                [loading]="templateLoading === 'xlsx'" (click)="downloadTemplate('xlsx')" />
+            </div>
+
             <div class="flex justify-end">
               <p-button [disabled]="!canContinueUpload()" [loading]="loading" icon="pi pi-arrow-right" iconPos="right"
                 label="{{ 'imports.wizard.next' | translate }}" (click)="next()" />

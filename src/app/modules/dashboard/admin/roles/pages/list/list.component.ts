@@ -3,8 +3,6 @@ import {
   DashboardContentLayoutComponent
 } from "@modules/dashboard/layouts/dashboard-content-layout/dashboard-content-layout.component";
 import {Button} from "primeng/button";
-import {IconField} from "primeng/iconfield";
-import {InputIcon} from "primeng/inputicon";
 import {InputText} from "primeng/inputtext";
 import {TranslatePipe} from "@ngx-translate/core";
 import {applyFilterGlobal} from "@shared/utils/table";
@@ -31,8 +29,6 @@ import {PermissionDirective} from "@shared/directives/permission.directive";
     selector: 'app-admin-roles',
   imports: [
     DashboardContentLayoutComponent,
-    IconField,
-    InputIcon,
     InputText,
     TranslatePipe,
     PrimeTemplate,

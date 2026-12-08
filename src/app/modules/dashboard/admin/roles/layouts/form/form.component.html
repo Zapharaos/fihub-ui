@@ -1,26 +1,28 @@
-<form [formGroup]="formService.getForm()" (ngSubmit)="submit()" class="flex flex-col gap-10 w-full dashboard-form">
+<form [formGroup]="formService.getForm()" (ngSubmit)="submit()" class="flex flex-col gap-6 w-full">
 
-  <!--  Form fields  -->
-  <div class="grid grid-cols-12 gap-x-4 gap-y-8">
-
-    <!-- Name -->
-    <div class="col-span-12 grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div class="flex flex-col gap-2">
-        <label for="name" class="font-medium">{{'admin.roles.form.label.name' | translate}}</label>
-        <input pInputText id="name" formControlName="name" autocomplete="off" />
+  <!-- Info -->
+  <section class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-6 sm:p-8">
+    <h2 class="text-base font-semibold m-0 mb-5">{{ 'admin.roles.form.info' | translate }}</h2>
+    <div class="flex flex-col gap-4 max-w-md">
+      <div class="flex flex-col gap-1.5">
+        <label for="name" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'admin.roles.form.label.name' | translate }}</label>
+        <input pInputText id="name" formControlName="name" autocomplete="off" class="w-full" />
         @if (formService.hasErrorTouched('name')) {
-          <p-message severity="error" variant="simple" size="small">
-            {{'error.min-length' | translate: { length: nameLengthMin } }}
-          </p-message>
+          <small class="text-red-500">{{ 'error.min-length' | translate: { length: nameLengthMin } }}</small>
         }
       </div>
     </div>
+  </section>
 
-    <!-- Permissions -->
-    <div class="col-span-12 grid grid-cols-1 gap-4">
-      <label for="permissions" class="font-medium">{{'admin.roles.form.label.permissions.title' | translate}}</label>
-      <p class="text-light">{{'admin.roles.form.label.permissions.sub-title' | translate}}</p>
+  <!-- Permissions -->
+  <section class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-6 sm:p-8">
+    <div class="flex flex-col gap-0.5 mb-5">
+      <h2 class="text-base font-semibold m-0">{{ 'admin.roles.form.label.permissions.title' | translate }}</h2>
+      <p class="text-xs text-surface-500 dark:text-surface-400 m-0">{{ 'admin.roles.form.label.permissions.sub-title' | translate }}</p>
+    </div>
+    <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
       <p-table
+        size="small"
         #dt
         id="permissions"
         dataKey="id"
@@ -30,24 +32,24 @@
         (onRowSelect)="onRowSelect($event)" (onRowUnselect)="onRowUnselect($event)"
         (onHeaderCheckboxToggle)="onHeaderCheckboxToggle($event)"
         [loading]="loading" [showLoader]="false"
-        [rowHover]="true" [styleClass]="'checkable-override-selectable p-datatable-lg'"
+        [rowHover]="true" [styleClass]="'checkable-override-selectable'"
         [sortMode]="'multiple'" [multiSortMeta]="[{field: 'value', order: 1}]"
         [paginator]="true" [rows]="25" [rowsPerPageOptions]="[25, 50, 100]" [showCurrentPageReport]="true"
         >
         <ng-template #caption>
-          <div class="flex justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-3">
 
-            <p-button [outlined]="true" (click)="toggleSelectedPermissionsOnly()" pRipple
+            <p-button size="small" severity="secondary" [outlined]="true" (click)="toggleSelectedPermissionsOnly()" pRipple
               icon="pi {{ showSelectedPermissionsOnly ? 'pi-eye' : 'pi-eye-slash' }}"
               label="{{ (showSelectedPermissionsOnly ? 'admin.roles.actions.show-selected' : 'admin.roles.actions.hide-selected') | translate }}"
               />
-              <p-iconfield styleClass="flex h-fit">
-                <p-inputicon styleClass="pi pi-search" />
-                <input pInputText type="text"
-                  (input)="applyFilterGlobal($event, dt, 'contains')"
-                  placeholder="{{'actions.search-placeholder' | translate}}"
-                  />
-                </p-iconfield>
+              <span class="relative w-full sm:w-64">
+          <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-surface-400 text-xs"></i>
+          <input pInputText pSize="small" type="text"
+            (input)="applyFilterGlobal($event, dt, 'contains')"
+            placeholder="{{'actions.search-placeholder' | translate}}"
+            class="w-full !pl-9" />
+        </span>
               </div>
             </ng-template>
 
@@ -76,7 +78,7 @@
                 <td>
                   <p-tableCheckbox [value]="permission" />
                 </td>
-                <td>
+                <td class="font-medium">
                   {{permission.value}}
                 </td>
                 <td>
@@ -88,17 +90,19 @@
               </tr>
             </ng-template>
           </p-table>
-        </div>
-      </div>
+    </div>
+  </section>
 
-      <!--  Submit  -->
-      <p-button [disabled]="formService.isSubmitDisabled()"
-        [loading]="loading"
-        (click)="submit()"
-        icon="pi {{submitIcon}}"
-        label="{{submitLabel | translate}}"
-        pRipple
-        type="submit"
-        class="w-fit"
-        />
-      </form>
+  <!--  Submit  -->
+  <div class="flex justify-end">
+    <p-button [disabled]="formService.isSubmitDisabled()"
+      [loading]="loading"
+      (click)="submit()"
+      size="small"
+      icon="pi {{submitIcon}}"
+      label="{{submitLabel | translate}}"
+      pRipple
+      type="submit"
+      />
+  </div>
+</form>

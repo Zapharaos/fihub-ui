@@ -1,4 +1,5 @@
 <app-dashboard-content-layout
+  level="section"
   title="admin.users.update.title"
   subTitle="admin.users.update.sub-title"
   backRoute="/dashboard/admin/users"
@@ -7,15 +8,17 @@
 ></app-dashboard-content-layout>
 
 <ng-template #contentTemplate>
-  <form [formGroup]="formService.getForm()" (ngSubmit)="submit()" class="flex flex-col gap-10 w-full dashboard-form">
+  <form [formGroup]="formService.getForm()" (ngSubmit)="submit()" class="flex flex-col gap-6 w-full">
 
-    <!--  Form fields  -->
-    <div class="grid grid-cols-12 gap-x-4 gap-y-8">
-      <!-- Roles -->
-      <div class="col-span-12 grid grid-cols-1 gap-4">
-        <label for="roles" class="font-medium">{{'admin.users.form.label.roles.title' | translate}}</label>
-        <p class="text-light">{{'admin.users.form.label.roles.sub-title' | translate}}</p>
+    <!-- Roles -->
+    <section class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-6 sm:p-8">
+      <div class="flex flex-col gap-0.5 mb-5">
+        <h2 class="text-base font-semibold m-0">{{ 'admin.users.form.label.roles.title' | translate }}</h2>
+        <p class="text-xs text-surface-500 dark:text-surface-400 m-0">{{ 'admin.users.form.label.roles.sub-title' | translate }}</p>
+      </div>
+      <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
         <p-table
+          size="small"
           #dt
           id="roles"
           dataKey="id"
@@ -25,24 +28,24 @@
           (onRowSelect)="onRowSelect($event)" (onRowUnselect)="onRowUnselect($event)"
           (onHeaderCheckboxToggle)="onHeaderCheckboxToggle($event)"
           [loading]="loading" [showLoader]="false"
-          [rowHover]="true" [styleClass]="'checkable-override-selectable p-datatable-lg'"
+          [rowHover]="true" [styleClass]="'checkable-override-selectable'"
           [sortMode]="'multiple'" [multiSortMeta]="[{field: 'value', order: 1}]"
           [paginator]="true" [rows]="25" [rowsPerPageOptions]="[25, 50, 100]" [showCurrentPageReport]="true"
           >
           <ng-template #caption>
-            <div class="flex justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-3">
 
-              <p-button [outlined]="true" (click)="toggleSelectedRolesOnly()" pRipple
+              <p-button size="small" severity="secondary" [outlined]="true" (click)="toggleSelectedRolesOnly()" pRipple
                 icon="pi {{ showSelectedRolesOnly ? 'pi-eye' : 'pi-eye-slash' }}"
                 label="{{ (showSelectedRolesOnly ? 'admin.users.actions.show-selected' : 'admin.users.actions.hide-selected') | translate }}"
                 />
-                <p-iconfield styleClass="flex h-fit">
-                  <p-inputicon styleClass="pi pi-search" />
-                  <input pInputText type="text"
-                    (input)="applyFilterGlobal($event, dt, 'contains')"
-                    placeholder="{{'actions.search-placeholder' | translate}}"
-                    />
-                  </p-iconfield>
+                <span class="relative w-full sm:w-64">
+          <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-surface-400 text-xs"></i>
+          <input pInputText pSize="small" type="text"
+            (input)="applyFilterGlobal($event, dt, 'contains')"
+            placeholder="{{'actions.search-placeholder' | translate}}"
+            class="w-full !pl-9" />
+        </span>
                 </div>
               </ng-template>
 
@@ -69,7 +72,7 @@
                   <td>
                     <p-tableCheckbox [value]="role" />
                   </td>
-                  <td>
+                  <td class="font-medium">
                     {{role.name}}
                   </td>
                   @if (role.permissions) {
@@ -80,18 +83,20 @@
                 </tr>
               </ng-template>
             </p-table>
-          </div>
-        </div>
+      </div>
+    </section>
 
-        <!--  Submit  -->
-        <p-button [disabled]="formService.isSubmitDisabled()"
-          [loading]="loading"
-          (click)="submit()"
-          icon="pi pi-check"
-          label="{{ 'admin.users.actions.submit-update' | translate}}"
-          pRipple
-          type="submit"
-          class="w-fit"
-          />
-        </form>
-      </ng-template>
+    <!--  Submit  -->
+    <div class="flex justify-end">
+      <p-button [disabled]="formService.isSubmitDisabled()"
+        [loading]="loading"
+        (click)="submit()"
+        size="small"
+        icon="pi pi-check"
+        label="{{ 'admin.users.actions.submit-update' | translate}}"
+        pRipple
+        type="submit"
+        />
+    </div>
+  </form>
+</ng-template>

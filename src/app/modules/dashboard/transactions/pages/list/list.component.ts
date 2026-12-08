@@ -9,12 +9,10 @@ import {
   DashboardContentLayoutComponent
 } from "@modules/dashboard/layouts/dashboard-content-layout/dashboard-content-layout.component";
 import {Button} from "primeng/button";
-import {TranslatePipe} from "@ngx-translate/core";
+import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {PrimeTemplate} from "primeng/api";
 import {TableLazyLoadEvent, TableModule} from "primeng/table";
 import {Tag} from "primeng/tag";
-import {IconField} from "primeng/iconfield";
-import {InputIcon} from "primeng/inputicon";
 import {InputTextModule} from "primeng/inputtext";
 import {MultiSelect} from "primeng/multiselect";
 import {DatePicker} from "primeng/datepicker";
@@ -67,8 +65,6 @@ export const EXPORT_MIME_TYPES = {
     TableModule,
     Button,
     Tag,
-    IconField,
-    InputIcon,
     InputTextModule,
     FormsModule,
     MultiSelect,
@@ -126,6 +122,7 @@ export class ListComponent implements OnInit {
     private route: ActivatedRoute,
     private destroyRef: DestroyRef,
     @Inject(DOCUMENT) private document: Document,
+    private translateService: TranslateService,
   ) { }
 
   ngOnInit(): void {
@@ -291,7 +288,7 @@ export class ListComponent implements OnInit {
     const q = filtersToQuery(this.filters, false);
     this.exporting = true;
     this.transactionsService.exportTransactions(
-      format, q.accountId ? [q.accountId] : undefined, q.brokerId ? [q.brokerId] : undefined, q.assetId ? [q.assetId] : undefined, q.type, q.currency, q.from, q.to, q.search, q.sort,
+      format, q.accountId ? [q.accountId] : undefined, q.brokerId ? [q.brokerId] : undefined, q.assetId ? [q.assetId] : undefined, q.type, q.currency, q.from, q.to, q.search, this.translateService.getCurrentLang() ?? undefined, q.sort,
       'response', false, {httpHeaderAccept: EXPORT_MIME_TYPES[format]}
     ).pipe(finalize(() => {
       this.exporting = false;

@@ -1,6 +1,404 @@
 {
-  "settings": {
-    "title": "Impostazioni",
-    "language": "Lingua"
-  }
+    "settings": {
+        "title": "Impostazioni",
+        "language": "Lingua",
+        "sub-title": "Gestisci account, sicurezza e preferenze.",
+        "appearance": {
+            "title": "Aspetto",
+            "sub-title": "Lingua e tema dell'applicazione."
+        },
+        "theme": {
+            "title": "Tema",
+            "description": "Scegli come appare Fihub sul tuo dispositivo.",
+            "light": "Chiaro",
+            "dark": "Scuro",
+            "system": "Sistema"
+        },
+        "account": {
+            "member-since": "Membro dal {{date}}"
+        },
+        "saved": "Impostazioni salvate.",
+        "analysis-currency": {
+            "title": "Valuta di analisi",
+            "description": "Tutti i tuoi importi vengono convertiti in questa valuta per le statistiche, al tasso del giorno di ogni acquisto."
+        }
+    },
+    "nav": {
+        "menu": "Menu",
+        "group": {
+            "portfolio": "Portafoglio",
+            "administration": "Amministrazione"
+        },
+        "short": {
+            "search": "Search"
+        }
+    },
+    "dashboard": {
+        "subtitle": "La tua attività a colpo d'occhio.",
+        "error": "Impossibile caricare la dashboard.",
+        "empty": {
+            "title": "Nessuna transazione",
+            "body": "Aggiungi la tua prima transazione o collega un broker per iniziare."
+        },
+        "kpi": {
+            "total": "Transazioni",
+            "total-hint": "Acquisti: {{buys}} · Vendite: {{sells}}",
+            "net-invested": "Netto investito",
+            "net-invested-hint": "{{invested}} acquistati − {{proceeds}} venduti",
+            "realized-pnl": "P&L realizzato",
+            "realized-pnl-hint": "Metodo del costo medio",
+            "positions": "Posizioni",
+            "positions-hint": "Costo di carico: {{cost}}"
+        },
+        "recent": {
+            "title": "Transazioni recenti",
+            "all": "Vedi tutto"
+        },
+        "period": {
+            "label": "Periodo",
+            "1m": "1 mese",
+            "3m": "3 mesi",
+            "6m": "6 mesi",
+            "ytd": "Da inizio anno",
+            "1y": "1 anno",
+            "all": "Tutto"
+        },
+        "currency": {
+            "label": "Valuta"
+        },
+        "series": {
+            "title": "Capitale investito nel tempo",
+            "empty": "Nessun dato per questo periodo.",
+            "aria": "Grafico mensile del flusso netto, del costo di carico e del netto investito cumulato",
+            "monthly-flow": "Flusso netto del mese",
+            "cost-basis": "Costo di carico",
+            "cumulative-net": "Netto investito cumulato"
+        },
+        "allocation": {
+            "title": "Allocazione (costo di carico)",
+            "by-asset": "Per asset",
+            "by-broker": "Per broker",
+            "empty": "Nessuna posizione aperta.",
+            "aria": "Allocazione del costo di carico",
+            "other": "Altri",
+            "total": "Costo di carico totale:"
+        },
+        "positions": {
+            "title": "Posizioni aperte",
+            "empty": "Nessuna posizione aperta in questo periodo.",
+            "asset": "Asset",
+            "quantity": "Quantità",
+            "average-cost": "Costo medio",
+            "cost-basis": "Costo di carico",
+            "realized-pnl": "P&L realizzato",
+            "weight": "Peso"
+        },
+        "cost-basis-note": "I valori si basano sul costo di acquisto: non è disponibile alcun prezzo di mercato, quindi il valore di mercato attuale non viene mostrato.",
+        "greeting": "Hello, {{name}}"
+    },
+    "admin": {
+        "overview": {
+            "sub-title": "Panoramica dei dati dell'applicazione.",
+            "empty": "Nessuna sezione di amministrazione disponibile per il tuo account.",
+            "tiles": {
+                "manage": "Gestisci",
+                "brokers-hint": "{{disabled}} disattivati"
+            }
+        },
+        "subtitle": "Gestisci utenti, ruoli e broker.",
+        "roles": {
+            "form": {
+                "info": "Information"
+            }
+        },
+        "audit": {
+            "title": "Audit",
+            "views": {
+                "history": "History",
+                "suspicious": "Suspicious logins",
+                "countries": "Countries"
+            },
+            "historyDesc": "Every recorded action: authentication, administration, transactions and imports.",
+            "suspiciousDesc": "Logins from a country different from the previous session of the user.",
+            "countriesDesc": "Logins by country, from the session geolocation.",
+            "search": "Search",
+            "searchPlaceholder": "Email, IP, resource…",
+            "all": "All",
+            "types": {
+                "label": "Event types",
+                "login_success": "Login",
+                "login_failure": "Failed login",
+                "login_suspicious": "Suspicious login",
+                "logout": "Logout",
+                "password_reset": "Password reset",
+                "password_change": "Password change",
+                "user_register": "Registration",
+                "user_update": "User updated",
+                "user_delete": "User deleted",
+                "user_preferences_update": "Preferences updated",
+                "avatar_update": "Avatar updated",
+                "avatar_delete": "Avatar removed",
+                "session_revoke": "Session revoked",
+                "mcp_token_create": "MCP token created",
+                "mcp_token_revoke": "MCP token revoked",
+                "permission_change": "Permission change",
+                "role_change": "Role change",
+                "broker_change": "Broker change",
+                "user_broker_change": "User broker change",
+                "account_change": "Conto modificato",
+                "account_sync": "Account synchronization",
+                "asset_change": "Asset change",
+                "transaction_create": "Transaction created",
+                "transaction_update": "Transaction updated",
+                "transaction_delete": "Transaction deleted",
+                "transaction_import": "Transactions imported",
+                "transaction_export": "Transactions exported",
+                "notification_change": "Notification change",
+                "other": "Other"
+            },
+            "status": {
+                "label": "Status",
+                "success": "Success",
+                "failure": "Failure"
+            },
+            "from": "From",
+            "to": "To",
+            "date": "Date",
+            "event": "Event",
+            "user": "User",
+            "userFilter": "Filtered on a user",
+            "country": "Country",
+            "device": "Device",
+            "ip": "IP address",
+            "eventsCount": "{{count}} event(s)",
+            "empty": "No event matches these filters.",
+            "suspiciousEmpty": "No suspicious login.",
+            "viewHistory": "History",
+            "countriesEmpty": "No login recorded yet.",
+            "totalLogins": "Logins",
+            "totalSuspicious": "Suspicious logins",
+            "totalCountries": "Countries",
+            "logins": "Logins",
+            "suspicious": "Suspicious",
+            "share": "Share"
+        }
+    },
+    "profile": {
+        "title": "Profilo",
+        "subtitle": "Gestisci account, sicurezza e sessioni.",
+        "tabs": {
+            "account": "Account",
+            "security": "Sicurezza",
+            "sessions": "Sessioni",
+            "mcp": "MCP"
+        },
+        "account": {
+            "picture": {
+                "title": "Foto profilo",
+                "upload": "Importa",
+                "replace": "Sostituisci",
+                "remove": "Rimuovi",
+                "hint": "JPEG, PNG, WebP o GIF, max 5 MB.",
+                "updated": "Foto profilo aggiornata.",
+                "removed": "Foto profilo rimossa.",
+                "errors": {
+                    "type": "Formato non supportato. Usa JPEG, PNG, WebP o GIF.",
+                    "size": "L'immagine è troppo grande (max 5 MB)."
+                },
+                "description": "Shown next to your name in the app. JPEG, PNG, WebP or GIF, 5 MB max."
+            },
+            "info": {
+                "title": "Informazioni personali",
+                "first-name": "Nome",
+                "last-name": "Cognome",
+                "description": "This information is visible on your account."
+            },
+            "session": {
+                "title": "Sessione corrente",
+                "description": "Hai effettuato l'accesso su questo dispositivo."
+            },
+            "danger": {
+                "title": "Zona pericolosa",
+                "description": "Elimina definitivamente il tuo account e tutti i suoi dati."
+            }
+        },
+        "sessions": {
+            "current": "Sessione corrente",
+            "title": "Sessioni attive",
+            "description": "Dispositivi attualmente connessi al tuo account.",
+            "loading": "Caricamento sessioni...",
+            "error": "Impossibile caricare le sessioni.",
+            "created": "accesso",
+            "last-seen": "ultima attività",
+            "revoke": "Revoca",
+            "revoke-others": "Disconnetti le altre sessioni",
+            "revoked": "Sessione revocata.",
+            "revoked-others": "Le altre sessioni sono state disconnesse.",
+            "empty": "No active sessions."
+        },
+        "mcp": {
+            "connect": {
+                "title": "Collega un client MCP",
+                "description": "Crea un token qui sotto, poi aggiungilo come header Bearer nella configurazione del tuo client MCP.",
+                "note": "L'API accetta i token come credenziali Bearer. L'endpoint del server MCP non è ancora disponibile."
+            },
+            "tokens": {
+                "title": "Token di accesso",
+                "description": "Token personali per accedere ai tuoi dati da client MCP. Revocabili in qualsiasi momento.",
+                "create": "Crea un token",
+                "created-once": "Copia ora il token: non verrà più mostrato.",
+                "copy": "Copia",
+                "copied": "Token copiato.",
+                "loading": "Caricamento token...",
+                "empty": "Nessun token per ora.",
+                "created": "creato",
+                "last-used": "ultimo utilizzo",
+                "never": "mai",
+                "expires": "scade",
+                "revoke": "Revoca",
+                "revoked": "Token revocato.",
+                "name": "Nome",
+                "expires-days": "Scade tra (giorni)",
+                "expires-hint": "Lascia vuoto o 0 per un token senza scadenza.",
+                "cancel": "Annulla"
+            },
+            "status": {
+                "active": "Attivo",
+                "expired": "Scaduto",
+                "revoked": "Revocato"
+            }
+        },
+        "security": {
+            "description": "Change your password after one-time code verification."
+        }
+    },
+    "notifications": {
+        "title": "Notifiche",
+        "subtitle": "Resta aggiornato sul tuo account.",
+        "empty": {
+            "title": "Nessuna notifica",
+            "body": "I nuovi eventi del tuo account appariranno qui."
+        },
+        "unread-only": "Solo non lette",
+        "mark-all": "Segna tutto come letto",
+        "mark-read": "Segna come letto",
+        "delete": "Elimina",
+        "types": {
+            "login-new-device": {
+                "title": "Nuovo accesso",
+                "body": "Accesso da un nuovo dispositivo ({{user_agent}}, IP {{ip_address}}). Se non sei stato tu, cambia la password."
+            },
+            "password-changed": {
+                "title": "Password modificata",
+                "body": "La tua password è stata modificata. Se non sei stato tu, contatta subito il supporto."
+            },
+            "broker-linked": {
+                "title": "Broker collegato",
+                "body": "Il broker {{broker_name}} è stato aggiunto al tuo account."
+            },
+            "mcp-token-created": {
+                "title": "Token MCP creato",
+                "body": "Il token «{{name}}» è stato creato. Revocalo se non sei stato tu."
+            },
+            "sync-completed": {
+                "title": "Synchronization completed",
+                "body": "{{imported}} new transaction(s) were imported into \"{{account_name}}\"."
+            },
+            "sync-failed": {
+                "title": "Synchronization failed",
+                "body": "The synchronization of \"{{account_name}}\" failed. Open the account sync settings for details."
+            },
+            "unknown": {
+                "title": "Notifica",
+                "body": "Nuova attività sul tuo account."
+            }
+        },
+        "empty-unread": "No unread notifications."
+    },
+    "privacy": {
+        "hideAll": "Nascondi tutti gli importi",
+        "hideAllDesc": "Sostituisce gli importi con degli asterischi in tutta l'applicazione."
+    },
+    "transactions": {
+        "import": {
+            "button": "Import",
+            "title": "Import transactions",
+            "description": "Upload a CSV or XLSX file. The file is checked first: nothing is created until you confirm.",
+            "choose-file": "Choose a file",
+            "file-hint": "CSV or XLSX, 5 MB and 2,000 rows maximum.",
+            "template": "Template:",
+            "skip-duplicates": "Skip the transactions that already exist",
+            "summary": {
+                "total": "Rows",
+                "valid": "Valid",
+                "duplicates": "Duplicates",
+                "errors": "Errors"
+            },
+            "missing": "Missing columns: {{fields}}",
+            "mapping": "Detected columns",
+            "unmapped": "ignored",
+            "new-brokers": "Brokers that will be linked to your account:",
+            "new-assets": "Assets that will be created:",
+            "confirm": "Import",
+            "success": "{{count}} transaction(s) imported",
+            "status": {
+                "label": "Status",
+                "ok": "Ready",
+                "duplicate": "Duplicate",
+                "created": "Imported"
+            },
+            "fields": {
+                "date": "Date",
+                "type": "Type",
+                "broker": "Broker",
+                "asset_symbol": "Asset symbol",
+                "asset_name": "Asset name",
+                "asset_type": "Asset type",
+                "isin": "ISIN",
+                "quantity": "Quantity",
+                "price_unit": "Unit price",
+                "price": "Total price",
+                "currency": "Currency",
+                "fee": "Fee",
+                "fee_currency": "Fee currency",
+                "notes": "Notes",
+                "external_id": "External id"
+            },
+            "errors": {
+                "file-required": "Choose a file.",
+                "file-too-large": "The file is too large (5 MB maximum).",
+                "import-unsupported-format": "Unsupported format: use a CSV or XLSX file.",
+                "import-empty-file": "The file is empty.",
+                "import-too-many-rows": "Too many rows (2,000 maximum).",
+                "import-not-utf8": "The file must be encoded in UTF-8.",
+                "import-unreadable-file": "The file cannot be read.",
+                "broker-unknown": "Unknown broker",
+                "broker-required": "Broker required",
+                "asset-required": "Asset required",
+                "asset-unknown": "Invalid asset",
+                "asset-create-failed": "The asset could not be created",
+                "broker-link-failed": "The broker could not be linked",
+                "type-invalid": "Invalid type",
+                "date-invalid": "Invalid date",
+                "amount-invalid": "Invalid amount",
+                "quantity-invalid": "Invalid quantity",
+                "currency-invalid": "Invalid currency",
+                "create-failed": "The transaction could not be created"
+            }
+        }
+    },
+    "cmd": {
+        "open": "Search…",
+        "placeholder": "Search a page or an action…",
+        "empty": "No results",
+        "navigate": "navigate",
+        "select": "select",
+        "recent": "Recent",
+        "group": {
+            "nav": "Navigation",
+            "settings": "Account & settings",
+            "actions": "Actions",
+            "admin": "Administration"
+        }
+    }
 }

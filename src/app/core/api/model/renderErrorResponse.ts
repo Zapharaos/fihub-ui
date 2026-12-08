@@ -10,6 +10,10 @@
 
 
 export interface RenderErrorResponse { 
+    /**
+     * LocalizedMessage is the message translated in the language of the request (lang query parameter or Accept-Language header), when the message is a known error code
+     */
+    localized_message?: string;
     message?: string;
     title?: string;
 }

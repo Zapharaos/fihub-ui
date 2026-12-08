@@ -3,8 +3,6 @@ import {
   DashboardContentLayoutComponent
 } from "@modules/dashboard/layouts/dashboard-content-layout/dashboard-content-layout.component";
 import {Button} from "primeng/button";
-import {IconField} from "primeng/iconfield";
-import {InputIcon} from "primeng/inputicon";
 import {InputText} from "primeng/inputtext";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {applyFilterGlobal} from "@shared/utils/table";
@@ -23,7 +21,6 @@ import {ToggleSwitch} from "primeng/toggleswitch";
 import {ButtonProps} from "primeng/types/button";
 import {ConfirmService} from "@shared/services/confirm.service";
 import {FormService} from "@shared/services/form.service";
-import {Message} from "primeng/message";
 import {BrokerImageService, BrokerWithImage} from "@shared/services/broker-image.service";
 import {handleErrors, ResponseError} from "@shared/utils/errors";
 import {Skeleton} from "primeng/skeleton";
@@ -34,8 +31,6 @@ import {PermissionDirective} from "@shared/directives/permission.directive";
   imports: [
     DashboardContentLayoutComponent,
     Button,
-    IconField,
-    InputIcon,
     InputText,
     TranslatePipe,
     PrimeTemplate,
@@ -46,7 +41,6 @@ import {PermissionDirective} from "@shared/directives/permission.directive";
     FileUploadModule,
     Dialog,
     ToggleSwitch,
-    Message,
     Skeleton,
     PermissionDirective,
     NgTemplateOutlet

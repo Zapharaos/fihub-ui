@@ -1,0 +1,11 @@
+<span
+  [class]="sizeClass()"
+  class="inline-flex items-center justify-center shrink-0 rounded-full overflow-hidden bg-surface-200 dark:bg-surface-700 text-surface-600 dark:text-surface-300 font-medium uppercase leading-none">
+  @if (url(); as u) {
+    <img [src]="u" [alt]="name()" class="w-full h-full object-cover" />
+  } @else if (initials(); as ini) {
+    {{ ini }}
+  } @else {
+    <i class="pi pi-user"></i>
+  }
+</span>

@@ -11,10 +11,16 @@
 
 export interface ModelsUserInputCreate { 
     ID?: string;
+    analysis_currency?: string;
+    avatar_updated_at?: string;
     checkbox?: boolean;
     confirmation?: string;
     created_at?: string;
     email?: string;
+    first_name?: string;
+    has_avatar?: boolean;
+    hide_amounts?: boolean;
+    last_name?: string;
     otp_request_id?: string;
     password?: string;
     updated_at?: string;

@@ -2,8 +2,6 @@ import {Component, OnInit, ViewChild} from '@angular/core';
 import {
   DashboardContentLayoutComponent
 } from "@modules/dashboard/layouts/dashboard-content-layout/dashboard-content-layout.component";
-import {IconField} from "primeng/iconfield";
-import {InputIcon} from "primeng/inputicon";
 import {InputText} from "primeng/inputtext";
 import {TranslatePipe} from "@ngx-translate/core";
 import {applyFilterGlobal} from "@shared/utils/table";
@@ -24,8 +22,6 @@ import {PermissionDirective} from "@shared/directives/permission.directive";
   selector: 'app-list',
   imports: [
     DashboardContentLayoutComponent,
-    IconField,
-    InputIcon,
     InputText,
     TranslatePipe,
     PrimeTemplate,

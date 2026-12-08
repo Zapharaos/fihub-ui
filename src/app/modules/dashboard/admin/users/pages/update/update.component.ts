@@ -15,8 +15,6 @@ import {Button} from "primeng/button";
 import {Ripple} from "primeng/ripple";
 import {TranslatePipe} from "@ngx-translate/core";
 import {applyFilterGlobal} from "@shared/utils/table";
-import {IconField} from "primeng/iconfield";
-import {InputIcon} from "primeng/inputicon";
 import {InputText} from "primeng/inputtext";
 
 import {PrimeTemplate} from "primeng/api";
@@ -31,8 +29,6 @@ import {AuthService} from "@core/services/auth.service";
     Button,
     Ripple,
     TranslatePipe,
-    IconField,
-    InputIcon,
     InputText,
     PrimeTemplate,
     Skeleton,

@@ -1,22 +1,74 @@
-import { Component } from '@angular/core';
-import {
-  DashboardContentLayoutComponent
-} from "@modules/dashboard/layouts/dashboard-content-layout/dashboard-content-layout.component";
-import {Button} from "primeng/button";
-import {TranslatePipe} from "@ngx-translate/core";
+import {Component, OnInit, signal} from '@angular/core';
 import {RouterLink} from "@angular/router";
+import {TranslatePipe} from "@ngx-translate/core";
+import {StatCardsSkeletonComponent} from "@shared/components/stat-cards-skeleton/stat-cards-skeleton.component";
+import {catchError, of} from "rxjs";
+import {BrokerService, ModelsBroker, RoleService, UserService} from "@core/api";
+import {AuthService} from "@core/services/auth.service";
 
+interface AdminTile {
+  key: string;
+  route: string;
+  icon: string;
+  value: number | undefined;
+  hint?: string;
+  hintParams?: Record<string, number>;
+}
+
+/** Admin overview: stat tiles (real counts from the API) linking to each admin section. */
 @Component({
-    selector: 'app-overview',
-    imports: [
-        DashboardContentLayoutComponent,
-        Button,
-        TranslatePipe,
-        RouterLink
-    ],
-    templateUrl: './overview.component.html',
-    styleUrl: './overview.component.scss'
+  selector: 'app-overview',
+  imports: [RouterLink, TranslatePipe, StatCardsSkeletonComponent],
+  templateUrl: './overview.component.html',
+  styleUrl: './overview.component.scss'
 })
-export class OverviewComponent {
+export class OverviewComponent implements OnInit {
+  protected readonly loading = signal(true);
+  protected readonly tiles = signal<AdminTile[]>([]);
 
+  constructor(
+    private authService: AuthService,
+    private userService: UserService,
+    private roleService: RoleService,
+    private brokerService: BrokerService,
+  ) {}
+
+  ngOnInit(): void {
+    const can = (p: string) => this.authService.currentUserHasPermission(p);
+    const safe = <T>(obs: import('rxjs').Observable<T>) => obs.pipe(catchError(() => of(undefined)));
+    let pending = 3;
+    const tiles: Record<string, AdminTile> = {};
+    const done = () => {
+      if (--pending === 0) {
+        this.tiles.set(['brokers', 'users', 'roles'].map(k => tiles[k]).filter(Boolean));
+        this.loading.set(false);
+      }
+    };
+
+    if (can('front.admin.brokers')) {
+      safe(this.brokerService.listBrokers()).subscribe(list => {
+        const brokers = list as ModelsBroker[] | undefined;
+        tiles['brokers'] = {
+          key: 'brokers', route: '/dashboard/admin/brokers', icon: 'pi-building', value: brokers?.length,
+          hint: 'admin.overview.tiles.brokers-hint',
+          hintParams: {disabled: brokers?.filter(b => b.disabled).length ?? 0},
+        };
+        done();
+      });
+    } else { done(); }
+
+    if (can('front.admin.users')) {
+      safe(this.userService.listUsersWithRoles()).subscribe(list => {
+        tiles['users'] = {key: 'users', route: '/dashboard/admin/users', icon: 'pi-users', value: list?.length};
+        done();
+      });
+    } else { done(); }
+
+    if (can('front.admin.roles')) {
+      safe(this.roleService.listRoles()).subscribe(list => {
+        tiles['roles'] = {key: 'roles', route: '/dashboard/admin/roles', icon: 'pi-shield', value: list?.length};
+        done();
+      });
+    } else { done(); }
+  }
 }

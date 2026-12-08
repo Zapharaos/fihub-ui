@@ -1,20 +1,185 @@
-<app-dashboard-content-layout
-  title="dashboard.welcome.title"
-  subTitle="dashboard.welcome.sub-title"
-  [contentTemplate]="contentTemplate"
-></app-dashboard-content-layout>
+<div class="flex flex-col gap-6">
+  <header class="flex flex-wrap items-end justify-between gap-3">
+    <div class="flex flex-col gap-1">
+      <h1 class="text-xl font-semibold tracking-tight m-0">
+        {{ (firstName() ? 'dashboard.greeting' : 'dashboard.title') | translate: { name: firstName() } }}
+      </h1>
+      <p class="text-sm text-surface-500 dark:text-surface-400 m-0">{{ 'dashboard.subtitle' | translate }}</p>
+    </div>
+    <p-button size="small" icon="pi pi-plus" [label]="'transactions.add-button' | translate" routerLink="/dashboard/transactions/add" />
+  </header>
 
-<ng-template #contentTemplate>
-  <nav class="grid grid-cols-1 md:grid-cols-3 gap-4" [attr.aria-label]="'dashboard.shortcuts.title' | translate">
-    @for (shortcut of shortcuts; track shortcut.route) {
-      <a [routerLink]="shortcut.route"
-        class="flex flex-row items-start gap-4 p-5 rounded-xl border border-surface hover:bg-emphasis transition-colors">
-        <i class="pi {{ shortcut.icon }} text-2xl text-primary" aria-hidden="true"></i>
-        <div class="flex flex-col gap-1">
-          <span class="font-medium">{{ shortcut.title | translate }}</span>
-          <span class="text-sm text-light">{{ shortcut.description | translate }}</span>
+  @if (loading()) {
+    <app-stat-cards-skeleton [count]="4" gridClass="grid grid-cols-2 lg:grid-cols-4 gap-3" />
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2"><app-list-skeleton [rows]="5" /></div>
+      <app-list-skeleton [rows]="4" />
+    </div>
+  } @else if (failed()) {
+    <div class="rounded-xl border border-dashed border-surface-300 dark:border-surface-700 p-10 text-center text-sm text-surface-500">
+      {{ 'dashboard.error' | translate }}
+    </div>
+  } @else if (total() === 0) {
+    <!-- First run: no transaction yet -->
+    <div class="rounded-xl border border-dashed border-surface-300 dark:border-surface-700 p-10 flex flex-col items-center gap-3 text-center">
+      <i class="pi pi-book text-3xl text-surface-400"></i>
+      <h2 class="text-base font-semibold m-0">{{ 'dashboard.empty.title' | translate }}</h2>
+      <p class="text-sm text-surface-500 m-0 max-w-md">{{ 'dashboard.empty.body' | translate }}</p>
+      <div class="flex flex-wrap justify-center gap-2 mt-2">
+        <p-button size="small" icon="pi pi-plus" [label]="'transactions.add-button' | translate" routerLink="/dashboard/transactions/add" />
+        <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-wallet" [label]="'dashboard.shortcuts.brokers.title' | translate" routerLink="/dashboard/brokers" />
+      </div>
+    </div>
+  } @else {
+    @if (stats(); as s) {
+      <!-- Period and currency selectors -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p-selectbutton size="small" [options]="periodOptions" optionLabel="label" optionValue="value" [allowEmpty]="false"
+                        [ngModel]="period" (ngModelChange)="onPeriodChange($event)" [ariaLabel]="'dashboard.period.label' | translate" />
+        @if (currencyOptions().length > 1) {
+          <p-selectbutton size="small" [options]="currencyOptions()" optionLabel="label" optionValue="value" [allowEmpty]="false"
+                          [ngModel]="currency" (ngModelChange)="onCurrencyChange($event)" [ariaLabel]="'dashboard.currency.label' | translate" />
+        }
+      </div>
+
+      <div class="flex flex-col gap-6 transition-opacity" [class.opacity-50]="statsLoading()" [attr.aria-busy]="statsLoading()">
+        <!-- KPI tiles -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-1">
+            <span class="text-xs text-surface-500">{{ 'dashboard.kpi.net-invested' | translate }}</span>
+            <span class="text-2xl font-semibold">{{ s.totals?.net_invested | decimalAmount: s.currency }}</span>
+            <span class="text-xs text-surface-500">
+              {{ 'dashboard.kpi.net-invested-hint' | translate: {invested: (s.totals?.total_invested | decimalAmount: s.currency), proceeds: (s.totals?.total_proceeds | decimalAmount: s.currency)} }}
+            </span>
+          </div>
+          <div class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-1">
+            <span class="text-xs text-surface-500">{{ 'dashboard.kpi.realized-pnl' | translate }}</span>
+            <span class="text-2xl font-semibold"
+                  [class.text-green-600]="!isNegative(s.totals?.realized_pnl) && s.totals?.realized_pnl !== '0'"
+                  [class.dark:text-green-400]="!isNegative(s.totals?.realized_pnl) && s.totals?.realized_pnl !== '0'"
+                  [class.text-red-600]="isNegative(s.totals?.realized_pnl)"
+                  [class.dark:text-red-400]="isNegative(s.totals?.realized_pnl)">
+              {{ s.totals?.realized_pnl | decimalAmount: s.currency }}
+            </span>
+            <span class="text-xs text-surface-500">{{ 'dashboard.kpi.realized-pnl-hint' | translate }}</span>
+          </div>
+          <div class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-1">
+            <span class="text-xs text-surface-500">{{ 'dashboard.kpi.positions' | translate }}</span>
+            <span class="text-2xl font-semibold">{{ s.totals?.position_count ?? 0 }}</span>
+            <span class="text-xs text-surface-500">
+              {{ 'dashboard.kpi.positions-hint' | translate: {cost: (s.totals?.cost_basis | decimalAmount: s.currency)} }}
+            </span>
+          </div>
+          <a routerLink="/dashboard/transactions"
+             class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-1 hover:border-primary-500/50 transition-colors no-underline text-inherit">
+            <span class="text-xs text-surface-500">{{ 'dashboard.kpi.total' | translate }}</span>
+            <span class="text-2xl font-semibold">{{ s.totals?.transaction_count ?? 0 }}</span>
+            <span class="text-xs text-surface-500">
+              {{ 'dashboard.kpi.total-hint' | translate: {buys: s.totals?.buy_count ?? 0, sells: s.totals?.sell_count ?? 0} }}
+            </span>
+          </a>
         </div>
-      </a>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- Time series -->
+          <section class="lg:col-span-2 rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-3">
+            <h2 class="text-sm font-semibold m-0">{{ 'dashboard.series.title' | translate }}</h2>
+            @if ((s.series?.length ?? 0) === 0) {
+              <p class="text-sm text-surface-500 m-0">{{ 'dashboard.series.empty' | translate }}</p>
+            } @else {
+              <app-series-chart [series]="s.series ?? []" [locale]="translateService.getCurrentLang() || 'en'" />
+            }
+          </section>
+
+          <!-- Allocation -->
+          <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-semibold m-0">{{ 'dashboard.allocation.title' | translate }}</h2>
+              <p-selectbutton size="small" [options]="allocationOptions" optionLabel="label" optionValue="value" [allowEmpty]="false"
+                              [(ngModel)]="allocationMode" [ariaLabel]="'dashboard.allocation.title' | translate" />
+            </div>
+            <app-allocation-donut [items]="allocation()" [total]="s.totals?.cost_basis ?? '0'" [currency]="s.currency" />
+          </section>
+        </div>
+
+        <!-- Positions -->
+        <section class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
+          <div class="px-4 py-3 border-b border-surface-200 dark:border-surface-800">
+            <h2 class="text-sm font-semibold m-0">{{ 'dashboard.positions.title' | translate }}</h2>
+          </div>
+          @if ((s.positions?.length ?? 0) === 0) {
+            <p class="text-sm text-surface-500 m-0 p-4">{{ 'dashboard.positions.empty' | translate }}</p>
+          } @else {
+            <p-table size="small" [value]="s.positions ?? []" [rowHover]="true" [scrollable]="true" styleClass="!border-0 !rounded-none">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th>{{ 'dashboard.positions.asset' | translate }}</th>
+                  <th class="text-right">{{ 'dashboard.positions.quantity' | translate }}</th>
+                  <th class="text-right">{{ 'dashboard.positions.average-cost' | translate }}</th>
+                  <th class="text-right">{{ 'dashboard.positions.cost-basis' | translate }}</th>
+                  <th class="text-right">{{ 'dashboard.positions.realized-pnl' | translate }}</th>
+                  <th class="text-right">{{ 'dashboard.positions.weight' | translate }}</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-p>
+                <tr>
+                  <td>
+                    <span class="font-medium">{{ p.symbol }}</span>
+                    @if (p.name && p.name !== p.symbol) {
+                      <span class="text-xs text-surface-500 ml-1">{{ p.name }}</span>
+                    }
+                  </td>
+                  <td class="text-right">{{ p.quantity | decimalAmount }}</td>
+                  <td class="text-right">{{ p.average_cost | decimalAmount: s.currency }}</td>
+                  <td class="text-right">{{ p.cost_basis | decimalAmount: s.currency }}</td>
+                  <td class="text-right" [class.text-red-600]="isNegative(p.realized_pnl)" [class.dark:text-red-400]="isNegative(p.realized_pnl)">
+                    {{ p.realized_pnl | decimalAmount: s.currency }}
+                  </td>
+                  <td class="text-right text-surface-500">{{ p.weight | decimalAmount }} %</td>
+                </tr>
+              </ng-template>
+            </p-table>
+          }
+          <p class="text-xs text-surface-500 m-0 px-4 py-3 border-t border-surface-200 dark:border-surface-800">
+            <i class="pi pi-info-circle text-[10px] mr-1" aria-hidden="true"></i>{{ 'dashboard.cost-basis-note' | translate }}
+          </p>
+        </section>
+      </div>
     }
-  </nav>
-</ng-template>
+
+    <!-- Recent transactions -->
+    <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-sm font-semibold m-0">{{ 'dashboard.recent.title' | translate }}</h2>
+        <a routerLink="/dashboard/transactions" class="text-xs text-primary-500 no-underline hover:underline">{{ 'dashboard.recent.all' | translate }}</a>
+      </div>
+      <ul class="flex flex-col divide-y divide-surface-100 dark:divide-surface-800/60 m-0 p-0 list-none">
+        @for (t of recent(); track t.id) {
+          <li>
+            <a [routerLink]="['/dashboard/transactions', t.id]" class="no-underline text-inherit w-full flex items-center gap-3 py-2 text-left hover:text-primary-500 transition-colors">
+              <span class="flex flex-col min-w-0 flex-1">
+                <span class="text-sm truncate">{{ t.asset?.symbol }}@if (t.broker?.name) { · {{ t.broker?.name }} }</span>
+                <span class="text-xs text-surface-500">{{ t.date | utcDate }}</span>
+              </span>
+              <p-tag [value]="typeLabel(t.transaction_type) | translate" [severity]="typeSeverity(t.transaction_type)" />
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <!-- Shortcuts -->
+    <nav class="grid grid-cols-1 md:grid-cols-3 gap-3" [attr.aria-label]="'dashboard.shortcuts.title' | translate">
+      @for (shortcut of shortcuts; track shortcut.route) {
+        <a [routerLink]="shortcut.route"
+          class="flex flex-row items-start gap-3 p-4 rounded-xl border border-surface-200 dark:border-surface-800 hover:border-primary-500/50 transition-colors no-underline text-inherit">
+          <i class="pi {{ shortcut.icon }} text-xl text-primary-500" aria-hidden="true"></i>
+          <div class="flex flex-col gap-0.5">
+            <span class="text-sm font-medium">{{ shortcut.title | translate }}</span>
+            <span class="text-xs text-surface-500">{{ shortcut.description | translate }}</span>
+          </div>
+        </a>
+      }
+    </nav>
+  }
+</div>

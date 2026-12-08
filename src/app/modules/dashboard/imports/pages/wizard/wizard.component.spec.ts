@@ -3,7 +3,7 @@ import {ImportStep} from '@modules/dashboard/imports/utils/import-wizard';
 import {WizardComponent} from './wizard.component';
 
 describe('Import WizardComponent', () => {
-  let importsService: { listImportPresets: jest.Mock, previewImport: jest.Mock, commitImport: jest.Mock };
+  let importsService: { listImportPresets: jest.Mock, getImportTemplate: jest.Mock, previewImport: jest.Mock, commitImport: jest.Mock };
   let notificationService: { showToastSuccess: jest.Mock, showToastError: jest.Mock, showToastWarn: jest.Mock };
   let component: WizardComponent;
 
@@ -21,6 +21,7 @@ describe('Import WizardComponent', () => {
   beforeEach(() => {
     importsService = {
       listImportPresets: jest.fn().mockReturnValue(of([{id: 'generic', name: 'Generic', validated: true}])),
+      getImportTemplate: jest.fn().mockReturnValue(of({body: new Blob(['a']), headers: {get: () => 'attachment; filename="template.csv"'}})),
       previewImport: jest.fn().mockReturnValue(of(preview)),
       commitImport: jest.fn().mockReturnValue(of({id: 'p1', imported: 1, skipped: 1, duplicates: 1, errors: 1})),
     };
@@ -28,12 +29,20 @@ describe('Import WizardComponent', () => {
     const brokerImageService = {
       getAccountsWithImages: jest.fn().mockReturnValue(of([{id: 'acc1', name: 'Spot', broker: {id: 'b1', name: 'Binance'}}])),
     };
-    const translateService = {instant: jest.fn((key: string) => key === 'imports.row-errors.type-unknown' ? 'Type inconnu' : key)};
+    const translateService = {getCurrentLang: () => 'fr', instant: jest.fn((key: string) => key === 'imports.row-errors.type-unknown' ? 'Type inconnu' : key)};
     const route = {snapshot: {queryParamMap: {get: () => 'acc1'}}};
     component = new WizardComponent(
-      importsService as never, brokerImageService as never, notificationService as never, translateService as never, route as never,
+      importsService as never, brokerImageService as never, notificationService as never, translateService as never, route as never, document,
     );
     component.ngOnInit();
+  });
+
+  it('should download the template in the current language', () => {
+    URL.createObjectURL = jest.fn().mockReturnValue('blob:x');
+    URL.revokeObjectURL = jest.fn();
+    component.downloadTemplate('xlsx');
+    expect(importsService.getImportTemplate).toHaveBeenCalledWith('xlsx', 'fr', 'response', false, expect.anything());
+    expect(component.templateLoading).toBeNull();
   });
 
   const selectFile = (name = 'trades.csv', size = 100) => component.setFile({name, size} as File);
