@@ -1,9 +1,8 @@
 import {ChangeDetectionStrategy, Component, computed, input} from '@angular/core';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
-import {ModelsTransactionStatsAllocation} from '@core/api';
 import {DecimalAmountPipe} from '@shared/pipes/decimal-amount.pipe';
 import {formatDecimal} from '@shared/utils/decimal';
-import {buildDonutSlices} from './chart-utils';
+import {Allocation, buildDonutSlices} from './chart-utils';
 
 /** Doughnut of the cost basis allocation (no external chart library). */
 @Component({
@@ -36,12 +35,12 @@ import {buildDonutSlices} from './chart-utils';
           }
         </ul>
       </div>
-      <p class="text-xs text-surface-500 m-0 mt-3">{{ 'dashboard.allocation.total' | translate }} {{ total() | decimalAmount: currency() }}</p>
+      <p class="text-xs text-surface-500 m-0 mt-3">{{ 'dashboard.allocation.total-value' | translate }} {{ total() | decimalAmount: currency() }}</p>
     }
   `,
 })
 export class AllocationDonutComponent {
-  readonly items = input.required<ModelsTransactionStatsAllocation[]>();
+  readonly items = input.required<Allocation[]>();
   readonly total = input<string>('0');
   readonly currency = input<string | undefined>();
 

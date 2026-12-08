@@ -1,4 +1,49 @@
 <div class="flex flex-row gap-2 w-full">
+  @if (providerSearch) {
+  <p-autocomplete
+    class="flex-1"
+    [ngModel]="value"
+    (ngModelChange)="onOptionChange($event)"
+    (onBlur)="blur()"
+    [suggestions]="groups"
+    (completeMethod)="search($event)"
+    [group]="true"
+    optionGroupLabel="label"
+    optionGroupChildren="items"
+    [forceSelection]="true"
+    [disabled]="disabled || creating"
+    [showClear]="true"
+    (onClear)="onModelChange(null)"
+    [delay]="350"
+    [minQueryLength]="2"
+    optionLabel="symbol"
+    dataKey="id"
+    appendTo="body"
+    [inputId]="inputId"
+    [fluid]="true"
+    placeholder="{{placeholder | translate}}">
+    <ng-template let-group #group>
+      <span class="text-xs font-semibold uppercase text-surface-500">{{ group.label | translate }}</span>
+    </ng-template>
+    <ng-template let-option #item>
+      <div class="flex items-center justify-between gap-3 w-full min-w-0">
+        <div class="flex flex-col min-w-0">
+          <span class="font-medium">{{ option.symbol }}</span>
+          <span class="text-sm text-light truncate">{{ option.name }}@if (option.isin) { · {{ option.isin }} }</span>
+        </div>
+        <div class="flex flex-col items-end shrink-0 text-xs text-surface-500">
+          <span>{{ option.exchange }}@if (option.exchange && option.currency) { · }{{ option.currency }}</span>
+          @if (option.source) {
+            <span class="uppercase">{{ ('assets.sources.' + option.source) | translate }}</span>
+          }
+        </div>
+      </div>
+    </ng-template>
+    <ng-template #empty>
+      <div class="p-2">{{ 'search.no-results' | translate }}</div>
+    </ng-template>
+  </p-autocomplete>
+  } @else {
   <p-autocomplete
     class="flex-1"
     [ngModel]="value"
@@ -27,6 +72,7 @@
       <div class="p-2">{{ 'search.no-results' | translate }}</div>
     </ng-template>
   </p-autocomplete>
+  }
   @if (allowCreate) {
     <p-button type="button"
       icon="pi pi-plus"

@@ -31,4 +31,16 @@ describe('toNotificationView', () => {
     expect(v.titleKey).toBe('notifications.types.unknown.title');
     expect(v.icon).toBe('pi-bell');
   });
+
+  it('maps the alerts', () => {
+    const move = toNotificationView({type: 'alert_strong_move', data: {target: 'asset', change_percent: '-7.5', threshold: 5, symbol: 'CW8', name: 'MSCI World', date: '2026-12-08'}});
+    expect(move.titleKey).toBe('notifications.types.alert-strong-move-asset.title');
+    expect(move.params).toMatchObject({change_percent: '-7.5', threshold: '5', symbol: 'CW8'});
+    expect(move.icon).toBe('pi-arrow-down-right');
+    expect(toNotificationView({type: 'alert_strong_move', data: {change_percent: '6'}}).titleKey).toBe('notifications.types.alert-strong-move-portfolio.title');
+    expect(toNotificationView({type: 'alert_sync_broken', data: {account_name: 'A', failures: 3}}).params).toEqual({account_name: 'A', failures: '3'});
+    expect(toNotificationView({type: 'alert_missing_price', data: {symbol: 'X', last_close: '2026-11-01'}}).params['name']).toBe('X');
+    expect(toNotificationView({type: 'alert_consent_expiring', data: {account_name: 'B', expires_at: '2026-12-20'}}).bodyKey)
+      .toBe('notifications.types.alert-consent-expiring.body');
+  });
 });

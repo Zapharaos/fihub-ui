@@ -1,0 +1,168 @@
+import {Component, computed, OnInit, signal} from '@angular/core';
+import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
+import {ActivatedRoute, RouterLink} from '@angular/router';
+import {TranslatePipe, TranslateService} from '@ngx-translate/core';
+import {Button} from 'primeng/button';
+import {DatePicker} from 'primeng/datepicker';
+import {InputText} from 'primeng/inputtext';
+import {Message} from 'primeng/message';
+import {SelectButton} from 'primeng/selectbutton';
+import {TableModule} from 'primeng/table';
+import {Tag} from 'primeng/tag';
+import {FormsModule} from '@angular/forms';
+import {catchError, finalize, forkJoin, of} from 'rxjs';
+import {AssetsService, ModelsAsset, ModelsAssetPrice, ModelsPortfolioAssetPosition, PortfolioService} from '@core/api';
+import {LineChartComponent} from '@shared/components/charts/line-chart.component';
+import {ListSkeletonComponent} from '@shared/components/list-skeleton/list-skeleton.component';
+import {DecimalAmountPipe} from '@shared/pipes/decimal-amount.pipe';
+import {UtcDatePipe} from '@shared/pipes/utc-date.pipe';
+import {NotificationService} from '@shared/services/notification.service';
+import {toIsoDay} from '@shared/utils/date';
+import {normalizeDecimal} from '@shared/utils/decimal';
+import {handleErrors, ResponseError} from '@shared/utils/errors';
+import {LineInput, num} from '@shared/utils/portfolio-charts';
+import {PortfolioPeriod, periodStartDay, signClass} from '@shared/utils/portfolio';
+import {decimalValidator} from '@shared/validators/decimal';
+
+const PRICE_PERIODS: PortfolioPeriod[] = ['1M', '3M', 'YTD', '1Y', '3Y'];
+
+/** Asset detail: price history, position, manual closes (manual price source) and provider refresh. */
+@Component({
+  selector: 'app-asset-detail',
+  imports: [
+    FormsModule, ReactiveFormsModule, RouterLink, TranslatePipe, Button, DatePicker, InputText, Message, SelectButton, TableModule, Tag,
+    LineChartComponent, ListSkeletonComponent, DecimalAmountPipe, UtcDatePipe,
+  ],
+  templateUrl: './detail.component.html',
+})
+export class AssetDetailComponent implements OnInit {
+  protected readonly signClass = signClass;
+  protected readonly today = new Date();
+
+  protected readonly loading = signal(true);
+  protected readonly failed = signal(false);
+  protected readonly pricesLoading = signal(false);
+  protected readonly refreshing = signal(false);
+  protected readonly saving = signal(false);
+  protected readonly asset = signal<ModelsAsset | undefined>(undefined);
+  protected readonly prices = signal<ModelsAssetPrice[]>([]);
+  protected readonly position = signal<ModelsPortfolioAssetPosition | undefined>(undefined);
+
+  protected period: PortfolioPeriod = '1Y';
+  protected periodOptions: {label: string; value: PortfolioPeriod}[] = [];
+
+  protected readonly isManual = computed(() => this.asset()?.price_source === 'manual');
+  protected readonly hasProvider = computed(() => {
+    const source = this.asset()?.price_source;
+    return !!source && source !== 'manual' && source !== 'none';
+  });
+  protected readonly dates = computed(() => this.prices().map(p => (p.date ?? '').slice(0, 10)));
+  protected readonly lines = computed<LineInput[]>(() => [{
+    key: 'close', label: this.asset()?.symbol ?? '', values: this.prices().map(p => num(p.close)),
+  }]);
+  protected readonly manualPrices = computed(() => this.prices().filter(p => p.source === 'manual').slice().reverse());
+
+  readonly form: FormGroup;
+  private id = '';
+
+  constructor(
+    fb: FormBuilder,
+    private route: ActivatedRoute,
+    private assetsService: AssetsService,
+    private portfolioService: PortfolioService,
+    private notificationService: NotificationService,
+    protected translateService: TranslateService,
+  ) {
+    this.form = fb.group({
+      date: [new Date() as Date | null, Validators.required],
+      close: ['', [Validators.required, decimalValidator()]],
+    });
+  }
+
+  protected get locale(): string {
+    return this.translateService.getCurrentLang() || 'en';
+  }
+
+  ngOnInit(): void {
+    this.periodOptions = PRICE_PERIODS.map(value => ({value, label: this.translateService.instant(`dashboard.periods.${value}`)}));
+    this.route.paramMap.subscribe(params => {
+      this.id = params.get('id') ?? '';
+      this.load();
+    });
+  }
+
+  protected load(): void {
+    this.loading.set(true);
+    this.failed.set(false);
+    forkJoin({
+      asset: this.assetsService.getAsset(this.id),
+      prices: this.assetsService.getAssetPrices(this.id, periodStartDay(this.period)).pipe(catchError(() => of([] as ModelsAssetPrice[]))),
+      position: this.portfolioService.getPortfolioAssetPosition(this.id).pipe(catchError(() => of(undefined))),
+    }).subscribe({
+      next: r => {
+        this.asset.set(r.asset);
+        this.prices.set(r.prices ?? []);
+        this.position.set(r.position);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.failed.set(true);
+        this.loading.set(false);
+      },
+    });
+  }
+
+  protected onPeriodChange(period: PortfolioPeriod | null): void {
+    if (!period) {
+      return;
+    }
+    this.period = period;
+    this.loadPrices();
+  }
+
+  private loadPrices(): void {
+    this.pricesLoading.set(true);
+    this.assetsService.getAssetPrices(this.id, periodStartDay(this.period)).pipe(finalize(() => this.pricesLoading.set(false))).subscribe({
+      next: prices => this.prices.set(prices ?? []),
+      error: () => this.prices.set([]),
+    });
+  }
+
+  protected refresh(): void {
+    this.refreshing.set(true);
+    this.assetsService.refreshAssetPrices(this.id).pipe(finalize(() => this.refreshing.set(false))).subscribe({
+      next: () => this.notificationService.showToastSuccess('assets.detail.refresh-queued'),
+      error: (error: ResponseError) => handleErrors(error, this.notificationService),
+    });
+  }
+
+  protected saveManualPrice(): void {
+    if (this.form.invalid || this.saving()) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    const value = this.form.value;
+    this.saving.set(true);
+    this.assetsService.setAssetManualPrice(this.id, {date: toIsoDay(value.date), close: normalizeDecimal(value.close) ?? value.close})
+      .pipe(finalize(() => this.saving.set(false)))
+      .subscribe({
+        next: () => {
+          this.notificationService.showToastSuccess('assets.detail.manual.saved');
+          this.form.patchValue({close: ''});
+          this.form.markAsUntouched();
+          this.loadPrices();
+        },
+        error: (error: ResponseError) => handleErrors(error, this.notificationService, () => {
+          this.notificationService.showToastError('assets.detail.manual.error', undefined, 'http.400.summary');
+        }),
+      });
+  }
+
+  protected deleteManualPrice(price: ModelsAssetPrice): void {
+    const day = (price.date ?? '').slice(0, 10);
+    this.assetsService.deleteAssetManualPrice(this.id, day).subscribe({
+      next: () => this.loadPrices(),
+      error: (error: ResponseError) => handleErrors(error, this.notificationService),
+    });
+  }
+}

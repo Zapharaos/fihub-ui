@@ -19,7 +19,10 @@ function view(icon: string, tone: NotificationView['tone'], key: string, params:
 /** Maps a backend notification (type + data) to its presentation (icon, tone, translation keys). */
 export function toNotificationView(n: ModelsNotification): NotificationView {
   const data = (n.data ?? {}) as Record<string, unknown>;
-  const str = (k: string) => (typeof data[k] === 'string' ? (data[k] as string) : '');
+  const str = (k: string) => {
+    const v = data[k];
+    return typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '';
+  };
   switch (n.type) {
     case 'login_new_device':
       return view('pi-desktop', 'warn', 'login-new-device', {user_agent: str('user_agent'), ip_address: str('ip_address')});
@@ -33,6 +36,22 @@ export function toNotificationView(n: ModelsNotification): NotificationView {
       return view('pi-sync', 'success', 'sync-completed', {account_name: str('account_name'), imported: str('imported')});
     case 'sync_failed':
       return view('pi-exclamation-triangle', 'warn', 'sync-failed', {account_name: str('account_name')});
+    case 'alert_strong_move': {
+      const target = str('target') === 'asset' ? 'asset' : 'portfolio';
+      const down = str('change_percent').startsWith('-');
+      return view(down ? 'pi-arrow-down-right' : 'pi-arrow-up-right', 'warn', `alert-strong-move-${target}`, {
+        change_percent: str('change_percent'), threshold: str('threshold'), date: str('date'),
+        symbol: str('symbol'), name: str('name') || str('symbol'),
+      });
+    }
+    case 'alert_sync_broken':
+      return view('pi-exclamation-triangle', 'warn', 'alert-sync-broken', {account_name: str('account_name'), failures: str('failures')});
+    case 'alert_missing_price':
+      return view('pi-question-circle', 'warn', 'alert-missing-price', {
+        symbol: str('symbol'), name: str('name') || str('symbol'), last_close: str('last_close'),
+      });
+    case 'alert_consent_expiring':
+      return view('pi-clock', 'warn', 'alert-consent-expiring', {account_name: str('account_name'), expires_at: str('expires_at')});
     default:
       return view('pi-bell', 'info', 'unknown', {});
   }

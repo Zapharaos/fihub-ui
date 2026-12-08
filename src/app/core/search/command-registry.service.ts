@@ -64,6 +64,8 @@ export class CommandRegistryService {
       nav('dashboard', 'nav', 'pi pi-home', 'dashboard.title', '/dashboard'),
       nav('brokers', 'nav', 'pi pi-wallet', 'brokers.title', '/dashboard/brokers', 'broker courtier'),
       nav('transactions', 'nav', 'pi pi-book', 'transactions.title', '/dashboard/transactions', 'transaction'),
+      nav('accounts', 'nav', 'pi pi-wallet', 'accounts.title', '/dashboard/accounts', 'account compte pea cto'),
+      nav('tax', 'nav', 'pi pi-percentage', 'tax.title', '/dashboard/tax', 'tax impots fiscalite 2086 2074'),
       nav('notifications', 'nav', 'pi pi-bell', 'notifications.title', '/notifications'),
 
       // Account & settings

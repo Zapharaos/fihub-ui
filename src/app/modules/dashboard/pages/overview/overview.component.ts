@@ -1,4 +1,5 @@
-import {Component, computed, OnInit, signal} from '@angular/core';
+import {Component, computed, DestroyRef, inject, OnInit, signal} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormsModule} from '@angular/forms';
 import {RouterLink} from '@angular/router';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
@@ -6,65 +7,56 @@ import {ButtonModule} from 'primeng/button';
 import {SelectButton} from 'primeng/selectbutton';
 import {TableModule} from 'primeng/table';
 import {Tag} from 'primeng/tag';
-import {forkJoin} from 'rxjs';
-import {ModelsTransaction, ModelsTransactionStats, TransactionsService} from '@core/api';
+import {Tooltip} from 'primeng/tooltip';
+import {catchError, forkJoin, of, Subscription, switchMap, takeWhile, timer} from 'rxjs';
+import {
+  ModelsAsset,
+  ModelsPortfolioAllocation,
+  ModelsPortfolioIncome,
+  ModelsPortfolioPerformance,
+  ModelsPortfolioPositions,
+  ModelsPortfolioStatus,
+  ModelsPortfolioTopFlop,
+  ModelsPortfolioValueSeries,
+  ModelsTransaction,
+  PortfolioService,
+  TransactionsService,
+} from '@core/api';
 import {AuthService} from '@core/services/auth.service';
 import {ListSkeletonComponent} from '@shared/components/list-skeleton/list-skeleton.component';
 import {StatCardsSkeletonComponent} from '@shared/components/stat-cards-skeleton/stat-cards-skeleton.component';
+import {AssetSelectComponent} from '@shared/components/asset-select/asset-select.component';
+import {StackedAreaChartComponent} from '@shared/components/charts/stacked-area-chart.component';
+import {LineChartComponent} from '@shared/components/charts/line-chart.component';
+import {BarChartComponent} from '@shared/components/charts/bar-chart.component';
 import {DecimalAmountPipe} from '@shared/pipes/decimal-amount.pipe';
 import {UtcDatePipe} from '@shared/pipes/utc-date.pipe';
-import {toUtcMidnightIso} from '@shared/utils/date';
 import {transactionTypeLabel, transactionTypeSeverity} from '@shared/utils/transaction-types';
+import {BarInput, LineInput, num, StackInput} from '@shared/utils/portfolio-charts';
+import {
+  monthsAgoStartDay,
+  PORTFOLIO_PERIODS,
+  PortfolioPeriod,
+  periodGranularity,
+  periodStartDay,
+  ratioToPercent,
+  signClass,
+} from '@shared/utils/portfolio';
 import {AllocationDonutComponent} from './allocation-donut.component';
-import {SeriesChartComponent} from './series-chart.component';
 
-interface Shortcut {
-  route: string;
-  icon: string;
-  title: string;
-  description: string;
-}
-
-export type PeriodKey = '1m' | '3m' | '6m' | 'ytd' | '1y' | 'all';
-export type AllocationMode = 'asset' | 'broker';
-
-export const PERIOD_KEYS: PeriodKey[] = ['1m', '3m', '6m', 'ytd', '1y', 'all'];
-
-/** Start of a period preset as an RFC 3339 instant (midnight UTC of the local day), undefined for "all". */
-export function periodFrom(period: PeriodKey, now = new Date()): string | undefined {
-  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  switch (period) {
-    case '1m':
-      start.setMonth(start.getMonth() - 1);
-      break;
-    case '3m':
-      start.setMonth(start.getMonth() - 3);
-      break;
-    case '6m':
-      start.setMonth(start.getMonth() - 6);
-      break;
-    case '1y':
-      start.setFullYear(start.getFullYear() - 1);
-      break;
-    case 'ytd':
-      start.setMonth(0, 1);
-      break;
-    default:
-      return undefined;
-  }
-  return toUtcMidnightIso(start);
-}
+type SeriesGroup = 'total' | 'account' | 'asset_class' | 'currency';
+type AllocationGroup = 'asset' | 'account' | 'asset_class' | 'currency';
 
 /**
- * Dashboard: KPI tiles, charts, positions and recent transactions.
- * Everything comes from one statistics call (plus the 5 latest transactions); the figures are based on the cost basis
- * because no market price source exists.
+ * Portfolio dashboard: market value over time, allocation, positions, top/flop, income and performance,
+ * all computed by the backend from the daily snapshots.
  */
 @Component({
   selector: 'app-overview',
   imports: [
-    FormsModule, RouterLink, TranslatePipe, ButtonModule, SelectButton, TableModule, Tag,
-    ListSkeletonComponent, StatCardsSkeletonComponent, UtcDatePipe, DecimalAmountPipe, SeriesChartComponent, AllocationDonutComponent,
+    FormsModule, RouterLink, TranslatePipe, ButtonModule, SelectButton, TableModule, Tag, Tooltip,
+    ListSkeletonComponent, StatCardsSkeletonComponent, UtcDatePipe, DecimalAmountPipe, AllocationDonutComponent,
+    StackedAreaChartComponent, LineChartComponent, BarChartComponent, AssetSelectComponent,
   ],
   templateUrl: './overview.component.html',
   styleUrl: './overview.component.scss'
@@ -72,47 +64,118 @@ export function periodFrom(period: PeriodKey, now = new Date()): string | undefi
 export class OverviewComponent implements OnInit {
   protected readonly typeLabel = transactionTypeLabel;
   protected readonly typeSeverity = transactionTypeSeverity;
+  protected readonly signClass = signClass;
+  protected readonly ratioToPercent = ratioToPercent;
+
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly loading = signal(true);
-  protected readonly statsLoading = signal(false);
   protected readonly failed = signal(false);
   protected readonly total = signal(0);
   protected readonly recent = signal<ModelsTransaction[]>([]);
-  protected readonly stats = signal<ModelsTransactionStats | undefined>(undefined);
+  protected readonly status = signal<ModelsPortfolioStatus | undefined>(undefined);
+  protected readonly refreshing = signal(false);
 
-  protected period: PeriodKey = 'all';
-  protected currency: string | undefined;
-  protected allocationMode: AllocationMode = 'asset';
-  protected periodOptions: {label: string; value: PeriodKey}[] = [];
-  protected allocationOptions: {label: string; value: AllocationMode}[] = [];
+  protected readonly positions = signal<ModelsPortfolioPositions | undefined>(undefined);
+  protected readonly series = signal<ModelsPortfolioValueSeries | undefined>(undefined);
+  protected readonly allocation = signal<ModelsPortfolioAllocation | undefined>(undefined);
+  protected readonly performance = signal<ModelsPortfolioPerformance | undefined>(undefined);
+  protected readonly topFlop = signal<ModelsPortfolioTopFlop | undefined>(undefined);
+  protected readonly income = signal<ModelsPortfolioIncome | undefined>(undefined);
 
-  protected readonly shortcuts: Shortcut[] = [
-    {route: '/dashboard/transactions/add', icon: 'pi-plus', title: 'dashboard.shortcuts.add-transaction.title', description: 'dashboard.shortcuts.add-transaction.description'},
-    {route: '/dashboard/transactions', icon: 'pi-book', title: 'dashboard.shortcuts.transactions.title', description: 'dashboard.shortcuts.transactions.description'},
-    {route: '/dashboard/accounts', icon: 'pi-wallet', title: 'dashboard.shortcuts.accounts.title', description: 'dashboard.shortcuts.accounts.description'},
-  ];
+  protected readonly seriesLoading = signal(false);
+  protected readonly allocationLoading = signal(false);
+  protected readonly performanceLoading = signal(false);
+
+  protected period: PortfolioPeriod = '1Y';
+  protected seriesGroup: SeriesGroup = 'total';
+  protected allocationGroup: AllocationGroup = 'asset';
+  protected benchmark: ModelsAsset | null = null;
+
+  protected periodOptions: {label: string; value: PortfolioPeriod}[] = [];
+  protected seriesGroupOptions: {label: string; value: SeriesGroup}[] = [];
+  protected allocationGroupOptions: {label: string; value: AllocationGroup}[] = [];
+
+  private pollSub?: Subscription;
 
   protected readonly firstName = computed(() => this.authService.user()?.first_name?.trim() ?? '');
+  protected readonly currency = computed(() => this.status()?.base_currency ?? this.positions()?.base_currency);
+
+  protected readonly seriesInput = computed<StackInput[]>(() => (this.series()?.series ?? []).map(s => ({
+    key: s.key ?? '',
+    label: this.groupLabel(this.seriesGroup, s.key, s.label),
+    points: s.points ?? [],
+  })));
+
+  protected readonly allocationItems = computed(() => (this.allocation()?.items ?? []).map(i => ({
+    id: i.key, label: this.groupLabel(this.allocationGroup, i.key, i.label), weight: i.weight,
+  })));
+
+  protected readonly performanceDates = computed(() => (this.performance()?.points ?? []).map(p => p.date ?? ''));
+  protected readonly performanceLines = computed<LineInput[]>(() => {
+    const points = this.performance()?.points ?? [];
+    const lines: LineInput[] = [{key: 'twr', label: this.translateService.instant('dashboard.performance.portfolio'), values: points.map(p => num(p.twr))}];
+    if (this.performance()?.benchmark) {
+      const b = this.performance()!.benchmark!;
+      lines.push({
+        key: 'benchmark', label: b.symbol ?? b.name ?? '', dashed: true, color: 'var(--p-amber-500, #f59e0b)',
+        values: points.map(p => p.benchmark_twr ? num(p.benchmark_twr) : null),
+      });
+    }
+    return lines;
+  });
+
+  protected readonly incomeRows = computed<BarInput[]>(() => (this.income()?.months ?? []).map(m => ({
+    label: m.month ?? '', parts: [num(m.dividends), num(m.interest), num(m.staking)],
+  })));
+
+  protected readonly shortcuts = [
+    {route: '/dashboard/transactions/add', icon: 'pi-plus', title: 'dashboard.shortcuts.add-transaction.title', description: 'dashboard.shortcuts.add-transaction.description'},
+    {route: '/dashboard/tax', icon: 'pi-percentage', title: 'tax.title', description: 'dashboard.shortcuts.tax.description'},
+    {route: '/dashboard/accounts', icon: 'pi-wallet', title: 'dashboard.shortcuts.accounts.title', description: 'dashboard.shortcuts.accounts.description'},
+  ];
 
   constructor(
     private authService: AuthService,
     private transactionsService: TransactionsService,
+    private portfolioService: PortfolioService,
     protected translateService: TranslateService,
   ) {}
 
+  protected get locale(): string {
+    return this.translateService.getCurrentLang() || 'en';
+  }
+
   ngOnInit(): void {
     this.buildOptions();
-    this.translateService.onLangChange.subscribe(() => this.buildOptions());
+    this.translateService.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.buildOptions());
+    this.load();
+  }
 
+  protected load(): void {
+    this.loading.set(true);
+    this.failed.set(false);
     forkJoin({
       recent: this.transactionsService.getTransactions(1, 5, undefined, undefined, undefined, undefined, undefined, undefined, undefined, '-date'),
-      stats: this.transactionsService.getTransactionStats(undefined, undefined, undefined, periodFrom(this.period)),
+      status: this.portfolioService.getPortfolioStatus(),
+      positions: this.portfolioService.getPortfolioPositions(),
+      topFlop: this.portfolioService.getPortfolioTopFlop(undefined, this.period, undefined, undefined, 5).pipe(catchError(() => of(undefined))),
+      income: this.portfolioService.getPortfolioIncome(undefined, monthsAgoStartDay(11)).pipe(catchError(() => of(undefined))),
     }).subscribe({
       next: r => {
         this.total.set(r.recent.total ?? 0);
         this.recent.set(r.recent.items ?? []);
-        this.applyStats(r.stats);
+        this.status.set(r.status);
+        this.positions.set(r.positions);
+        this.topFlop.set(r.topFlop);
+        this.income.set(r.income);
         this.loading.set(false);
+        this.loadSeries();
+        this.loadAllocation();
+        this.loadPerformance();
+        if (r.status.pending) {
+          this.pollStatus();
+        }
       },
       error: () => {
         this.failed.set(true);
@@ -121,56 +184,129 @@ export class OverviewComponent implements OnInit {
     });
   }
 
-  protected onPeriodChange(period: PeriodKey | null): void {
+  protected onPeriodChange(period: PortfolioPeriod | null): void {
     if (!period) {
       return;
     }
     this.period = period;
-    this.loadStats();
-  }
-
-  protected onCurrencyChange(currency: string | null): void {
-    if (!currency) {
-      return;
-    }
-    this.currency = currency;
-    this.loadStats();
-  }
-
-  protected currencyOptions(): {label: string; value: string}[] {
-    return (this.stats()?.available_currencies ?? []).map(c => ({label: c, value: c}));
-  }
-
-  protected allocation() {
-    const s = this.stats();
-    return (this.allocationMode === 'asset' ? s?.allocation_by_asset : s?.allocation_by_broker) ?? [];
-  }
-
-  /** Whether a decimal string is negative (display only). */
-  protected isNegative(value?: string): boolean {
-    return (value ?? '').startsWith('-');
-  }
-
-  private loadStats(): void {
-    this.statsLoading.set(true);
-    this.transactionsService.getTransactionStats(undefined, undefined, this.currency, periodFrom(this.period)).subscribe({
-      next: s => {
-        this.applyStats(s);
-        this.statsLoading.set(false);
-      },
-      error: () => this.statsLoading.set(false),
+    this.loadSeries();
+    this.loadPerformance();
+    this.portfolioService.getPortfolioTopFlop(undefined, period, undefined, undefined, 5).subscribe({
+      next: t => this.topFlop.set(t),
+      error: () => this.topFlop.set(undefined),
     });
   }
 
-  private applyStats(stats: ModelsTransactionStats): void {
-    this.stats.set(stats);
-    this.currency = stats.currency;
+  protected onSeriesGroupChange(group: SeriesGroup | null): void {
+    if (group) {
+      this.seriesGroup = group;
+      this.loadSeries();
+    }
+  }
+
+  protected onAllocationGroupChange(group: AllocationGroup | null): void {
+    if (group) {
+      this.allocationGroup = group;
+      this.loadAllocation();
+    }
+  }
+
+  protected onBenchmarkChange(asset: ModelsAsset | null): void {
+    this.benchmark = asset;
+    this.loadPerformance();
+  }
+
+  /** Queues a recomputation of the snapshots and waits for it. */
+  protected refresh(): void {
+    this.refreshing.set(true);
+    this.portfolioService.refreshPortfolio().subscribe({
+      next: () => {
+        this.status.update(s => ({...s, pending: true}));
+        this.pollStatus();
+      },
+      error: () => this.refreshing.set(false),
+    });
+  }
+
+  private pollStatus(): void {
+    this.refreshing.set(true);
+    this.pollSub?.unsubscribe();
+    this.pollSub = timer(3000, 3000).pipe(
+      switchMap(() => this.portfolioService.getPortfolioStatus()),
+      takeWhile(s => !!s.pending, true),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe({
+      next: s => {
+        this.status.set(s);
+        if (!s.pending) {
+          this.refreshing.set(false);
+          this.load();
+        }
+      },
+      error: () => this.refreshing.set(false),
+    });
+  }
+
+  private loadSeries(): void {
+    this.seriesLoading.set(true);
+    this.portfolioService.getPortfolioSeries(undefined, periodStartDay(this.period), undefined, this.seriesGroup, periodGranularity(this.period)).subscribe({
+      next: s => {
+        this.series.set(s);
+        this.seriesLoading.set(false);
+      },
+      error: () => {
+        this.series.set(undefined);
+        this.seriesLoading.set(false);
+      },
+    });
+  }
+
+  private loadAllocation(): void {
+    this.allocationLoading.set(true);
+    this.portfolioService.getPortfolioAllocation(undefined, undefined, this.allocationGroup).subscribe({
+      next: a => {
+        this.allocation.set(a);
+        this.allocationLoading.set(false);
+      },
+      error: () => {
+        this.allocation.set(undefined);
+        this.allocationLoading.set(false);
+      },
+    });
+  }
+
+  private loadPerformance(): void {
+    this.performanceLoading.set(true);
+    this.portfolioService.getPortfolioPerformance(undefined, this.period, undefined, undefined, this.benchmark?.id, periodGranularity(this.period)).subscribe({
+      next: p => {
+        this.performance.set(p);
+        this.performanceLoading.set(false);
+      },
+      error: () => {
+        this.performance.set(undefined);
+        this.performanceLoading.set(false);
+      },
+    });
+  }
+
+  /** Label of a group key: asset classes are translated, the others come from the API. */
+  private groupLabel(group: string, key?: string, label?: string): string {
+    if (group === 'total') {
+      return this.translateService.instant('dashboard.value.total');
+    }
+    if (group === 'asset_class' && key) {
+      const k = `assets.types.${key}`;
+      const t = this.translateService.instant(k);
+      return t !== k ? t : (label ?? key);
+    }
+    return label || key || '';
   }
 
   private buildOptions(): void {
-    this.periodOptions = PERIOD_KEYS.map(value => ({value, label: this.translateService.instant(`dashboard.period.${value}`)}));
-    this.allocationOptions = (['asset', 'broker'] as AllocationMode[]).map(value => ({
-      value, label: this.translateService.instant(`dashboard.allocation.by-${value}`),
-    }));
+    this.periodOptions = PORTFOLIO_PERIODS.map(value => ({value, label: this.translateService.instant(`dashboard.periods.${value}`)}));
+    this.seriesGroupOptions = (['total', 'account', 'asset_class', 'currency'] as SeriesGroup[])
+      .map(value => ({value, label: this.translateService.instant(`dashboard.group.${value}`)}));
+    this.allocationGroupOptions = (['asset', 'account', 'asset_class', 'currency'] as AllocationGroup[])
+      .map(value => ({value, label: this.translateService.instant(`dashboard.group.${value}`)}));
   }
 }

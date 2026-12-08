@@ -18,7 +18,8 @@
         "upload": "Téléverser",
         "search-placeholder": "Rechercher...",
         "sign-in": "Se connecter",
-        "sign-up": "S'inscrire"
+        "sign-up": "S'inscrire",
+        "retry": "Réessayer"
     },
     "confirmation": {
         "cancel": "Annuler",
@@ -388,7 +389,9 @@
         },
         "select": {
             "placeholder": "Rechercher un actif (symbole, nom, ISIN)",
-            "create": "Créer un actif"
+            "create": "Créer un actif",
+            "group-local": "Mes actifs",
+            "group-providers": "Données de marché"
         },
         "dialog": {
             "title": "Nouvel actif"
@@ -408,6 +411,29 @@
         },
         "messages": {
             "create-success": "L'actif {{symbol}} a été créé."
+        },
+        "sources": {
+            "yahoo": "Yahoo Finance",
+            "coingecko": "CoinGecko",
+            "manual": "Manuel",
+            "none": "Aucun cours"
+        },
+        "detail": {
+            "error": "Impossible de charger cet actif.",
+            "source": "Source des cours",
+            "last-price": "dernier cours le {{date}}",
+            "refresh": "Actualiser les cours",
+            "refresh-queued": "L'actualisation des cours a été lancée.",
+            "prices": "Historique des cours",
+            "no-prices": "Aucun cours sur cette période.",
+            "manual": {
+                "title": "Cours manuels",
+                "hint": "Cet actif n'a pas de données de marché : saisissez sa valeur à des dates données (ex. fonds euros, actif non coté).",
+                "date": "Date",
+                "close": "Cours",
+                "saved": "Le cours a été enregistré.",
+                "error": "Le cours n'a pas pu être enregistré."
+            }
         }
     },
     "brokers": {
@@ -470,9 +496,12 @@
             "accounts": {
                 "title": "Mes comptes",
                 "description": "Gérez vos comptes et importez vos fichiers."
+            },
+            "tax": {
+                "description": "Synthèses fiscales (2086, 2074) et jalons des enveloppes."
             }
         },
-        "subtitle": "Votre activité en un coup d'œil.",
+        "subtitle": "Votre patrimoine en valeur de marché.",
         "error": "Impossible de charger votre tableau de bord.",
         "empty": {
             "title": "Aucune transaction pour le moment",
@@ -486,7 +515,13 @@
             "realized-pnl": "P&L réalisé",
             "realized-pnl-hint": "Méthode du coût moyen",
             "positions": "Positions",
-            "positions-hint": "Coût de revient : {{cost}}"
+            "positions-hint": "Coût de revient : {{cost}}",
+            "market-value": "Valeur de marché",
+            "cash": "Liquidités : {{cash}}",
+            "unrealized-pnl": "Plus-value latente",
+            "cost-basis": "Prix de revient : {{cost}}",
+            "income-fees": "Revenus {{income}} · Frais {{fees}}",
+            "twr": "Performance (TWR)"
         },
         "recent": {
             "title": "Transactions récentes",
@@ -519,7 +554,9 @@
             "empty": "Aucune position ouverte.",
             "aria": "Répartition du coût de revient",
             "other": "Autres",
-            "total": "Coût de revient total :"
+            "total": "Coût de revient total :",
+            "title-value": "Répartition (valeur de marché)",
+            "total-value": "Total :"
         },
         "positions": {
             "title": "Positions ouvertes",
@@ -529,10 +566,73 @@
             "average-cost": "Coût moyen",
             "cost-basis": "Coût de revient",
             "realized-pnl": "P&L réalisé",
-            "weight": "Poids"
+            "weight": "Poids",
+            "price": "Cours",
+            "market-value": "Valeur",
+            "unrealized-pnl": "PV latente",
+            "fees": "Frais",
+            "unpriced": "Pas de cours de marché : le dernier prix de transaction est utilisé."
         },
         "cost-basis-note": "Les valeurs reposent sur le coût d'acquisition : aucun cours de marché n'est disponible, la valeur de marché actuelle n'est donc pas affichée.",
-        "greeting": "Bonjour {{name}}"
+        "greeting": "Bonjour {{name}}",
+        "section-error": "Impossible de charger cette section.",
+        "periods": {
+            "1M": "1M",
+            "3M": "3M",
+            "YTD": "YTD",
+            "1Y": "1A",
+            "3Y": "3A",
+            "ALL": "Tout"
+        },
+        "group": {
+            "total": "Total",
+            "asset": "Actif",
+            "account": "Compte",
+            "asset_class": "Classe d'actifs",
+            "currency": "Devise"
+        },
+        "status": {
+            "pending": "Calcul en cours…",
+            "as-of": "À jour au {{date}}",
+            "none": "Pas encore calculé",
+            "refresh": "Recalculer",
+            "refresh-hint": "Recalculer l'historique quotidien du portefeuille"
+        },
+        "value": {
+            "title": "Valeur dans le temps",
+            "group": "Répartir par",
+            "empty": "Pas encore de données sur cette période.",
+            "total": "Total"
+        },
+        "performance": {
+            "title": "Performance",
+            "portfolio": "Portefeuille",
+            "benchmark-placeholder": "Comparer avec… (ex. CW8, BTC)",
+            "twr": "Rendement pondéré par le temps",
+            "xirr": "Rendement annualisé (XIRR)",
+            "gain": "Gain",
+            "net-flows": "Apports nets",
+            "benchmark-twr": "Rendement {{symbol}}",
+            "note": "Le TWR neutralise les apports et retraits ; le XIRR est votre rendement annualisé personnel. L'indice simule les mêmes flux investis dans l'actif choisi."
+        },
+        "top-flop": {
+            "title": "Top & flop de la période",
+            "top": "Top",
+            "flop": "Flop"
+        },
+        "income": {
+            "title": "Dividendes & intérêts (12 mois)",
+            "total": "Total : {{total}}",
+            "empty": "Aucun revenu sur les 12 derniers mois.",
+            "dividends": "Dividendes",
+            "interest": "Intérêts",
+            "staking": "Staking"
+        },
+        "bank": {
+            "title": "Flux bancaires",
+            "soon": "Bientôt",
+            "body": "Les revenus et dépenses de vos comptes bancaires s'afficheront ici."
+        }
     },
     "settings": {
         "title": "Paramètres",
@@ -569,6 +669,28 @@
         "analysis-currency": {
             "title": "Devise d'analyse",
             "description": "Tous vos montants sont convertis dans cette devise pour les statistiques, au taux du jour de chaque achat."
+        },
+        "alerts": {
+            "title": "Alertes",
+            "description": "Notifications envoyées quand quelque chose mérite votre attention.",
+            "threshold": "Seuil de variation quotidienne",
+            "threshold-invalid": "Le seuil doit être compris entre 0 et 100 %.",
+            "alert_strong_move": {
+                "title": "Fortes variations",
+                "description": "Quand le portefeuille ou une position varie de plus que le seuil en une journée."
+            },
+            "alert_sync_broken": {
+                "title": "Synchronisation en échec",
+                "description": "Quand la synchronisation d'un compte échoue de façon répétée."
+            },
+            "alert_missing_price": {
+                "title": "Cours manquants",
+                "description": "Quand un actif détenu n'a pas de cours récent."
+            },
+            "alert_consent_expiring": {
+                "title": "Consentement bancaire expirant",
+                "description": "Quand l'accès à un compte bancaire va expirer."
+            }
         }
     },
     "transactions": {
@@ -834,6 +956,26 @@
             "unknown": {
                 "title": "Notification",
                 "body": "Nouvelle activité sur votre compte."
+            },
+            "alert-strong-move-portfolio": {
+                "title": "Forte variation du portefeuille",
+                "body": "Votre portefeuille a varié de {{change_percent}} % le {{date}} (seuil {{threshold}} %)."
+            },
+            "alert-strong-move-asset": {
+                "title": "Forte variation : {{symbol}}",
+                "body": "{{name}} ({{symbol}}) a varié de {{change_percent}} % le {{date}} (seuil {{threshold}} %)."
+            },
+            "alert-sync-broken": {
+                "title": "Synchronisation en échec",
+                "body": "La synchronisation de {{account_name}} échoue ({{failures}} échecs consécutifs)."
+            },
+            "alert-missing-price": {
+                "title": "Cours manquant",
+                "body": "Aucun cours récent pour {{name}} ({{symbol}}) depuis le {{last_close}}."
+            },
+            "alert-consent-expiring": {
+                "title": "Consentement bancaire expirant",
+                "body": "Le consentement bancaire de {{account_name}} expire le {{expires_at}}."
             }
         },
         "empty-unread": "Aucune notification non lue."
@@ -864,11 +1006,17 @@
         "archived": "Archivé",
         "empty": "Vous n'avez encore aucun compte. Créez-en un pour y rattacher vos transactions.",
         "types": {
-            "bank": "Banque",
-            "brokerage": "Courtage",
-            "exchange": "Plateforme d'échange",
-            "wallet": "Portefeuille",
-            "other": "Autre"
+            "bank": "Compte bancaire",
+            "brokerage": "Courtier",
+            "exchange": "Plateforme crypto",
+            "wallet": "Portefeuille crypto",
+            "other": "Autre",
+            "pea": "PEA",
+            "pea_pme": "PEA-PME",
+            "cto": "Compte-titres (CTO)",
+            "assurance_vie": "Assurance vie",
+            "per": "Plan d'épargne retraite (PER)",
+            "savings": "Livret / épargne"
         },
         "select": {
             "placeholder": "Sélectionnez un compte"
@@ -894,16 +1042,21 @@
                 "type": "Type de compte",
                 "currency": "Devise de référence",
                 "external-ref": "Référence (facultatif)",
-                "archived": "Compte archivé (masqué par défaut)"
+                "archived": "Compte archivé (masqué par défaut)",
+                "opened-at": "Date d'ouverture (facultatif)",
+                "track-cash": "Suivre les liquidités"
             },
             "hint": {
-                "external-ref": "Ex. : IBAN masqué, n° de compte, adresse publique de wallet."
+                "external-ref": "Ex. : IBAN masqué, n° de compte, adresse publique de wallet.",
+                "opened-at": "Utilisée pour les jalons fiscaux (5 ans pour un PEA, 8 ans pour une assurance vie).",
+                "track-cash": "Activé : les dépôts et retraits sont les flux d'argent (solde espèces suivi). Désactivé : chaque achat et vente compte comme un apport ou un retrait."
             },
             "error": {
                 "broker-required": "Veuillez sélectionner un fournisseur.",
                 "name-used": "Vous avez déjà un compte portant ce nom.",
                 "name-invalid": "Le nom est invalide (1 à 100 caractères).",
-                "external-ref-invalid": "La référence est invalide (200 caractères max)."
+                "external-ref-invalid": "La référence est invalide (200 caractères max).",
+                "opened-at-invalid": "La date d'ouverture est invalide."
             }
         },
         "messages": {
@@ -1033,6 +1186,13 @@
                 "run-success": "Synchronisation de {{name}} terminée : {{imported}} transaction(s) importée(s).",
                 "run-error": "La synchronisation de {{name}} a échoué : {{error}}"
             }
+        },
+        "type-groups": {
+            "envelopes": "Enveloppes",
+            "savings": "Épargne",
+            "crypto": "Crypto",
+            "bank": "Banque",
+            "other": "Autre"
         }
     },
     "imports": {
@@ -1188,6 +1348,50 @@
                 "preset": "Format"
             },
             "cancel-success-count": "L'import {{filename}} a été annulé : {{count}} transaction(s) supprimée(s)."
+        }
+    },
+    "tax": {
+        "title": "Fiscalité",
+        "subtitle": "Synthèses annuelles pour vous aider à remplir votre déclaration.",
+        "year": "Année fiscale",
+        "disclaimer": "Aide au calcul, pas un conseil fiscal. Vérifiez les montants et les règles en vigueur avant de déclarer.",
+        "error": "Impossible de charger la synthèse fiscale.",
+        "warnings": "Avertissements sur les données",
+        "date": "Date",
+        "asset": "Actif",
+        "crypto": {
+            "title": "Crypto-actifs (formulaire 2086)",
+            "exempt": "Exonéré : cessions ≤ {{threshold}}",
+            "proceeds": "Prix de cession",
+            "fees": "Frais",
+            "gain": "Plus ou moins-value",
+            "exchanges": "Échanges crypto-crypto (non imposables)",
+            "empty": "Aucune cession crypto imposable cette année.",
+            "line-212": "Valeur du portefeuille (212)",
+            "line-213": "Prix de cession (213)",
+            "line-214": "Frais (214)",
+            "line-220": "Prix d'acquisition net (220)"
+        },
+        "securities": {
+            "title": "Compte-titres (formulaire 2074)",
+            "proceeds": "Prix de cession",
+            "gains": "Plus-values",
+            "losses": "Moins-values",
+            "net": "Résultat net",
+            "dividends": "Dividendes",
+            "interest": "Intérêts",
+            "gain": "Plus ou moins-value",
+            "empty": "Aucune cession sur compte-titres cette année."
+        },
+        "wrappers": {
+            "title": "Enveloppes (PEA, assurance vie, PER)",
+            "empty": "Aucune enveloppe. Renseignez le type de vos comptes :",
+            "opened": "Ouvert le {{date}}",
+            "no-opened-at": "Renseignez la date d'ouverture du compte pour suivre ses jalons.",
+            "milestone": "Jalon des {{years}} ans le {{date}}",
+            "milestone-reached": "Jalon des {{years}} ans atteint",
+            "flows": "Versements {{deposits}} · Retraits {{withdrawals}}",
+            "ceiling": "Plafond {{ceiling}} · Restant {{remaining}}"
         }
     }
 }

@@ -24,7 +24,9 @@ export interface ModelsAccount {
     last_sync_at?: string;
     last_sync_status?: ModelsAccount.LastSyncStatusEnum;
     name?: string;
+    opened_at?: string;
     sync_provider?: string;
+    track_cash?: boolean;
     transactions_count?: number;
     type?: ModelsAccountType;
     updated_at?: string;

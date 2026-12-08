@@ -7,14 +7,35 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { ModelsPriceSource } from './modelsPriceSource';
 import { ModelsAssetType } from './modelsAssetType';
 
 
 export interface ModelsAsset { 
     created_at?: string;
+    /**
+     * Exchange is the place of quotation (e.g. EPA, NMS)
+     */
+    exchange?: string;
     id?: string;
     isin?: string;
+    /**
+     * LastPriceDate is the day of the last known close
+     */
+    last_price_date?: string;
     name?: string;
+    /**
+     * PriceSource is the provider of the daily closes
+     */
+    price_source?: ModelsPriceSource;
+    /**
+     * PriceSourceID is the identifier of the asset at its provider (e.g. CW8.PA, bitcoin)
+     */
+    price_source_id?: string;
+    /**
+     * QuoteCurrency is the currency of the quotation (and of the closes)
+     */
+    quote_currency?: string;
     symbol?: string;
     type?: ModelsAssetType;
     updated_at?: string;

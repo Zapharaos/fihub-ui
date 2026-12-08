@@ -16,6 +16,14 @@ export interface ModelsAccountInput {
     currency?: string;
     external_ref?: string;
     name?: string;
+    /**
+     * OpenedAt is the opening date of the account (YYYY-MM-DD, optional)
+     */
+    opened_at?: string;
+    /**
+     * TrackCash: the external flows are the deposits and withdrawals (true) or every buy and sell (false)
+     */
+    track_cash?: boolean;
     type?: ModelsAccountType;
 }
 export namespace ModelsAccountInput {

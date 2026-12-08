@@ -50,7 +50,7 @@
 
       <div class="flex flex-col gap-2">
         <label for="asset" class="font-medium">{{'transactions.form.label.asset' | translate}}</label>
-        <app-asset-select formControlName="asset" inputId="asset" [allowCreate]="true" />
+        <app-asset-select formControlName="asset" inputId="asset" [allowCreate]="true" [providerSearch]="true" />
         @if (formService.hasSpecifiedErrors('asset', ['required'], ['submit-invalid'])) {
           <p-message severity="error" variant="simple" size="small">{{'transactions.form.error.asset-required' | translate}}</p-message>
         }

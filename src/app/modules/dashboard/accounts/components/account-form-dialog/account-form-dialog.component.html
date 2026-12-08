@@ -50,9 +50,11 @@
       </div>
       <div class="flex flex-col gap-2">
         <label for="account-type" class="font-medium">{{ 'accounts.form.label.type' | translate }}</label>
-        <p-select formControlName="type" [options]="accountTypes" inputId="account-type" appendTo="body" [fluid]="true">
-          <ng-template #selectedItem let-type>{{ accountTypeLabel(type) | translate }}</ng-template>
-          <ng-template #item let-type>{{ accountTypeLabel(type) | translate }}</ng-template>
+        <p-select formControlName="type" [options]="accountTypeGroups" [group]="true" optionGroupLabel="label" optionGroupChildren="items"
+                  optionLabel="label" optionValue="value" inputId="account-type" appendTo="body" [fluid]="true">
+          <ng-template #group let-group><span class="text-xs font-semibold uppercase text-surface-500">{{ group.label | translate }}</span></ng-template>
+          <ng-template #selectedItem let-option>{{ accountTypeLabel(option?.value ?? option) | translate }}</ng-template>
+          <ng-template #item let-option>{{ option.label | translate }}</ng-template>
         </p-select>
       </div>
       <div class="flex flex-col gap-2">
@@ -69,6 +71,25 @@
         @if (form.get('external_ref')?.hasError('invalid') || form.get('external_ref')?.hasError('maxlength')) {
           <p-message severity="error" variant="simple" size="small">{{ 'accounts.form.error.external-ref-invalid' | translate }}</p-message>
         }
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="flex flex-col gap-2">
+        <label for="account-opened-at" class="font-medium">{{ 'accounts.form.label.opened-at' | translate }}</label>
+        <p-datePicker formControlName="opened_at" inputId="account-opened-at" [showIcon]="true" [showClear]="true" [maxDate]="today"
+                      dateFormat="yy-mm-dd" appendTo="body" fluid />
+        <small class="text-light">{{ 'accounts.form.hint.opened-at' | translate }}</small>
+        @if (form.get('opened_at')?.hasError('invalid')) {
+          <p-message severity="error" variant="simple" size="small">{{ 'accounts.form.error.opened-at-invalid' | translate }}</p-message>
+        }
+      </div>
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center gap-3 md:mt-8">
+          <p-toggleswitch formControlName="track_cash" inputId="account-track-cash" />
+          <label for="account-track-cash" class="font-medium">{{ 'accounts.form.label.track-cash' | translate }}</label>
+        </div>
+        <small class="text-light">{{ 'accounts.form.hint.track-cash' | translate }}</small>
       </div>
     </div>
 

@@ -27,6 +27,7 @@ export class DashboardLayoutComponent {
           {label: 'brokers.title', route: '/dashboard/brokers', icon: 'pi-building'},
           {label: 'transactions.title', route: '/dashboard/transactions', icon: 'pi-book'},
           {label: 'imports.title', route: '/dashboard/imports', icon: 'pi-upload'},
+          {label: 'tax.title', route: '/dashboard/tax', icon: 'pi-percentage'},
         ],
       },
     ],

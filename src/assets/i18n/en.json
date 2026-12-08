@@ -18,7 +18,8 @@
         "upload": "Upload",
         "search-placeholder": "Search...",
         "sign-in": "Sign in",
-        "sign-up": "Sign up"
+        "sign-up": "Sign up",
+        "retry": "Retry"
     },
     "confirmation": {
         "cancel": "Cancel",
@@ -432,9 +433,12 @@
             "accounts": {
                 "title": "My accounts",
                 "description": "Manage your accounts and import your files."
+            },
+            "tax": {
+                "description": "Tax summaries (2086, 2074) and wrapper milestones."
             }
         },
-        "subtitle": "Your trading activity at a glance.",
+        "subtitle": "Your portfolio at market value.",
         "error": "Could not load your dashboard.",
         "empty": {
             "title": "No transactions yet",
@@ -448,7 +452,13 @@
             "realized-pnl": "Realized P&L",
             "realized-pnl-hint": "Average cost method",
             "positions": "Positions",
-            "positions-hint": "Cost basis: {{cost}}"
+            "positions-hint": "Cost basis: {{cost}}",
+            "market-value": "Market value",
+            "cash": "Cash: {{cash}}",
+            "unrealized-pnl": "Unrealized P&L",
+            "cost-basis": "Cost basis: {{cost}}",
+            "income-fees": "Income {{income}} · Fees {{fees}}",
+            "twr": "Return (TWR)"
         },
         "recent": {
             "title": "Recent transactions",
@@ -481,7 +491,9 @@
             "empty": "No open position.",
             "aria": "Allocation of the cost basis",
             "other": "Other",
-            "total": "Total cost basis:"
+            "total": "Total cost basis:",
+            "title-value": "Allocation (market value)",
+            "total-value": "Total:"
         },
         "positions": {
             "title": "Open positions",
@@ -491,10 +503,73 @@
             "average-cost": "Average cost",
             "cost-basis": "Cost basis",
             "realized-pnl": "Realized P&L",
-            "weight": "Weight"
+            "weight": "Weight",
+            "price": "Price",
+            "market-value": "Value",
+            "unrealized-pnl": "Unrealized P&L",
+            "fees": "Fees",
+            "unpriced": "No market price: the last transaction price is used."
         },
         "cost-basis-note": "Values are based on the purchase cost: no market price is available, so no current market value is shown.",
-        "greeting": "Hello, {{name}}"
+        "greeting": "Hello, {{name}}",
+        "section-error": "Could not load this section.",
+        "periods": {
+            "1M": "1M",
+            "3M": "3M",
+            "YTD": "YTD",
+            "1Y": "1Y",
+            "3Y": "3Y",
+            "ALL": "All"
+        },
+        "group": {
+            "total": "Total",
+            "asset": "Asset",
+            "account": "Account",
+            "asset_class": "Asset class",
+            "currency": "Currency"
+        },
+        "status": {
+            "pending": "Computing…",
+            "as-of": "Up to date as of {{date}}",
+            "none": "Not computed yet",
+            "refresh": "Recompute",
+            "refresh-hint": "Recompute the daily history of the portfolio"
+        },
+        "value": {
+            "title": "Value over time",
+            "group": "Split by",
+            "empty": "No data for this period yet.",
+            "total": "Total"
+        },
+        "performance": {
+            "title": "Performance",
+            "portfolio": "Portfolio",
+            "benchmark-placeholder": "Compare with… (e.g. CW8, BTC)",
+            "twr": "Time-weighted return",
+            "xirr": "Annualized return (XIRR)",
+            "gain": "Gain",
+            "net-flows": "Net deposits",
+            "benchmark-twr": "{{symbol}} return",
+            "note": "TWR neutralizes deposits and withdrawals; XIRR is your personal annualized return. The benchmark simulates the same flows invested in the selected asset."
+        },
+        "top-flop": {
+            "title": "Top & flop of the period",
+            "top": "Top",
+            "flop": "Flop"
+        },
+        "income": {
+            "title": "Dividends & interest (12 months)",
+            "total": "Total: {{total}}",
+            "empty": "No income over the last 12 months.",
+            "dividends": "Dividends",
+            "interest": "Interest",
+            "staking": "Staking"
+        },
+        "bank": {
+            "title": "Bank flows",
+            "soon": "Coming soon",
+            "body": "Income and spending of your bank accounts will be shown here."
+        }
     },
     "settings": {
         "title": "Settings",
@@ -531,6 +606,28 @@
         "analysis-currency": {
             "title": "Analysis currency",
             "description": "All your amounts are converted into this currency for statistics, at the rate of the day of each purchase."
+        },
+        "alerts": {
+            "title": "Alerts",
+            "description": "Notifications sent when something needs your attention.",
+            "threshold": "Daily move threshold",
+            "threshold-invalid": "The threshold must be between 0 and 100 %.",
+            "alert_strong_move": {
+                "title": "Strong moves",
+                "description": "When the portfolio or a position moves more than the threshold in a day."
+            },
+            "alert_sync_broken": {
+                "title": "Broken synchronization",
+                "description": "When an account synchronization keeps failing."
+            },
+            "alert_missing_price": {
+                "title": "Missing prices",
+                "description": "When a held asset has no recent price."
+            },
+            "alert_consent_expiring": {
+                "title": "Expiring bank consent",
+                "description": "When the access to a bank account is about to expire."
+            }
         }
     },
     "transactions": {
@@ -674,7 +771,9 @@
         },
         "select": {
             "placeholder": "Search an asset (symbol, name, ISIN)",
-            "create": "Create an asset"
+            "create": "Create an asset",
+            "group-local": "My assets",
+            "group-providers": "Market data"
         },
         "dialog": {
             "title": "New asset"
@@ -694,6 +793,29 @@
         },
         "messages": {
             "create-success": "Asset {{symbol}} has been created."
+        },
+        "sources": {
+            "yahoo": "Yahoo Finance",
+            "coingecko": "CoinGecko",
+            "manual": "Manual",
+            "none": "No price"
+        },
+        "detail": {
+            "error": "Could not load this asset.",
+            "source": "Price source",
+            "last-price": "last close on {{date}}",
+            "refresh": "Refresh prices",
+            "refresh-queued": "The price refresh has been queued.",
+            "prices": "Price history",
+            "no-prices": "No price for this period.",
+            "manual": {
+                "title": "Manual prices",
+                "hint": "This asset has no market data: enter its value on given dates (e.g. euro fund, unlisted asset).",
+                "date": "Date",
+                "close": "Price",
+                "saved": "The price has been saved.",
+                "error": "The price could not be saved."
+            }
         }
     },
     "nav": {
@@ -834,6 +956,26 @@
             "unknown": {
                 "title": "Notification",
                 "body": "New activity on your account."
+            },
+            "alert-strong-move-portfolio": {
+                "title": "Strong portfolio move",
+                "body": "Your portfolio moved by {{change_percent}} % on {{date}} (threshold {{threshold}} %)."
+            },
+            "alert-strong-move-asset": {
+                "title": "Strong move: {{symbol}}",
+                "body": "{{name}} ({{symbol}}) moved by {{change_percent}} % on {{date}} (threshold {{threshold}} %)."
+            },
+            "alert-sync-broken": {
+                "title": "Synchronization failing",
+                "body": "The synchronisation of {{account_name}} is failing ({{failures}} consecutive failures)."
+            },
+            "alert-missing-price": {
+                "title": "Missing price",
+                "body": "No recent price for {{name}} ({{symbol}}) since {{last_close}}."
+            },
+            "alert-consent-expiring": {
+                "title": "Bank consent expiring",
+                "body": "The bank consent of {{account_name}} expires on {{expires_at}}."
             }
         },
         "empty-unread": "No unread notifications."
@@ -864,11 +1006,17 @@
         "archived": "Archived",
         "empty": "You don't have any account yet. Create one to attach your transactions to it.",
         "types": {
-            "bank": "Bank",
+            "bank": "Bank account",
             "brokerage": "Brokerage",
-            "exchange": "Exchange",
-            "wallet": "Wallet",
-            "other": "Other"
+            "exchange": "Crypto exchange",
+            "wallet": "Crypto wallet",
+            "other": "Other",
+            "pea": "PEA",
+            "pea_pme": "PEA-PME",
+            "cto": "Securities account (CTO)",
+            "assurance_vie": "Life insurance",
+            "per": "Retirement plan (PER)",
+            "savings": "Savings account"
         },
         "select": {
             "placeholder": "Select an account"
@@ -894,16 +1042,21 @@
                 "type": "Account type",
                 "currency": "Reference currency",
                 "external-ref": "Reference (optional)",
-                "archived": "Archived account (hidden by default)"
+                "archived": "Archived account (hidden by default)",
+                "opened-at": "Opening date (optional)",
+                "track-cash": "Track cash"
             },
             "hint": {
-                "external-ref": "E.g. masked IBAN, account number, public wallet address."
+                "external-ref": "E.g. masked IBAN, account number, public wallet address.",
+                "opened-at": "Used for the tax milestones (5 years for a PEA, 8 years for a life insurance).",
+                "track-cash": "On: deposits and withdrawals are the money flows (cash balance tracked). Off: every buy and sell is treated as a deposit or withdrawal."
             },
             "error": {
                 "broker-required": "Please select a provider.",
                 "name-used": "You already have an account with this name.",
                 "name-invalid": "The name is invalid (1 to 100 characters).",
-                "external-ref-invalid": "The reference is invalid (200 characters max)."
+                "external-ref-invalid": "The reference is invalid (200 characters max).",
+                "opened-at-invalid": "The opening date is invalid."
             }
         },
         "messages": {
@@ -1033,6 +1186,13 @@
                 "run-success": "Sync of {{name}} finished: {{imported}} transaction(s) imported.",
                 "run-error": "Sync of {{name}} failed: {{error}}"
             }
+        },
+        "type-groups": {
+            "envelopes": "Investment wrappers",
+            "savings": "Savings",
+            "crypto": "Crypto",
+            "bank": "Bank",
+            "other": "Other"
         }
     },
     "imports": {
@@ -1188,6 +1348,50 @@
                 "preset": "Format"
             },
             "cancel-success-count": "The import {{filename}} has been cancelled: {{count}} transaction(s) deleted."
+        }
+    },
+    "tax": {
+        "title": "Tax",
+        "subtitle": "Yearly summaries to help you fill your tax return.",
+        "year": "Tax year",
+        "disclaimer": "Calculation aid only, not tax advice. Check the figures and the rules in force before declaring.",
+        "error": "Could not load the tax summary.",
+        "warnings": "Data quality warnings",
+        "date": "Date",
+        "asset": "Asset",
+        "crypto": {
+            "title": "Crypto-assets (form 2086)",
+            "exempt": "Exempt: disposals ≤ {{threshold}}",
+            "proceeds": "Disposal proceeds",
+            "fees": "Fees",
+            "gain": "Gain / loss",
+            "exchanges": "Crypto-to-crypto exchanges (not taxable)",
+            "empty": "No taxable crypto disposal this year.",
+            "line-212": "Portfolio value (212)",
+            "line-213": "Proceeds (213)",
+            "line-214": "Fees (214)",
+            "line-220": "Net acquisition (220)"
+        },
+        "securities": {
+            "title": "Securities account (form 2074)",
+            "proceeds": "Proceeds",
+            "gains": "Gains",
+            "losses": "Losses",
+            "net": "Net gain",
+            "dividends": "Dividends",
+            "interest": "Interest",
+            "gain": "Gain / loss",
+            "empty": "No disposal on a securities account this year."
+        },
+        "wrappers": {
+            "title": "Wrappers (PEA, life insurance, PER)",
+            "empty": "No wrapper account. Set the type of your accounts:",
+            "opened": "Opened on {{date}}",
+            "no-opened-at": "Set the opening date of the account to follow its milestones.",
+            "milestone": "{{years}}-year milestone on {{date}}",
+            "milestone-reached": "{{years}}-year milestone reached",
+            "flows": "Deposits {{deposits}} · Withdrawals {{withdrawals}}",
+            "ceiling": "Ceiling {{ceiling}} · Remaining {{remaining}}"
         }
     }
 }
