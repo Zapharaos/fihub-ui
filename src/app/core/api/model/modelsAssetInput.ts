@@ -12,6 +12,10 @@ import { ModelsAssetType } from './modelsAssetType';
 
 
 export interface ModelsAssetInput { 
+    /**
+     * Country (ISO 3166-1 alpha-2). On update: absent keeps the country, an empty string clears it. On creation, absent: derived from the ISIN prefix for a stock (see CountryFromISIN).
+     */
+    country?: string;
     exchange?: string;
     isin?: string;
     /**

@@ -12,8 +12,8 @@ import {TranslateService} from "@ngx-translate/core";
 import {EntityAvatarComponent} from "@shared/components/entity-avatar/entity-avatar.component";
 import {RowMenuComponent} from "@shared/components/row-menu/row-menu.component";
 import {MoneyPipe} from "@shared/pipes/money.pipe";
-import {DecimalAmountPipe} from "@shared/pipes/decimal-amount.pipe";
-import {ratioToPercent, signClass} from "@shared/utils/portfolio";
+import {PercentValuePipe} from "@shared/pipes/percent-value.pipe";
+import {signClass} from "@shared/utils/portfolio";
 import {AuthService} from "@core/services/auth.service";
 import {NotificationService} from "@shared/services/notification.service";
 import {Router, RouterLink} from "@angular/router";
@@ -41,7 +41,7 @@ import {Skeleton} from "primeng/skeleton";
     EntityAvatarComponent,
     RowMenuComponent,
     MoneyPipe,
-    DecimalAmountPipe,
+    PercentValuePipe,
 ],
     templateUrl: './list.component.html',
     styleUrl: './list.component.scss'
@@ -59,7 +59,6 @@ export class ListComponent implements OnInit {
   canEdit = false;
 
   protected readonly signClass = signClass;
-  protected readonly ratioToPercent = ratioToPercent;
   summaries = new Map<string, ModelsPortfolioSummary>();
   baseCurrency: string | undefined;
   summariesLoading = true;

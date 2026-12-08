@@ -76,8 +76,8 @@
         </div>
         <div class="kpi-tile">
           <span class="kpi-label">{{ 'scope.kpi.returns' | translate }}</span>
-          <span class="kpi-value" [class]="signClass(s.twr)">@if (ratioToPercent(s.twr); as v) { {{ v | decimalAmount }} % } @else { — }</span>
-          <span class="kpi-hint">XIRR @if (ratioToPercent(s.xirr); as x) { <span [class]="signClass(s.xirr)">{{ x | decimalAmount }} %</span> } @else { — }</span>
+          <span class="kpi-value" [class]="signClass(s.twr)">{{ s.twr | pct: 'ratio' }}</span>
+          <span class="kpi-hint">XIRR <span [class]="signClass(s.xirr)">{{ s.xirr | pct: 'ratio' }}</span></span>
         </div>
       </div>
     } @else {
@@ -91,41 +91,39 @@
           <h2 class="section-title">{{ (metric === 'value' ? 'scope.chart.title-value' : 'scope.chart.title-performance') | translate }}</h2>
           @if (chartLoading()) { <i class="pi pi-spin pi-spinner text-xs text-surface-400"></i> }
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <p-selectbutton size="small" [options]="[{v: 'value', l: 'scope.chart.metric.value'}, {v: 'performance', l: 'scope.chart.metric.performance'}]"
-                          optionValue="v" [allowEmpty]="false" [(ngModel)]="metric" (ngModelChange)="onChartOption()" [ariaLabel]="'scope.chart.metric.label' | translate">
+        <app-period-selector [(period)]="period" [(customRange)]="customRange" [allowCustom]="true" (changed)="loadChart()" />
+      </div>
+      <div class="chart-controls">
+        <div class="chart-control">
+          <span class="chart-control-label">{{ 'scope.chart.metric.label' | translate }}</span>
+          <p-selectbutton size="small" [options]="metricOptions" optionValue="v" [allowEmpty]="false" [(ngModel)]="metric" (ngModelChange)="onChartOption()"
+                          [ariaLabel]="'scope.chart.metric.label' | translate">
             <ng-template #item let-o>{{ o.l | translate }}</ng-template>
           </p-selectbutton>
-          @if (metric === 'value') {
-            <p-selectbutton size="small" [options]="[{v: 'line', i: 'pi-chart-line'}, {v: 'area', i: 'pi-wave-pulse'}, {v: 'stacked', i: 'pi-chart-bar'}]"
-                            optionValue="v" [allowEmpty]="false" [(ngModel)]="chartType" (ngModelChange)="onChartOption()" [ariaLabel]="'scope.chart.type.label' | translate">
-              <ng-template #item let-o><i class="pi {{ o.i }} !text-xs" [pTooltip]="('scope.chart.type.' + o.v) | translate" tooltipPosition="top"></i></ng-template>
-            </p-selectbutton>
-          }
-          <p-select size="small" [options]="granularityOptions" optionValue="value" [(ngModel)]="granularity" (ngModelChange)="onChartOption()"
-                    styleClass="w-32" [ariaLabel]="'scope.chart.granularity.label' | translate">
-            <ng-template #item let-o>{{ o.label | translate }}</ng-template>
-            <ng-template #selectedItem let-o>{{ o?.label | translate }}</ng-template>
-          </p-select>
         </div>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <p-selectbutton size="small" [options]="periods" [allowEmpty]="false" [ngModel]="period" (ngModelChange)="onPeriod($event)" [ariaLabel]="'dashboard.period.label' | translate">
-          <ng-template #item let-p>{{ 'scope.chart.periods.' + p | translate }}</ng-template>
-        </p-selectbutton>
-        @if (period === 'CUSTOM') {
-          <p-datepicker size="small" selectionMode="range" [ngModel]="customRange" (ngModelChange)="onCustomRange($event)" [readonlyInput]="true"
-                        [showIcon]="true" [maxDate]="today" appendTo="body" [placeholder]="'scope.chart.custom-placeholder' | translate" styleClass="w-60" />
-        }
+        <div class="chart-control">
+          <span class="chart-control-label">{{ 'scope.chart.type.label' | translate }}</span>
+          <p-selectbutton size="small" [options]="metric === 'value' ? chartTypeOptions : chartTypeOptionsPerf" optionValue="v" [allowEmpty]="false"
+                          [(ngModel)]="chartType" (ngModelChange)="onChartOption()" [ariaLabel]="'scope.chart.type.label' | translate">
+            <ng-template #item let-o><i class="pi {{ o.i }} !text-xs mr-1.5"></i>{{ ('scope.chart.type.' + o.v) | translate }}</ng-template>
+          </p-selectbutton>
+        </div>
+        <div class="chart-control">
+          <span class="chart-control-label">{{ 'scope.chart.granularity.label' | translate }}</span>
+          <p-selectbutton size="small" [options]="granularityOptions" optionValue="value" [allowEmpty]="false" [(ngModel)]="granularity"
+                          (ngModelChange)="onChartOption()" [ariaLabel]="'scope.chart.granularity.label' | translate">
+            <ng-template #item let-o>{{ o.label | translate }}</ng-template>
+          </p-selectbutton>
+        </div>
       </div>
 
       @if (metric === 'value') {
         @if (valueDates().length < 2) {
           <div class="h-48 flex items-center justify-center text-sm text-surface-500">{{ chartLoading() ? '' : ('dashboard.value.empty' | translate) }}</div>
         } @else if (chartType === 'stacked') {
-          <app-stacked-area-chart [series]="stackSeries()" [locale]="locale" [currency]="currency()" [ariaLabel]="'scope.chart.title-value' | translate" />
+          <app-stacked-area-chart [series]="stackSeries()" [locale]="locale" [currency]="currency()" [granularity]="usedGranularity()" [ariaLabel]="'scope.chart.title-value' | translate" />
         } @else {
-          <app-line-chart [dates]="valueDates()" [lines]="valueLines()" [area]="chartType === 'area'" [locale]="locale" [currency]="currency()"
+          <app-line-chart [dates]="valueDates()" [lines]="valueLines()" [area]="chartType === 'area'" [locale]="locale" [currency]="currency()" [granularity]="usedGranularity()"
                           [ariaLabel]="'scope.chart.title-value' | translate" />
         }
       } @else {
@@ -134,13 +132,13 @@
         } @else {
           @if (performance(); as p) {
             <dl class="grid grid-cols-2 sm:grid-cols-4 gap-3 m-0">
-              <div class="detail-item"><dt>TWR</dt><dd class="font-semibold" [class]="signClass(p.twr)">@if (ratioToPercent(p.twr); as v) { {{ v | decimalAmount }} % } @else { — }</dd></div>
-              <div class="detail-item"><dt>XIRR</dt><dd class="font-semibold" [class]="signClass(p.xirr)">@if (ratioToPercent(p.xirr); as v) { {{ v | decimalAmount }} % } @else { — }</dd></div>
+              <div class="detail-item"><dt>TWR</dt><dd class="font-semibold" [class]="signClass(p.twr)">{{ p.twr | pct: 'ratio' }}</dd></div>
+              <div class="detail-item"><dt>XIRR</dt><dd class="font-semibold" [class]="signClass(p.xirr)">{{ p.xirr | pct: 'ratio' }}</dd></div>
               <div class="detail-item"><dt>{{ 'dashboard.performance.gain' | translate }}</dt><dd class="font-semibold" [class]="signClass(p.gain)">{{ p.gain | money: currency() }}</dd></div>
               <div class="detail-item"><dt>{{ 'dashboard.performance.net-flows' | translate }}</dt><dd class="font-semibold">{{ p.net_flows | money: currency() }}</dd></div>
             </dl>
           }
-          <app-line-chart [dates]="perfDates()" [lines]="perfLines()" format="percent" [includeZero]="true" [area]="chartType === 'area'" [locale]="locale"
+          <app-line-chart [dates]="perfDates()" [lines]="perfLines()" format="percent" [includeZero]="true" [area]="chartType !== 'line'" [locale]="locale" [granularity]="usedGranularity()"
                           [ariaLabel]="'scope.chart.title-performance' | translate" />
         }
       }
@@ -166,16 +164,16 @@
           } @else if (!positions()?.positions?.length) {
             <p class="text-sm text-surface-500 m-0 p-6 text-center">{{ 'dashboard.positions.empty' | translate }}</p>
           } @else {
-            <p-table size="small" [value]="positions()?.positions ?? []" [rowHover]="true" [scrollable]="true" [tableStyle]="{'min-width': '48rem'}">
+            <p-table styleClass="data-table !border-0 !rounded-none" [value]="positions()?.positions ?? []" [rowHover]="true" [scrollable]="true" [tableStyle]="{'min-width': '56rem'}">
               <ng-template #header>
                 <tr>
                   <th>{{ 'dashboard.positions.asset' | translate }}</th>
-                  <th class="text-right">{{ 'dashboard.positions.quantity' | translate }}</th>
-                  <th class="text-right">{{ 'dashboard.positions.average-cost' | translate }}</th>
-                  <th class="text-right">{{ 'dashboard.positions.price' | translate }}</th>
-                  <th class="text-right">{{ 'dashboard.positions.market-value' | translate }}</th>
-                  <th class="text-right">{{ 'dashboard.positions.unrealized-pnl' | translate }}</th>
-                  <th class="text-right">{{ 'dashboard.positions.weight' | translate }}</th>
+                  <th class="num">{{ 'dashboard.positions.quantity' | translate }}</th>
+                  <th class="num">{{ 'dashboard.positions.average-cost' | translate }}</th>
+                  <th class="num">{{ 'dashboard.positions.price' | translate }}</th>
+                  <th class="num">{{ 'dashboard.positions.market-value' | translate }}</th>
+                  <th class="num">{{ 'dashboard.positions.unrealized-pnl' | translate }}</th>
+                  <th class="num">{{ 'dashboard.positions.weight' | translate }}</th>
                 </tr>
               </ng-template>
               <ng-template #body let-p>
@@ -185,19 +183,19 @@
                       <app-entity-avatar [src]="p.logo_url" [name]="p.symbol || p.name" size="sm" />
                       <div class="flex flex-col min-w-0">
                         <span class="font-medium text-sm">{{ p.symbol }}</span>
-                        <span class="text-xs text-surface-500 truncate max-w-[14rem]">{{ p.name }}</span>
+                        <span class="cell-sub truncate max-w-[16rem]">{{ p.name }}</span>
                       </div>
                     </div>
                   </td>
-                  <td class="text-right amount text-sm">{{ p.quantity | decimalAmount }}</td>
-                  <td class="text-right amount text-sm">{{ p.average_cost | decimalAmount: p.currency }}</td>
-                  <td class="text-right amount text-sm">{{ p.price | decimalAmount: p.price_currency }}</td>
-                  <td class="text-right amount text-sm font-medium">{{ p.market_value | money: currency() }}</td>
-                  <td class="text-right amount text-sm" [class]="signClass(p.unrealized_pnl)">
+                  <td class="num">{{ p.quantity | decimalAmount }}</td>
+                  <td class="num">{{ p.average_cost | decimalAmount: p.currency }}</td>
+                  <td class="num">{{ p.price | decimalAmount: p.price_currency }}</td>
+                  <td class="num font-medium">{{ p.market_value | money: currency() }}</td>
+                  <td class="num" [class]="signClass(p.unrealized_pnl)">
                     {{ p.unrealized_pnl | money: currency() }}
-                    @if (ratioToPercent(p.unrealized_pnl_percent); as pct) { <span class="block text-[11px]">{{ pct | decimalAmount }} %</span> }
+                    @if (p.unrealized_pnl_percent) { <span class="cell-sub">{{ p.unrealized_pnl_percent | pct }}</span> }
                   </td>
-                  <td class="text-right amount text-sm">@if (ratioToPercent(p.weight, 1); as w) { {{ w | decimalAmount }} % }</td>
+                  <td class="num text-surface-500">{{ p.weight | pct: 'percent' : 1 }}</td>
                 </tr>
               </ng-template>
             </p-table>
@@ -211,20 +209,20 @@
           } @else if (!transactions().length) {
             <p class="text-sm text-surface-500 m-0 p-6 text-center">{{ 'transactions.empty.none' | translate }}</p>
           } @else {
-            <p-table size="small" [value]="transactions()" [rowHover]="true" [scrollable]="true" [tableStyle]="{'min-width': '40rem'}">
+            <p-table styleClass="data-table !border-0 !rounded-none" [value]="transactions()" [rowHover]="true" [scrollable]="true" [tableStyle]="{'min-width': '40rem'}">
               <ng-template #header>
                 <tr>
                   <th>{{ 'transactions.table-column.date' | translate }}</th>
                   <th>{{ 'transactions.table-column.asset' | translate }}</th>
                   <th>{{ 'transactions.table-column.type' | translate }}</th>
-                  <th class="text-right">{{ 'transactions.table-column.quantity' | translate }}</th>
-                  <th class="text-right">{{ 'transactions.table-column.price' | translate }}</th>
+                  <th class="num">{{ 'transactions.table-column.quantity' | translate }}</th>
+                  <th class="num">{{ 'transactions.table-column.price' | translate }}</th>
                   @if (kind === 'broker') { <th>{{ 'transactions.table-column.account' | translate }}</th> }
                 </tr>
               </ng-template>
               <ng-template #body let-t>
                 <tr class="cursor-pointer" tabindex="0" (click)="openTransaction(t)" (keydown.enter)="openTransaction(t)">
-                  <td class="text-sm whitespace-nowrap">{{ t.date | utcDate }}</td>
+                  <td class="whitespace-nowrap text-surface-600 dark:text-surface-300">{{ t.date | utcDate }}</td>
                   <td>
                     <div class="flex items-center gap-2">
                       <app-entity-avatar [src]="t.asset?.logo_url" [name]="t.asset?.symbol" size="sm" />
@@ -232,8 +230,8 @@
                     </div>
                   </td>
                   <td><p-tag [value]="typeLabel(t.transaction_type) | translate" [severity]="typeSeverity(t.transaction_type)" styleClass="!text-[11px]" /></td>
-                  <td class="text-right amount text-sm">{{ t.quantity | decimalAmount }}</td>
-                  <td class="text-right amount text-sm">{{ t.price | decimalAmount: t.currency }}</td>
+                  <td class="num">{{ t.quantity | decimalAmount }}</td>
+                  <td class="num">{{ t.price | decimalAmount: t.currency }}</td>
                   @if (kind === 'broker') { <td class="text-sm">{{ t.account?.name }}</td> }
                 </tr>
               </ng-template>
@@ -254,13 +252,13 @@
             @if (!accounts().length) {
               <p class="text-sm text-surface-500 m-0 p-6 text-center">{{ 'accounts.empty' | translate }}</p>
             } @else {
-              <p-table size="small" [value]="accounts()" [rowHover]="true" [scrollable]="true" [tableStyle]="{'min-width': '40rem'}">
+              <p-table styleClass="data-table !border-0 !rounded-none" [value]="accounts()" [rowHover]="true" [scrollable]="true" [tableStyle]="{'min-width': '40rem'}">
                 <ng-template #header>
                   <tr>
                     <th>{{ 'accounts.table-column.name' | translate }}</th>
-                    <th class="text-right">{{ 'dashboard.kpi.market-value' | translate }}</th>
-                    <th class="text-right">{{ 'dashboard.kpi.unrealized-pnl' | translate }}</th>
-                    <th class="text-right">TWR</th>
+                    <th class="num">{{ 'dashboard.kpi.market-value' | translate }}</th>
+                    <th class="num">{{ 'dashboard.kpi.unrealized-pnl' | translate }}</th>
+                    <th class="num">TWR</th>
                   </tr>
                 </ng-template>
                 <ng-template #body let-a>
@@ -268,12 +266,12 @@
                     <td>
                       <div class="flex flex-col">
                         <span class="font-medium text-sm">{{ a.name }}</span>
-                        @if (a.account_type) { <span class="text-xs text-surface-500">{{ accountTypeLabel(a.account_type) | translate }}</span> }
+                        @if (a.account_type) { <span class="cell-sub">{{ accountTypeLabel(a.account_type) | translate }}</span> }
                       </div>
                     </td>
-                    <td class="text-right amount text-sm">{{ a.market_value | money: currency() }}</td>
-                    <td class="text-right amount text-sm" [class]="signClass(a.unrealized_pnl)">{{ a.unrealized_pnl | money: currency() }}</td>
-                    <td class="text-right amount text-sm" [class]="signClass(a.twr)">@if (ratioToPercent(a.twr); as v) { {{ v | decimalAmount }} % } @else { — }</td>
+                    <td class="num">{{ a.market_value | money: currency() }}</td>
+                    <td class="num" [class]="signClass(a.unrealized_pnl)">{{ a.unrealized_pnl | money: currency() }}</td>
+                    <td class="num" [class]="signClass(a.twr)">{{ a.twr | pct: 'ratio' }}</td>
                   </tr>
                 </ng-template>
               </p-table>

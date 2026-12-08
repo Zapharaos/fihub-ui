@@ -34,8 +34,10 @@ export interface ModelsPortfolioPerformance {
     xirr?: string;
 }
 export namespace ModelsPortfolioPerformance {
-    export type PeriodEnum = '1M' | '3M' | 'YTD' | '1Y' | '3Y' | 'ALL' | 'CUSTOM';
+    export type PeriodEnum = '1D' | '7D' | '1M' | '3M' | 'YTD' | '1Y' | '3Y' | 'ALL' | 'CUSTOM';
     export const PeriodEnum = {
+        _1D: '1D' as PeriodEnum,
+        _7D: '7D' as PeriodEnum,
         _1M: '1M' as PeriodEnum,
         _3M: '3M' as PeriodEnum,
         Ytd: 'YTD' as PeriodEnum,

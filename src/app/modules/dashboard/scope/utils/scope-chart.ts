@@ -1,12 +1,12 @@
 import {fromIsoDay, toIsoDay} from '@shared/utils/date';
-import {PortfolioPeriod, periodStartDay} from '@shared/utils/portfolio';
+import {PeriodSelection, periodStartDay} from '@shared/utils/portfolio';
 
 export type ChartGranularity = 'auto' | 'day' | 'week' | 'month';
 export type ChartMetric = 'value' | 'performance';
 export type ChartType = 'line' | 'area' | 'stacked';
-export type ChartPeriod = PortfolioPeriod | 'CUSTOM';
+export type ChartPeriod = PeriodSelection;
 
-export const CHART_PERIODS: ChartPeriod[] = ['1M', '3M', 'YTD', '1Y', '3Y', 'ALL', 'CUSTOM'];
+export const CHART_PERIODS: ChartPeriod[] = ['1D', '7D', '1M', '3M', 'YTD', '1Y', '3Y', 'ALL', 'CUSTOM'];
 export const CHART_GRANULARITIES: ChartGranularity[] = ['auto', 'day', 'week', 'month'];
 
 export interface ChartRange {

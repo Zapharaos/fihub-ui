@@ -68,17 +68,16 @@
         <div class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-1">
           <span class="text-xs text-surface-500">{{ 'dashboard.kpi.twr' | translate }}</span>
           <span class="text-2xl font-semibold" [class]="signClass(performance()?.twr)">
-            @if (ratioToPercent(performance()?.twr); as twr) { {{ twr | decimalAmount }} % } @else { — }
+            {{ performance()?.twr | pct: 'ratio' }}
           </span>
-          <span class="text-xs text-surface-500">{{ 'dashboard.periods.' + period | translate }}</span>
+          <span class="text-xs text-surface-500">{{ 'periods.long.' + period | translate }}</span>
         </div>
       </div>
     }
 
     <!-- Period selector -->
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <p-selectbutton size="small" [options]="periodOptions" optionLabel="label" optionValue="value" [allowEmpty]="false"
-                      [ngModel]="period" (ngModelChange)="onPeriodChange($event)" [ariaLabel]="'dashboard.period.label' | translate" />
+      <app-period-selector [period]="period" (changed)="onPeriodChange($event)" />
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -87,13 +86,16 @@
                [class.opacity-50]="seriesLoading()" [attr.aria-busy]="seriesLoading()">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm font-semibold m-0">{{ 'dashboard.value.title' | translate }}</h2>
-          <p-selectbutton size="small" [options]="seriesGroupOptions" optionLabel="label" optionValue="value" [allowEmpty]="false"
-                          [ngModel]="seriesGroup" (ngModelChange)="onSeriesGroupChange($event)" [ariaLabel]="'dashboard.value.group' | translate" />
+          <div class="chart-control">
+            <span class="chart-control-label">{{ 'dashboard.value.group' | translate }}</span>
+            <p-selectbutton size="small" [options]="seriesGroupOptions" optionLabel="label" optionValue="value" [allowEmpty]="false"
+                            [ngModel]="seriesGroup" (ngModelChange)="onSeriesGroupChange($event)" [ariaLabel]="'dashboard.value.group' | translate" />
+          </div>
         </div>
         @if (seriesInput().length === 0 || (seriesInput()[0].points.length) === 0) {
           <p class="text-sm text-surface-500 m-0">{{ 'dashboard.value.empty' | translate }}</p>
         } @else {
-          <app-stacked-area-chart [series]="seriesInput()" [locale]="locale" [currency]="currency()" [ariaLabel]="'dashboard.value.title' | translate" />
+          <app-stacked-area-chart [series]="seriesInput()" [locale]="locale" [currency]="currency()" [granularity]="granularity()" [ariaLabel]="'dashboard.value.title' | translate" />
         }
       </section>
 
@@ -101,8 +103,14 @@
       <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-3 transition-opacity"
                [class.opacity-50]="allocationLoading()">
         <h2 class="text-sm font-semibold m-0">{{ 'dashboard.allocation.title-value' | translate }}</h2>
-        <p-selectbutton size="small" [options]="allocationGroupOptions" optionLabel="label" optionValue="value" [allowEmpty]="false"
-                        [ngModel]="allocationGroup" (ngModelChange)="onAllocationGroupChange($event)" [ariaLabel]="'dashboard.allocation.title-value' | translate" />
+        <div class="flex flex-wrap items-center gap-1.5">
+          <p-selectbutton size="small" [options]="allocationGroupOptions" optionLabel="label" optionValue="value" [allowEmpty]="false"
+                          [ngModel]="allocationGroup" (ngModelChange)="onAllocationGroupChange($event)" [ariaLabel]="'dashboard.allocation.title-value' | translate" />
+          <p-button size="small" [text]="!isMoreGroup()" [outlined]="isMoreGroup()" severity="secondary" icon="pi pi-angle-down" iconPos="right"
+                    [label]="isMoreGroup() ? ('dashboard.group.' + allocationGroup | translate) : ('dashboard.group.more' | translate)"
+                    (click)="moreMenu.toggle($event)" [ariaLabel]="'dashboard.group.more' | translate" />
+          <p-menu #moreMenu [model]="allocationMoreItems" [popup]="true" appendTo="body" />
+        </div>
         <app-allocation-donut [items]="allocationItems()" [total]="allocation()?.total ?? '0'" [currency]="currency()" />
       </section>
     </div>
@@ -121,11 +129,11 @@
         <dl class="grid grid-cols-2 md:grid-cols-5 gap-3 m-0">
           <div class="flex flex-col gap-0.5">
             <dt class="text-xs text-surface-500">{{ 'dashboard.performance.twr' | translate }}</dt>
-            <dd class="m-0 font-semibold" [class]="signClass(perf.twr)">@if (ratioToPercent(perf.twr); as v) { {{ v | decimalAmount }} % } @else { — }</dd>
+            <dd class="m-0 font-semibold" [class]="signClass(perf.twr)">{{ perf.twr | pct: 'ratio' }}</dd>
           </div>
           <div class="flex flex-col gap-0.5">
             <dt class="text-xs text-surface-500">{{ 'dashboard.performance.xirr' | translate }}</dt>
-            <dd class="m-0 font-semibold" [class]="signClass(perf.xirr)">@if (ratioToPercent(perf.xirr); as v) { {{ v | decimalAmount }} % } @else { — }</dd>
+            <dd class="m-0 font-semibold" [class]="signClass(perf.xirr)">{{ perf.xirr | pct: 'ratio' }}</dd>
           </div>
           <div class="flex flex-col gap-0.5">
             <dt class="text-xs text-surface-500">{{ 'dashboard.performance.gain' | translate }}</dt>
@@ -138,12 +146,12 @@
           @if (perf.benchmark; as b) {
             <div class="flex flex-col gap-0.5">
               <dt class="text-xs text-surface-500">{{ 'dashboard.performance.benchmark-twr' | translate: {symbol: b.symbol} }}</dt>
-              <dd class="m-0 font-semibold" [class]="signClass(b.twr)">@if (ratioToPercent(b.twr); as v) { {{ v | decimalAmount }} % } @else { — }</dd>
+              <dd class="m-0 font-semibold" [class]="signClass(b.twr)">{{ b.twr | pct: 'ratio' }}</dd>
             </div>
           }
         </dl>
         @if (performanceDates().length > 1) {
-          <app-line-chart [dates]="performanceDates()" [lines]="performanceLines()" format="percent" [includeZero]="true" [locale]="locale"
+          <app-line-chart [dates]="performanceDates()" [lines]="performanceLines()" format="percent" [includeZero]="true" [locale]="locale" [granularity]="granularity()"
                           [ariaLabel]="'dashboard.performance.title' | translate" />
         } @else {
           <p class="text-sm text-surface-500 m-0">{{ 'dashboard.value.empty' | translate }}</p>
@@ -165,18 +173,18 @@
         @if ((pos.positions?.length ?? 0) === 0) {
           <p class="text-sm text-surface-500 m-0 p-4">{{ 'dashboard.positions.empty' | translate }}</p>
         } @else {
-          <p-table size="small" [value]="pos.positions ?? []" [rowHover]="true" [scrollable]="true" styleClass="!border-0 !rounded-none">
+          <p-table [value]="pos.positions ?? []" [rowHover]="true" [scrollable]="true" styleClass="data-table !border-0 !rounded-none" [tableStyle]="{'min-width': '64rem'}">
             <ng-template pTemplate="header">
               <tr>
                 <th>{{ 'dashboard.positions.asset' | translate }}</th>
-                <th class="text-right">{{ 'dashboard.positions.quantity' | translate }}</th>
-                <th class="text-right">{{ 'dashboard.positions.average-cost' | translate }}</th>
-                <th class="text-right">{{ 'dashboard.positions.price' | translate }}</th>
-                <th class="text-right">{{ 'dashboard.positions.market-value' | translate }}</th>
-                <th class="text-right">{{ 'dashboard.positions.unrealized-pnl' | translate }}</th>
-                <th class="text-right">{{ 'dashboard.positions.realized-pnl' | translate }}</th>
-                <th class="text-right">{{ 'dashboard.positions.fees' | translate }}</th>
-                <th class="text-right">{{ 'dashboard.positions.weight' | translate }}</th>
+                <th class="num">{{ 'dashboard.positions.quantity' | translate }}</th>
+                <th class="num">{{ 'dashboard.positions.average-cost' | translate }}</th>
+                <th class="num">{{ 'dashboard.positions.price' | translate }}</th>
+                <th class="num">{{ 'dashboard.positions.market-value' | translate }}</th>
+                <th class="num">{{ 'dashboard.positions.unrealized-pnl' | translate }}</th>
+                <th class="num">{{ 'dashboard.positions.realized-pnl' | translate }}</th>
+                <th class="num">{{ 'dashboard.positions.fees' | translate }}</th>
+                <th class="num">{{ 'dashboard.positions.weight' | translate }}</th>
               </tr>
             </ng-template>
             <ng-template pTemplate="body" let-p>
@@ -185,24 +193,24 @@
                   <a [routerLink]="['/dashboard/assets', p.asset_id]" class="no-underline text-inherit hover:text-primary-500">
                     <span class="font-medium">{{ p.symbol }}</span>
                     @if (p.name && p.name !== p.symbol) {
-                      <span class="text-xs text-surface-500 ml-1 hidden md:inline">{{ p.name }}</span>
+                      <span class="cell-sub truncate max-w-[16rem]">{{ p.name }}</span>
                     }
                   </a>
                   @if (!p.priced) {
                     <i class="pi pi-exclamation-triangle text-amber-500 text-xs ml-1" [pTooltip]="'dashboard.positions.unpriced' | translate"></i>
                   }
                 </td>
-                <td class="text-right">{{ p.quantity | decimalAmount }}</td>
-                <td class="text-right">{{ p.average_cost | decimalAmount: p.currency }}</td>
-                <td class="text-right">{{ p.price | decimalAmount: p.price_currency }}</td>
-                <td class="text-right">{{ p.market_value | money: currency() }}</td>
-                <td class="text-right" [class]="signClass(p.unrealized_pnl)">
+                <td class="num">{{ p.quantity | decimalAmount }}</td>
+                <td class="num">{{ p.average_cost | decimalAmount: p.currency }}</td>
+                <td class="num">{{ p.price | decimalAmount: p.price_currency }}</td>
+                <td class="num font-medium">{{ p.market_value | money: currency() }}</td>
+                <td class="num" [class]="signClass(p.unrealized_pnl)">
                   {{ p.unrealized_pnl | money: currency() }}
-                  <span class="block text-xs">{{ p.unrealized_pnl_percent | decimalAmount }} %</span>
+                  @if (p.unrealized_pnl_percent) { <span class="cell-sub">{{ p.unrealized_pnl_percent | pct }}</span> }
                 </td>
-                <td class="text-right" [class]="signClass(p.realized_pnl)">{{ p.realized_pnl | money: currency() }}</td>
-                <td class="text-right text-surface-500">{{ p.fees | money: currency() }}</td>
-                <td class="text-right text-surface-500">{{ p.weight | decimalAmount }} %</td>
+                <td class="num" [class]="signClass(p.realized_pnl)">{{ p.realized_pnl | money: currency() }}</td>
+                <td class="num text-surface-500">{{ p.fees | money: currency() }}</td>
+                <td class="num text-surface-500">{{ p.weight | pct: 'percent' : 1 }}</td>
               </tr>
             </ng-template>
           </p-table>
@@ -228,7 +236,7 @@
                         <a [routerLink]="['/dashboard/assets', c.asset_id]" class="no-underline text-inherit hover:text-primary-500 truncate">{{ c.symbol }}</a>
                         <span class="text-right" [class]="signClass(c.gain)">
                           {{ c.gain | money: currency() }}
-                          @if (c.gain_percent) { <span class="text-xs">({{ c.gain_percent | decimalAmount }} %)</span> }
+                          @if (c.gain_percent) { <span class="text-xs">({{ c.gain_percent | pct }})</span> }
                         </span>
                       </li>
                     }

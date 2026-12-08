@@ -88,8 +88,8 @@
 
   <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden bg-surface-0 dark:bg-surface-900/30">
   <p-table
-    size="small"
-    [tableStyle]="{ 'min-width': '60rem' }"
+    styleClass="data-table !border-0 !rounded-none"
+    [tableStyle]="{ 'min-width': '64rem' }"
     dataKey="id"
     [value]="transactions"
     [lazy]="true"
@@ -108,14 +108,14 @@
     [rowHover]="true">
     <ng-template pTemplate="header">
       <tr>
-        <th pSortableColumn="date" class="w-28">{{ 'transactions.table-column.date' | translate }} <p-sortIcon field="date" /></th>
+        <th pSortableColumn="date" class="w-36">{{ 'transactions.table-column.date' | translate }} <p-sortIcon field="date" /></th>
         <th pSortableColumn="asset">{{ 'transactions.table-column.asset' | translate }} <p-sortIcon field="asset" /></th>
         <th>{{ 'transactions.table-column.type' | translate }}</th>
-        <th pSortableColumn="quantity" class="text-right">{{ 'transactions.table-column.quantity' | translate }} <p-sortIcon field="quantity" /></th>
-        <th class="text-right">{{ 'transactions.table-column.priceUnit' | translate }}</th>
-        <th pSortableColumn="price" class="text-right">{{ 'transactions.table-column.price' | translate }} <p-sortIcon field="price" /></th>
+        <th pSortableColumn="quantity" class="num w-32">{{ 'transactions.table-column.quantity' | translate }} <p-sortIcon field="quantity" /></th>
+        <th class="num w-36">{{ 'transactions.table-column.priceUnit' | translate }}</th>
+        <th pSortableColumn="price" class="num w-40">{{ 'transactions.table-column.price' | translate }} <p-sortIcon field="price" /></th>
         <th>{{ 'transactions.table-column.account' | translate }}</th>
-        <th class="w-12"></th>
+        <th class="col-actions"></th>
       </tr>
     </ng-template>
 
@@ -153,13 +153,13 @@
 
     <ng-template pTemplate="body" let-transaction>
       <tr class="cursor-pointer" (click)="open(transaction)" (keydown.enter)="open(transaction)" tabindex="0">
-        <td class="whitespace-nowrap text-sm text-surface-600 dark:text-surface-300">{{ transaction.date | utcDate }}</td>
+        <td class="whitespace-nowrap text-surface-600 dark:text-surface-300">{{ transaction.date | utcDate }}</td>
         <td>
           <div class="flex items-center gap-3 min-w-0">
             <app-entity-avatar [src]="transaction.asset?.logo_url" [name]="transaction.asset?.symbol || transaction.asset?.name" size="md" />
             <div class="flex flex-col min-w-0">
               <span class="font-medium truncate">{{ transaction.asset?.symbol || '—' }}</span>
-              <span class="text-xs text-surface-500 truncate max-w-[16rem]">{{ transaction.asset?.name }}</span>
+              <span class="cell-sub truncate max-w-[16rem]">{{ transaction.asset?.name }}</span>
             </div>
           </div>
         </td>
@@ -173,30 +173,28 @@
             }
           </div>
         </td>
-        <td class="text-right font-mono tabular-nums text-sm">{{ transaction.quantity | decimalAmount }}</td>
-        <td class="text-right font-mono tabular-nums text-sm text-surface-600 dark:text-surface-300">
+        <td class="num">{{ transaction.quantity | decimalAmount }}</td>
+        <td class="num text-surface-600 dark:text-surface-300">
           <span [pTooltip]="transaction.price_unit | decimalAmount: transaction.currency" tooltipPosition="top">{{ transaction.price_unit | decimalAmount: transaction.currency : displayDigits }}</span>
         </td>
-        <td class="text-right">
-          <div class="flex flex-col items-end">
-            <span class="font-mono tabular-nums text-sm font-medium">{{ transaction.price | decimalAmount: transaction.currency }}</span>
-            @if (transaction.fee && transaction.fee !== '0') {
-              <span class="font-mono tabular-nums text-[11px] text-surface-500">{{ 'transactions.table.fee-short' | translate }} {{ transaction.fee | decimalAmount: (transaction.fee_currency || transaction.currency) }}</span>
-            }
-          </div>
+        <td class="num">
+          <span class="font-medium">{{ transaction.price | decimalAmount: transaction.currency }}</span>
+          @if (transaction.fee && transaction.fee !== '0') {
+            <span class="cell-sub">{{ 'transactions.table.fee-short' | translate }} {{ transaction.fee | decimalAmount: (transaction.fee_currency || transaction.currency) }}</span>
+          }
         </td>
         <td>
           <div class="flex items-center gap-2 min-w-0">
             <app-entity-avatar [src]="transaction.broker?.imageUrl" [name]="transaction.broker?.name" size="sm" />
             <div class="flex flex-col min-w-0">
-              <span class="text-sm truncate max-w-[10rem]">{{ transaction.account?.name ?? transaction.broker?.name }}</span>
+              <span class="truncate max-w-[12rem]">{{ transaction.account?.name ?? transaction.broker?.name }}</span>
               @if (transaction.account) {
-                <span class="text-xs text-surface-500 truncate max-w-[10rem]">{{ transaction.broker?.name }}</span>
+                <span class="cell-sub truncate max-w-[12rem]">{{ transaction.broker?.name }}</span>
               }
             </div>
           </div>
         </td>
-        <td class="text-right" (click)="$event.stopPropagation()">
+        <td class="col-actions" (click)="$event.stopPropagation()">
           <app-row-menu [items]="rowMenu(transaction)" />
         </td>
       </tr>

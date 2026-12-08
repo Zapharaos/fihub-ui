@@ -277,14 +277,14 @@ export class PortfolioService {
      * @param accountId account ids (repeatable)
      * @param brokerId broker ids (repeatable): their accounts, intersected with account_id
      * @param date day (YYYY-MM-DD)
-     * @param groupBy asset (default), account, asset_class, currency
+     * @param groupBy asset (default), account, broker, asset_class, currency, country
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getPortfolioAllocation(accountId?: Array<string>, brokerId?: Array<string>, date?: string, groupBy?: 'asset' | 'account' | 'asset_class' | 'currency', observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ModelsPortfolioAllocation>;
-    public getPortfolioAllocation(accountId?: Array<string>, brokerId?: Array<string>, date?: string, groupBy?: 'asset' | 'account' | 'asset_class' | 'currency', observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ModelsPortfolioAllocation>>;
-    public getPortfolioAllocation(accountId?: Array<string>, brokerId?: Array<string>, date?: string, groupBy?: 'asset' | 'account' | 'asset_class' | 'currency', observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ModelsPortfolioAllocation>>;
-    public getPortfolioAllocation(accountId?: Array<string>, brokerId?: Array<string>, date?: string, groupBy?: 'asset' | 'account' | 'asset_class' | 'currency', observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public getPortfolioAllocation(accountId?: Array<string>, brokerId?: Array<string>, date?: string, groupBy?: 'asset' | 'account' | 'broker' | 'asset_class' | 'currency' | 'country', observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ModelsPortfolioAllocation>;
+    public getPortfolioAllocation(accountId?: Array<string>, brokerId?: Array<string>, date?: string, groupBy?: 'asset' | 'account' | 'broker' | 'asset_class' | 'currency' | 'country', observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ModelsPortfolioAllocation>>;
+    public getPortfolioAllocation(accountId?: Array<string>, brokerId?: Array<string>, date?: string, groupBy?: 'asset' | 'account' | 'broker' | 'asset_class' | 'currency' | 'country', observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ModelsPortfolioAllocation>>;
+    public getPortfolioAllocation(accountId?: Array<string>, brokerId?: Array<string>, date?: string, groupBy?: 'asset' | 'account' | 'broker' | 'asset_class' | 'currency' | 'country', observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
 
         let localVarQueryParameters = new HttpParams({encoder: this.encoder});
         if (accountId) {
@@ -633,7 +633,7 @@ export class PortfolioService {
      * Returns the performance over a period: time-weighted return (daily chaining, r_t &#x3D; (V_t − F_t) / V_{t−1} − 1, flows at the end of the day), annualized money-weighted return (XIRR, null when undefined), gain, income and fees. With a benchmark asset, the same external flows are simulated invested in it. Returns are fractions (0.1 &#x3D; 10 %).
      * @param accountId account ids (repeatable)
      * @param brokerId broker ids (repeatable): their accounts, intersected with account_id
-     * @param period 1M, 3M, YTD, 1Y, 3Y, ALL (default), CUSTOM
+     * @param period 1D, 7D, 1M, 3M, YTD, 1Y, 3Y, ALL (default), CUSTOM
      * @param from CUSTOM: first day (YYYY-MM-DD)
      * @param to CUSTOM: last day (YYYY-MM-DD)
      * @param benchmarkAssetId benchmark asset ID (e.g. an MSCI World ETF, BTC)
@@ -641,10 +641,10 @@ export class PortfolioService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getPortfolioPerformance(accountId?: Array<string>, brokerId?: Array<string>, period?: '1M' | '3M' | 'YTD' | '1Y' | '3Y' | 'ALL' | 'CUSTOM', from?: string, to?: string, benchmarkAssetId?: string, granularity?: 'day' | 'week' | 'month', observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ModelsPortfolioPerformance>;
-    public getPortfolioPerformance(accountId?: Array<string>, brokerId?: Array<string>, period?: '1M' | '3M' | 'YTD' | '1Y' | '3Y' | 'ALL' | 'CUSTOM', from?: string, to?: string, benchmarkAssetId?: string, granularity?: 'day' | 'week' | 'month', observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ModelsPortfolioPerformance>>;
-    public getPortfolioPerformance(accountId?: Array<string>, brokerId?: Array<string>, period?: '1M' | '3M' | 'YTD' | '1Y' | '3Y' | 'ALL' | 'CUSTOM', from?: string, to?: string, benchmarkAssetId?: string, granularity?: 'day' | 'week' | 'month', observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ModelsPortfolioPerformance>>;
-    public getPortfolioPerformance(accountId?: Array<string>, brokerId?: Array<string>, period?: '1M' | '3M' | 'YTD' | '1Y' | '3Y' | 'ALL' | 'CUSTOM', from?: string, to?: string, benchmarkAssetId?: string, granularity?: 'day' | 'week' | 'month', observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public getPortfolioPerformance(accountId?: Array<string>, brokerId?: Array<string>, period?: '1D' | '7D' | '1M' | '3M' | 'YTD' | '1Y' | '3Y' | 'ALL' | 'CUSTOM', from?: string, to?: string, benchmarkAssetId?: string, granularity?: 'day' | 'week' | 'month', observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ModelsPortfolioPerformance>;
+    public getPortfolioPerformance(accountId?: Array<string>, brokerId?: Array<string>, period?: '1D' | '7D' | '1M' | '3M' | 'YTD' | '1Y' | '3Y' | 'ALL' | 'CUSTOM', from?: string, to?: string, benchmarkAssetId?: string, granularity?: 'day' | 'week' | 'month', observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ModelsPortfolioPerformance>>;
+    public getPortfolioPerformance(accountId?: Array<string>, brokerId?: Array<string>, period?: '1D' | '7D' | '1M' | '3M' | 'YTD' | '1Y' | '3Y' | 'ALL' | 'CUSTOM', from?: string, to?: string, benchmarkAssetId?: string, granularity?: 'day' | 'week' | 'month', observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ModelsPortfolioPerformance>>;
+    public getPortfolioPerformance(accountId?: Array<string>, brokerId?: Array<string>, period?: '1D' | '7D' | '1M' | '3M' | 'YTD' | '1Y' | '3Y' | 'ALL' | 'CUSTOM', from?: string, to?: string, benchmarkAssetId?: string, granularity?: 'day' | 'week' | 'month', observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
 
         let localVarQueryParameters = new HttpParams({encoder: this.encoder});
         if (accountId) {
@@ -835,15 +835,15 @@ export class PortfolioService {
      * @param brokerId broker ids (repeatable): their accounts, intersected with account_id
      * @param from first day (YYYY-MM-DD, default: the first snapshot)
      * @param to last day (YYYY-MM-DD, default: the last snapshot)
-     * @param groupBy total (default), account, asset_class, currency
+     * @param groupBy total (default), account, asset_class, currency, country
      * @param granularity day (default), week, month
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getPortfolioSeries(accountId?: Array<string>, brokerId?: Array<string>, from?: string, to?: string, groupBy?: 'total' | 'account' | 'asset_class' | 'currency', granularity?: 'day' | 'week' | 'month', observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ModelsPortfolioValueSeries>;
-    public getPortfolioSeries(accountId?: Array<string>, brokerId?: Array<string>, from?: string, to?: string, groupBy?: 'total' | 'account' | 'asset_class' | 'currency', granularity?: 'day' | 'week' | 'month', observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ModelsPortfolioValueSeries>>;
-    public getPortfolioSeries(accountId?: Array<string>, brokerId?: Array<string>, from?: string, to?: string, groupBy?: 'total' | 'account' | 'asset_class' | 'currency', granularity?: 'day' | 'week' | 'month', observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ModelsPortfolioValueSeries>>;
-    public getPortfolioSeries(accountId?: Array<string>, brokerId?: Array<string>, from?: string, to?: string, groupBy?: 'total' | 'account' | 'asset_class' | 'currency', granularity?: 'day' | 'week' | 'month', observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public getPortfolioSeries(accountId?: Array<string>, brokerId?: Array<string>, from?: string, to?: string, groupBy?: 'total' | 'account' | 'asset_class' | 'currency' | 'country', granularity?: 'day' | 'week' | 'month', observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ModelsPortfolioValueSeries>;
+    public getPortfolioSeries(accountId?: Array<string>, brokerId?: Array<string>, from?: string, to?: string, groupBy?: 'total' | 'account' | 'asset_class' | 'currency' | 'country', granularity?: 'day' | 'week' | 'month', observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ModelsPortfolioValueSeries>>;
+    public getPortfolioSeries(accountId?: Array<string>, brokerId?: Array<string>, from?: string, to?: string, groupBy?: 'total' | 'account' | 'asset_class' | 'currency' | 'country', granularity?: 'day' | 'week' | 'month', observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ModelsPortfolioValueSeries>>;
+    public getPortfolioSeries(accountId?: Array<string>, brokerId?: Array<string>, from?: string, to?: string, groupBy?: 'total' | 'account' | 'asset_class' | 'currency' | 'country', granularity?: 'day' | 'week' | 'month', observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
 
         let localVarQueryParameters = new HttpParams({encoder: this.encoder});
         if (accountId) {
@@ -1078,17 +1078,17 @@ export class PortfolioService {
      * Returns the positions which gained (top) and lost (flop) the most over a period: change of the unrealized P&amp;L plus the realized P&amp;L and the income of the period.
      * @param accountId account ids (repeatable)
      * @param brokerId broker ids (repeatable): their accounts, intersected with account_id
-     * @param period 1M, 3M, YTD, 1Y, 3Y, ALL (default), CUSTOM
+     * @param period 1D, 7D, 1M, 3M, YTD, 1Y, 3Y, ALL (default), CUSTOM
      * @param from CUSTOM: first day (YYYY-MM-DD)
      * @param to CUSTOM: last day (YYYY-MM-DD)
      * @param limit positions per list (default 5, max 50)
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getPortfolioTopFlop(accountId?: Array<string>, brokerId?: Array<string>, period?: '1M' | '3M' | 'YTD' | '1Y' | '3Y' | 'ALL' | 'CUSTOM', from?: string, to?: string, limit?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ModelsPortfolioTopFlop>;
-    public getPortfolioTopFlop(accountId?: Array<string>, brokerId?: Array<string>, period?: '1M' | '3M' | 'YTD' | '1Y' | '3Y' | 'ALL' | 'CUSTOM', from?: string, to?: string, limit?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ModelsPortfolioTopFlop>>;
-    public getPortfolioTopFlop(accountId?: Array<string>, brokerId?: Array<string>, period?: '1M' | '3M' | 'YTD' | '1Y' | '3Y' | 'ALL' | 'CUSTOM', from?: string, to?: string, limit?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ModelsPortfolioTopFlop>>;
-    public getPortfolioTopFlop(accountId?: Array<string>, brokerId?: Array<string>, period?: '1M' | '3M' | 'YTD' | '1Y' | '3Y' | 'ALL' | 'CUSTOM', from?: string, to?: string, limit?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public getPortfolioTopFlop(accountId?: Array<string>, brokerId?: Array<string>, period?: '1D' | '7D' | '1M' | '3M' | 'YTD' | '1Y' | '3Y' | 'ALL' | 'CUSTOM', from?: string, to?: string, limit?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ModelsPortfolioTopFlop>;
+    public getPortfolioTopFlop(accountId?: Array<string>, brokerId?: Array<string>, period?: '1D' | '7D' | '1M' | '3M' | 'YTD' | '1Y' | '3Y' | 'ALL' | 'CUSTOM', from?: string, to?: string, limit?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ModelsPortfolioTopFlop>>;
+    public getPortfolioTopFlop(accountId?: Array<string>, brokerId?: Array<string>, period?: '1D' | '7D' | '1M' | '3M' | 'YTD' | '1Y' | '3Y' | 'ALL' | 'CUSTOM', from?: string, to?: string, limit?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ModelsPortfolioTopFlop>>;
+    public getPortfolioTopFlop(accountId?: Array<string>, brokerId?: Array<string>, period?: '1D' | '7D' | '1M' | '3M' | 'YTD' | '1Y' | '3Y' | 'ALL' | 'CUSTOM', from?: string, to?: string, limit?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
 
         let localVarQueryParameters = new HttpParams({encoder: this.encoder});
         if (accountId) {

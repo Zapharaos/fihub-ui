@@ -45,17 +45,17 @@
   </div>
 
   <div class="section-card overflow-hidden">
-    <p-table size="small" #dt dataKey="broker.id" editMode="row" [value]="userBrokers" [globalFilterFields]="tablePropertiesFilter"
+    <p-table styleClass="data-table !border-0 !rounded-none" #dt dataKey="broker.id" editMode="row" [value]="userBrokers" [globalFilterFields]="tablePropertiesFilter"
              [loading]="loading" [showLoader]="false" [rowHover]="true" sortField="broker.name" [sortOrder]="1" [tableStyle]="{'min-width': '52rem'}">
       <ng-template pTemplate="header">
         <tr>
           <th pSortableColumn="broker.name">{{ 'brokers.table-column.name' | translate }} <p-sortIcon field="broker.name" /></th>
-          <th class="text-right">{{ 'brokers.table-column.accounts' | translate }}</th>
-          <th class="text-right">{{ 'accounts.table-column.value' | translate }}</th>
-          <th class="text-right">{{ 'accounts.table-column.pnl' | translate }}</th>
-          <th class="text-right">{{ 'scope.kpi.income' | translate }}</th>
-          <th class="text-right">TWR</th>
-          <th class="w-20"></th>
+          <th class="num">{{ 'brokers.table-column.accounts' | translate }}</th>
+          <th class="num">{{ 'accounts.table-column.value' | translate }}</th>
+          <th class="num">{{ 'accounts.table-column.pnl' | translate }}</th>
+          <th class="num">{{ 'scope.kpi.income' | translate }}</th>
+          <th class="num">TWR</th>
+          <th class="col-actions !w-24"></th>
         </tr>
       </ng-template>
 
@@ -97,14 +97,14 @@
               </p-cellEditor>
             </div>
           </td>
-          <td class="text-right amount text-sm">{{ sum?.account_ids?.length ?? 0 }}</td>
-          <td class="text-right amount text-sm font-medium">
+          <td class="num">{{ sum?.account_ids?.length ?? 0 }}</td>
+          <td class="num font-medium">
             @if (summariesLoading) { <p-skeleton width="5rem" styleClass="ml-auto" /> } @else { {{ sum ? (sum.market_value | money: baseCurrency) : '—' }} }
           </td>
-          <td class="text-right amount text-sm" [class]="signClass(sum?.unrealized_pnl)">@if (sum) { {{ sum.unrealized_pnl | money: baseCurrency }} }</td>
-          <td class="text-right amount text-sm">@if (sum) { {{ sum.income | money: baseCurrency }} }</td>
-          <td class="text-right amount text-sm" [class]="signClass(sum?.twr)">@if (ratioToPercent(sum?.twr); as v) { {{ v | decimalAmount }} % } @else { — }</td>
-          <td (click)="$event.stopPropagation()">
+          <td class="num" [class]="signClass(sum?.unrealized_pnl)">@if (sum) { {{ sum.unrealized_pnl | money: baseCurrency }} }</td>
+          <td class="num">@if (sum) { {{ sum.income | money: baseCurrency }} }</td>
+          <td class="num" [class]="signClass(sum?.twr)">{{ sum?.twr | pct: 'ratio' }}</td>
+          <td class="col-actions" (click)="$event.stopPropagation()">
             <div class="flex items-center justify-end gap-1">
               @if (editing) {
                 <p-button pCancelEditableRow (click)="onRowEditCancel(userBroker)" icon="pi pi-times" size="small" [text]="true" severity="secondary" [ariaLabel]="'actions.cancel' | translate" />

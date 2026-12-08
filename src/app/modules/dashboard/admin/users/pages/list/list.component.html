@@ -84,10 +84,10 @@
           }
         </td>
         <td class="text-surface-500">
-          {{user.created_at}}
+          {{ user.created_at | utcDate }}
         </td>
         <td class="text-surface-500">
-          {{user.updated_at}}
+          {{ user.updated_at | utcDate }}
         </td>
       </ng-template>
     </p-table>

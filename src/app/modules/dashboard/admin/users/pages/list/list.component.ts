@@ -1,3 +1,4 @@
+import {UtcDatePipe} from "@shared/pipes/utc-date.pipe";
 import {Component, OnInit, ViewChild} from '@angular/core';
 import {
   DashboardContentLayoutComponent
@@ -20,7 +21,7 @@ import {PermissionDirective} from "@shared/directives/permission.directive";
 
 @Component({
   selector: 'app-list',
-  imports: [
+  imports: [UtcDatePipe,
     DashboardContentLayoutComponent,
     InputText,
     TranslatePipe,

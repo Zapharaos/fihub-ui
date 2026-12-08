@@ -9,6 +9,8 @@ import {SelectButton} from 'primeng/selectbutton';
 import {TableModule} from 'primeng/table';
 import {Tag} from 'primeng/tag';
 import {Tooltip} from 'primeng/tooltip';
+import {Menu} from 'primeng/menu';
+import {MenuItem} from 'primeng/api';
 import {catchError, forkJoin, of, Subscription, switchMap, takeWhile, timer} from 'rxjs';
 import {
   ModelsAsset,
@@ -31,23 +33,29 @@ import {StackedAreaChartComponent} from '@shared/components/charts/stacked-area-
 import {LineChartComponent} from '@shared/components/charts/line-chart.component';
 import {BarChartComponent} from '@shared/components/charts/bar-chart.component';
 import {DecimalAmountPipe} from '@shared/pipes/decimal-amount.pipe';
+import {PercentValuePipe} from '@shared/pipes/percent-value.pipe';
+import {PeriodSelectorComponent} from '@shared/components/period-selector/period-selector.component';
+import {portfolioGroupLabel} from '@shared/utils/portfolio-groups';
 import {MoneyPipe} from '@shared/pipes/money.pipe';
 import {UtcDatePipe} from '@shared/pipes/utc-date.pipe';
 import {transactionTypeLabel, transactionTypeSeverity} from '@shared/utils/transaction-types';
 import {BarInput, LineInput, num, StackInput} from '@shared/utils/portfolio-charts';
 import {
   monthsAgoStartDay,
-  PORTFOLIO_PERIODS,
+  PeriodSelection,
   PortfolioPeriod,
   periodGranularity,
   periodStartDay,
-  ratioToPercent,
   signClass,
 } from '@shared/utils/portfolio';
 import {AllocationDonutComponent} from './allocation-donut.component';
 
-type SeriesGroup = 'total' | 'account' | 'asset_class' | 'currency';
-type AllocationGroup = 'asset' | 'account' | 'asset_class' | 'currency';
+type SeriesGroup = 'total' | 'account' | 'asset_class' | 'country' | 'currency';
+type AllocationGroup = 'asset' | 'account' | 'broker' | 'asset_class' | 'country' | 'currency';
+
+/** Main allocation groups (segmented control); the others are under the "More" menu. */
+const ALLOCATION_MAIN_GROUPS: AllocationGroup[] = ['asset_class', 'account', 'country', 'currency'];
+const ALLOCATION_MORE_GROUPS: AllocationGroup[] = ['broker', 'asset'];
 
 /**
  * Portfolio dashboard: market value over time, allocation, positions, top/flop, income and performance,
@@ -56,7 +64,7 @@ type AllocationGroup = 'asset' | 'account' | 'asset_class' | 'currency';
 @Component({
   selector: 'app-overview',
   imports: [EntityAvatarComponent, 
-    FormsModule, RouterLink, TranslatePipe, ButtonModule, SelectButton, TableModule, Tag, Tooltip,
+    FormsModule, RouterLink, TranslatePipe, ButtonModule, SelectButton, TableModule, Tag, Tooltip, Menu, PercentValuePipe, PeriodSelectorComponent,
     ListSkeletonComponent, StatCardsSkeletonComponent, UtcDatePipe, DecimalAmountPipe, MoneyPipe, AllocationDonutComponent,
     StackedAreaChartComponent, LineChartComponent, BarChartComponent, AssetSelectComponent,
   ],
@@ -67,7 +75,6 @@ export class OverviewComponent implements OnInit {
   protected readonly typeLabel = transactionTypeLabel;
   protected readonly typeSeverity = transactionTypeSeverity;
   protected readonly signClass = signClass;
-  protected readonly ratioToPercent = ratioToPercent;
 
   private readonly destroyRef = inject(DestroyRef);
 
@@ -91,12 +98,15 @@ export class OverviewComponent implements OnInit {
 
   protected period: PortfolioPeriod = '1Y';
   protected seriesGroup: SeriesGroup = 'total';
-  protected allocationGroup: AllocationGroup = 'asset';
+  protected allocationGroup: AllocationGroup = 'asset_class';
   protected benchmark: ModelsAsset | null = null;
 
-  protected periodOptions: {label: string; value: PortfolioPeriod}[] = [];
   protected seriesGroupOptions: {label: string; value: SeriesGroup}[] = [];
   protected allocationGroupOptions: {label: string; value: AllocationGroup}[] = [];
+  protected allocationMoreItems: MenuItem[] = [];
+
+  /** Granularity of the period points (date labels of the charts). */
+  protected readonly granularity = signal<'day' | 'week' | 'month'>(periodGranularity('1Y'));
 
   private pollSub?: Subscription;
 
@@ -105,12 +115,12 @@ export class OverviewComponent implements OnInit {
 
   protected readonly seriesInput = computed<StackInput[]>(() => (this.series()?.series ?? []).map(s => ({
     key: s.key ?? '',
-    label: this.groupLabel(this.seriesGroup, s.key, s.label),
+    label: this.groupLabel(this.series()?.group_by ?? this.seriesGroup, s.key, s.label),
     points: s.points ?? [],
   })));
 
   protected readonly allocationItems = computed(() => (this.allocation()?.items ?? []).map(i => ({
-    id: i.key, label: this.groupLabel(this.allocationGroup, i.key, i.label), weight: i.weight,
+    id: i.key, label: this.groupLabel(this.allocation()?.group_by ?? this.allocationGroup, i.key, i.label), weight: i.weight,
   })));
 
   protected readonly performanceDates = computed(() => (this.performance()?.points ?? []).map(p => p.date ?? ''));
@@ -186,11 +196,13 @@ export class OverviewComponent implements OnInit {
     });
   }
 
-  protected onPeriodChange(period: PortfolioPeriod | null): void {
-    if (!period) {
+  protected onPeriodChange(selection: PeriodSelection | null): void {
+    if (!selection || selection === 'CUSTOM') {
       return;
     }
+    const period: PortfolioPeriod = selection;
     this.period = period;
+    this.granularity.set(periodGranularity(period));
     this.loadSeries();
     this.loadPerformance();
     this.portfolioService.getPortfolioTopFlop(undefined, undefined, period, undefined, undefined, 5).subscribe({
@@ -291,24 +303,24 @@ export class OverviewComponent implements OnInit {
     });
   }
 
-  /** Label of a group key: asset classes are translated, the others come from the API. */
+  /** Whether the allocation group is one of the "More" menu. */
+  protected isMoreGroup(): boolean {
+    return ALLOCATION_MORE_GROUPS.includes(this.allocationGroup);
+  }
+
+  /** Translated label of a group key (asset classes, countries, cash...). */
   private groupLabel(group: string, key?: string, label?: string): string {
-    if (group === 'total') {
-      return this.translateService.instant('dashboard.value.total');
-    }
-    if (group === 'asset_class' && key) {
-      const k = `assets.types.${key}`;
-      const t = this.translateService.instant(k);
-      return t !== k ? t : (label ?? key);
-    }
-    return label || key || '';
+    return portfolioGroupLabel(group, key, label, k => this.translateService.instant(k), this.locale);
   }
 
   private buildOptions(): void {
-    this.periodOptions = PORTFOLIO_PERIODS.map(value => ({value, label: this.translateService.instant(`dashboard.periods.${value}`)}));
-    this.seriesGroupOptions = (['total', 'account', 'asset_class', 'currency'] as SeriesGroup[])
+    this.seriesGroupOptions = (['total', 'asset_class', 'account', 'country', 'currency'] as SeriesGroup[])
       .map(value => ({value, label: this.translateService.instant(`dashboard.group.${value}`)}));
-    this.allocationGroupOptions = (['asset', 'account', 'asset_class', 'currency'] as AllocationGroup[])
+    this.allocationGroupOptions = ALLOCATION_MAIN_GROUPS
       .map(value => ({value, label: this.translateService.instant(`dashboard.group.${value}`)}));
+    this.allocationMoreItems = ALLOCATION_MORE_GROUPS.map(value => ({
+      label: this.translateService.instant(`dashboard.group.${value}`),
+      command: () => this.onAllocationGroupChange(value),
+    }));
   }
 }

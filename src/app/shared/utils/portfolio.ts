@@ -1,14 +1,23 @@
 import {toIsoDay} from "@shared/utils/date";
 
 /** Period presets of the portfolio endpoints. */
-export type PortfolioPeriod = '1M' | '3M' | 'YTD' | '1Y' | '3Y' | 'ALL';
+export type PortfolioPeriod = '1D' | '7D' | '1M' | '3M' | 'YTD' | '1Y' | '3Y' | 'ALL';
 
-export const PORTFOLIO_PERIODS: PortfolioPeriod[] = ['1M', '3M', 'YTD', '1Y', '3Y', 'ALL'];
+/** A period preset or a custom range. */
+export type PeriodSelection = PortfolioPeriod | 'CUSTOM';
+
+export const PORTFOLIO_PERIODS: PortfolioPeriod[] = ['1D', '7D', '1M', '3M', 'YTD', '1Y', '3Y', 'ALL'];
 
 /** First day (YYYY-MM-DD) of a period preset, undefined for "ALL". */
 export function periodStartDay(period: PortfolioPeriod, now = new Date()): string | undefined {
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   switch (period) {
+    case '1D':
+      start.setDate(start.getDate() - 1);
+      break;
+    case '7D':
+      start.setDate(start.getDate() - 7);
+      break;
     case '1M':
       start.setMonth(start.getMonth() - 1);
       break;
@@ -54,6 +63,27 @@ export function ratioToPercent(value: string | null | undefined, digits = 2): st
   }
   const v = parseFloat(value);
   return isFinite(v) ? (v * 100).toFixed(digits) : undefined;
+}
+
+/** Non-breaking space between a number and its unit. */
+const NBSP = String.fromCharCode(160);
+
+/**
+ * Formats a percentage for display ("12,5 %"), '' when empty or invalid.
+ * `source`: 'percent' for API values already in % (weights, unrealized_pnl_percent, gain_percent: "12.5"),
+ * 'ratio' for fractions (twr, xirr: "0.125"). Never scale a 'percent' value again.
+ */
+export function formatPercent(value: string | number | null | undefined, locale: string, source: 'percent' | 'ratio',
+                              digits = 2): string {
+  if (value === null || value === undefined || value === '') {
+    return '';
+  }
+  const v = typeof value === 'number' ? value : parseFloat(value);
+  if (!isFinite(v)) {
+    return '';
+  }
+  const pct = source === 'ratio' ? v * 100 : v;
+  return `${new Intl.NumberFormat(locale, {minimumFractionDigits: 0, maximumFractionDigits: digits}).format(pct)}${NBSP}%`;
 }
 
 /** Sign of an API decimal string, for coloring (display only). */

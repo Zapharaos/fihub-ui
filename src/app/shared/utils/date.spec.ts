@@ -1,4 +1,4 @@
-import {formatUtcDate, fromIsoDay, toIsoDay, toUtcEndOfDayIso, toUtcMidnightIso, utcIsoToLocalDate} from './date';
+import {formatChartDate, formatUtcDate, fromIsoDay, guessGranularity, spansYears, toIsoDay, toUtcEndOfDayIso, toUtcMidnightIso, utcIsoToLocalDate} from './date';
 
 describe('date utils', () => {
 
@@ -64,5 +64,26 @@ describe('date utils', () => {
       expect(formatUtcDate(null, 'en')).toBe('');
       expect(formatUtcDate('nope', 'en')).toBe('');
     });
+  });
+});
+
+describe('chart dates', () => {
+  it('should format months, days and weeks for the locale', () => {
+    expect(formatChartDate('2026-01', 'fr', 'month')).toBe('janv. 26');
+    expect(formatChartDate('2026-01', 'en', 'month', 'full')).toBe('January 2026');
+    expect(formatChartDate('2026-12-12', 'fr', 'day')).toBe('12 déc.');
+    expect(formatChartDate('2026-12-12', 'fr', 'day', 'full')).toBe('12 déc. 2026');
+    expect(formatChartDate('2026-12-13', 'fr', 'week', 'full', false, 'Semaine du')).toBe('Semaine du 7 déc. 2026');
+    expect(formatChartDate('2026-12-31', 'fr', 'month')).toBe('déc. 26');
+    expect(formatChartDate('nope', 'fr', 'day')).toBe('nope');
+  });
+
+  it('should guess the granularity and the year span', () => {
+    expect(guessGranularity(['2026-01', '2026-02'])).toBe('month');
+    expect(guessGranularity(['2026-01-03', '2026-01-04', '2026-01-11', '2026-01-18'])).toBe('week');
+    expect(guessGranularity(['2026-01-01', '2026-01-02'])).toBe('day');
+    expect(guessGranularity(['2026-01-31', '2026-02-28'])).toBe('month');
+    expect(spansYears(['2025-01-01', '2026-01-01'])).toBe(true);
+    expect(spansYears(['2026-01-01', '2026-03-01'])).toBe(false);
   });
 });

@@ -471,6 +471,10 @@
             "clear": "Retirer le logo",
             "saved": "Logo mis à jour.",
             "cleared": "Logo retiré."
+        },
+        "country": {
+            "label": "Pays (ISO 3166-1, ex. FR)",
+            "hint": "Pays de l’émetteur (actions) ou domicile (fonds). Vide : aucun pays."
         }
     },
     "brokers": {
@@ -620,6 +624,8 @@
         "greeting": "Bonjour {{name}}",
         "section-error": "Impossible de charger cette section.",
         "periods": {
+            "1D": "1J",
+            "7D": "7J",
             "1M": "1M",
             "3M": "3M",
             "YTD": "YTD",
@@ -628,6 +634,10 @@
             "ALL": "Tout"
         },
         "group": {
+            "broker": "Courtier",
+            "country": "Pays",
+            "more": "Plus",
+            "no-country": "Crypto / sans pays",
             "total": "Total",
             "asset": "Actif",
             "account": "Compte",
@@ -1695,6 +1705,8 @@
                 "month": "Mois"
             },
             "periods": {
+                "1D": "1J",
+                "7D": "7J",
                 "1M": "1M",
                 "3M": "3M",
                 "YTD": "YTD",
@@ -1720,5 +1732,30 @@
             "last-success": "Dernier succès",
             "open-history": "Historique complet"
         }
+    },
+    "periods": {
+        "1D": "1J",
+        "7D": "7J",
+        "1M": "1M",
+        "3M": "3M",
+        "YTD": "YTD",
+        "1Y": "1A",
+        "3Y": "3A",
+        "ALL": "Tout",
+        "CUSTOM": "Personnalisé",
+        "long": {
+            "1D": "1 jour",
+            "7D": "7 jours",
+            "1M": "1 mois",
+            "3M": "3 mois",
+            "YTD": "Depuis janvier",
+            "1Y": "1 an",
+            "3Y": "3 ans",
+            "ALL": "Depuis le début",
+            "CUSTOM": "Période personnalisée"
+        }
+    },
+    "charts": {
+        "week-of": "Semaine du"
     }
 }

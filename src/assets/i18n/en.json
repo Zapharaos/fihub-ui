@@ -549,6 +549,8 @@
         "greeting": "Hello, {{name}}",
         "section-error": "Could not load this section.",
         "periods": {
+            "1D": "1D",
+            "7D": "7D",
             "1M": "1M",
             "3M": "3M",
             "YTD": "YTD",
@@ -557,6 +559,10 @@
             "ALL": "All"
         },
         "group": {
+            "broker": "Broker",
+            "country": "Country",
+            "more": "More",
+            "no-country": "Crypto / no country",
             "total": "Total",
             "asset": "Asset",
             "account": "Account",
@@ -1001,6 +1007,10 @@
             "clear": "Remove the logo",
             "saved": "Logo updated.",
             "cleared": "Logo removed."
+        },
+        "country": {
+            "label": "Country (ISO 3166-1, e.g. FR)",
+            "hint": "Issuer country (stocks) or domicile (funds). Empty: no country."
         }
     },
     "nav": {
@@ -1695,6 +1705,8 @@
                 "month": "Monthly"
             },
             "periods": {
+                "1D": "1D",
+                "7D": "7D",
                 "1M": "1M",
                 "3M": "3M",
                 "YTD": "YTD",
@@ -1720,5 +1732,30 @@
             "last-success": "Last success",
             "open-history": "Full history"
         }
+    },
+    "periods": {
+        "1D": "1D",
+        "7D": "7D",
+        "1M": "1M",
+        "3M": "3M",
+        "YTD": "YTD",
+        "1Y": "1Y",
+        "3Y": "3Y",
+        "ALL": "All",
+        "CUSTOM": "Custom",
+        "long": {
+            "1D": "1 day",
+            "7D": "7 days",
+            "1M": "1 month",
+            "3M": "3 months",
+            "YTD": "Year to date",
+            "1Y": "1 year",
+            "3Y": "3 years",
+            "ALL": "Since inception",
+            "CUSTOM": "Custom period"
+        }
+    },
+    "charts": {
+        "week-of": "Week of"
     }
 }

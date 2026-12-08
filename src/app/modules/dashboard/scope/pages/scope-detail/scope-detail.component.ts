@@ -6,13 +6,10 @@ import {catchError, forkJoin, map, Observable, of, switchMap} from 'rxjs';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {Button} from 'primeng/button';
 import {SelectButton} from 'primeng/selectbutton';
-import {Select} from 'primeng/select';
-import {DatePicker} from 'primeng/datepicker';
 import {Skeleton} from 'primeng/skeleton';
 import {Tag} from 'primeng/tag';
 import {TableModule} from 'primeng/table';
 import {Tabs, TabList, Tab, TabPanels, TabPanel} from 'primeng/tabs';
-import {Tooltip} from 'primeng/tooltip';
 import {
   AccountsService,
   BrokerService,
@@ -33,12 +30,15 @@ import {NotificationService} from '@shared/services/notification.service';
 import {handleErrors} from '@shared/utils/errors';
 import {MoneyPipe} from '@shared/pipes/money.pipe';
 import {DecimalAmountPipe} from '@shared/pipes/decimal-amount.pipe';
+import {PercentValuePipe} from '@shared/pipes/percent-value.pipe';
+import {PeriodSelectorComponent} from '@shared/components/period-selector/period-selector.component';
+import {portfolioGroupLabel} from '@shared/utils/portfolio-groups';
 import {UtcDatePipe} from '@shared/pipes/utc-date.pipe';
 import {LineChartComponent} from '@shared/components/charts/line-chart.component';
 import {StackedAreaChartComponent} from '@shared/components/charts/stacked-area-chart.component';
 import {EntityAvatarComponent} from '@shared/components/entity-avatar/entity-avatar.component';
 import {LineInput, num, StackInput} from '@shared/utils/portfolio-charts';
-import {ratioToPercent, signClass} from '@shared/utils/portfolio';
+import {signClass} from '@shared/utils/portfolio';
 import {accountTypeLabel} from '@shared/utils/accounts';
 import {transactionTypeLabel, transactionTypeSeverity} from '@shared/utils/transaction-types';
 import {SyncRunsTableComponent} from '@modules/dashboard/sync/components/sync-runs-table.component';
@@ -46,7 +46,6 @@ import {SyncStatusTagComponent} from '@modules/dashboard/sync/components/sync-st
 import {formatDuration, SYNC_RUNS_PAGE_SIZE} from '@modules/dashboard/sync/utils/sync-runs';
 import {
   CHART_GRANULARITIES,
-  CHART_PERIODS,
   ChartGranularity,
   ChartMetric,
   ChartPeriod,
@@ -61,7 +60,7 @@ export type ScopeKind = 'account' | 'broker';
 @Component({
   selector: 'app-scope-detail',
   imports: [
-    FormsModule, RouterLink, TranslatePipe, Button, SelectButton, Select, DatePicker, Skeleton, Tag, TableModule, Tooltip,
+    FormsModule, RouterLink, TranslatePipe, Button, SelectButton, Skeleton, PercentValuePipe, PeriodSelectorComponent, Tag, TableModule,
     Tabs, TabList, Tab, TabPanels, TabPanel, MoneyPipe, DecimalAmountPipe, UtcDatePipe, LineChartComponent, StackedAreaChartComponent,
     EntityAvatarComponent, SyncRunsTableComponent, SyncStatusTagComponent,
   ],
@@ -81,7 +80,6 @@ export class ScopeDetailComponent implements OnInit {
   private readonly translateService = inject(TranslateService);
 
   protected readonly signClass = signClass;
-  protected readonly ratioToPercent = ratioToPercent;
   protected readonly accountTypeLabel = accountTypeLabel;
   protected readonly typeLabel = transactionTypeLabel;
   protected readonly typeSeverity = transactionTypeSeverity;
@@ -102,12 +100,16 @@ export class ScopeDetailComponent implements OnInit {
   protected readonly accounts = signal<ModelsPortfolioSummary[]>([]);
 
   // Chart
-  protected readonly periods = CHART_PERIODS;
   protected period: ChartPeriod = '1Y';
   protected customRange: Date[] | null = null;
   protected granularity: ChartGranularity = 'auto';
   protected metric: ChartMetric = 'value';
   protected chartType: ChartType = 'area';
+  protected readonly metricOptions = [{v: 'value', l: 'scope.chart.metric.value'}, {v: 'performance', l: 'scope.chart.metric.performance'}];
+  protected readonly chartTypeOptions = [{v: 'line', i: 'pi-chart-line'}, {v: 'area', i: 'pi-wave-pulse'}, {v: 'stacked', i: 'pi-chart-bar'}];
+  protected readonly chartTypeOptionsPerf = this.chartTypeOptions.slice(0, 2);
+  /** Granularity of the loaded points (date labels of the chart). */
+  protected readonly usedGranularity = signal<'day' | 'week' | 'month'>('day');
   protected readonly granularityOptions = CHART_GRANULARITIES.map(value => ({value, label: `scope.chart.granularity.${value}`}));
   protected readonly chartLoading = signal(false);
   protected readonly series = signal<ModelsPortfolioValueSeries | undefined>(undefined);
@@ -146,9 +148,14 @@ export class ScopeDetailComponent implements OnInit {
       {key: 'invested', label: this.translateService.instant('scope.chart.invested'), values: invested, dashed: true, color: '#94a3b8'},
     ];
   });
-  protected readonly stackSeries = computed<StackInput[]>(() => (this.series()?.series ?? []).map(s => ({
-    key: s.key ?? '', label: s.label ?? s.key ?? '', points: s.points ?? [],
-  })));
+  protected readonly stackSeries = computed<StackInput[]>(() => {
+    const group = this.series()?.group_by ?? 'total';
+    return (this.series()?.series ?? []).map(s => ({
+      key: s.key ?? '',
+      label: portfolioGroupLabel(group, s.key, s.label, k => this.translateService.instant(k), this.locale),
+      points: s.points ?? [],
+    }));
+  });
   protected readonly perfDates = computed(() => (this.performance()?.points ?? []).map(p => p.date ?? ''));
   protected readonly perfLines = computed<LineInput[]>(() => [{
     key: 'twr', label: 'TWR', values: (this.performance()?.points ?? []).map(p => num(p.twr)),
@@ -215,29 +222,18 @@ export class ScopeDetailComponent implements OnInit {
 
   // Chart
 
-  protected onPeriod(period: ChartPeriod | null): void {
-    if (!period) return;
-    this.period = period;
-    if (period !== 'CUSTOM') {
-      this.customRange = null;
-      this.loadChart();
-    }
-  }
-
-  protected onCustomRange(range: Date[] | null): void {
-    this.customRange = range;
-    if (range?.[0] && range?.[1]) {
-      this.loadChart();
-    }
-  }
-
   protected onChartOption(): void {
+    // the performance chart has no stacked view
+    if (this.metric === 'performance' && this.chartType === 'stacked') {
+      this.chartType = 'area';
+    }
     this.loadChart();
   }
 
   protected loadChart(): void {
     const range = chartRange(this.period, this.customRange);
     const granularity = resolveGranularity(this.granularity, range, this.summary()?.first_date);
+    this.usedGranularity.set(granularity);
     this.chartLoading.set(true);
     if (this.metric === 'performance') {
       const period = this.period === 'CUSTOM' ? 'CUSTOM' : this.period;

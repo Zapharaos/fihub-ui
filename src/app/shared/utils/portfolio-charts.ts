@@ -167,6 +167,8 @@ export interface LineChart {
   ticks: ChartTick[];
   labels: ChartLabel[];
   zeroY: number | null;
+  /** Hover columns: one per date. */
+  columns: {date: string; index: number; x: number; width: number}[];
 }
 
 /** Lines on a shared time axis (the axis includes 0 only when `includeZero`). */
@@ -197,6 +199,10 @@ export function buildLineChart(dates: string[], lines: LineInput[], g: ChartGeom
     ticks: scale.ticks.map(value => ({value, y: y(value)})),
     labels: dateLabels(dates, x),
     zeroY: scale.min <= 0 && scale.max >= 0 ? y(0) : null,
+    columns: dates.map((date, i) => {
+      const width = dates.length > 1 ? plotW / (dates.length - 1) : plotW;
+      return {date, index: i, x: x(i) - width / 2, width};
+    }),
   };
 }
 

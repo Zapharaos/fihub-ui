@@ -94,7 +94,13 @@
             "weight": "हिस्सेदारी"
         },
         "cost-basis-note": "मान खरीद लागत पर आधारित हैं: कोई बाज़ार मूल्य उपलब्ध नहीं है, इसलिए वर्तमान बाज़ार मूल्य नहीं दिखाया जाता।",
-        "greeting": "Hello, {{name}}"
+        "greeting": "Hello, {{name}}",
+        "group": {
+            "broker": "Broker",
+            "country": "Country",
+            "more": "More",
+            "no-country": "Crypto / no country"
+        }
     },
     "admin": {
         "overview": {
@@ -400,5 +406,30 @@
             "actions": "Actions",
             "admin": "Administration"
         }
+    },
+    "periods": {
+        "1D": "1D",
+        "7D": "7D",
+        "1M": "1M",
+        "3M": "3M",
+        "YTD": "YTD",
+        "1Y": "1Y",
+        "3Y": "3Y",
+        "ALL": "All",
+        "CUSTOM": "Custom",
+        "long": {
+            "1D": "1 day",
+            "7D": "7 days",
+            "1M": "1 month",
+            "3M": "3 months",
+            "YTD": "Year to date",
+            "1Y": "1 year",
+            "3Y": "3 years",
+            "ALL": "Since inception",
+            "CUSTOM": "Custom period"
+        }
+    },
+    "charts": {
+        "week-of": "Week of"
     }
 }

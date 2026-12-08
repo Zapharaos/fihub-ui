@@ -1,5 +1,5 @@
 import {buildBarChart, buildLineChart, buildStackedChart, niceScale} from './portfolio-charts';
-import {ceilingProgress, decimalSign, monthsAgoStartDay, periodGranularity, periodStartDay, ratioToPercent, signClass} from './portfolio';
+import {ceilingProgress, decimalSign, formatPercent, monthsAgoStartDay, periodGranularity, periodStartDay, ratioToPercent, signClass} from './portfolio';
 
 const G = {width: 600, height: 200, left: 40, right: 10, top: 10, bottom: 20};
 
@@ -7,6 +7,8 @@ describe('portfolio utils', () => {
   const now = new Date(2026, 11, 8);
 
   it('should compute the first day of the periods', () => {
+    expect(periodStartDay('1D', now)).toBe('2026-12-07');
+    expect(periodStartDay('7D', now)).toBe('2026-12-01');
     expect(periodStartDay('1M', now)).toBe('2026-11-08');
     expect(periodStartDay('YTD', now)).toBe('2026-01-01');
     expect(periodStartDay('3Y', now)).toBe('2023-12-08');
@@ -14,6 +16,19 @@ describe('portfolio utils', () => {
     expect(periodGranularity('1Y')).toBe('day');
     expect(periodGranularity('ALL')).toBe('month');
     expect(monthsAgoStartDay(11, now)).toBe('2026-01-01');
+  });
+
+  it('should format percentages without double scaling', () => {
+    const nbsp = ' ';
+    // API weights / unrealized_pnl_percent are already in % ("12.5" = 12.5 %)
+    expect(formatPercent('12.5', 'en', 'percent')).toBe(`12.5${nbsp}%`);
+    expect(formatPercent('100', 'fr', 'percent', 1)).toBe(`100${nbsp}%`);
+    expect(formatPercent('24.876', 'fr', 'percent')).toBe(`24,88${nbsp}%`);
+    // TWR / XIRR are ratios
+    expect(formatPercent('0.0832', 'en', 'ratio')).toBe(`8.32${nbsp}%`);
+    expect(formatPercent('-0.5', 'en', 'ratio', 1)).toBe(`-50${nbsp}%`);
+    expect(formatPercent(undefined, 'en', 'ratio')).toBe('');
+    expect(formatPercent('abc', 'en', 'percent')).toBe('');
   });
 
   it('should format ratios and signs', () => {

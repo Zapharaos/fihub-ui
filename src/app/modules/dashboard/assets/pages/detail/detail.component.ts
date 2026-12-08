@@ -2,6 +2,8 @@ import {Component, computed, inject, OnInit, signal} from '@angular/core';
 import {AuthService} from '@core/services/auth.service';
 import {EntityAvatarComponent} from '@shared/components/entity-avatar/entity-avatar.component';
 import {isLogoUrl} from '@shared/utils/avatar';
+import {countryName} from '@shared/utils/country';
+import {flagEmoji} from '@shared/utils/portfolio-groups';
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {ActivatedRoute, RouterLink} from '@angular/router';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
@@ -74,6 +76,8 @@ export class AssetDetailComponent implements OnInit {
   protected readonly logoEditing = signal(false);
   protected readonly logoSaving = signal(false);
   protected logoUrl = '';
+  /** ISO 3166-1 alpha-2 country of the asset ('' clears it). */
+  protected countryCode = '';
   protected readonly isLogoUrl = isLogoUrl;
 
   constructor(
@@ -179,23 +183,40 @@ export class AssetDetailComponent implements OnInit {
 
   protected editLogo(): void {
     this.logoUrl = this.asset()?.logo_url ?? '';
+    this.countryCode = this.asset()?.country ?? '';
     this.logoEditing.set(true);
   }
 
-  /** Sets (https URL) or clears ("") the logo; the other fields are sent unchanged. */
+  /** Whether a country input is empty or an ISO 3166-1 alpha-2 code. */
+  protected isCountry(value: string): boolean {
+    return /^([A-Za-z]{2})?$/.test(value.trim());
+  }
+
+  /** Flag and localized name of a country code. */
+  protected countryLabel(code: string): string {
+    const name = countryName(code, this.translateService.getCurrentLang() || 'en');
+    return `${flagEmoji(code)} ${name}`.trim();
+  }
+
+  /**
+   * Saves the logo (https URL; `clear` removes it, empty keeps it) and the country ('' clears it); the other
+   * fields are sent unchanged.
+   */
   protected saveLogo(clear = false): void {
     const asset = this.asset();
     const url = clear ? '' : this.logoUrl.trim();
-    if (!asset || (!clear && !isLogoUrl(url))) {
+    const country = this.countryCode.trim().toUpperCase();
+    if (!asset || (url && !isLogoUrl(url)) || !this.isCountry(country)) {
       return;
     }
     this.logoSaving.set(true);
     this.assetsService.updateAsset(this.id, {
       symbol: asset.symbol, name: asset.name, isin: asset.isin, exchange: asset.exchange, quote_currency: asset.quote_currency,
-      type: asset.type, price_source: asset.price_source, price_source_id: asset.price_source_id, logo_url: url,
+      type: asset.type, price_source: asset.price_source, price_source_id: asset.price_source_id,
+      logo_url: clear || url ? url : undefined, country,
     }).pipe(finalize(() => this.logoSaving.set(false))).subscribe({
       next: updated => {
-        this.asset.set({...asset, ...updated, logo_url: updated.logo_url ?? (url || undefined)});
+        this.asset.set({...asset, ...updated, logo_url: updated.logo_url ?? (url || undefined), country: updated.country ?? (country || undefined)});
         this.logoEditing.set(false);
         this.notificationService.showToastSuccess(clear ? 'assets.logo.cleared' : 'assets.logo.saved');
       },

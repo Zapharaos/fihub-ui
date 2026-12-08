@@ -1,7 +1,9 @@
 import {ChangeDetectionStrategy, Component, computed, inject, input} from '@angular/core';
 import {PrivacyService} from '@shared/services/privacy.service';
+import {DateGranularity} from '@shared/utils/date';
 import {buildStackedChart, ChartGeometry, StackInput} from '@shared/utils/portfolio-charts';
 import {formatChartValue} from './chart-format';
+import {ChartDates} from './chart-dates';
 
 const GEOMETRY: ChartGeometry = {width: 640, height: 240, left: 52, right: 12, top: 12, bottom: 26};
 
@@ -21,14 +23,14 @@ const GEOMETRY: ChartGeometry = {width: 640, height: 240, left: 52, right: 12, t
           <path [attr.d]="layer.area" [attr.fill]="layer.color" fill-opacity="0.18" />
           <path [attr.d]="layer.line" fill="none" [attr.stroke]="layer.color" stroke-width="1.5" stroke-linejoin="round" />
         }
-        @for (col of chart().columns; track col.date) {
+        @for (col of chart().columns; track col.date; let i = $index) {
           <rect [attr.x]="col.x" [attr.y]="geometry.top" [attr.width]="col.width" [attr.height]="geometry.height - geometry.top - geometry.bottom"
                 fill="transparent" class="hover:fill-surface-500/10">
-            <title>{{ col.date }} : {{ fmt(col.total) }}</title>
+            <title>{{ tooltip(i) }}</title>
           </rect>
         }
         @for (label of chart().labels; track label.x) {
-          <text [attr.x]="label.x" [attr.y]="geometry.height - 8" text-anchor="middle" class="fill-surface-500 text-[10px]">{{ label.text }}</text>
+          <text [attr.x]="label.x" [attr.y]="geometry.height - 8" text-anchor="middle" class="fill-surface-500 text-[10px]">{{ dateFmt.axis(label.text, chart().dates, granularity()) }}</text>
         }
       </svg>
       @if (chart().areas.length > 1) {
@@ -46,10 +48,30 @@ export class StackedAreaChartComponent {
   readonly locale = input('en');
   readonly currency = input<string | undefined>();
   readonly ariaLabel = input('');
+  /** Granularity of the dates (guessed from their spacing when absent). */
+  readonly granularity = input<DateGranularity | undefined>();
 
   private readonly privacy = inject(PrivacyService);
   protected readonly geometry = GEOMETRY;
+  protected readonly dateFmt = new ChartDates();
   protected readonly chart = computed(() => buildStackedChart(this.series(), GEOMETRY));
+
+  /** Full date, total and value of each layer (when several) at a date. */
+  protected tooltip(index: number): string {
+    const c = this.chart();
+    const lines = [`${this.dateFmt.full(c.dates[index], c.dates, this.granularity())} : ${this.fmt(c.columns[index].total)}`];
+    if (c.areas.length > 1) {
+      const series = this.series();
+      series.forEach((s, si) => {
+        const point = s.points.find(p => p.date === c.dates[index]);
+        const v = parseFloat(point?.value ?? '');
+        if (isFinite(v) && v !== 0) {
+          lines.push(`${c.areas[si].label} : ${this.fmt(v)}`);
+        }
+      });
+    }
+    return lines.join('\n');
+  }
 
   protected fmt(value: number): string {
     return this.privacy.hideAmounts() ? this.privacy.mask : formatChartValue(value, this.locale(), 'amount', this.currency());

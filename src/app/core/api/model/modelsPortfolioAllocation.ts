@@ -18,12 +18,14 @@ export interface ModelsPortfolioAllocation {
     total?: string;
 }
 export namespace ModelsPortfolioAllocation {
-    export type GroupByEnum = 'asset' | 'account' | 'asset_class' | 'currency';
+    export type GroupByEnum = 'asset' | 'account' | 'broker' | 'asset_class' | 'currency' | 'country';
     export const GroupByEnum = {
         Asset: 'asset' as GroupByEnum,
         Account: 'account' as GroupByEnum,
+        Broker: 'broker' as GroupByEnum,
         AssetClass: 'asset_class' as GroupByEnum,
-        Currency: 'currency' as GroupByEnum
+        Currency: 'currency' as GroupByEnum,
+        Country: 'country' as GroupByEnum
     };
 }
 

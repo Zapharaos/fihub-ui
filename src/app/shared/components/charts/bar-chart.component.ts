@@ -1,7 +1,9 @@
 import {ChangeDetectionStrategy, Component, computed, inject, input} from '@angular/core';
 import {PrivacyService} from '@shared/services/privacy.service';
 import {BarInput, buildBarChart, ChartGeometry, SERIES_COLORS} from '@shared/utils/portfolio-charts';
+import {DateGranularity} from '@shared/utils/date';
 import {formatChartValue} from './chart-format';
+import {ChartDates} from './chart-dates';
 
 const GEOMETRY: ChartGeometry = {width: 640, height: 200, left: 52, right: 12, top: 12, bottom: 26};
 
@@ -19,14 +21,14 @@ const GEOMETRY: ChartGeometry = {width: 640, height: 200, left: 52, right: 12, t
         }
         @for (bar of chart().bars; track bar.label) {
           <g>
-            <title>{{ bar.label }} : {{ fmt(bar.total) }}</title>
+            <title>{{ dateFmt.full(bar.label, labels(), granularity()) }} : {{ fmt(bar.total) }}</title>
             @for (segment of bar.segments; track $index) {
               <rect [attr.x]="bar.x" [attr.y]="segment.y" [attr.width]="bar.width" [attr.height]="segment.height" [attr.fill]="segment.color" rx="1.5" />
             }
           </g>
         }
         @for (label of chart().labels; track label.x) {
-          <text [attr.x]="label.x" [attr.y]="geometry.height - 8" text-anchor="middle" class="fill-surface-500 text-[10px]">{{ label.text }}</text>
+          <text [attr.x]="label.x" [attr.y]="geometry.height - 8" text-anchor="middle" class="fill-surface-500 text-[10px]">{{ dateFmt.axis(label.text, labels(), granularity()) }}</text>
         }
       </svg>
       <ul class="flex flex-wrap gap-x-4 gap-y-1 m-0 p-0 list-none text-xs text-surface-500">
@@ -45,11 +47,16 @@ export class BarChartComponent {
   readonly locale = input('en');
   readonly currency = input<string | undefined>();
   readonly ariaLabel = input('');
+  /** Granularity of date labels (guessed when absent; non-date labels are kept as is). */
+  readonly granularity = input<DateGranularity | undefined>();
   /** `count`: plain numbers (not masked by the privacy mode). */
   readonly format = input<'amount' | 'count'>('amount');
 
   private readonly privacy = inject(PrivacyService);
   protected readonly geometry = GEOMETRY;
+  protected readonly dateFmt = new ChartDates();
+  /** Labels of the bars (months "YYYY-MM": formatted as dates, any other text is kept). */
+  protected readonly labels = computed(() => this.rows().map(r => r.label));
   protected readonly chart = computed(() => buildBarChart(this.rows(), this.colors(), GEOMETRY));
 
   protected fmt(value: number): string {

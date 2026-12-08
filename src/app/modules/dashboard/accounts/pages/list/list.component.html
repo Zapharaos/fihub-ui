@@ -71,25 +71,25 @@
     </div>
 
     <div class="section-card overflow-hidden">
-      <p-table size="small" [tableStyle]="{ 'min-width': '60rem' }" [value]="rows" dataKey="id" [rowHover]="true"
+      <p-table styleClass="data-table !border-0 !rounded-none" [tableStyle]="{ 'min-width': '64rem' }" [value]="rows" dataKey="id" [rowHover]="true"
                rowGroupMode="subheader" groupRowsBy="broker.id">
         <ng-template #header>
           <tr>
             <th>{{ 'accounts.table-column.name' | translate }}</th>
             <th>{{ 'accounts.table-column.type' | translate }}</th>
-            <th class="text-right">{{ 'accounts.table-column.value' | translate }}</th>
-            <th class="text-right">{{ 'accounts.table-column.pnl' | translate }}</th>
-            <th class="text-right">{{ 'accounts.table-column.transactions' | translate }}</th>
+            <th class="num">{{ 'accounts.table-column.value' | translate }}</th>
+            <th class="num">{{ 'accounts.table-column.pnl' | translate }}</th>
+            <th class="num">{{ 'accounts.table-column.transactions' | translate }}</th>
             <th>{{ 'accounts.table-column.sync' | translate }}</th>
-            <th class="w-24"></th>
+            <th class="col-actions !w-24"></th>
           </tr>
         </ng-template>
         <ng-template #groupheader let-account>
-          <tr class="!bg-emphasis">
-            <td colspan="7" class="!py-2">
+          <tr class="group-row">
+            <td colspan="7">
               <a [routerLink]="['/dashboard/brokers', account.broker?.id]" class="inline-flex items-center gap-2 no-underline text-inherit hover:text-primary-500">
                 <app-entity-avatar [src]="account.broker?.imageUrl" [name]="account.broker?.name" size="xs" />
-                <span class="text-xs font-semibold uppercase tracking-wide">{{ account.broker?.name }}</span>
+                <span class="text-xs font-semibold text-surface-600 dark:text-surface-300">{{ account.broker?.name }}</span>
               </a>
             </td>
           </tr>
@@ -110,18 +110,18 @@
                     @if (account.has_credentials) { <i class="pi pi-key !text-[11px] text-surface-400" [pTooltip]="'accounts.credentials.configured-short' | translate"></i> }
                     @if (account.archived) { <p-tag severity="secondary" [value]="'accounts.archived' | translate" styleClass="!text-[10px]" /> }
                   </span>
-                  <span class="text-xs text-surface-500 truncate max-w-[16rem]">{{ account.external_ref || account.currency }}</span>
+                  <span class="cell-sub truncate max-w-[16rem]">{{ account.external_ref || account.currency }}</span>
                 </div>
               </div>
             </td>
             <td><span class="text-xs px-2 py-1 rounded-md bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-200 whitespace-nowrap">{{ accountTypeLabel(account.type) | translate }}</span></td>
-            <td class="text-right amount text-sm font-medium">
+            <td class="num font-medium">
               @if (summariesLoading) { <p-skeleton width="5rem" styleClass="ml-auto" /> } @else { {{ sum ? (sum.market_value | money: baseCurrency) : '—' }} }
             </td>
-            <td class="text-right amount text-sm" [class]="signClass(sum?.unrealized_pnl)">
+            <td class="num" [class]="signClass(sum?.unrealized_pnl)">
               @if (!summariesLoading && sum) { {{ sum.unrealized_pnl | money: baseCurrency }} }
             </td>
-            <td class="text-right amount text-sm" (click)="$event.stopPropagation()">
+            <td class="num" (click)="$event.stopPropagation()">
               <a [routerLink]="'/dashboard/transactions'" [queryParams]="{account_id: account.id}" class="text-inherit hover:text-primary-500">{{ account.transactions_count ?? 0 }}</a>
             </td>
             <td>
@@ -131,7 +131,7 @@
                     <app-sync-status-tag [status]="isSyncing(account) ? 'running' : (s.last_sync_status ?? 'never')" />
                     @if (s.auto_sync) { <i class="pi pi-clock !text-[11px] text-surface-400" [pTooltip]="'accounts.sync.label.auto-sync' | translate"></i> }
                   </span>
-                  <small class="text-[11px] text-surface-500">
+                  <small class="cell-sub !mt-0">
                     {{ ('accounts.sync.providers.' + s.sync_provider) | translate }} ·
                     @if (s.last_sync_at) { {{ s.last_sync_at | utcDate: {dateStyle: 'short', timeStyle: 'short'} }} } @else { {{ 'accounts.sync.never' | translate }} }
                   </small>
@@ -140,7 +140,7 @@
                 <span class="text-surface-400 text-xs">{{ 'accounts.sync.not-configured' | translate }}</span>
               }
             </td>
-            <td (click)="$event.stopPropagation()">
+            <td class="col-actions" (click)="$event.stopPropagation()">
               <div class="flex items-center justify-end gap-1">
                 @if (s.sync_provider) {
                   <p-button icon="pi pi-refresh" severity="secondary" [text]="true" [rounded]="true" size="small"

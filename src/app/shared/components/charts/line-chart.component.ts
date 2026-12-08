@@ -1,7 +1,9 @@
 import {ChangeDetectionStrategy, Component, computed, inject, input} from '@angular/core';
 import {PrivacyService} from '@shared/services/privacy.service';
+import {DateGranularity} from '@shared/utils/date';
 import {areaPath, buildLineChart, ChartGeometry, LineInput} from '@shared/utils/portfolio-charts';
 import {ChartFormat, formatChartValue} from './chart-format';
+import {ChartDates} from './chart-dates';
 
 const GEOMETRY: ChartGeometry = {width: 640, height: 220, left: 52, right: 12, top: 12, bottom: 26};
 
@@ -30,8 +32,14 @@ const GEOMETRY: ChartGeometry = {width: 640, height: 220, left: 52, right: 12, t
           <path [attr.d]="line.path" fill="none" [attr.stroke]="line.color" stroke-width="2" stroke-linejoin="round"
                 [attr.stroke-dasharray]="line.dashed ? '5 4' : null" />
         }
+        @for (col of chart().columns; track col.index) {
+          <rect [attr.x]="col.x" [attr.y]="geometry.top" [attr.width]="col.width" [attr.height]="geometry.height - geometry.top - geometry.bottom"
+                fill="transparent" class="hover:fill-surface-500/10">
+            <title>{{ tooltip(col.index) }}</title>
+          </rect>
+        }
         @for (label of chart().labels; track label.x) {
-          <text [attr.x]="label.x" [attr.y]="geometry.height - 8" text-anchor="middle" class="fill-surface-500 text-[10px]">{{ label.text }}</text>
+          <text [attr.x]="label.x" [attr.y]="geometry.height - 8" text-anchor="middle" class="fill-surface-500 text-[10px]">{{ dateFmt.axis(label.text, dates(), granularity()) }}</text>
         }
       </svg>
       @if (chart().lines.length > 1) {
@@ -56,14 +64,26 @@ export class LineChartComponent {
   readonly ariaLabel = input('');
   /** Fills the area under the lines (down to zero when visible, else to the bottom of the plot). */
   readonly area = input(false);
+  /** Granularity of the dates (guessed from their spacing when absent). */
+  readonly granularity = input<DateGranularity | undefined>();
 
   private readonly privacy = inject(PrivacyService);
   protected readonly geometry = GEOMETRY;
+  protected readonly dateFmt = new ChartDates();
   protected readonly chart = computed(() => buildLineChart(this.dates(), this.lines(), GEOMETRY, this.includeZero()));
 
   protected fill(path: string): string {
     const zero = this.chart().zeroY;
     return areaPath(path, zero ?? GEOMETRY.height - GEOMETRY.bottom);
+  }
+
+  protected tooltip(index: number): string {
+    const head = this.dateFmt.full(this.dates()[index] ?? '', this.dates(), this.granularity());
+    const values = this.lines().map(l => {
+      const v = l.values[index];
+      return v === null || v === undefined || !isFinite(v) ? '' : `${l.label} : ${this.fmt(v)}`;
+    }).filter(s => s);
+    return [head, ...values].join('\n');
   }
 
   protected fmt(value: number): string {

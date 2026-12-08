@@ -27,7 +27,7 @@
             @if (a.type) { <p-tag severity="info" [value]="('assets.types.' + a.type) | translate" /> }
           </h1>
           <p class="text-sm text-surface-500 m-0">
-            {{ a.name }}@if (a.isin) { · {{ a.isin }} }@if (a.exchange) { · {{ a.exchange }} }@if (a.quote_currency) { · {{ a.quote_currency }} }
+            {{ a.name }}@if (a.isin) { · {{ a.isin }} }@if (a.exchange) { · {{ a.exchange }} }@if (a.quote_currency) { · {{ a.quote_currency }} }@if (a.country) { · {{ countryLabel(a.country) }} }
           </p>
           <p class="text-xs text-surface-500 m-0">
             {{ 'assets.detail.source' | translate }} : {{ ('assets.sources.' + (a.price_source || 'none')) | translate }}
@@ -51,12 +51,20 @@
               <small class="text-xs" [class]="logoUrl && !isLogoUrl(logoUrl) ? 'text-red-500' : 'text-surface-500'">{{ 'assets.logo.hint' | translate }}</small>
             </div>
           </div>
+          <div class="flex flex-col gap-1">
+            <label for="asset-country" class="text-sm font-medium">{{ 'assets.country.label' | translate }}</label>
+            <div class="flex items-center gap-2">
+              <input pInputText id="asset-country" pSize="small" [(ngModel)]="countryCode" maxlength="2" placeholder="FR" class="w-20 font-mono uppercase" />
+              @if (isCountry(countryCode) && countryCode) { <span class="text-sm">{{ countryLabel(countryCode) }}</span> }
+            </div>
+            <small class="text-xs" [class]="isCountry(countryCode) ? 'text-surface-500' : 'text-red-500'">{{ 'assets.country.hint' | translate }}</small>
+          </div>
           <div class="flex flex-wrap justify-end gap-2">
             @if (a.logo_url) {
               <p-button size="small" severity="danger" [text]="true" icon="pi pi-trash" [label]="'assets.logo.clear' | translate" [loading]="logoSaving()" (click)="saveLogo(true)" />
             }
             <p-button size="small" severity="secondary" [text]="true" [label]="'actions.cancel' | translate" (click)="logoEditing.set(false)" />
-            <p-button size="small" icon="pi pi-check" [label]="'actions.save' | translate" [disabled]="!isLogoUrl(logoUrl)" [loading]="logoSaving()" (click)="saveLogo()" />
+            <p-button size="small" icon="pi pi-check" [label]="'actions.save' | translate" [disabled]="(!!logoUrl && !isLogoUrl(logoUrl)) || !isCountry(countryCode)" [loading]="logoSaving()" (click)="saveLogo()" />
           </div>
         </section>
       }
