@@ -38,13 +38,15 @@
             }
             <h2 class="text-xl font-semibold m-0">{{ group.label }}</h2>
           </div>
-          <p-table [value]="group.items" dataKey="id" [rowHover]="true" [styleClass]="'p-datatable-sm'">
+          <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
+          <p-table size="small" [tableStyle]="{ 'min-width': '56rem' }" [value]="group.items" dataKey="id" [rowHover]="true">
             <ng-template #header>
               <tr>
                 <th>{{ 'accounts.table-column.name' | translate }}</th>
                 <th>{{ 'accounts.table-column.type' | translate }}</th>
                 <th>{{ 'accounts.table-column.currency' | translate }}</th>
                 <th class="text-right">{{ 'accounts.table-column.transactions' | translate }}</th>
+                <th>{{ 'accounts.table-column.sync' | translate }}</th>
                 <th></th>
               </tr>
             </ng-template>
@@ -72,7 +74,40 @@
                   <a [routerLink]="'/dashboard/transactions'" [queryParams]="{account_id: account.id}">{{ account.transactions_count ?? 0 }}</a>
                 </td>
                 <td>
+                  @let s = sync(account);
+                  @if (s.sync_provider) {
+                    <div class="flex flex-col gap-1">
+                      <div class="flex items-center gap-2">
+                        <p-tag [severity]="isSyncing(account) ? 'info' : syncStatusSeverity(s.last_sync_status)"
+                          [icon]="isSyncing(account) ? 'pi pi-spin pi-sync' : 'pi pi-sync'"
+                          [value]="('accounts.sync.providers.' + s.sync_provider) | translate"
+                          [pTooltip]="(isSyncing(account) ? 'accounts.sync.status.running' : ('accounts.sync.status.' + (s.last_sync_status ?? 'never'))) | translate" />
+                        @if (s.auto_sync) {
+                          <i class="pi pi-clock text-sm" [pTooltip]="'accounts.sync.label.auto-sync' | translate"></i>
+                        }
+                      </div>
+                      <small class="text-surface-500">
+                        @if (s.last_sync_at) {
+                          {{ s.last_sync_at | utcDate: {dateStyle: 'short', timeStyle: 'short'} }}
+                        } @else {
+                          {{ 'accounts.sync.never' | translate }}
+                        }
+                      </small>
+                    </div>
+                  } @else {
+                    <span class="text-surface-500 text-sm">{{ 'accounts.sync.not-configured' | translate }}</span>
+                  }
+                </td>
+                <td>
                   <div class="flex items-center justify-end gap-2">
+                    @if (sync(account).sync_provider) {
+                      <p-button icon="pi pi-refresh" severity="secondary" [text]="true" [rounded]="true"
+                        (click)="runSync(account)" [disabled]="isSyncing(account) || account.archived" [loading]="isSyncing(account)"
+                        [ariaLabel]="'accounts.sync.run' | translate" [pTooltip]="'accounts.sync.run' | translate" />
+                    }
+                    <p-button icon="pi pi-cog" severity="secondary" [text]="true" [rounded]="true"
+                      (click)="openSync(account)"
+                      [ariaLabel]="'accounts.sync.settings' | translate" [pTooltip]="'accounts.sync.settings' | translate" />
                     <p-button icon="pi pi-upload" severity="secondary" [text]="true" [rounded]="true"
                       [routerLink]="'/dashboard/imports/new'" [queryParams]="{account_id: account.id}"
                       [ariaLabel]="'accounts.actions.import' | translate" [pTooltip]="'accounts.actions.import' | translate" />
@@ -91,6 +126,7 @@
               </tr>
             </ng-template>
           </p-table>
+          </div>
         </section>
       }
     </div>
@@ -101,4 +137,10 @@
     [account]="editedAccount"
     [brokers]="brokers"
     (saved)="onSaved()" />
+
+  <app-account-sync-dialog
+    [(visible)]="syncDialogVisible"
+    [account]="syncAccount"
+    (saved)="onSaved()"
+    (editCredentials)="onEditCredentials()" />
 </ng-template>

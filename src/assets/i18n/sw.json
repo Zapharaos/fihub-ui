@@ -146,6 +146,7 @@
                 "broker_change": "Broker change",
                 "user_broker_change": "User broker change",
                 "account_change": "Akaunti imebadilishwa",
+                "account_sync": "Account synchronization",
                 "asset_change": "Asset change",
                 "transaction_create": "Transaction created",
                 "transaction_update": "Transaction updated",
@@ -298,6 +299,14 @@
             "mcp-token-created": {
                 "title": "Tokeni ya MCP imeundwa",
                 "body": "Tokeni \"{{name}}\" imeundwa. Ibatilishe kama si wewe."
+            },
+            "sync-completed": {
+                "title": "Synchronization completed",
+                "body": "{{imported}} new transaction(s) were imported into \"{{account_name}}\"."
+            },
+            "sync-failed": {
+                "title": "Synchronization failed",
+                "body": "The synchronization of \"{{account_name}}\" failed. Open the account sync settings for details."
             },
             "unknown": {
                 "title": "Arifa",

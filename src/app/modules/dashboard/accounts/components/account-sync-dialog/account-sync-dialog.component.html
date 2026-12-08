@@ -1,0 +1,186 @@
+<p-dialog
+  [visible]="visible"
+  (visibleChange)="$event ? null : close()"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{width: '48rem'}"
+  [breakpoints]="{'640px': '95vw'}"
+  header="{{ 'accounts.sync.title' | translate: {name: account?.name ?? ''} }}">
+
+  <p-tabs value="settings" (valueChange)="onTabChange($event)">
+    <p-tablist>
+      <p-tab value="settings">{{ 'accounts.sync.tabs.settings' | translate }}</p-tab>
+      <p-tab value="history" [disabled]="!settings?.provider">{{ 'accounts.sync.tabs.history' | translate }}</p-tab>
+      <p-tab value="balances">{{ 'accounts.sync.tabs.balances' | translate }}</p-tab>
+    </p-tablist>
+    <p-tabpanels>
+      <p-tabpanel value="settings">
+        @if (loading) {
+          <div class="flex flex-col gap-3">
+            <p-skeleton height="2.5rem" />
+            <p-skeleton height="2.5rem" />
+          </div>
+        } @else {
+          <div class="flex flex-col gap-5">
+            <div class="flex flex-col gap-2">
+              <label for="sync-provider" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'accounts.sync.label.provider' | translate }}</label>
+              <p-select [ngModel]="provider" (ngModelChange)="onProviderChange($event)"
+                [options]="compatibleProviders" optionLabel="name" optionValue="id" optionDisabled="disabled"
+                inputId="sync-provider" appendTo="body" [fluid]="true"
+                placeholder="{{ 'accounts.sync.label.provider-placeholder' | translate }}">
+                <ng-template #item let-p>
+                  <div class="flex flex-col" [class.opacity-60]="!p.available">
+                    <span>{{ p.name }}</span>
+                    @if (!p.available) {
+                      <small class="text-surface-500">{{ 'accounts.sync.provider-unavailable' | translate }}</small>
+                    }
+                  </div>
+                </ng-template>
+              </p-select>
+              @if (!compatibleProviders.length) {
+                <small class="text-surface-500">{{ 'accounts.sync.no-provider' | translate }}</small>
+              }
+              @if (selectedProvider && !selectedProvider.available) {
+                <p-message severity="warn" size="small">{{ 'accounts.sync.provider-unavailable' | translate }}</p-message>
+              }
+            </div>
+
+            @if (needsCredentials) {
+              <p-message severity="warn">
+                <div class="flex flex-col gap-2">
+                  <span>{{ 'accounts.sync.credentials.read-only' | translate }}</span>
+                  <span>{{ (account?.has_credentials ? 'accounts.sync.credentials.configured' : 'accounts.sync.credentials.missing') | translate }}</span>
+                  <p-button size="small" severity="secondary" icon="pi pi-key" (click)="goToCredentials()"
+                    label="{{ 'accounts.sync.credentials.edit' | translate }}" />
+                </div>
+              </p-message>
+            }
+
+            @if (needsAddresses) {
+              <div class="flex flex-col gap-2">
+                <label for="sync-address" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'accounts.sync.label.addresses' | translate }}</label>
+                @for (address of addresses; track address; let i = $index) {
+                  <div class="flex items-center gap-2">
+                    <code class="break-all flex-1" [class.text-red-500]="!isValidAddress(address)">{{ address }}</code>
+                    <p-button icon="pi pi-times" severity="danger" [text]="true" [rounded]="true" size="small"
+                      (click)="removeAddress(i)" [ariaLabel]="'actions.delete' | translate" />
+                  </div>
+                }
+                <div class="flex items-center gap-2">
+                  <input pInputText id="sync-address" class="flex-1" [(ngModel)]="newAddress" autocomplete="off"
+                    (keydown.enter)="$event.preventDefault(); addAddress()"
+                    placeholder="{{ ('accounts.sync.placeholder.' + provider) | translate }}" />
+                  <p-button icon="pi pi-plus" severity="secondary" (click)="addAddress()" [disabled]="!newAddress.trim()"
+                    label="{{ 'accounts.sync.add-address' | translate }}" />
+                </div>
+                <small class="text-surface-500">{{ 'accounts.sync.hint.addresses' | translate }}</small>
+                @if (invalidAddresses.length) {
+                  <p-message severity="error" variant="simple" size="small">{{ 'accounts.sync.errors.address-invalid' | translate }}</p-message>
+                }
+              </div>
+            }
+
+            @if (provider) {
+              <div class="flex items-center gap-3">
+                <p-toggleswitch [(ngModel)]="autoSync" inputId="sync-auto" />
+                <label for="sync-auto">{{ 'accounts.sync.label.auto-sync' | translate }}</label>
+              </div>
+            }
+
+            @if (formError) {
+              <p-message severity="error">{{ formError | translate }}</p-message>
+            }
+
+            @if (settings?.provider) {
+              <div class="flex flex-wrap items-center gap-2">
+                <p-button icon="pi pi-bolt" severity="secondary" [outlined]="true" [loading]="testing"
+                  (click)="test()" label="{{ 'accounts.sync.test' | translate }}" />
+                @if (testResult?.ok) {
+                  <p-tag severity="success" icon="pi pi-check" [value]="'accounts.sync.test-success' | translate" />
+                } @else if (testResult) {
+                  <p-tag severity="danger" icon="pi pi-times" [value]="(testResult.code ?? 'accounts.sync.errors.unknown') | translate" />
+                }
+              </div>
+              @if (settings?.last_success_at) {
+                <small class="text-surface-500">{{ 'accounts.sync.last-success' | translate: {date: (settings?.last_success_at | utcDate: {dateStyle: 'medium', timeStyle: 'short'})} }}</small>
+              }
+            }
+          </div>
+        }
+      </p-tabpanel>
+
+      <p-tabpanel value="history">
+        <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
+        <p-table size="small" [value]="runs" [lazy]="true" (onLazyLoad)="loadRuns($event)" [paginator]="true" [rows]="runsPageSize"
+          [totalRecords]="runsTotal" [loading]="runsLoading" dataKey="id">
+          <ng-template #header>
+            <tr>
+              <th>{{ 'accounts.sync.runs.date' | translate }}</th>
+              <th>{{ 'accounts.sync.runs.trigger' | translate }}</th>
+              <th>{{ 'accounts.sync.runs.status' | translate }}</th>
+              <th class="text-right">{{ 'accounts.sync.runs.imported' | translate }}</th>
+              <th class="text-right">{{ 'accounts.sync.runs.duplicates' | translate }}</th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-run>
+            <tr>
+              <td>{{ (run.started_at ?? run.created_at) | utcDate: {dateStyle: 'short', timeStyle: 'short'} }}</td>
+              <td>{{ ('accounts.sync.trigger.' + run.trigger) | translate }}</td>
+              <td>
+                <div class="flex flex-col gap-1">
+                  <p-tag [severity]="syncStatusSeverity(run.status)" [value]="('accounts.sync.status.' + run.status) | translate" />
+                  @if (run.error_code) {
+                    <small class="text-surface-500">{{ syncErrorKey(run.error_code) | translate }}</small>
+                  }
+                </div>
+              </td>
+              <td class="text-right">{{ run.imported ?? 0 }}</td>
+              <td class="text-right">{{ run.duplicates ?? 0 }}</td>
+            </tr>
+          </ng-template>
+          <ng-template #emptymessage>
+            <tr><td colspan="5" class="text-center text-surface-500 py-8">{{ 'accounts.sync.runs.empty' | translate }}</td></tr>
+          </ng-template>
+        </p-table>
+        </div>
+      </p-tabpanel>
+
+      <p-tabpanel value="balances">
+        <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
+        <p-table size="small" [value]="balances" [loading]="balancesLoading">
+          <ng-template #header>
+            <tr>
+              <th>{{ 'accounts.sync.balances.asset' | translate }}</th>
+              <th class="text-right">{{ 'accounts.sync.balances.quantity' | translate }}</th>
+              <th>{{ 'accounts.sync.balances.as-of' | translate }}</th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-balance>
+            <tr>
+              <td>
+                <span class="font-medium">{{ balance.asset?.symbol }}</span>
+                <span class="text-surface-500 text-sm ml-2">{{ balance.asset?.name }}</span>
+              </td>
+              <td class="text-right">{{ balance.quantity | decimalAmount }}</td>
+              <td>{{ balance.as_of | utcDate: {dateStyle: 'short', timeStyle: 'short'} }}</td>
+            </tr>
+          </ng-template>
+          <ng-template #emptymessage>
+            <tr><td colspan="3" class="text-center text-surface-500 py-8">{{ 'accounts.sync.balances.empty' | translate }}</td></tr>
+          </ng-template>
+        </p-table>
+        </div>
+      </p-tabpanel>
+    </p-tabpanels>
+  </p-tabs>
+
+  <ng-template #footer>
+    @if (settings?.provider) {
+      <p-button severity="danger" [outlined]="true" icon="pi pi-power-off" [disabled]="saving"
+        (click)="onDisable($event)" label="{{ 'accounts.sync.disable' | translate }}" />
+    }
+    <p-button severity="secondary" [outlined]="true" label="{{ 'actions.close' | translate }}" (click)="close()" />
+    <p-button icon="pi pi-check" [loading]="saving" [disabled]="!canSave" (click)="save()"
+      label="{{ 'actions.save' | translate }}" />
+  </ng-template>
+</p-dialog>

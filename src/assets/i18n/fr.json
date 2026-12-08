@@ -253,6 +253,7 @@
                 "broker_change": "Changement de courtier",
                 "user_broker_change": "Changement de courtier utilisateur",
                 "account_change": "Compte modifié",
+                "account_sync": "Synchronisation de compte",
                 "asset_change": "Changement d'actif",
                 "transaction_create": "Transaction créée",
                 "transaction_update": "Transaction modifiée",
@@ -822,6 +823,14 @@
                 "title": "Jeton MCP créé",
                 "body": "Le jeton « {{name}} » a été créé. Révoquez-le si vous n'en êtes pas à l'origine."
             },
+            "sync-completed": {
+                "title": "Synchronisation terminée",
+                "body": "{{imported}} nouvelle(s) transaction(s) importée(s) dans « {{account_name}} »."
+            },
+            "sync-failed": {
+                "title": "Échec de la synchronisation",
+                "body": "La synchronisation de « {{account_name}} » a échoué. Ouvrez les paramètres de synchronisation du compte pour plus de détails."
+            },
             "unknown": {
                 "title": "Notification",
                 "body": "Nouvelle activité sur votre compte."
@@ -868,7 +877,8 @@
             "name": "Nom",
             "type": "Type",
             "currency": "Devise",
-            "transactions": "Transactions"
+            "transactions": "Transactions",
+            "sync": "Synchronisation"
         },
         "actions": {
             "import": "Importer un fichier",
@@ -909,7 +919,7 @@
         },
         "credentials": {
             "title": "Clés API",
-            "description": "Utilisées pour la synchronisation automatique (bientôt disponible). Elles sont chiffrées et ne sont jamais réaffichées.",
+            "description": "Utilisées pour la synchronisation automatique. Elles sont chiffrées et ne sont jamais réaffichées.",
             "read-only-warning": "Utilisez uniquement des clés en LECTURE SEULE : n'activez jamais les droits de retrait ou de trading.",
             "configured": "Configurée {{hint}}",
             "configured-short": "Clés API configurées",
@@ -930,6 +940,98 @@
                 "save-invalid": "Les clés API sont invalides.",
                 "delete-success": "Les clés API ont été supprimées.",
                 "delete-confirmation": "Supprimer les clés API de ce compte ?"
+            }
+        },
+        "sync": {
+            "title": "Synchronisation – {{name}}",
+            "settings": "Paramètres de synchronisation",
+            "run": "Synchroniser",
+            "not-configured": "Non configurée",
+            "never": "Jamais synchronisé",
+            "no-provider": "Aucune source de synchronisation n'est disponible pour ce type de compte.",
+            "provider-unavailable": "Indisponible pour le moment (non configuré sur le serveur ou pas encore pris en charge).",
+            "add-address": "Ajouter",
+            "test": "Tester la connexion",
+            "test-success": "Connexion réussie",
+            "disable": "Désactiver la synchronisation",
+            "last-success": "Dernière synchronisation réussie : {{date}}",
+            "tabs": {
+                "settings": "Paramètres",
+                "history": "Historique",
+                "balances": "Soldes"
+            },
+            "label": {
+                "provider": "Source",
+                "provider-placeholder": "Choisissez une source",
+                "addresses": "Adresses publiques",
+                "auto-sync": "Synchronisation automatique (toutes les quelques heures)"
+            },
+            "hint": {
+                "addresses": "Uniquement des adresses publiques : ne saisissez jamais de clé privée ni de phrase de récupération."
+            },
+            "placeholder": {
+                "bitcoin": "bc1…, 1… ou 3…",
+                "ethereum": "0x…"
+            },
+            "credentials": {
+                "read-only": "Cette source utilise les clés API du compte. La clé doit être en LECTURE SEULE : une clé autorisant le trading ou les retraits sera refusée.",
+                "configured": "Des clés API sont configurées pour ce compte.",
+                "missing": "Aucune clé API n'est configurée : ajoutez-en dans la section « Clés API » du compte.",
+                "edit": "Gérer les clés API"
+            },
+            "providers": {
+                "binance": "Binance",
+                "bitcoin": "Bitcoin",
+                "ethereum": "Ethereum",
+                "bank": "Banque"
+            },
+            "status": {
+                "queued": "En attente",
+                "running": "En cours",
+                "success": "Réussie",
+                "error": "En erreur",
+                "never": "Jamais synchronisé"
+            },
+            "trigger": {
+                "manual": "Manuelle",
+                "schedule": "Automatique"
+            },
+            "runs": {
+                "date": "Date",
+                "trigger": "Déclenchement",
+                "status": "Statut",
+                "imported": "Importées",
+                "duplicates": "Doublons",
+                "empty": "Aucune synchronisation pour le moment."
+            },
+            "balances": {
+                "asset": "Actif",
+                "quantity": "Quantité",
+                "as-of": "Au",
+                "empty": "Aucun solde connu. Lancez une synchronisation."
+            },
+            "errors": {
+                "provider-invalid": "Cette source n'est pas compatible avec ce type de compte.",
+                "provider-unavailable": "Cette source est indisponible pour le moment.",
+                "address-invalid": "Une ou plusieurs adresses sont invalides.",
+                "credentials-required": "Des clés API sont nécessaires pour cette source.",
+                "credentials-invalid": "Les clés API sont invalides ou ont été révoquées.",
+                "key-not-read-only": "La clé API a des droits de trading ou de retrait : utilisez une clé en lecture seule.",
+                "permission-denied": "La clé API n'a pas les permissions de lecture nécessaires.",
+                "sync-already-running": "Une synchronisation est déjà en cours.",
+                "sync-not-configured": "La synchronisation n'est pas configurée pour ce compte.",
+                "network": "La source est injoignable. Nouvel essai automatique.",
+                "rate-limited": "Trop de requêtes vers la source. Nouvel essai automatique.",
+                "provider-error": "La source a renvoyé une erreur. Nouvel essai automatique.",
+                "unknown": "La synchronisation a échoué."
+            },
+            "messages": {
+                "save-success": "La synchronisation a été enregistrée.",
+                "disable-success": "La synchronisation a été désactivée. Les transactions sont conservées.",
+                "disable-confirmation": "Désactiver la synchronisation de ce compte ? Les transactions déjà importées sont conservées.",
+                "run-started": "Synchronisation de {{name}} lancée.",
+                "run-success": "Synchronisation de {{name}} terminée : {{imported}} transaction(s) importée(s).",
+                "run-error": "La synchronisation de {{name}} a échoué : {{error}}"
             }
         }
     },

@@ -15,6 +15,17 @@ describe('toNotificationView', () => {
     expect(v.tone).toBe('warn');
   });
 
+  it('maps the synchronization outcomes', () => {
+    const done = toNotificationView({type: 'sync_completed', data: {account_name: 'Cold', imported: '3'}});
+    expect(done.titleKey).toBe('notifications.types.sync-completed.title');
+    expect(done.params).toEqual({account_name: 'Cold', imported: '3'});
+    expect(done.tone).toBe('success');
+    const failed = toNotificationView({type: 'sync_failed', data: {account_name: 'Cold', error_code: 'x'}});
+    expect(failed.bodyKey).toBe('notifications.types.sync-failed.body');
+    expect(failed.params).toEqual({account_name: 'Cold'});
+    expect(failed.tone).toBe('warn');
+  });
+
   it('falls back on unknown types without data', () => {
     const v = toNotificationView({type: 'whatever'});
     expect(v.titleKey).toBe('notifications.types.unknown.title');

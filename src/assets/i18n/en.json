@@ -249,6 +249,7 @@
                 "broker_change": "Broker change",
                 "user_broker_change": "User broker change",
                 "account_change": "Account changed",
+                "account_sync": "Account synchronization",
                 "asset_change": "Asset change",
                 "transaction_create": "Transaction created",
                 "transaction_update": "Transaction updated",
@@ -822,6 +823,14 @@
                 "title": "MCP token created",
                 "body": "The token \"{{name}}\" was created. Revoke it if you did not do this."
             },
+            "sync-completed": {
+                "title": "Synchronization completed",
+                "body": "{{imported}} new transaction(s) were imported into \"{{account_name}}\"."
+            },
+            "sync-failed": {
+                "title": "Synchronization failed",
+                "body": "The synchronization of \"{{account_name}}\" failed. Open the account sync settings for details."
+            },
             "unknown": {
                 "title": "Notification",
                 "body": "New activity on your account."
@@ -868,7 +877,8 @@
             "name": "Name",
             "type": "Type",
             "currency": "Currency",
-            "transactions": "Transactions"
+            "transactions": "Transactions",
+            "sync": "Sync"
         },
         "actions": {
             "import": "Import a file",
@@ -909,7 +919,7 @@
         },
         "credentials": {
             "title": "API keys",
-            "description": "Used for the automatic synchronization (coming soon). They are encrypted and never displayed again.",
+            "description": "Used for automatic sync. They are encrypted and never displayed again.",
             "read-only-warning": "Only use READ-ONLY keys: never enable withdrawal or trading permissions.",
             "configured": "Configured {{hint}}",
             "configured-short": "API keys configured",
@@ -930,6 +940,98 @@
                 "save-invalid": "The API keys are invalid.",
                 "delete-success": "The API keys have been deleted.",
                 "delete-confirmation": "Delete the API keys of this account?"
+            }
+        },
+        "sync": {
+            "title": "Sync – {{name}}",
+            "settings": "Sync settings",
+            "run": "Sync now",
+            "not-configured": "Not configured",
+            "never": "Never synced",
+            "no-provider": "No sync source is available for this account type.",
+            "provider-unavailable": "Unavailable for now (not configured on the server or not supported yet).",
+            "add-address": "Add",
+            "test": "Test connection",
+            "test-success": "Connection successful",
+            "disable": "Disable sync",
+            "last-success": "Last successful sync: {{date}}",
+            "tabs": {
+                "settings": "Settings",
+                "history": "History",
+                "balances": "Balances"
+            },
+            "label": {
+                "provider": "Source",
+                "provider-placeholder": "Choose a source",
+                "addresses": "Public addresses",
+                "auto-sync": "Automatic sync (every few hours)"
+            },
+            "hint": {
+                "addresses": "Public addresses only: never enter a private key or recovery phrase."
+            },
+            "placeholder": {
+                "bitcoin": "bc1…, 1… or 3…",
+                "ethereum": "0x…"
+            },
+            "credentials": {
+                "read-only": "This source uses the account's API keys. The key must be READ-ONLY: a key allowing trading or withdrawals will be rejected.",
+                "configured": "API keys are configured for this account.",
+                "missing": "No API keys configured: add them in the account's \"API keys\" section.",
+                "edit": "Manage API keys"
+            },
+            "providers": {
+                "binance": "Binance",
+                "bitcoin": "Bitcoin",
+                "ethereum": "Ethereum",
+                "bank": "Bank"
+            },
+            "status": {
+                "queued": "Queued",
+                "running": "Running",
+                "success": "Succeeded",
+                "error": "Failed",
+                "never": "Never synced"
+            },
+            "trigger": {
+                "manual": "Manual",
+                "schedule": "Automatic"
+            },
+            "runs": {
+                "date": "Date",
+                "trigger": "Trigger",
+                "status": "Status",
+                "imported": "Imported",
+                "duplicates": "Duplicates",
+                "empty": "No sync yet."
+            },
+            "balances": {
+                "asset": "Asset",
+                "quantity": "Quantity",
+                "as-of": "As of",
+                "empty": "No known balance. Run a sync."
+            },
+            "errors": {
+                "provider-invalid": "This source is not compatible with this account type.",
+                "provider-unavailable": "This source is unavailable for now.",
+                "address-invalid": "One or more addresses are invalid.",
+                "credentials-required": "API keys are required for this source.",
+                "credentials-invalid": "The API keys are invalid or have been revoked.",
+                "key-not-read-only": "The API key has trading or withdrawal rights: use a read-only key.",
+                "permission-denied": "The API key lacks the required read permissions.",
+                "sync-already-running": "A sync is already running.",
+                "sync-not-configured": "Sync is not configured for this account.",
+                "network": "The source is unreachable. It will be retried automatically.",
+                "rate-limited": "Too many requests to the source. It will be retried automatically.",
+                "provider-error": "The source returned an error. It will be retried automatically.",
+                "unknown": "The sync failed."
+            },
+            "messages": {
+                "save-success": "Sync settings saved.",
+                "disable-success": "Sync disabled. Transactions are kept.",
+                "disable-confirmation": "Disable sync for this account? Already imported transactions are kept.",
+                "run-started": "Sync of {{name}} started.",
+                "run-success": "Sync of {{name}} finished: {{imported}} transaction(s) imported.",
+                "run-error": "Sync of {{name}} failed: {{error}}"
             }
         }
     },

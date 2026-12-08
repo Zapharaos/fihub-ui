@@ -13,6 +13,7 @@ import { ModelsBroker } from './modelsBroker';
 
 export interface ModelsAccount { 
     archived?: boolean;
+    auto_sync?: boolean;
     broker?: ModelsBroker;
     broker_id?: string;
     created_at?: string;
@@ -20,13 +21,23 @@ export interface ModelsAccount {
     external_ref?: string;
     has_credentials?: boolean;
     id?: string;
+    last_sync_at?: string;
+    last_sync_status?: ModelsAccount.LastSyncStatusEnum;
     name?: string;
+    sync_provider?: string;
     transactions_count?: number;
     type?: ModelsAccountType;
     updated_at?: string;
     user_id?: string;
 }
 export namespace ModelsAccount {
+    export type LastSyncStatusEnum = 'queued' | 'running' | 'success' | 'error';
+    export const LastSyncStatusEnum = {
+        Queued: 'queued' as LastSyncStatusEnum,
+        Running: 'running' as LastSyncStatusEnum,
+        Success: 'success' as LastSyncStatusEnum,
+        Error: 'error' as LastSyncStatusEnum
+    };
 }
 
 

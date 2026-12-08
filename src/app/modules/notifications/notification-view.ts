@@ -29,6 +29,10 @@ export function toNotificationView(n: ModelsNotification): NotificationView {
       return view('pi-link', 'success', 'broker-linked', {broker_name: str('broker_name')});
     case 'mcp_token_created':
       return view('pi-key', 'info', 'mcp-token-created', {name: str('name')});
+    case 'sync_completed':
+      return view('pi-sync', 'success', 'sync-completed', {account_name: str('account_name'), imported: str('imported')});
+    case 'sync_failed':
+      return view('pi-exclamation-triangle', 'warn', 'sync-failed', {account_name: str('account_name')});
     default:
       return view('pi-bell', 'info', 'unknown', {});
   }
