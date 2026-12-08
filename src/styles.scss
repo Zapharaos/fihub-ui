@@ -4,6 +4,7 @@
 
 @use "assets/styles/docs";
 @use "assets/styles/flags";
+@use "assets/styles/leaflet";
 @use "assets/styles/primeng";
 @use "assets/styles/themes";
 
@@ -18,21 +19,175 @@
   @tailwind utilities;
 }
 
-html {
-  font-size: 14px;
+:root {
+  /* Compact base scale for a denser, more modern feel (PrimeNG uses rem). */
+  font-size: 15px;
+}
+
+html,
+body {
+  min-height: 100%;
 }
 
 body {
   margin: 0;
-  min-height: 100%;
-  overflow-x: hidden;
-  overflow-y: auto;
-  background-color: var(--ground-background);
-  font-weight: 400;
-  color: var(--text-color);
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-feature-settings: 'cv11', 'ss01';
+  letter-spacing: -0.006em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  @apply bg-surface-50 text-surface-800;
 }
+
+html.dark body {
+  @apply bg-surface-950 text-surface-100;
+}
+
+/* Ensure PrimeNG components (incl. overlays appended to body) use the app font. */
+.p-component {
+  font-family: 'Inter', system-ui, sans-serif;
+  letter-spacing: -0.006em;
+}
+
+/*
+ * Global compact ("small") sizing for every PrimeNG control, including the
+ * <p-password> component which does not expose a `size` input. !important is
+ * used so the rules win regardless of the runtime style-injection order.
+ */
+.p-inputtext,
+.p-select-label,
+.p-datepicker-input,
+.p-textarea {
+  font-size: 0.8125rem !important;
+  padding-block: 0.4rem !important;
+}
+
+.p-button {
+  font-size: 0.8125rem !important;
+  padding-block: 0.4rem !important;
+}
+
+.p-button.p-button-icon-only {
+  width: 2rem !important;
+  padding-inline: 0 !important;
+}
+
+.p-select-dropdown {
+  width: 2.25rem !important;
+}
+
+/* Compact select / multiselect / datepicker overlays (incl. empty/no-results). */
+.p-select-option,
+.p-multiselect-option,
+.p-multiselect-label,
+.p-select-empty-message,
+.p-multiselect-empty-message,
+.p-datepicker {
+  font-size: 0.8125rem !important;
+}
+
+.p-select-option,
+.p-multiselect-option,
+.p-select-empty-message,
+.p-multiselect-empty-message {
+  padding-block: 0.4rem !important;
+}
+
+/*
+ * Round the drawer close (X) button. The `.p-drawer-close-button` is the
+ * <p-button> host; the hover background lives on the inner <button>, which the
+ * global `.p-button` padding-block would otherwise stretch into an ellipse — so
+ * force it square here.
+ */
+.p-drawer-close-button .p-button {
+  width: 2rem !important;
+  height: 2rem !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+}
+
+/* Smoothly animate the row-hover highlight on data tables. */
+.p-datatable-tbody > tr {
+  transition: background-color 0.15s ease;
+}
+
+/* Slightly smaller checkbox to match the denser scale. */
+.p-checkbox {
+  width: 1.15rem !important;
+  height: 1.15rem !important;
+}
+
+.p-checkbox .p-checkbox-box {
+  width: 1.15rem !important;
+  height: 1.15rem !important;
+}
+
+/* Vertically center the trigger text in selects/multiselects: the label is a
+   block whose height can exceed its line-height (theme min-height, chips row…),
+   which otherwise top-aligns the text. Flex-centering keeps it centered always. */
+.p-select-label,
+.p-multiselect-label {
+  display: flex !important;
+  align-items: center !important;
+}
+
+/* Smaller, tighter tooltips. */
+.p-tooltip .p-tooltip-text {
+  font-size: 0.72rem !important;
+  line-height: 1.35 !important;
+  padding: 0.3rem 0.5rem !important;
+  max-width: 15rem;
+  font-weight: 400;
+}
+
+/* ── Data-table density (app-wide, single source of truth) ──────────────────
+   Keep every table harmonious without per-table overrides:
+   - column headers are small UPPERCASE labels that clearly stand out from rows;
+   - data rows are noticeably smaller than the default;
+   - tags inside tables are compact. */
+.p-datatable-thead > tr > th {
+  font-size: 0.75rem !important;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.p-datatable-tbody > tr > td {
+  font-size: 0.8125rem !important;
+}
+.p-datatable .p-tag {
+  font-size: 0.68rem !important;
+  padding: 0.1rem 0.4rem !important;
+  font-weight: 600;
+}
+
+/* Dialog close button: same circular hover target as the drawer one above. */
+.p-dialog-close-button {
+  width: 2.25rem !important;
+  height: 2.25rem !important;
+  min-width: 2.25rem !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+  flex: 0 0 auto;
+}
+
+/* ── Mobile: denser & smaller ────────────────────────────────────────────────
+   Phones should feel more compact than desktop, not larger. Everything here is
+   rem-based, so shrinking the root font size scales the whole UI down together —
+   fonts, control heights, paddings and Tailwind gaps — in one lever. */
+@media (max-width: 767.98px) {
+  :root {
+    font-size: 13px;
+  }
+
+  /* Dialogs pin a fixed rem width without per-dialog `[breakpoints]`. Cap every
+     dialog to the viewport so none overflow horizontally; content scrolls
+     vertically instead. */
+  .p-dialog {
+    max-width: 96vw !important;
+    max-height: 90vh !important;
+  }
+}
+
 
 :root {
   // Header
@@ -116,33 +271,30 @@ app-panel .p-listbox-header .p-inputtext {
   color: var(--text-secondary-color);
 }
 
-// Forms
-
-/* Mobile */
-@media (max-width: 480px) {
-  .dashboard-form {
-    max-width: 320px;
-  }
+// Forms: full width of the page container, like purch.
+.dashboard-form {
+  width: 100%;
 }
 
-/* Tablet (Small) */
-@media (min-width: 481px) and (max-width: 768px) {
-  .dashboard-form {
-    max-width: 600px;
-  }
+
+/* Sidebar / burger menu: accent bar on the active nav entry. */
+.nav-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 3px;
+  border-radius: 9999px;
+  background: var(--p-primary-500);
 }
 
-/* Tablet (Large) and Desktop (Small) */
-@media (min-width: 769px) and (max-width: 1280px) {
-  .dashboard-form {
-    max-width: 800px;
-  }
+/* Tables as cards (same look as purch's list tables): rounded bordered frame. */
+.p-datatable {
+  border: 1px solid var(--p-surface-200);
+  border-radius: 0.75rem;
+  overflow: hidden;
 }
-
-/* Desktop (Large) */
-@media (min-width: 1281px) {
-  .dashboard-form {
-    max-width: 900px;
-  }
+html.dark .p-datatable {
+  border-color: var(--p-surface-800);
 }
-

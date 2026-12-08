@@ -1,6 +1,395 @@
 {
-  "settings": {
-    "title": "설정",
-    "language": "언어"
-  }
+    "settings": {
+        "title": "설정",
+        "language": "언어",
+        "sub-title": "계정, 보안 및 환경설정을 관리하세요.",
+        "appearance": {
+            "title": "외관",
+            "sub-title": "앱의 언어와 테마입니다."
+        },
+        "theme": {
+            "title": "테마",
+            "description": "기기에서 Fihub가 표시되는 방식을 선택하세요.",
+            "light": "라이트",
+            "dark": "다크",
+            "system": "시스템"
+        },
+        "account": {
+            "member-since": "{{date}}부터 회원"
+        },
+        "saved": "설정이 저장되었습니다.",
+        "analysis-currency": {
+            "title": "분석 통화",
+            "description": "모든 금액은 통계를 위해 각 매수일의 환율로 이 통화로 환산됩니다."
+        }
+    },
+    "nav": {
+        "menu": "메뉴",
+        "group": {
+            "portfolio": "포트폴리오",
+            "administration": "관리"
+        },
+        "short": {
+            "search": "Search"
+        }
+    },
+    "dashboard": {
+        "subtitle": "거래 활동을 한눈에 확인하세요.",
+        "error": "대시보드를 불러올 수 없습니다.",
+        "empty": {
+            "title": "아직 거래가 없습니다",
+            "body": "첫 거래를 추가하거나 브로커를 연결해 보세요."
+        },
+        "kpi": {
+            "total": "거래",
+            "total-hint": "매수 {{buys}}건 · 매도 {{sells}}건",
+            "net-invested": "순투자금",
+            "net-invested-hint": "매수 {{invested}} − 매도 {{proceeds}}",
+            "realized-pnl": "실현 손익",
+            "realized-pnl-hint": "평균 단가법",
+            "positions": "보유 종목",
+            "positions-hint": "취득 원가: {{cost}}"
+        },
+        "recent": {
+            "title": "최근 거래",
+            "all": "모두 보기"
+        },
+        "period": {
+            "label": "기간",
+            "1m": "1개월",
+            "3m": "3개월",
+            "6m": "6개월",
+            "ytd": "연초 이후",
+            "1y": "1년",
+            "all": "전체"
+        },
+        "currency": {
+            "label": "통화"
+        },
+        "series": {
+            "title": "시간에 따른 투자 원금",
+            "empty": "이 기간에 데이터가 없습니다.",
+            "aria": "순흐름, 취득 원가, 누적 순투자금의 월별 차트",
+            "monthly-flow": "이번 달 순흐름",
+            "cost-basis": "취득 원가",
+            "cumulative-net": "누적 순투자금"
+        },
+        "allocation": {
+            "title": "자산 배분 (취득 원가)",
+            "by-asset": "자산별",
+            "by-broker": "브로커별",
+            "empty": "보유 중인 종목이 없습니다.",
+            "aria": "취득 원가 배분",
+            "other": "기타",
+            "total": "취득 원가 합계:"
+        },
+        "positions": {
+            "title": "보유 종목",
+            "empty": "이 기간에 보유 중인 종목이 없습니다.",
+            "asset": "자산",
+            "quantity": "수량",
+            "average-cost": "평균 단가",
+            "cost-basis": "취득 원가",
+            "realized-pnl": "실현 손익",
+            "weight": "비중"
+        },
+        "cost-basis-note": "값은 취득 원가를 기준으로 합니다. 시장 가격을 제공하지 않으므로 현재 시장 가치는 표시되지 않습니다.",
+        "greeting": "Hello, {{name}}"
+    },
+    "admin": {
+        "overview": {
+            "sub-title": "애플리케이션 데이터 개요입니다.",
+            "empty": "계정에 사용할 수 있는 관리 섹션이 없습니다.",
+            "tiles": {
+                "manage": "관리",
+                "brokers-hint": "비활성 {{disabled}}"
+            }
+        },
+        "subtitle": "사용자, 역할 및 브로커를 관리하세요.",
+        "roles": {
+            "form": {
+                "info": "Information"
+            }
+        },
+        "audit": {
+            "title": "Audit",
+            "views": {
+                "history": "History",
+                "suspicious": "Suspicious logins",
+                "countries": "Countries"
+            },
+            "historyDesc": "Every recorded action: authentication, administration, transactions and imports.",
+            "suspiciousDesc": "Logins from a country different from the previous session of the user.",
+            "countriesDesc": "Logins by country, from the session geolocation.",
+            "search": "Search",
+            "searchPlaceholder": "Email, IP, resource…",
+            "all": "All",
+            "types": {
+                "label": "Event types",
+                "login_success": "Login",
+                "login_failure": "Failed login",
+                "login_suspicious": "Suspicious login",
+                "logout": "Logout",
+                "password_reset": "Password reset",
+                "password_change": "Password change",
+                "user_register": "Registration",
+                "user_update": "User updated",
+                "user_delete": "User deleted",
+                "user_preferences_update": "Preferences updated",
+                "avatar_update": "Avatar updated",
+                "avatar_delete": "Avatar removed",
+                "session_revoke": "Session revoked",
+                "mcp_token_create": "MCP token created",
+                "mcp_token_revoke": "MCP token revoked",
+                "permission_change": "Permission change",
+                "role_change": "Role change",
+                "broker_change": "Broker change",
+                "user_broker_change": "User broker change",
+                "account_change": "계정 변경됨",
+                "asset_change": "Asset change",
+                "transaction_create": "Transaction created",
+                "transaction_update": "Transaction updated",
+                "transaction_delete": "Transaction deleted",
+                "transaction_import": "Transactions imported",
+                "transaction_export": "Transactions exported",
+                "notification_change": "Notification change",
+                "other": "Other"
+            },
+            "status": {
+                "label": "Status",
+                "success": "Success",
+                "failure": "Failure"
+            },
+            "from": "From",
+            "to": "To",
+            "date": "Date",
+            "event": "Event",
+            "user": "User",
+            "userFilter": "Filtered on a user",
+            "country": "Country",
+            "device": "Device",
+            "ip": "IP address",
+            "eventsCount": "{{count}} event(s)",
+            "empty": "No event matches these filters.",
+            "suspiciousEmpty": "No suspicious login.",
+            "viewHistory": "History",
+            "countriesEmpty": "No login recorded yet.",
+            "totalLogins": "Logins",
+            "totalSuspicious": "Suspicious logins",
+            "totalCountries": "Countries",
+            "logins": "Logins",
+            "suspicious": "Suspicious",
+            "share": "Share"
+        }
+    },
+    "profile": {
+        "title": "프로필",
+        "subtitle": "계정, 보안 및 세션을 관리하세요.",
+        "tabs": {
+            "account": "계정",
+            "security": "보안",
+            "sessions": "세션",
+            "mcp": "MCP"
+        },
+        "account": {
+            "picture": {
+                "title": "프로필 사진",
+                "upload": "가져오기",
+                "replace": "교체",
+                "remove": "삭제",
+                "hint": "JPEG, PNG, WebP 또는 GIF, 최대 5MB.",
+                "updated": "프로필 사진이 업데이트되었습니다.",
+                "removed": "프로필 사진이 삭제되었습니다.",
+                "errors": {
+                    "type": "지원되지 않는 형식입니다. JPEG, PNG, WebP 또는 GIF를 사용하세요.",
+                    "size": "이미지가 너무 큽니다(최대 5MB)."
+                },
+                "description": "Shown next to your name in the app. JPEG, PNG, WebP or GIF, 5 MB max."
+            },
+            "info": {
+                "title": "개인 정보",
+                "first-name": "이름",
+                "last-name": "성",
+                "description": "This information is visible on your account."
+            },
+            "session": {
+                "title": "현재 세션",
+                "description": "이 기기에서 로그인되어 있습니다."
+            },
+            "danger": {
+                "title": "위험 구역",
+                "description": "계정과 모든 데이터를 영구적으로 삭제합니다."
+            }
+        },
+        "sessions": {
+            "current": "현재 세션",
+            "title": "활성 세션",
+            "description": "현재 계정에 로그인된 기기입니다.",
+            "loading": "세션 불러오는 중...",
+            "error": "세션을 불러올 수 없습니다.",
+            "created": "로그인",
+            "last-seen": "마지막 활동",
+            "revoke": "해지",
+            "revoke-others": "다른 세션 로그아웃",
+            "revoked": "세션이 해지되었습니다.",
+            "revoked-others": "다른 세션이 로그아웃되었습니다.",
+            "empty": "No active sessions."
+        },
+        "mcp": {
+            "connect": {
+                "title": "MCP 클라이언트 연결",
+                "description": "아래에서 토큰을 만든 다음 MCP 클라이언트 설정에 Bearer 헤더로 추가하세요.",
+                "note": "API는 토큰을 Bearer 자격 증명으로 허용합니다. MCP 서버 엔드포인트는 아직 제공되지 않습니다."
+            },
+            "tokens": {
+                "title": "액세스 토큰",
+                "description": "MCP 클라이언트에서 데이터에 접근하기 위한 개인 토큰입니다. 언제든지 해지할 수 있습니다.",
+                "create": "토큰 만들기",
+                "created-once": "지금 토큰을 복사하세요. 다시 표시되지 않습니다.",
+                "copy": "복사",
+                "copied": "토큰이 복사되었습니다.",
+                "loading": "토큰 불러오는 중...",
+                "empty": "아직 토큰이 없습니다.",
+                "created": "생성",
+                "last-used": "마지막 사용",
+                "never": "없음",
+                "expires": "만료",
+                "revoke": "해지",
+                "revoked": "토큰이 해지되었습니다.",
+                "name": "이름",
+                "expires-days": "만료까지(일)",
+                "expires-hint": "비워 두거나 0이면 만료되지 않습니다.",
+                "cancel": "취소"
+            },
+            "status": {
+                "active": "활성",
+                "expired": "만료됨",
+                "revoked": "해지됨"
+            }
+        },
+        "security": {
+            "description": "Change your password after one-time code verification."
+        }
+    },
+    "notifications": {
+        "title": "알림",
+        "subtitle": "계정 소식을 확인하세요.",
+        "empty": {
+            "title": "알림 없음",
+            "body": "계정의 새 이벤트가 여기에 표시됩니다."
+        },
+        "unread-only": "읽지 않음만",
+        "mark-all": "모두 읽음으로 표시",
+        "mark-read": "읽음으로 표시",
+        "delete": "삭제",
+        "types": {
+            "login-new-device": {
+                "title": "새 로그인",
+                "body": "새 기기에서 로그인했습니다({{user_agent}}, IP {{ip_address}}). 본인이 아니라면 비밀번호를 변경하세요."
+            },
+            "password-changed": {
+                "title": "비밀번호 변경됨",
+                "body": "비밀번호가 변경되었습니다. 본인이 아니라면 즉시 지원팀에 문의하세요."
+            },
+            "broker-linked": {
+                "title": "브로커 연결됨",
+                "body": "브로커 {{broker_name}}이(가) 계정에 추가되었습니다."
+            },
+            "mcp-token-created": {
+                "title": "MCP 토큰 생성됨",
+                "body": "토큰 \"{{name}}\"이(가) 생성되었습니다. 본인이 아니라면 해지하세요."
+            },
+            "unknown": {
+                "title": "알림",
+                "body": "계정에 새로운 활동이 있습니다."
+            }
+        },
+        "empty-unread": "No unread notifications."
+    },
+    "privacy": {
+        "hideAll": "모든 금액 숨기기",
+        "hideAllDesc": "애플리케이션 전체에서 금액을 별표로 바꿉니다."
+    },
+    "transactions": {
+        "import": {
+            "button": "Import",
+            "title": "Import transactions",
+            "description": "Upload a CSV or XLSX file. The file is checked first: nothing is created until you confirm.",
+            "choose-file": "Choose a file",
+            "file-hint": "CSV or XLSX, 5 MB and 2,000 rows maximum.",
+            "template": "Template:",
+            "skip-duplicates": "Skip the transactions that already exist",
+            "summary": {
+                "total": "Rows",
+                "valid": "Valid",
+                "duplicates": "Duplicates",
+                "errors": "Errors"
+            },
+            "missing": "Missing columns: {{fields}}",
+            "mapping": "Detected columns",
+            "unmapped": "ignored",
+            "new-brokers": "Brokers that will be linked to your account:",
+            "new-assets": "Assets that will be created:",
+            "confirm": "Import",
+            "success": "{{count}} transaction(s) imported",
+            "status": {
+                "label": "Status",
+                "ok": "Ready",
+                "duplicate": "Duplicate",
+                "created": "Imported"
+            },
+            "fields": {
+                "date": "Date",
+                "type": "Type",
+                "broker": "Broker",
+                "asset_symbol": "Asset symbol",
+                "asset_name": "Asset name",
+                "asset_type": "Asset type",
+                "isin": "ISIN",
+                "quantity": "Quantity",
+                "price_unit": "Unit price",
+                "price": "Total price",
+                "currency": "Currency",
+                "fee": "Fee",
+                "fee_currency": "Fee currency",
+                "notes": "Notes",
+                "external_id": "External id"
+            },
+            "errors": {
+                "file-required": "Choose a file.",
+                "file-too-large": "The file is too large (5 MB maximum).",
+                "import-unsupported-format": "Unsupported format: use a CSV or XLSX file.",
+                "import-empty-file": "The file is empty.",
+                "import-too-many-rows": "Too many rows (2,000 maximum).",
+                "import-not-utf8": "The file must be encoded in UTF-8.",
+                "import-unreadable-file": "The file cannot be read.",
+                "broker-unknown": "Unknown broker",
+                "broker-required": "Broker required",
+                "asset-required": "Asset required",
+                "asset-unknown": "Invalid asset",
+                "asset-create-failed": "The asset could not be created",
+                "broker-link-failed": "The broker could not be linked",
+                "type-invalid": "Invalid type",
+                "date-invalid": "Invalid date",
+                "amount-invalid": "Invalid amount",
+                "quantity-invalid": "Invalid quantity",
+                "currency-invalid": "Invalid currency",
+                "create-failed": "The transaction could not be created"
+            }
+        }
+    },
+    "cmd": {
+        "open": "Search…",
+        "placeholder": "Search a page or an action…",
+        "empty": "No results",
+        "navigate": "navigate",
+        "select": "select",
+        "recent": "Recent",
+        "group": {
+            "nav": "Navigation",
+            "settings": "Account & settings",
+            "actions": "Actions",
+            "admin": "Administration"
+        }
+    }
 }

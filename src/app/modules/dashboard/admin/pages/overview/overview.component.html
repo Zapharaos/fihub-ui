@@ -1,23 +1,29 @@
-<app-dashboard-content-layout
-  title="admin.overview.title"
-  [contentTemplate]="contentTemplate"
-></app-dashboard-content-layout>
-
-<ng-template #contentTemplate>
-  <p class="text-light mb-5">{{ 'admin.overview.wip' | translate }}</p>
-  <div class="flex flex-col gap-5">
-    <h2 class="text-2xl font-medium">
-      {{ 'actions.actions' | translate }}
-    </h2>
-    <div class="flex flex-col">
-      <p-button [routerLink]="'/dashboard/admin/brokers'"
-                [outlined]="true"
-                [raised]="true"
-                size="large"
-                label="{{ 'admin.overview.actions.brokers' | translate }}"
-                icon="pi pi-chevron-right" iconPos="right"
-                class="w-fit"
-      />
+<div class="flex flex-col gap-6">
+  @if (loading()) {
+    <app-stat-cards-skeleton [count]="3" gridClass="grid grid-cols-1 sm:grid-cols-3 gap-3" />
+  } @else if (tiles().length === 0) {
+    <div class="rounded-xl border border-dashed border-surface-300 dark:border-surface-700 p-10 text-center text-sm text-surface-500">
+      {{ 'admin.overview.empty' | translate }}
     </div>
-  </div>
-</ng-template>
+  } @else {
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      @for (tile of tiles(); track tile.key) {
+        <a [routerLink]="tile.route"
+           class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-1 hover:border-primary-500/50 transition-colors no-underline text-inherit">
+          <span class="flex items-center gap-2 text-xs text-surface-500">
+            <i class="pi {{ tile.icon }} text-primary-500"></i>
+            {{ 'admin.' + tile.key + '.title' | translate }}
+          </span>
+          <span class="text-2xl font-semibold">{{ tile.value ?? '-' }}</span>
+          <span class="text-xs text-surface-500">
+            @if (tile.hint) {
+              {{ tile.hint | translate: tile.hintParams }}
+            } @else {
+              {{ 'admin.overview.tiles.manage' | translate }}
+            }
+          </span>
+        </a>
+      }
+    </div>
+  }
+</div>

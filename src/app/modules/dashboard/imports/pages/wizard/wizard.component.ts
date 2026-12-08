@@ -1,4 +1,5 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, Inject, OnInit} from '@angular/core';
+import {DOCUMENT} from '@angular/common';
 import {FormsModule} from "@angular/forms";
 import {ActivatedRoute, RouterLink} from "@angular/router";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
@@ -118,6 +119,8 @@ export class WizardComponent implements OnInit {
   mapping: MappingModel = defaultMapping();
   columns: string[] = [];
 
+  templateLoading: 'csv' | 'xlsx' | null = null;
+
   // Step 3
   preview: ModelsImportPreview | null = null;
   statusFilter: ModelsImportRowStatus[] = [];
@@ -133,6 +136,7 @@ export class WizardComponent implements OnInit {
     private notificationService: NotificationService,
     private translateService: TranslateService,
     private route: ActivatedRoute,
+    @Inject(DOCUMENT) private document: Document,
   ) {}
 
   ngOnInit(): void {
@@ -151,6 +155,30 @@ export class WizardComponent implements OnInit {
         if (this.accountId && !accounts.some(a => a.id === this.accountId)) {
           this.accountId = null;
         }
+      },
+      error: (error: ResponseError) => handleErrors(error, this.notificationService),
+    });
+  }
+
+  /** Downloads the import template (localized headers, recognized and mapped automatically on upload). */
+  downloadTemplate(format: 'csv' | 'xlsx') {
+    this.templateLoading = format;
+    this.importsService.getImportTemplate(format, this.translateService.getCurrentLang() ?? undefined, 'response', false, {
+      httpHeaderAccept: format === 'csv' ? 'text/csv' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    }).pipe(finalize(() => this.templateLoading = null)).subscribe({
+      next: response => {
+        if (!response.body) {
+          return;
+        }
+        const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(response.headers.get('Content-Disposition') ?? '');
+        const url = URL.createObjectURL(response.body);
+        const link = this.document.createElement('a');
+        link.href = url;
+        link.download = match ? decodeURIComponent(match[1]) : `import-template.${format}`;
+        this.document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
       },
       error: (error: ResponseError) => handleErrors(error, this.notificationService),
     });

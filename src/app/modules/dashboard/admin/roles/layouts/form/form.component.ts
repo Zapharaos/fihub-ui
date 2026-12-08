@@ -12,7 +12,6 @@ import {
   ModelsRoleWithPermissions,
   UserService,
 } from "@core/api";
-import {Message} from "primeng/message";
 
 import {InputText} from "primeng/inputtext";
 import {PrimeTemplate} from "primeng/api";
@@ -21,8 +20,6 @@ import {TableModule, TableRowSelectEvent} from "primeng/table";
 import {finalize, firstValueFrom} from "rxjs";
 import {handleErrors, ResponseError} from "@shared/utils/errors";
 import {applyFilterGlobal} from "@shared/utils/table";
-import {IconField} from "primeng/iconfield";
-import {InputIcon} from "primeng/inputicon";
 import {RoleStore} from "@modules/dashboard/admin/roles/stores/role.service";
 import {notEmptyValidator} from "@shared/validators/array";
 import {AuthService} from "@core/services/auth.service";
@@ -34,13 +31,10 @@ import {AuthService} from "@core/services/auth.service";
     ReactiveFormsModule,
     Ripple,
     TranslatePipe,
-    Message,
     InputText,
     PrimeTemplate,
     Skeleton,
-    TableModule,
-    IconField,
-    InputIcon
+    TableModule
 ],
   templateUrl: './form.component.html',
   styleUrl: './form.component.scss'

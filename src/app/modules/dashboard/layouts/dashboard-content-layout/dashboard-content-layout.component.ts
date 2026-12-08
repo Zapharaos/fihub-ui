@@ -1,5 +1,4 @@
 import {Component, Input, TemplateRef} from '@angular/core';
-import {Button} from "primeng/button";
 import {FormsModule} from "@angular/forms";
 import { NgTemplateOutlet } from "@angular/common";
 import {TableModule} from "primeng/table";
@@ -13,13 +12,14 @@ import {RouterLink} from "@angular/router";
     TableModule,
     TranslatePipe,
     NgTemplateOutlet,
-    Button,
     RouterLink
 ],
     templateUrl: './dashboard-content-layout.component.html',
     styleUrl: './dashboard-content-layout.component.scss'
 })
 export class DashboardContentLayoutComponent {
+  /** `section`: nested in a page that already has its own h1 (e.g. admin tabs). */
+  @Input() level: 'page' | 'section' = 'page';
   @Input() title = "";
   @Input() subTitle = "";
   @Input() backRoute = "";

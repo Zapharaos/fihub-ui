@@ -1,62 +1,68 @@
-import {inject, Injectable, PLATFORM_ID} from '@angular/core';
+import {inject, Injectable, PLATFORM_ID, signal} from '@angular/core';
 import {isPlatformBrowser} from '@angular/common';
 
 import {LocalStorageKeys} from "@shared/models/local-storage";
 
+export type ThemePreference = 'light' | 'dark' | 'system';
+
+/**
+ * Manages the light / dark / system theme by toggling the `dark` class on <html>
+ * (drives both Tailwind and the PrimeNG dark selector). SSR-safe: no-op on the server.
+ */
 @Injectable({
   providedIn: 'root'
 })
 export class ThemeService {
-  private isDarkTheme = false;
   private readonly localStorageKey = LocalStorageKeys.Theme;
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private media?: MediaQueryList;
 
-  init() {
+  private readonly _preference = signal<ThemePreference>('system');
+  private readonly _isDark = signal(false);
+
+  readonly preference = this._preference.asReadonly();
+  readonly isDark = this._isDark.asReadonly();
+
+  init(): void {
     if (!this.isBrowser) {
       return;
     }
-    // Trying to retrieve the theme from local storage
-    const storedTheme = this.getTheme();
-    if (storedTheme) {
-      this.isDarkTheme = storedTheme === 'dark';
+    this._preference.set(this.read() ?? 'system');
+    if (typeof window.matchMedia === 'function') {
+      this.media = window.matchMedia('(prefers-color-scheme: dark)');
+      this.media.addEventListener('change', () => {
+        if (this._preference() === 'system') {
+          this.apply();
+        }
+      });
     }
-    // Nothing in local storage : defaults to preferred color scheme
-    else {
-      this.isDarkTheme = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    }
-    // Apply theme without saving
-    this.applyTheme();
+    this.apply();
   }
 
-  toggleTheme() {
-    this.isDarkTheme = !this.isDarkTheme;
-    this.applyTheme();
-    this.saveTheme();
+  set(preference: ThemePreference): void {
+    this._preference.set(preference);
+    if (this.isBrowser) {
+      localStorage.setItem(this.localStorageKey, preference);
+    }
+    this.apply();
   }
 
   isLight(): boolean {
-    return !this.isDarkTheme;
+    return !this._isDark();
   }
 
-  private getTheme(): string | undefined {
-    return this.isBrowser ? (localStorage.getItem(this.localStorageKey) || undefined) : undefined;
-  }
-
-  private applyTheme(): void {
+  private apply(): void {
     if (!this.isBrowser) {
       return;
     }
-    const element = document.querySelector('html');
-    if (this.isDarkTheme) {
-      element?.classList.add('p-dark');
-    } else {
-      element?.classList.remove('p-dark');
-    }
+    const pref = this._preference();
+    const dark = pref === 'dark' || (pref === 'system' && (this.media?.matches ?? false));
+    this._isDark.set(dark);
+    document.documentElement.classList.toggle('dark', dark);
   }
 
-  private saveTheme(): void {
-    if (this.isBrowser) {
-      localStorage.setItem(this.localStorageKey, this.isDarkTheme ? 'dark' : 'light');
-    }
+  private read(): ThemePreference | null {
+    const value = localStorage.getItem(this.localStorageKey);
+    return value === 'light' || value === 'dark' || value === 'system' ? value : null;
   }
 }

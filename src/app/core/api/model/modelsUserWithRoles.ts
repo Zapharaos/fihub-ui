@@ -12,8 +12,14 @@ import { ModelsRole } from './modelsRole';
 
 export interface ModelsUserWithRoles { 
     ID?: string;
+    analysis_currency?: string;
+    avatar_updated_at?: string;
     created_at?: string;
     email?: string;
+    first_name?: string;
+    has_avatar?: boolean;
+    hide_amounts?: boolean;
+    last_name?: string;
     roles?: Array<ModelsRole>;
     updated_at?: string;
 }

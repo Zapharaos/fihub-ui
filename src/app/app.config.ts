@@ -13,7 +13,7 @@ import {environment} from "../environments/environment";
 import {AuthService} from "@core/services/auth.service";
 import {authInterceptor} from "@core/interceptors/auth.interceptor";
 import {providePrimeNG} from "primeng/config";
-import {FihubDefault} from "../assets/presets/fihub-default";
+import {AppPreset} from "@core/theme/app-preset";
 import {NotificationService} from "@shared/services/notification.service";
 import {DialogService} from "@shared/services/dialog.service";
 import {ConfirmService} from "@shared/services/confirm.service";
@@ -27,9 +27,9 @@ export const appConfig: ApplicationConfig = {
     providePrimeNG({
       ripple: true,
       theme: {
-        preset: FihubDefault,
+        preset: AppPreset,
         options: {
-          darkModeSelector: '.p-dark',
+          darkModeSelector: ".dark",
           cssLayer: {
             name: 'primeng',
             order: 'tailwind-base, primeng, tailwind-utilities'

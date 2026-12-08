@@ -2,8 +2,6 @@ import {Component, OnInit, ViewChild} from '@angular/core';
 import {TranslatePipe} from "@ngx-translate/core";
 import {ButtonModule} from "primeng/button";
 import {Table, TableModule} from "primeng/table";
-import {IconField} from "primeng/iconfield";
-import {InputIcon} from "primeng/inputicon";
 import {InputTextModule} from "primeng/inputtext";
 
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
@@ -26,8 +24,6 @@ import {Skeleton} from "primeng/skeleton";
     imports: [
     TranslatePipe,
     TableModule,
-    IconField,
-    InputIcon,
     InputTextModule,
     ButtonModule,
     FormsModule,

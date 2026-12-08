@@ -1,6 +1,395 @@
 {
-  "settings": {
-    "title": "Настройки",
-    "language": "Язык"
-  }
+    "settings": {
+        "title": "Настройки",
+        "language": "Язык",
+        "sub-title": "Управляйте аккаунтом, безопасностью и настройками.",
+        "appearance": {
+            "title": "Внешний вид",
+            "sub-title": "Язык и тема приложения."
+        },
+        "theme": {
+            "title": "Тема",
+            "description": "Выберите оформление Fihub на вашем устройстве.",
+            "light": "Светлая",
+            "dark": "Тёмная",
+            "system": "Системная"
+        },
+        "account": {
+            "member-since": "Участник с {{date}}"
+        },
+        "saved": "Настройки сохранены.",
+        "analysis-currency": {
+            "title": "Валюта анализа",
+            "description": "Все ваши суммы конвертируются в эту валюту для статистики по курсу на день каждой покупки."
+        }
+    },
+    "nav": {
+        "menu": "Меню",
+        "group": {
+            "portfolio": "Портфель",
+            "administration": "Администрирование"
+        },
+        "short": {
+            "search": "Search"
+        }
+    },
+    "dashboard": {
+        "subtitle": "Ваша активность на одном экране.",
+        "error": "Не удалось загрузить панель.",
+        "empty": {
+            "title": "Пока нет транзакций",
+            "body": "Добавьте первую транзакцию или подключите брокера."
+        },
+        "kpi": {
+            "total": "Транзакции",
+            "total-hint": "Покупок: {{buys}} · продаж: {{sells}}",
+            "net-invested": "Чистые вложения",
+            "net-invested-hint": "Куплено {{invested}} − продано {{proceeds}}",
+            "realized-pnl": "Реализованная прибыль",
+            "realized-pnl-hint": "Метод средней стоимости",
+            "positions": "Позиции",
+            "positions-hint": "Себестоимость: {{cost}}"
+        },
+        "recent": {
+            "title": "Последние транзакции",
+            "all": "Показать все"
+        },
+        "period": {
+            "label": "Период",
+            "1m": "1 месяц",
+            "3m": "3 месяца",
+            "6m": "6 месяцев",
+            "ytd": "С начала года",
+            "1y": "1 год",
+            "all": "Всё время"
+        },
+        "currency": {
+            "label": "Валюта"
+        },
+        "series": {
+            "title": "Инвестированный капитал во времени",
+            "empty": "Нет данных за этот период.",
+            "aria": "Месячный график чистого потока, себестоимости и накопленных чистых вложений",
+            "monthly-flow": "Чистый поток за месяц",
+            "cost-basis": "Себестоимость",
+            "cumulative-net": "Накопленные чистые вложения"
+        },
+        "allocation": {
+            "title": "Распределение (себестоимость)",
+            "by-asset": "По активам",
+            "by-broker": "По брокерам",
+            "empty": "Нет открытых позиций.",
+            "aria": "Распределение себестоимости",
+            "other": "Другое",
+            "total": "Общая себестоимость:"
+        },
+        "positions": {
+            "title": "Открытые позиции",
+            "empty": "Нет открытых позиций за этот период.",
+            "asset": "Актив",
+            "quantity": "Количество",
+            "average-cost": "Средняя стоимость",
+            "cost-basis": "Себестоимость",
+            "realized-pnl": "Реализованная прибыль",
+            "weight": "Доля"
+        },
+        "cost-basis-note": "Значения основаны на стоимости приобретения: рыночные цены недоступны, поэтому текущая рыночная стоимость не показывается.",
+        "greeting": "Hello, {{name}}"
+    },
+    "admin": {
+        "overview": {
+            "sub-title": "Обзор данных приложения.",
+            "empty": "Для вашего аккаунта нет разделов администрирования.",
+            "tiles": {
+                "manage": "Управлять",
+                "brokers-hint": "отключено: {{disabled}}"
+            }
+        },
+        "subtitle": "Управляйте пользователями, ролями и брокерами.",
+        "roles": {
+            "form": {
+                "info": "Information"
+            }
+        },
+        "audit": {
+            "title": "Audit",
+            "views": {
+                "history": "History",
+                "suspicious": "Suspicious logins",
+                "countries": "Countries"
+            },
+            "historyDesc": "Every recorded action: authentication, administration, transactions and imports.",
+            "suspiciousDesc": "Logins from a country different from the previous session of the user.",
+            "countriesDesc": "Logins by country, from the session geolocation.",
+            "search": "Search",
+            "searchPlaceholder": "Email, IP, resource…",
+            "all": "All",
+            "types": {
+                "label": "Event types",
+                "login_success": "Login",
+                "login_failure": "Failed login",
+                "login_suspicious": "Suspicious login",
+                "logout": "Logout",
+                "password_reset": "Password reset",
+                "password_change": "Password change",
+                "user_register": "Registration",
+                "user_update": "User updated",
+                "user_delete": "User deleted",
+                "user_preferences_update": "Preferences updated",
+                "avatar_update": "Avatar updated",
+                "avatar_delete": "Avatar removed",
+                "session_revoke": "Session revoked",
+                "mcp_token_create": "MCP token created",
+                "mcp_token_revoke": "MCP token revoked",
+                "permission_change": "Permission change",
+                "role_change": "Role change",
+                "broker_change": "Broker change",
+                "user_broker_change": "User broker change",
+                "account_change": "Счёт изменён",
+                "asset_change": "Asset change",
+                "transaction_create": "Transaction created",
+                "transaction_update": "Transaction updated",
+                "transaction_delete": "Transaction deleted",
+                "transaction_import": "Transactions imported",
+                "transaction_export": "Transactions exported",
+                "notification_change": "Notification change",
+                "other": "Other"
+            },
+            "status": {
+                "label": "Status",
+                "success": "Success",
+                "failure": "Failure"
+            },
+            "from": "From",
+            "to": "To",
+            "date": "Date",
+            "event": "Event",
+            "user": "User",
+            "userFilter": "Filtered on a user",
+            "country": "Country",
+            "device": "Device",
+            "ip": "IP address",
+            "eventsCount": "{{count}} event(s)",
+            "empty": "No event matches these filters.",
+            "suspiciousEmpty": "No suspicious login.",
+            "viewHistory": "History",
+            "countriesEmpty": "No login recorded yet.",
+            "totalLogins": "Logins",
+            "totalSuspicious": "Suspicious logins",
+            "totalCountries": "Countries",
+            "logins": "Logins",
+            "suspicious": "Suspicious",
+            "share": "Share"
+        }
+    },
+    "profile": {
+        "title": "Профиль",
+        "subtitle": "Управляйте аккаунтом, безопасностью и сеансами.",
+        "tabs": {
+            "account": "Аккаунт",
+            "security": "Безопасность",
+            "sessions": "Сеансы",
+            "mcp": "MCP"
+        },
+        "account": {
+            "picture": {
+                "title": "Фото профиля",
+                "upload": "Загрузить",
+                "replace": "Заменить",
+                "remove": "Удалить",
+                "hint": "JPEG, PNG, WebP или GIF, до 5 МБ.",
+                "updated": "Фото профиля обновлено.",
+                "removed": "Фото профиля удалено.",
+                "errors": {
+                    "type": "Неподдерживаемый формат. Используйте JPEG, PNG, WebP или GIF.",
+                    "size": "Изображение слишком большое (до 5 МБ)."
+                },
+                "description": "Shown next to your name in the app. JPEG, PNG, WebP or GIF, 5 MB max."
+            },
+            "info": {
+                "title": "Личные данные",
+                "first-name": "Имя",
+                "last-name": "Фамилия",
+                "description": "This information is visible on your account."
+            },
+            "session": {
+                "title": "Текущий сеанс",
+                "description": "Вы вошли на этом устройстве."
+            },
+            "danger": {
+                "title": "Опасная зона",
+                "description": "Безвозвратно удалить аккаунт и все данные."
+            }
+        },
+        "sessions": {
+            "current": "Текущий сеанс",
+            "title": "Активные сеансы",
+            "description": "Устройства, выполнившие вход в вашу учётную запись.",
+            "loading": "Загрузка сеансов...",
+            "error": "Не удалось загрузить сеансы.",
+            "created": "вход",
+            "last-seen": "последняя активность",
+            "revoke": "Завершить",
+            "revoke-others": "Завершить остальные сеансы",
+            "revoked": "Сеанс завершён.",
+            "revoked-others": "Остальные сеансы завершены.",
+            "empty": "No active sessions."
+        },
+        "mcp": {
+            "connect": {
+                "title": "Подключить MCP-клиент",
+                "description": "Создайте токен ниже и добавьте его как заголовок Bearer в настройках MCP-клиента.",
+                "note": "API принимает токены как учётные данные Bearer. Сам эндпоинт MCP-сервера пока недоступен."
+            },
+            "tokens": {
+                "title": "Токены доступа",
+                "description": "Личные токены для доступа к вашим данным из MCP-клиентов. Можно отозвать в любой момент.",
+                "create": "Создать токен",
+                "created-once": "Скопируйте токен сейчас: он больше не будет показан.",
+                "copy": "Копировать",
+                "copied": "Токен скопирован.",
+                "loading": "Загрузка токенов...",
+                "empty": "Токенов пока нет.",
+                "created": "создан",
+                "last-used": "последнее использование",
+                "never": "никогда",
+                "expires": "истекает",
+                "revoke": "Отозвать",
+                "revoked": "Токен отозван.",
+                "name": "Название",
+                "expires-days": "Срок действия (дней)",
+                "expires-hint": "Оставьте пустым или 0 для бессрочного токена.",
+                "cancel": "Отмена"
+            },
+            "status": {
+                "active": "Активен",
+                "expired": "Истёк",
+                "revoked": "Отозван"
+            }
+        },
+        "security": {
+            "description": "Change your password after one-time code verification."
+        }
+    },
+    "notifications": {
+        "title": "Уведомления",
+        "subtitle": "Будьте в курсе событий аккаунта.",
+        "empty": {
+            "title": "Нет уведомлений",
+            "body": "Здесь будут появляться новые события вашей учётной записи."
+        },
+        "unread-only": "Только непрочитанные",
+        "mark-all": "Отметить все как прочитанные",
+        "mark-read": "Отметить как прочитанное",
+        "delete": "Удалить",
+        "types": {
+            "login-new-device": {
+                "title": "Новый вход",
+                "body": "Вход с нового устройства ({{user_agent}}, IP {{ip_address}}). Если это были не вы, смените пароль."
+            },
+            "password-changed": {
+                "title": "Пароль изменён",
+                "body": "Ваш пароль был изменён. Если это были не вы, немедленно свяжитесь с поддержкой."
+            },
+            "broker-linked": {
+                "title": "Брокер подключён",
+                "body": "Брокер {{broker_name}} добавлен в вашу учётную запись."
+            },
+            "mcp-token-created": {
+                "title": "Создан токен MCP",
+                "body": "Создан токен «{{name}}». Отзовите его, если это были не вы."
+            },
+            "unknown": {
+                "title": "Уведомление",
+                "body": "Новая активность в вашей учётной записи."
+            }
+        },
+        "empty-unread": "No unread notifications."
+    },
+    "privacy": {
+        "hideAll": "Скрыть все суммы",
+        "hideAllDesc": "Заменяет суммы звёздочками во всём приложении."
+    },
+    "transactions": {
+        "import": {
+            "button": "Import",
+            "title": "Import transactions",
+            "description": "Upload a CSV or XLSX file. The file is checked first: nothing is created until you confirm.",
+            "choose-file": "Choose a file",
+            "file-hint": "CSV or XLSX, 5 MB and 2,000 rows maximum.",
+            "template": "Template:",
+            "skip-duplicates": "Skip the transactions that already exist",
+            "summary": {
+                "total": "Rows",
+                "valid": "Valid",
+                "duplicates": "Duplicates",
+                "errors": "Errors"
+            },
+            "missing": "Missing columns: {{fields}}",
+            "mapping": "Detected columns",
+            "unmapped": "ignored",
+            "new-brokers": "Brokers that will be linked to your account:",
+            "new-assets": "Assets that will be created:",
+            "confirm": "Import",
+            "success": "{{count}} transaction(s) imported",
+            "status": {
+                "label": "Status",
+                "ok": "Ready",
+                "duplicate": "Duplicate",
+                "created": "Imported"
+            },
+            "fields": {
+                "date": "Date",
+                "type": "Type",
+                "broker": "Broker",
+                "asset_symbol": "Asset symbol",
+                "asset_name": "Asset name",
+                "asset_type": "Asset type",
+                "isin": "ISIN",
+                "quantity": "Quantity",
+                "price_unit": "Unit price",
+                "price": "Total price",
+                "currency": "Currency",
+                "fee": "Fee",
+                "fee_currency": "Fee currency",
+                "notes": "Notes",
+                "external_id": "External id"
+            },
+            "errors": {
+                "file-required": "Choose a file.",
+                "file-too-large": "The file is too large (5 MB maximum).",
+                "import-unsupported-format": "Unsupported format: use a CSV or XLSX file.",
+                "import-empty-file": "The file is empty.",
+                "import-too-many-rows": "Too many rows (2,000 maximum).",
+                "import-not-utf8": "The file must be encoded in UTF-8.",
+                "import-unreadable-file": "The file cannot be read.",
+                "broker-unknown": "Unknown broker",
+                "broker-required": "Broker required",
+                "asset-required": "Asset required",
+                "asset-unknown": "Invalid asset",
+                "asset-create-failed": "The asset could not be created",
+                "broker-link-failed": "The broker could not be linked",
+                "type-invalid": "Invalid type",
+                "date-invalid": "Invalid date",
+                "amount-invalid": "Invalid amount",
+                "quantity-invalid": "Invalid quantity",
+                "currency-invalid": "Invalid currency",
+                "create-failed": "The transaction could not be created"
+            }
+        }
+    },
+    "cmd": {
+        "open": "Search…",
+        "placeholder": "Search a page or an action…",
+        "empty": "No results",
+        "navigate": "navigate",
+        "select": "select",
+        "recent": "Recent",
+        "group": {
+            "nav": "Navigation",
+            "settings": "Account & settings",
+            "actions": "Actions",
+            "admin": "Administration"
+        }
+    }
 }

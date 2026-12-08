@@ -1,776 +1,1091 @@
 {
-  "app": {
-    "title": "Fihub"
-  },
-  "actions": {
-    "actions": "Actions",
-    "back": "Back",
-    "cancel": "Cancel",
-    "close": "Close",
-    "create": "Create",
-    "delete": "Delete",
-    "edit": "Edit",
-    "change": "Change",
-    "logout": "Log out",
-    "save": "Save",
-    "submit": "Submit",
-    "update": "Update",
-    "upload": "Upload",
-    "search-placeholder": "Search...",
-    "sign-in": "Sign in",
-    "sign-up": "Sign up"
-  },
-  "confirmation": {
-    "cancel": "Cancel",
-    "delete": {
-      "header": "Confirmation",
-      "message": "You cannot undo this action. Are you sure?",
-      "button": "Delete"
-    }
-  },
-  "error": {
-    "default": "An error has occurred.",
-    "required": "This field is required.",
-    "min-length": "This field must be at least {{length}} characters long.",
-    "number-positive": "Number must be at least 0.",
-    "number-positive-strict": "Number must be superior to 0.",
-    "no-permission": "You do not have the permission to access this page.",
-    "max-length": "This field must be at most {{length}} characters long.",
-    "decimal": "Enter a positive number (\".\" or \",\" as separator, up to 18 decimals).",
-    "currency": "Enter a valid currency code (e.g. EUR, USD, BTC)."
-  },
-  "http": {
-    "400": {
-      "summary": "Bad Request",
-      "detail": "Your request is invalid. Please check your input and try again."
-    },
-    "401": {
-      "summary": "Unauthorized",
-      "detail": "You are not authorized to perform this action. Please log in and try again."
-    },
-    "404": {
-      "summary": "Not Found",
-      "detail": "Could not perform the action. The requested item could not be found."
-    },
-    "429": {
-      "summary": "Too Many Requests",
-      "detail": "You have made too many requests in a short period. Please try again later."
-    },
-    "500": {
-      "summary": "Server Error",
-      "detail": "We're experiencing technical difficulties. Please try again later or contact support."
-    }
-  },
-  "messages": {
-    "error": "Error",
-    "success": "Success",
-    "warn": "Warning",
-    "info": "Information"
-  },
-  "router": {
-    "back": "Back"
-  },
-  "search": {
-    "no-results": "No results found"
-  },
-  "footer": {
-    "terms": "Terms",
-    "privacy": "Privacy"
-  },
-  "admin": {
-    "title": "Admin",
-    "overview": {
-      "title": "Overview",
-      "actions": {
-        "brokers": "Manage the brokers"
-      },
-      "wip": "Analytics will be available soon."
-    },
-    "brokers": {
-      "title": "Brokers",
-      "sub-title": "View and manage the brokers that the users can select.",
-      "table-column": {
-        "name": "Name",
-        "image": "Image",
-        "disabled": "Status"
-      },
-      "disabled": {
-        "true": "DISABLED",
-        "false": "ENABLED"
-      },
-      "dialog": {
-        "title": "Broker details",
-        "name": "Name",
-        "disabled": "Disabled",
-        "image": {
-          "label": "Broker's image",
-          "description": "Upload a new image representing the broker."
-        },
-        "disabled-description": "Forbid users from interacting with the broker."
-      },
-      "error": {
-        "name-required": "Please provide a name.",
-        "name-used": "Broker name is already used."
-      },
-      "messages": {
-        "create-success": "Broker {{name}} has been created.",
-        "update-success": "Broker {{name}} has been updated.",
-        "delete-confirmation": "Deleting this broker will remove all associated transactions.\nYou cannot undo this action. Are you sure?"
-      }
-    },
-    "roles": {
-      "title": "Roles",
-      "sub-title": "View and manage the roles that defines the user's allowed actions.",
-      "table-column": {
-        "name": "Name",
-        "permissions": "Permissions"
-      },
-      "actions": {
-        "add": "Add role",
-        "show-selected": "Show non-selected permissions",
-        "hide-selected": "Hide non-selected permissions"
-      },
-      "messages": {
-        "create-success": "Role {{name}} has been created.",
-        "update-success": "Role {{name}} has been updated.",
-        "delete-success": "Role {{name}} was removed.",
-        "permissions": {
-          "set-success": "Role permissions have been set.",
-          "set-error": "Failed to set permissions."
-        }
-      },
-      "form": {
-        "label": {
-          "name": "Name",
-          "permissions": {
-            "title": "Permissions",
-            "sub-title": "Select the permissions that the role will have.",
-            "value": "Value",
-            "scope": "Scope",
-            "description": "Description"
-          },
-          "submit-add": "Add role",
-          "submit-update": "Edit the role"
-        },
-        "error": {
-          "name-required": "Please provide a name.",
-          "name-used": "Role name is already used.",
-          "permissions-limit": "You can only select up to {{limit}} permissions."
-        }
-      },
-      "add": {
-        "back": "Roles",
-        "title": "Add a role",
-        "sub-title": "Create a new role with specific permissions."
-      },
-      "update": {
-        "back": "Roles",
-        "title": "Update the role",
-        "sub-title": "Edit the role with the desired permissions."
-      }
-    },
-    "users": {
-      "title": "Users",
-      "sub-title": "View and manage the users.",
-      "table-column": {
-        "email": "Email",
-        "roles": "Roles",
-        "created": "Created",
-        "updated": "Updated"
-      },
-      "actions": {
-        "submit-update": "Update roles",
-        "show-selected": "Show non-selected roles",
-        "hide-selected": "Hide non-selected roles"
-      },
-      "form": {
-        "label": {
-          "roles": {
-            "title": "Roles",
-            "sub-title": "Select the roles that the user will have.",
-            "name": "Name",
-            "permissions": "Permissions"
-          }
-        },
-        "error": {
-          "email-required": "Please provide an email.",
-          "email-used": "Email is already used."
-        }
-      },
-      "messages": {
-        "update-success": "User roles have been updated."
-      },
-      "update": {
-        "back": "Users",
-        "title": "Update the user",
-        "sub-title": "Edit the user's roles."
-      }
-    }
-  },
-  "auth": {
-    "form": {
-      "email": "Email",
-      "pwd": {
-        "password": "Password",
-        "confirmation": "Confirmation",
-        "feedback": {
-          "header": "Pick a password",
-          "complexity": {
-            "weak": "Weak",
-            "medium": "Medium",
-            "strong": "Strong"
-          },
-          "suggestions": {
-            "header": "Suggestions",
-            "li-0": "At least one lowercase",
-            "li-1": "At least one uppercase",
-            "li-2": "At least one numeric",
-            "li-3": "Minimum 8 characters"
-          }
-        }
-      },
-      "error": {
-        "login": "Invalid email or password.",
-        "email": "Provide a valid email address.",
-        "email-used": "Email is already used.",
-        "password-feedback": "Password length must be from 8 to 64 characters.",
-        "confirmation": "Password confirmation does not match.",
-        "agreement": "You must agree to the terms and conditions.",
-        "verification": "Verification code is invalid."
-      }
-    },
-    "links": {
-      "login": "Log in",
-      "register": "Create an account",
-      "password": "Forgot password"
-    },
-    "messages": {
-      "login-success": "Logged in as {{email}}",
-      "logout-success": "You have been successfully logged out.",
-      "register-success": "Your account was successfully created.",
-      "session-expired": "Your session has expired. Please log in again.",
-      "not-authenticated": "You must be logged in to access this page.",
-      "delete-success": "Your account has been deleted.",
-      "update-success": "Your account has been updated."
-    },
-    "login": {
-      "title": "Log in",
-      "submit": "Connect"
-    },
-    "register": {
-      "title": "Welcome to Fihub",
-      "agreement": "I accept the Terms of Use & Privacy Policy.",
-      "submit": "Register"
-    },
-    "otp-flow": {
-      "messages": {
-        "send-success": "A verification code has been sent to your email address.",
-        "request-active": "A verification code was already sent to your email address.",
-        "request-expired": "Your request has expired. Please request a new one."
-      },
-      "step": {
-        "init": {
-          "submit": "Send request"
-        },
-        "verification": {
-          "label": "Verification code",
-          "submit": "Verify"
-        }
-      },
-      "password": {
-        "messages": {
-          "reset-success": "Your password has been reset.",
-          "change-success": "Your password has been changed."
-        },
-        "reset": {
-          "title": "Forgot password",
-          "submit": "Reset"
-        },
-        "change": {
-          "title": "Change password",
-          "submit": "Change"
-        }
-      }
-    }
-  },
-  "brokers": {
-    "title": "Brokers",
-    "sub-title": "A broker is a third-party service that facilitates transactions between buyers and sellers.",
-    "add-button": "Add broker",
-    "table-column": {
-      "name": "Name"
-    },
-    "add": {
-      "back": "Brokers",
-      "title": "Add a broker",
-      "sub-title": "Linking to one of the brokers you are personally using will allow us to list your transactions from the selected broker.",
-      "radio-type": {
-        "manual-name": "Manual",
-        "manual-detail": "You will need to manually import each of your transactions.",
-        "sync-name": "Synchronized",
-        "sync-detail": "We will automatically retrieve each of your transactions."
-      },
-      "label": {
-        "broker": "Select a broker",
-        "type": "Select a configuration type",
-        "api-key": "API Key",
-        "api-secret": "API Secret",
-        "submit": "Add broker"
-      },
-      "error": {
-        "broker-required": "Please select a broker.",
-        "broker-used": "Broker has already been configured.",
-        "type": "Please select a configuration type."
-      }
-    },
-    "messages": {
-      "add-success": "Broker has been added.",
-      "edit-success": "Broker {{name}} has been edited.",
-      "delete-success": "Broker {{name}} was removed.",
-      "delete-confirmation": "Deleting this broker will remove all associated transactions.\nYou cannot undo this action. Are you sure?"
-    }
-  },
-  "dashboard": {
-    "title": "Dashboard",
-    "welcome": {
-      "title": "Welcome",
-      "sub-title": "Your portfolio analytics will be available here soon. In the meantime, here are some shortcuts."
-    },
-    "shortcuts": {
-      "title": "Shortcuts",
-      "add-transaction": {
-        "title": "Add a transaction",
-        "description": "Manually record a buy, sell, dividend..."
-      },
-      "transactions": {
-        "title": "My transactions",
-        "description": "Browse, filter and export your transactions."
-      },
-      "brokers": {
-        "title": "My brokers",
-        "description": "Manage the brokers you are using."
-      },
-      "accounts": {
-        "title": "My accounts",
-        "description": "Manage your accounts and import your files."
-      }
-    }
-  },
-  "settings": {
-    "title": "Settings",
-    "language": "Language",
-    "account": {
-      "title": "My account",
-      "sub-title": "Manage your account settings.",
-      "details": {
-        "title": "User details"
-      },
-      "security": {
-        "title": "Security"
-      },
-      "actions": {
-        "update-details": "Update your details",
-        "change-password": "Change your password",
-        "delete-account": "Delete account"
-      }
-    }
-  },
-  "transactions": {
-    "title": "Transactions",
-    "sub-title": "Browse all the transactions of your accounts.",
-    "add-button": "Add transaction",
-    "table-column": {
-      "date": "Date",
-      "broker": "Broker",
-      "type": "Type",
-      "asset": "Asset",
-      "quantity": "Quantity",
-      "price": "Total",
-      "priceUnit": "Price/unit",
-      "fee": "Fee",
-      "account": "Account"
-    },
-    "form": {
-      "label": {
-        "date": "Date",
-        "transaction-type": "Select a transaction type",
-        "asset": "Asset",
-        "quantity": "Quantity",
-        "price": "Total amount",
-        "fee": "Fee",
-        "broker": "Select a broker",
-        "submit-add": "Add transaction",
-        "submit-update": "Edit the transaction",
-        "price-unit": "Unit price",
-        "currency": "Currency",
-        "fee-currency": "Fee currency",
-        "notes": "Notes",
-        "account": "Select an account"
-      },
-      "error": {
-        "broker-required": "Please select a broker.",
-        "broker-invalid": "Broker is invalid.",
-        "type-required": "Please select a transaction type.",
-        "type-invalid": "Transaction type is invalid.",
-        "asset-required": "Please select an asset.",
-        "date-invalid": "Please select a valid date.",
-        "account-required": "Please select an account.",
-        "account-invalid": "The account is invalid."
-      },
-      "hint": {
-        "date-utc": "The day is saved as is, regardless of your time zone.",
-        "price": "Total amount of the operation.",
-        "price-unit": "Optional: computed from the total and the quantity if empty.",
-        "fee-currency": "Same as the currency",
-        "no-account": "No account: create one from the Accounts page."
-      }
-    },
-    "messages": {
-      "add-success": "Transaction has been added.",
-      "update-success": "Transaction has been saved.",
-      "delete-success": "Transaction has been removed.",
-      "invalid-id": "Invalid transaction."
-    },
-    "add": {
-      "back": "Transactions",
-      "title": "Add a transaction",
-      "sub-title": "Manually add a new transaction with all the data you have."
-    },
-    "update": {
-      "back": "Transaction",
-      "title": "Update the transaction",
-      "sub-title": "Made a mistake? Edit the transaction with the correct data!"
-    },
-    "transaction": {
-      "back": "Transactions",
-      "title": "Transaction details",
-      "sub-title": "Everything there is to see about this transaction.",
-      "overview": {
-        "title": "Overview",
-        "date": "Date",
-        "broker": "Broker",
-        "type": "Transaction type",
-        "asset": "Asset",
-        "quantity": "Quantity",
-        "price": "Total amount",
-        "priceUnit": "Price per unit",
-        "fee": "Fee",
-        "currency": "Currency",
-        "source": "Source",
-        "notes": "Notes",
-        "account": "Account"
-      },
-      "analytics": {
-        "title": "Analytics"
-      }
-    },
-    "types": {
-      "BUY": "Buy",
-      "SELL": "Sell",
-      "DEPOSIT": "Deposit",
-      "WITHDRAWAL": "Withdrawal",
-      "DIVIDEND": "Dividend",
-      "INTEREST": "Interest",
-      "FEE": "Fee",
-      "TRANSFER_IN": "Transfer in",
-      "TRANSFER_OUT": "Transfer out",
-      "STAKING_REWARD": "Staking reward",
-      "SPLIT": "Split"
-    },
-    "sources": {
-      "manual": "Manual",
-      "csv": "CSV import",
-      "api": "Synchronization"
-    },
-    "filters": {
-      "search": "Search (asset, notes)",
-      "broker": "Broker",
-      "asset": "Asset",
-      "types": "Types",
-      "types-selected": "{{count}} type(s)",
-      "period": "Period",
-      "clear": "Clear filters",
-      "account": "Account"
-    },
-    "export": {
-      "button": "Export",
-      "truncated": "The export was limited to the first 50,000 transactions."
-    }
-  },
-  "home": {
-    "title": "Welcome to Fihub",
-    "sub-title": "Gather the transactions of all your brokers in one place."
-  },
-  "assets": {
-    "types": {
-      "crypto": "Crypto",
-      "stock": "Stock",
-      "etf": "ETF",
-      "fund": "Fund",
-      "bond": "Bond",
-      "cash": "Cash",
-      "other": "Other"
-    },
-    "select": {
-      "placeholder": "Search an asset (symbol, name, ISIN)",
-      "create": "Create an asset"
-    },
-    "dialog": {
-      "title": "New asset"
-    },
-    "form": {
-      "label": {
-        "symbol": "Symbol",
-        "name": "Name",
-        "type": "Type",
-        "isin": "ISIN (optional)"
-      },
-      "error": {
-        "isin": "Invalid ISIN (12 characters, e.g. US0378331005).",
-        "exists": "This asset already exists.",
-        "invalid": "The asset is invalid."
-      }
-    },
-    "messages": {
-      "create-success": "Asset {{symbol}} has been created."
-    }
-  },
-  "accounts": {
-    "title": "Accounts",
-    "sub-title": "Your accounts at your brokers, banks, exchanges and wallets.",
-    "add-button": "Add an account",
-    "show-archived": "Show archived ({{count}})",
-    "archived": "Archived",
-    "empty": "You don't have any account yet. Create one to attach your transactions to it.",
-    "types": {
-      "bank": "Bank",
-      "brokerage": "Brokerage",
-      "exchange": "Exchange",
-      "wallet": "Wallet",
-      "other": "Other"
-    },
-    "select": {
-      "placeholder": "Select an account"
-    },
-    "table-column": {
-      "name": "Name",
-      "type": "Type",
-      "currency": "Currency",
-      "transactions": "Transactions"
+    "app": {
+        "title": "Fihub"
     },
     "actions": {
-      "import": "Import a file",
-      "archive": "Archive",
-      "unarchive": "Unarchive"
+        "actions": "Actions",
+        "back": "Back",
+        "cancel": "Cancel",
+        "close": "Close",
+        "create": "Create",
+        "delete": "Delete",
+        "edit": "Edit",
+        "change": "Change",
+        "logout": "Log out",
+        "save": "Save",
+        "submit": "Submit",
+        "update": "Update",
+        "upload": "Upload",
+        "search-placeholder": "Search...",
+        "sign-in": "Sign in",
+        "sign-up": "Sign up"
     },
-    "form": {
-      "title-create": "New account",
-      "title-update": "Edit account",
-      "label": {
-        "broker": "Provider",
-        "name": "Account name",
-        "type": "Account type",
-        "currency": "Reference currency",
-        "external-ref": "Reference (optional)",
-        "archived": "Archived account (hidden by default)"
-      },
-      "hint": {
-        "external-ref": "E.g. masked IBAN, account number, public wallet address."
-      },
-      "error": {
-        "broker-required": "Please select a provider.",
-        "name-used": "You already have an account with this name.",
-        "name-invalid": "The name is invalid (1 to 100 characters).",
-        "external-ref-invalid": "The reference is invalid (200 characters max)."
-      }
+    "confirmation": {
+        "cancel": "Cancel",
+        "delete": {
+            "header": "Confirmation",
+            "message": "You cannot undo this action. Are you sure?",
+            "button": "Delete"
+        }
     },
-    "messages": {
-      "create-success": "The account {{name}} has been created.",
-      "update-success": "The account {{name}} has been saved.",
-      "archive-success": "The account {{name}} has been archived.",
-      "unarchive-success": "The account {{name}} has been unarchived.",
-      "delete-success": "The account {{name}} has been deleted.",
-      "delete-confirmation": "Delete the account {{name}}? This action cannot be undone.",
-      "cascade-header": "This account has transactions",
-      "cascade-confirmation": "The account {{name}} has {{count}} transaction(s). Deleting it will also PERMANENTLY delete all of its transactions. You can archive it instead. Continue?",
-      "cascade-button": "Delete everything"
+    "error": {
+        "default": "An error has occurred.",
+        "required": "This field is required.",
+        "min-length": "This field must be at least {{length}} characters long.",
+        "number-positive": "Number must be at least 0.",
+        "number-positive-strict": "Number must be superior to 0.",
+        "no-permission": "You do not have the permission to access this page.",
+        "max-length": "This field must be at most {{length}} characters long.",
+        "decimal": "Enter a positive number (\".\" or \",\" as separator, up to 18 decimals).",
+        "currency": "Enter a valid currency code (e.g. EUR, USD, BTC)."
     },
-    "credentials": {
-      "title": "API keys",
-      "description": "Used for the automatic synchronization (coming soon). They are encrypted and never displayed again.",
-      "read-only-warning": "Only use READ-ONLY keys: never enable withdrawal or trading permissions.",
-      "configured": "Configured {{hint}}",
-      "configured-short": "API keys configured",
-      "not-configured": "No key configured.",
-      "label": {
-        "api-key": "API key",
-        "api-secret": "API secret",
-        "passphrase": "Passphrase (optional)"
-      },
-      "hint": {
-        "passphrase": "Only if your platform requires one."
-      },
-      "save": "Save the keys",
-      "replace": "Replace the keys",
-      "delete": "Delete the keys",
-      "messages": {
-        "save-success": "The API keys have been saved.",
-        "save-invalid": "The API keys are invalid.",
-        "delete-success": "The API keys have been deleted.",
-        "delete-confirmation": "Delete the API keys of this account?"
-      }
-    }
-  },
-  "imports": {
-    "title": "Imports",
-    "new-button": "Import a file",
-    "status": {
-      "new": "New",
-      "duplicate": "Duplicate",
-      "error": "Error"
-    },
-    "summary": {
-      "total": "Rows",
-      "new": "New",
-      "duplicate": "Duplicates",
-      "error": "Errors",
-      "assets-to-create": "Assets to create"
-    },
-    "table-column": {
-      "include": "Import",
-      "include-line": "Import line {{line}}",
-      "line": "Line",
-      "status": "Status",
-      "errors": "Errors"
-    },
-    "row-errors": {
-      "date-invalid": "Invalid date",
-      "quantity-invalid": "Invalid quantity",
-      "quantity-missing": "Missing quantity",
-      "price-invalid": "Invalid price",
-      "fee-invalid": "Invalid fee",
-      "type-unknown": "Unknown type",
-      "type-missing": "Missing type",
-      "asset-missing": "Missing asset",
-      "asset-invalid": "Invalid asset",
-      "isin-invalid": "Invalid ISIN",
-      "currency-invalid": "Invalid currency",
-      "currency-missing": "Missing currency",
-      "duplicate-in-file": "Duplicate in the file",
-      "row-invalid": "Invalid row"
-    },
-    "errors": {
-      "file-required": "Please choose a file.",
-      "file-format": "Unsupported format: CSV or XLSX only.",
-      "file-empty": "The file is empty.",
-      "file-too-large": "The file exceeds the maximum size ({{size}} MiB).",
-      "file-invalid": "The file could not be read.",
-      "file-format-invalid": "Unsupported format: CSV or XLSX only.",
-      "too-many-rows": "The file exceeds 50,000 rows.",
-      "encoding-invalid": "Unsupported file encoding.",
-      "preset-not-detected": "The file format was not recognized: please map the columns manually.",
-      "preset-invalid": "Unknown import format.",
-      "mapping-invalid": "The column mapping is invalid.",
-      "mapping-required": "The column mapping is required.",
-      "account-required": "Please select an account.",
-      "account-invalid": "The account is invalid.",
-      "import-already-committed": "This import has already been committed.",
-      "preview-expired": "The preview expired (30 min): please upload the file again.",
-      "file-too-many-rows": "The file exceeds 50,000 rows.",
-      "format-invalid": "This file format is not accepted by the selected preset (e.g. Ledger Live: CSV only).",
-      "skip-lines-invalid": "The excluded lines are invalid.",
-      "operation-not-confirmed": "The operation was not confirmed.",
-      "credentials-invalid": "The API keys are invalid.",
-      "broker-invalid": "The provider is invalid.",
-      "account-name-invalid": "The account name is invalid.",
-      "account-type-invalid": "The account type is invalid.",
-      "external-ref-invalid": "The reference is invalid (200 characters max).",
-      "import-not-found": "The preview expired (30 min): please upload the file again."
-    },
-    "wizard": {
-      "title": "Import a file",
-      "sub-title": "Import your transactions from a CSV or XLSX export of your broker.",
-      "steps": {
-        "upload": "File",
-        "mapping": "Columns",
-        "preview": "Preview",
-        "result": "Result"
-      },
-      "label": {
-        "account": "Target account",
-        "preset": "Format",
-        "file": "File"
-      },
-      "hint": {
-        "no-account": "You must create an account first:",
-        "preset": "Automatic detection recognizes known exports; \"Generic\" lets you map the columns.",
-        "file": "CSV or XLSX, {{size}} MiB maximum."
-      },
-      "preset-auto": "Automatic detection",
-      "preset-not-validated": "not validated",
-      "dropzone": "Drag and drop your file here or click to choose it",
-      "next": "Next",
-      "detected": "Detected format: {{preset}}",
-      "filter-status": "Filter by status",
-      "include-all": "Include all",
-      "exclude-all": "Exclude all",
-      "to-import": "{{count}} transaction(s) will be imported ({{skipped}} manually excluded).",
-      "commit": "Import {{count}} transaction(s)",
-      "mapping": {
-        "description": "Select the file column matching each piece of information. Fields marked * are required.",
-        "column-placeholder": "File column",
-        "fields": {
-          "date": "Date",
-          "type": "Operation type",
-          "asset_symbol": "Asset symbol",
-          "asset_isin": "ISIN",
-          "quantity": "Quantity",
-          "price": "Total amount",
-          "price_unit": "Unit price",
-          "currency": "Currency",
-          "fee": "Fee",
-          "fee_currency": "Fee currency",
-          "external_id": "Unique identifier",
-          "notes": "Notes"
+    "http": {
+        "400": {
+            "summary": "Bad Request",
+            "detail": "Your request is invalid. Please check your input and try again."
         },
-        "date-format": "Date format",
-        "date-format-hint": "\"auto\" or a Go layout (e.g. 02/01/2006 for DD/MM/YYYY).",
-        "decimal-separator": "Decimal separator",
-        "default-type": "Default type",
-        "default-currency": "Default currency",
-        "type-values": "Type mapping",
-        "type-values-hint": "Map the values of the file \"type\" column to transaction types.",
-        "type-value": "Value in the file",
-        "add-type-value": "Add a mapping",
-        "missing": "Fill in the required columns (date, symbol, quantity)."
-      }
-    },
-    "result": {
-      "imported": "Imported",
-      "skipped": "Excluded",
-      "duplicates": "Duplicates",
-      "errors": "Errors",
-      "assets-created": "Assets created",
-      "see-transactions": "See the transactions"
+        "401": {
+            "summary": "Unauthorized",
+            "detail": "You are not authorized to perform this action. Please log in and try again."
+        },
+        "404": {
+            "summary": "Not Found",
+            "detail": "Could not perform the action. The requested item could not be found."
+        },
+        "429": {
+            "summary": "Too Many Requests",
+            "detail": "You have made too many requests in a short period. Please try again later."
+        },
+        "500": {
+            "summary": "Server Error",
+            "detail": "We're experiencing technical difficulties. Please try again later or contact support."
+        }
     },
     "messages": {
-      "commit-success": "{{count}} transaction(s) imported."
+        "error": "Error",
+        "success": "Success",
+        "warn": "Warning",
+        "info": "Information"
     },
-    "history": {
-      "title": "Import history",
-      "sub-title": "Your file imports; cancelling an import deletes the transactions it created.",
-      "empty": "No import yet.",
-      "cancel": "Cancel the import",
-      "cancel-header": "Cancel the import",
-      "cancel-confirmation": "The {{count}} transaction(s) imported from {{filename}} will be permanently deleted. Continue?",
-      "cancel-success": "The import {{filename}} has been cancelled.",
-      "column": {
-        "date": "Date",
-        "account": "Account",
-        "file": "File",
-        "preset": "Format"
-      },
-      "cancel-success-count": "The import {{filename}} has been cancelled: {{count}} transaction(s) deleted."
+    "router": {
+        "back": "Back"
+    },
+    "search": {
+        "no-results": "No results found"
+    },
+    "footer": {
+        "terms": "Terms",
+        "privacy": "Privacy"
+    },
+    "admin": {
+        "title": "Admin",
+        "overview": {
+            "title": "Overview",
+            "actions": {
+                "brokers": "Manage the brokers"
+            },
+            "wip": "Analytics will be available soon.",
+            "sub-title": "Overview of the application data.",
+            "empty": "No admin section is available for your account.",
+            "tiles": {
+                "manage": "Manage",
+                "brokers-hint": "{{disabled}} disabled"
+            }
+        },
+        "brokers": {
+            "title": "Brokers",
+            "sub-title": "View and manage the brokers that the users can select.",
+            "table-column": {
+                "name": "Name",
+                "image": "Image",
+                "disabled": "Status"
+            },
+            "disabled": {
+                "true": "DISABLED",
+                "false": "ENABLED"
+            },
+            "dialog": {
+                "title": "Broker details",
+                "name": "Name",
+                "disabled": "Disabled",
+                "image": {
+                    "label": "Broker's image",
+                    "description": "Upload a new image representing the broker."
+                },
+                "disabled-description": "Forbid users from interacting with the broker."
+            },
+            "error": {
+                "name-required": "Please provide a name.",
+                "name-used": "Broker name is already used."
+            },
+            "messages": {
+                "create-success": "Broker {{name}} has been created.",
+                "update-success": "Broker {{name}} has been updated.",
+                "delete-confirmation": "Deleting this broker will remove all associated transactions.\nYou cannot undo this action. Are you sure?"
+            }
+        },
+        "roles": {
+            "title": "Roles",
+            "sub-title": "View and manage the roles that defines the user's allowed actions.",
+            "table-column": {
+                "name": "Name",
+                "permissions": "Permissions"
+            },
+            "actions": {
+                "add": "Add role",
+                "show-selected": "Show non-selected permissions",
+                "hide-selected": "Hide non-selected permissions"
+            },
+            "messages": {
+                "create-success": "Role {{name}} has been created.",
+                "update-success": "Role {{name}} has been updated.",
+                "delete-success": "Role {{name}} was removed.",
+                "permissions": {
+                    "set-success": "Role permissions have been set.",
+                    "set-error": "Failed to set permissions."
+                }
+            },
+            "form": {
+                "label": {
+                    "name": "Name",
+                    "permissions": {
+                        "title": "Permissions",
+                        "sub-title": "Select the permissions that the role will have.",
+                        "value": "Value",
+                        "scope": "Scope",
+                        "description": "Description"
+                    },
+                    "submit-add": "Add role",
+                    "submit-update": "Edit the role"
+                },
+                "error": {
+                    "name-required": "Please provide a name.",
+                    "name-used": "Role name is already used.",
+                    "permissions-limit": "You can only select up to {{limit}} permissions."
+                },
+                "info": "Information"
+            },
+            "add": {
+                "back": "Roles",
+                "title": "Add a role",
+                "sub-title": "Create a new role with specific permissions."
+            },
+            "update": {
+                "back": "Roles",
+                "title": "Update the role",
+                "sub-title": "Edit the role with the desired permissions."
+            }
+        },
+        "users": {
+            "title": "Users",
+            "sub-title": "View and manage the users.",
+            "table-column": {
+                "email": "Email",
+                "roles": "Roles",
+                "created": "Created",
+                "updated": "Updated"
+            },
+            "actions": {
+                "submit-update": "Update roles",
+                "show-selected": "Show non-selected roles",
+                "hide-selected": "Hide non-selected roles"
+            },
+            "form": {
+                "label": {
+                    "roles": {
+                        "title": "Roles",
+                        "sub-title": "Select the roles that the user will have.",
+                        "name": "Name",
+                        "permissions": "Permissions"
+                    }
+                },
+                "error": {
+                    "email-required": "Please provide an email.",
+                    "email-used": "Email is already used."
+                }
+            },
+            "messages": {
+                "update-success": "User roles have been updated."
+            },
+            "update": {
+                "back": "Users",
+                "title": "Update the user",
+                "sub-title": "Edit the user's roles."
+            }
+        },
+        "subtitle": "Manage users, roles and brokers.",
+        "audit": {
+            "title": "Audit",
+            "views": {
+                "history": "History",
+                "suspicious": "Suspicious logins",
+                "countries": "Countries"
+            },
+            "historyDesc": "Every recorded action: authentication, administration, transactions and imports.",
+            "suspiciousDesc": "Logins from a country different from the previous session of the user.",
+            "countriesDesc": "Logins by country, from the session geolocation.",
+            "search": "Search",
+            "searchPlaceholder": "Email, IP, resource…",
+            "all": "All",
+            "types": {
+                "label": "Event types",
+                "login_success": "Login",
+                "login_failure": "Failed login",
+                "login_suspicious": "Suspicious login",
+                "logout": "Logout",
+                "password_reset": "Password reset",
+                "password_change": "Password change",
+                "user_register": "Registration",
+                "user_update": "User updated",
+                "user_delete": "User deleted",
+                "user_preferences_update": "Preferences updated",
+                "avatar_update": "Avatar updated",
+                "avatar_delete": "Avatar removed",
+                "session_revoke": "Session revoked",
+                "mcp_token_create": "MCP token created",
+                "mcp_token_revoke": "MCP token revoked",
+                "permission_change": "Permission change",
+                "role_change": "Role change",
+                "broker_change": "Broker change",
+                "user_broker_change": "User broker change",
+                "account_change": "Account changed",
+                "asset_change": "Asset change",
+                "transaction_create": "Transaction created",
+                "transaction_update": "Transaction updated",
+                "transaction_delete": "Transaction deleted",
+                "transaction_import": "Transactions imported",
+                "transaction_export": "Transactions exported",
+                "notification_change": "Notification change",
+                "other": "Other"
+            },
+            "status": {
+                "label": "Status",
+                "success": "Success",
+                "failure": "Failure"
+            },
+            "from": "From",
+            "to": "To",
+            "date": "Date",
+            "event": "Event",
+            "user": "User",
+            "userFilter": "Filtered on a user",
+            "country": "Country",
+            "device": "Device",
+            "ip": "IP address",
+            "eventsCount": "{{count}} event(s)",
+            "empty": "No event matches these filters.",
+            "suspiciousEmpty": "No suspicious login.",
+            "viewHistory": "History",
+            "countriesEmpty": "No login recorded yet.",
+            "totalLogins": "Logins",
+            "totalSuspicious": "Suspicious logins",
+            "totalCountries": "Countries",
+            "logins": "Logins",
+            "suspicious": "Suspicious",
+            "share": "Share"
+        }
+    },
+    "auth": {
+        "form": {
+            "email": "Email",
+            "pwd": {
+                "password": "Password",
+                "confirmation": "Confirmation",
+                "feedback": {
+                    "header": "Pick a password",
+                    "complexity": {
+                        "weak": "Weak",
+                        "medium": "Medium",
+                        "strong": "Strong"
+                    },
+                    "suggestions": {
+                        "header": "Suggestions",
+                        "li-0": "At least one lowercase",
+                        "li-1": "At least one uppercase",
+                        "li-2": "At least one numeric",
+                        "li-3": "Minimum 8 characters"
+                    }
+                }
+            },
+            "error": {
+                "login": "Invalid email or password.",
+                "email": "Provide a valid email address.",
+                "email-used": "Email is already used.",
+                "password-feedback": "Password length must be from 8 to 64 characters.",
+                "confirmation": "Password confirmation does not match.",
+                "agreement": "You must agree to the terms and conditions.",
+                "verification": "Verification code is invalid."
+            }
+        },
+        "links": {
+            "login": "Log in",
+            "register": "Create an account",
+            "password": "Forgot password"
+        },
+        "messages": {
+            "login-success": "Logged in as {{email}}",
+            "logout-success": "You have been successfully logged out.",
+            "register-success": "Your account was successfully created.",
+            "session-expired": "Your session has expired. Please log in again.",
+            "not-authenticated": "You must be logged in to access this page.",
+            "delete-success": "Your account has been deleted.",
+            "update-success": "Your account has been updated."
+        },
+        "login": {
+            "title": "Log in",
+            "submit": "Connect"
+        },
+        "register": {
+            "title": "Welcome to Fihub",
+            "agreement": "I accept the Terms of Use & Privacy Policy.",
+            "submit": "Register"
+        },
+        "otp-flow": {
+            "messages": {
+                "send-success": "A verification code has been sent to your email address.",
+                "request-active": "A verification code was already sent to your email address.",
+                "request-expired": "Your request has expired. Please request a new one."
+            },
+            "step": {
+                "init": {
+                    "submit": "Send request"
+                },
+                "verification": {
+                    "label": "Verification code",
+                    "submit": "Verify"
+                }
+            },
+            "password": {
+                "messages": {
+                    "reset-success": "Your password has been reset.",
+                    "change-success": "Your password has been changed."
+                },
+                "reset": {
+                    "title": "Forgot password",
+                    "submit": "Reset"
+                },
+                "change": {
+                    "title": "Change password",
+                    "submit": "Change"
+                }
+            }
+        }
+    },
+    "brokers": {
+        "title": "Brokers",
+        "sub-title": "A broker is a third-party service that facilitates transactions between buyers and sellers.",
+        "add-button": "Add broker",
+        "table-column": {
+            "name": "Name"
+        },
+        "add": {
+            "back": "Brokers",
+            "title": "Add a broker",
+            "sub-title": "Linking to one of the brokers you are personally using will allow us to list your transactions from the selected broker.",
+            "radio-type": {
+                "manual-name": "Manual",
+                "manual-detail": "You will need to manually import each of your transactions.",
+                "sync-name": "Synchronized",
+                "sync-detail": "We will automatically retrieve each of your transactions."
+            },
+            "label": {
+                "broker": "Select a broker",
+                "type": "Select a configuration type",
+                "api-key": "API Key",
+                "api-secret": "API Secret",
+                "submit": "Add broker"
+            },
+            "error": {
+                "broker-required": "Please select a broker.",
+                "broker-used": "Broker has already been configured.",
+                "type": "Please select a configuration type."
+            }
+        },
+        "messages": {
+            "add-success": "Broker has been added.",
+            "edit-success": "Broker {{name}} has been edited.",
+            "delete-success": "Broker {{name}} was removed.",
+            "delete-confirmation": "Deleting this broker will remove all associated transactions.\nYou cannot undo this action. Are you sure?"
+        }
+    },
+    "dashboard": {
+        "title": "Dashboard",
+        "welcome": {
+            "title": "Welcome",
+            "sub-title": "Your portfolio analytics will be available here soon. In the meantime, here are some shortcuts."
+        },
+        "shortcuts": {
+            "title": "Shortcuts",
+            "add-transaction": {
+                "title": "Add a transaction",
+                "description": "Manually record a buy, sell, dividend..."
+            },
+            "transactions": {
+                "title": "My transactions",
+                "description": "Browse, filter and export your transactions."
+            },
+            "brokers": {
+                "title": "My brokers",
+                "description": "Manage the brokers you are using."
+            },
+            "accounts": {
+                "title": "My accounts",
+                "description": "Manage your accounts and import your files."
+            }
+        },
+        "subtitle": "Your trading activity at a glance.",
+        "error": "Could not load your dashboard.",
+        "empty": {
+            "title": "No transactions yet",
+            "body": "Add your first transaction or link a broker to start tracking your activity."
+        },
+        "kpi": {
+            "total": "Transactions",
+            "total-hint": "Buys: {{buys}} · Sells: {{sells}}",
+            "net-invested": "Net invested",
+            "net-invested-hint": "{{invested}} bought − {{proceeds}} sold",
+            "realized-pnl": "Realized P&L",
+            "realized-pnl-hint": "Average cost method",
+            "positions": "Positions",
+            "positions-hint": "Cost basis: {{cost}}"
+        },
+        "recent": {
+            "title": "Recent transactions",
+            "all": "View all"
+        },
+        "period": {
+            "label": "Period",
+            "1m": "1 month",
+            "3m": "3 months",
+            "6m": "6 months",
+            "ytd": "Year to date",
+            "1y": "1 year",
+            "all": "All"
+        },
+        "currency": {
+            "label": "Currency"
+        },
+        "series": {
+            "title": "Capital invested over time",
+            "empty": "No data for this period.",
+            "aria": "Monthly chart of the net flow, the cost basis and the cumulative net invested",
+            "monthly-flow": "Net flow of the month",
+            "cost-basis": "Cost basis",
+            "cumulative-net": "Cumulative net invested"
+        },
+        "allocation": {
+            "title": "Allocation (cost basis)",
+            "by-asset": "By asset",
+            "by-broker": "By broker",
+            "empty": "No open position.",
+            "aria": "Allocation of the cost basis",
+            "other": "Other",
+            "total": "Total cost basis:"
+        },
+        "positions": {
+            "title": "Open positions",
+            "empty": "No open position for this period.",
+            "asset": "Asset",
+            "quantity": "Quantity",
+            "average-cost": "Average cost",
+            "cost-basis": "Cost basis",
+            "realized-pnl": "Realized P&L",
+            "weight": "Weight"
+        },
+        "cost-basis-note": "Values are based on the purchase cost: no market price is available, so no current market value is shown.",
+        "greeting": "Hello, {{name}}"
+    },
+    "settings": {
+        "title": "Settings",
+        "language": "Language",
+        "account": {
+            "title": "My account",
+            "sub-title": "Manage your account settings.",
+            "details": {
+                "title": "User details"
+            },
+            "security": {
+                "title": "Security"
+            },
+            "actions": {
+                "update-details": "Update your details",
+                "change-password": "Change your password",
+                "delete-account": "Delete account"
+            },
+            "member-since": "Member since {{date}}"
+        },
+        "sub-title": "Manage your account, security and preferences.",
+        "appearance": {
+            "title": "Appearance",
+            "sub-title": "Language and theme of the application."
+        },
+        "theme": {
+            "title": "Theme",
+            "description": "Choose how Fihub looks on your device.",
+            "light": "Light",
+            "dark": "Dark",
+            "system": "System"
+        },
+        "saved": "Settings saved.",
+        "analysis-currency": {
+            "title": "Analysis currency",
+            "description": "All your amounts are converted into this currency for statistics, at the rate of the day of each purchase."
+        }
+    },
+    "transactions": {
+        "title": "Transactions",
+        "sub-title": "Browse all the transactions of your accounts.",
+        "add-button": "Add transaction",
+        "table-column": {
+            "date": "Date",
+            "broker": "Broker",
+            "type": "Type",
+            "asset": "Asset",
+            "quantity": "Quantity",
+            "price": "Total",
+            "priceUnit": "Price/unit",
+            "fee": "Fee",
+            "account": "Account"
+        },
+        "form": {
+            "label": {
+                "date": "Date",
+                "transaction-type": "Select a transaction type",
+                "asset": "Asset",
+                "quantity": "Quantity",
+                "price": "Total amount",
+                "fee": "Fee",
+                "broker": "Select a broker",
+                "submit-add": "Add transaction",
+                "submit-update": "Edit the transaction",
+                "price-unit": "Unit price",
+                "currency": "Currency",
+                "fee-currency": "Fee currency",
+                "notes": "Notes",
+                "account": "Select an account"
+            },
+            "error": {
+                "broker-required": "Please select a broker.",
+                "broker-invalid": "Broker is invalid.",
+                "type-required": "Please select a transaction type.",
+                "type-invalid": "Transaction type is invalid.",
+                "asset-required": "Please select an asset.",
+                "date-invalid": "Please select a valid date.",
+                "account-required": "Please select an account.",
+                "account-invalid": "The account is invalid."
+            },
+            "hint": {
+                "date-utc": "The day is saved as is, regardless of your time zone.",
+                "price": "Total amount of the operation.",
+                "price-unit": "Optional: computed from the total and the quantity if empty.",
+                "fee-currency": "Same as the currency",
+                "no-account": "No account: create one from the Accounts page."
+            }
+        },
+        "messages": {
+            "add-success": "Transaction has been added.",
+            "update-success": "Transaction has been saved.",
+            "delete-success": "Transaction has been removed.",
+            "invalid-id": "Invalid transaction."
+        },
+        "add": {
+            "back": "Transactions",
+            "title": "Add a transaction",
+            "sub-title": "Manually add a new transaction with all the data you have."
+        },
+        "update": {
+            "back": "Transaction",
+            "title": "Update the transaction",
+            "sub-title": "Made a mistake? Edit the transaction with the correct data!"
+        },
+        "transaction": {
+            "back": "Transactions",
+            "title": "Transaction details",
+            "sub-title": "Everything there is to see about this transaction.",
+            "overview": {
+                "title": "Overview",
+                "date": "Date",
+                "broker": "Broker",
+                "type": "Transaction type",
+                "asset": "Asset",
+                "quantity": "Quantity",
+                "price": "Total amount",
+                "priceUnit": "Price per unit",
+                "fee": "Fee",
+                "currency": "Currency",
+                "source": "Source",
+                "notes": "Notes",
+                "account": "Account"
+            },
+            "analytics": {
+                "title": "Analytics"
+            }
+        },
+        "types": {
+            "BUY": "Buy",
+            "SELL": "Sell",
+            "DEPOSIT": "Deposit",
+            "WITHDRAWAL": "Withdrawal",
+            "DIVIDEND": "Dividend",
+            "INTEREST": "Interest",
+            "FEE": "Fee",
+            "TRANSFER_IN": "Transfer in",
+            "TRANSFER_OUT": "Transfer out",
+            "STAKING_REWARD": "Staking reward",
+            "SPLIT": "Split"
+        },
+        "sources": {
+            "manual": "Manual",
+            "csv": "CSV import",
+            "api": "Synchronization"
+        },
+        "filters": {
+            "search": "Search (asset, notes)",
+            "broker": "Broker",
+            "asset": "Asset",
+            "types": "Types",
+            "types-selected": "{{count}} type(s)",
+            "period": "Period",
+            "clear": "Clear filters",
+            "account": "Account"
+        },
+        "export": {
+            "button": "Export",
+            "truncated": "The export was limited to the first 50,000 transactions."
+        },
+        "import": {
+            "button": "Import"
+        }
+    },
+    "home": {
+        "title": "Welcome to Fihub",
+        "sub-title": "Gather the transactions of all your brokers in one place."
+    },
+    "assets": {
+        "types": {
+            "crypto": "Crypto",
+            "stock": "Stock",
+            "etf": "ETF",
+            "fund": "Fund",
+            "bond": "Bond",
+            "cash": "Cash",
+            "other": "Other"
+        },
+        "select": {
+            "placeholder": "Search an asset (symbol, name, ISIN)",
+            "create": "Create an asset"
+        },
+        "dialog": {
+            "title": "New asset"
+        },
+        "form": {
+            "label": {
+                "symbol": "Symbol",
+                "name": "Name",
+                "type": "Type",
+                "isin": "ISIN (optional)"
+            },
+            "error": {
+                "isin": "Invalid ISIN (12 characters, e.g. US0378331005).",
+                "exists": "This asset already exists.",
+                "invalid": "The asset is invalid."
+            }
+        },
+        "messages": {
+            "create-success": "Asset {{symbol}} has been created."
+        }
+    },
+    "nav": {
+        "menu": "Menu",
+        "group": {
+            "portfolio": "Portfolio",
+            "administration": "Administration"
+        },
+        "short": {
+            "search": "Search"
+        }
+    },
+    "profile": {
+        "title": "Profile",
+        "subtitle": "Manage your account, security and sessions.",
+        "tabs": {
+            "account": "Account",
+            "security": "Security",
+            "sessions": "Sessions",
+            "mcp": "MCP"
+        },
+        "account": {
+            "picture": {
+                "title": "Profile picture",
+                "upload": "Import",
+                "replace": "Replace",
+                "remove": "Remove",
+                "hint": "JPEG, PNG, WebP or GIF, 5 MB max.",
+                "updated": "Profile picture updated.",
+                "removed": "Profile picture removed.",
+                "errors": {
+                    "type": "Unsupported format. Use JPEG, PNG, WebP or GIF.",
+                    "size": "The image is too large (5 MB max)."
+                },
+                "description": "Shown next to your name in the app. JPEG, PNG, WebP or GIF, 5 MB max."
+            },
+            "info": {
+                "title": "Personal information",
+                "first-name": "First name",
+                "last-name": "Last name",
+                "description": "This information is visible on your account."
+            },
+            "session": {
+                "title": "Current session",
+                "description": "You are signed in on this device."
+            },
+            "danger": {
+                "title": "Danger zone",
+                "description": "Permanently delete your account and all its data."
+            }
+        },
+        "sessions": {
+            "current": "Current session",
+            "title": "Active sessions",
+            "description": "Devices currently signed in to your account.",
+            "loading": "Loading sessions...",
+            "error": "Unable to load sessions.",
+            "created": "signed in",
+            "last-seen": "last active",
+            "revoke": "Revoke",
+            "revoke-others": "Sign out other sessions",
+            "revoked": "Session revoked.",
+            "revoked-others": "Other sessions signed out.",
+            "empty": "No active sessions."
+        },
+        "mcp": {
+            "connect": {
+                "title": "Connect an MCP client",
+                "description": "Create a token below, then add it as a Bearer header in your MCP client configuration.",
+                "note": "Tokens are accepted by the API as Bearer credentials. The MCP server endpoint itself is not available yet."
+            },
+            "tokens": {
+                "title": "Access tokens",
+                "description": "Personal tokens to access your data from MCP clients. Revoke them at any time.",
+                "create": "Create a token",
+                "created-once": "Copy your token now: it will not be shown again.",
+                "copy": "Copy",
+                "copied": "Token copied.",
+                "loading": "Loading tokens...",
+                "empty": "No tokens yet.",
+                "created": "created",
+                "last-used": "last used",
+                "never": "never",
+                "expires": "expires",
+                "revoke": "Revoke",
+                "revoked": "Token revoked.",
+                "name": "Name",
+                "expires-days": "Expires in (days)",
+                "expires-hint": "Leave empty or 0 for a token that does not expire.",
+                "cancel": "Cancel"
+            },
+            "status": {
+                "active": "Active",
+                "expired": "Expired",
+                "revoked": "Revoked"
+            }
+        },
+        "security": {
+            "description": "Change your password after one-time code verification."
+        }
+    },
+    "notifications": {
+        "title": "Notifications",
+        "subtitle": "Stay informed about your account.",
+        "empty": {
+            "title": "No notifications",
+            "body": "New events on your account will appear here."
+        },
+        "unread-only": "Unread only",
+        "mark-all": "Mark all as read",
+        "mark-read": "Mark as read",
+        "delete": "Delete",
+        "types": {
+            "login-new-device": {
+                "title": "New sign-in",
+                "body": "Sign-in from a new device ({{user_agent}}, IP {{ip_address}}). If this was not you, change your password."
+            },
+            "password-changed": {
+                "title": "Password changed",
+                "body": "Your password was changed. If this was not you, contact support immediately."
+            },
+            "broker-linked": {
+                "title": "Broker linked",
+                "body": "The broker {{broker_name}} was added to your account."
+            },
+            "mcp-token-created": {
+                "title": "MCP token created",
+                "body": "The token \"{{name}}\" was created. Revoke it if you did not do this."
+            },
+            "unknown": {
+                "title": "Notification",
+                "body": "New activity on your account."
+            }
+        },
+        "empty-unread": "No unread notifications."
+    },
+    "privacy": {
+        "hideAll": "Hide all amounts",
+        "hideAllDesc": "Replaces amounts with asterisks throughout the application."
+    },
+    "cmd": {
+        "open": "Search…",
+        "placeholder": "Search a page or an action…",
+        "empty": "No results",
+        "navigate": "navigate",
+        "select": "select",
+        "recent": "Recent",
+        "group": {
+            "nav": "Navigation",
+            "settings": "Account & settings",
+            "actions": "Actions",
+            "admin": "Administration"
+        }
+    },
+    "accounts": {
+        "title": "Accounts",
+        "sub-title": "Your accounts at your brokers, banks, exchanges and wallets.",
+        "add-button": "Add an account",
+        "show-archived": "Show archived ({{count}})",
+        "archived": "Archived",
+        "empty": "You don't have any account yet. Create one to attach your transactions to it.",
+        "types": {
+            "bank": "Bank",
+            "brokerage": "Brokerage",
+            "exchange": "Exchange",
+            "wallet": "Wallet",
+            "other": "Other"
+        },
+        "select": {
+            "placeholder": "Select an account"
+        },
+        "table-column": {
+            "name": "Name",
+            "type": "Type",
+            "currency": "Currency",
+            "transactions": "Transactions"
+        },
+        "actions": {
+            "import": "Import a file",
+            "archive": "Archive",
+            "unarchive": "Unarchive"
+        },
+        "form": {
+            "title-create": "New account",
+            "title-update": "Edit account",
+            "label": {
+                "broker": "Provider",
+                "name": "Account name",
+                "type": "Account type",
+                "currency": "Reference currency",
+                "external-ref": "Reference (optional)",
+                "archived": "Archived account (hidden by default)"
+            },
+            "hint": {
+                "external-ref": "E.g. masked IBAN, account number, public wallet address."
+            },
+            "error": {
+                "broker-required": "Please select a provider.",
+                "name-used": "You already have an account with this name.",
+                "name-invalid": "The name is invalid (1 to 100 characters).",
+                "external-ref-invalid": "The reference is invalid (200 characters max)."
+            }
+        },
+        "messages": {
+            "create-success": "The account {{name}} has been created.",
+            "update-success": "The account {{name}} has been saved.",
+            "archive-success": "The account {{name}} has been archived.",
+            "unarchive-success": "The account {{name}} has been unarchived.",
+            "delete-success": "The account {{name}} has been deleted.",
+            "delete-confirmation": "Delete the account {{name}}? This action cannot be undone.",
+            "cascade-header": "This account has transactions",
+            "cascade-confirmation": "The account {{name}} has {{count}} transaction(s). Deleting it will also PERMANENTLY delete all of its transactions. You can archive it instead. Continue?",
+            "cascade-button": "Delete everything"
+        },
+        "credentials": {
+            "title": "API keys",
+            "description": "Used for the automatic synchronization (coming soon). They are encrypted and never displayed again.",
+            "read-only-warning": "Only use READ-ONLY keys: never enable withdrawal or trading permissions.",
+            "configured": "Configured {{hint}}",
+            "configured-short": "API keys configured",
+            "not-configured": "No key configured.",
+            "label": {
+                "api-key": "API key",
+                "api-secret": "API secret",
+                "passphrase": "Passphrase (optional)"
+            },
+            "hint": {
+                "passphrase": "Only if your platform requires one."
+            },
+            "save": "Save the keys",
+            "replace": "Replace the keys",
+            "delete": "Delete the keys",
+            "messages": {
+                "save-success": "The API keys have been saved.",
+                "save-invalid": "The API keys are invalid.",
+                "delete-success": "The API keys have been deleted.",
+                "delete-confirmation": "Delete the API keys of this account?"
+            }
+        }
+    },
+    "imports": {
+        "title": "Imports",
+        "new-button": "Import a file",
+        "status": {
+            "new": "New",
+            "duplicate": "Duplicate",
+            "error": "Error"
+        },
+        "summary": {
+            "total": "Rows",
+            "new": "New",
+            "duplicate": "Duplicates",
+            "error": "Errors",
+            "assets-to-create": "Assets to create"
+        },
+        "table-column": {
+            "include": "Import",
+            "include-line": "Import line {{line}}",
+            "line": "Line",
+            "status": "Status",
+            "errors": "Errors"
+        },
+        "row-errors": {
+            "date-invalid": "Invalid date",
+            "quantity-invalid": "Invalid quantity",
+            "quantity-missing": "Missing quantity",
+            "price-invalid": "Invalid price",
+            "fee-invalid": "Invalid fee",
+            "type-unknown": "Unknown type",
+            "type-missing": "Missing type",
+            "asset-missing": "Missing asset",
+            "asset-invalid": "Invalid asset",
+            "isin-invalid": "Invalid ISIN",
+            "currency-invalid": "Invalid currency",
+            "currency-missing": "Missing currency",
+            "duplicate-in-file": "Duplicate in the file",
+            "row-invalid": "Invalid row"
+        },
+        "errors": {
+            "file-required": "Please choose a file.",
+            "file-format": "Unsupported format: CSV or XLSX only.",
+            "file-empty": "The file is empty.",
+            "file-too-large": "The file exceeds the maximum size ({{size}} MiB).",
+            "file-invalid": "The file could not be read.",
+            "file-format-invalid": "Unsupported format: CSV or XLSX only.",
+            "too-many-rows": "The file exceeds 50,000 rows.",
+            "encoding-invalid": "Unsupported file encoding.",
+            "preset-not-detected": "The file format was not recognized: please map the columns manually.",
+            "preset-invalid": "Unknown import format.",
+            "mapping-invalid": "The column mapping is invalid.",
+            "mapping-required": "The column mapping is required.",
+            "account-required": "Please select an account.",
+            "account-invalid": "The account is invalid.",
+            "import-already-committed": "This import has already been committed.",
+            "preview-expired": "The preview expired (30 min): please upload the file again.",
+            "file-too-many-rows": "The file exceeds 50,000 rows.",
+            "format-invalid": "This file format is not accepted by the selected preset (e.g. Ledger Live: CSV only).",
+            "skip-lines-invalid": "The excluded lines are invalid.",
+            "operation-not-confirmed": "The operation was not confirmed.",
+            "credentials-invalid": "The API keys are invalid.",
+            "broker-invalid": "The provider is invalid.",
+            "account-name-invalid": "The account name is invalid.",
+            "account-type-invalid": "The account type is invalid.",
+            "external-ref-invalid": "The reference is invalid (200 characters max).",
+            "import-not-found": "The preview expired (30 min): please upload the file again."
+        },
+        "wizard": {
+            "title": "Import a file",
+            "sub-title": "Import your transactions from a CSV or XLSX export of your broker.",
+            "steps": {
+                "upload": "File",
+                "mapping": "Columns",
+                "preview": "Preview",
+                "result": "Result"
+            },
+            "label": {
+                "account": "Target account",
+                "preset": "Format",
+                "file": "File"
+            },
+            "hint": {
+                "no-account": "You must create an account first:",
+                "preset": "Automatic detection recognizes known exports; \"Generic\" lets you map the columns.",
+                "file": "CSV or XLSX, {{size}} MiB maximum."
+            },
+            "preset-auto": "Automatic detection",
+            "preset-not-validated": "not validated",
+            "dropzone": "Drag and drop your file here or click to choose it",
+            "next": "Next",
+            "detected": "Detected format: {{preset}}",
+            "filter-status": "Filter by status",
+            "include-all": "Include all",
+            "exclude-all": "Exclude all",
+            "to-import": "{{count}} transaction(s) will be imported ({{skipped}} manually excluded).",
+            "commit": "Import {{count}} transaction(s)",
+            "mapping": {
+                "description": "Select the file column matching each piece of information. Fields marked * are required.",
+                "column-placeholder": "File column",
+                "fields": {
+                    "date": "Date",
+                    "type": "Operation type",
+                    "asset_symbol": "Asset symbol",
+                    "asset_isin": "ISIN",
+                    "quantity": "Quantity",
+                    "price": "Total amount",
+                    "price_unit": "Unit price",
+                    "currency": "Currency",
+                    "fee": "Fee",
+                    "fee_currency": "Fee currency",
+                    "external_id": "Unique identifier",
+                    "notes": "Notes"
+                },
+                "date-format": "Date format",
+                "date-format-hint": "\"auto\" or a Go layout (e.g. 02/01/2006 for DD/MM/YYYY).",
+                "decimal-separator": "Decimal separator",
+                "default-type": "Default type",
+                "default-currency": "Default currency",
+                "type-values": "Type mapping",
+                "type-values-hint": "Map the values of the file \"type\" column to transaction types.",
+                "type-value": "Value in the file",
+                "add-type-value": "Add a mapping",
+                "missing": "Fill in the required columns (date, symbol, quantity)."
+            },
+            "template": {
+                "label": "Download the template:"
+            }
+        },
+        "result": {
+            "imported": "Imported",
+            "skipped": "Excluded",
+            "duplicates": "Duplicates",
+            "errors": "Errors",
+            "assets-created": "Assets created",
+            "see-transactions": "See the transactions"
+        },
+        "messages": {
+            "commit-success": "{{count}} transaction(s) imported."
+        },
+        "history": {
+            "title": "Import history",
+            "sub-title": "Your file imports; cancelling an import deletes the transactions it created.",
+            "empty": "No import yet.",
+            "cancel": "Cancel the import",
+            "cancel-header": "Cancel the import",
+            "cancel-confirmation": "The {{count}} transaction(s) imported from {{filename}} will be permanently deleted. Continue?",
+            "cancel-success": "The import {{filename}} has been cancelled.",
+            "column": {
+                "date": "Date",
+                "account": "Account",
+                "file": "File",
+                "preset": "Format"
+            },
+            "cancel-success-count": "The import {{filename}} has been cancelled: {{count}} transaction(s) deleted."
+        }
     }
-  }
 }

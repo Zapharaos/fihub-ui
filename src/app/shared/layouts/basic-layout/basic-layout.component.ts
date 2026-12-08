@@ -1,88 +1,98 @@
-import {Component, Input, TemplateRef} from '@angular/core';
+import {Component, inject, Input, signal} from '@angular/core';
+import {NgTemplateOutlet} from '@angular/common';
 import {Router, RouterLink, RouterLinkActive, RouterOutlet} from "@angular/router";
-import {ButtonModule} from "primeng/button";
-import { NgClass } from "@angular/common";
-import {Ripple} from "primeng/ripple";
+import {Drawer} from "primeng/drawer";
 import {TranslatePipe} from "@ngx-translate/core";
-import {LayoutItem} from "@shared/models/layout-item";
-import {FooterComponent} from "@shared/components/footer/footer.component";
-import {ThemeService} from "@shared/services/theme.service";
+import {LayoutGroup, LayoutItem, LayoutNav} from "@shared/models/layout-item";
+import {CommandPaletteComponent} from "@shared/components/command-palette/command-palette.component";
+import {BottomNavComponent} from "./bottom-nav.component";
+import {CommandPaletteService} from "@core/search";
+import {LanguageSelectorComponent} from "@shared/components/language-selector/language-selector.component";
+import {ThemeSelectorComponent} from "@shared/components/theme-selector/theme-selector.component";
+import {UserAvatarComponent} from "@shared/components/user-avatar/user-avatar.component";
+import {InboxService} from "@shared/services/inbox.service";
 import {AuthService} from "@core/services/auth.service";
-import {Listbox} from "primeng/listbox";
-import {FormsModule} from "@angular/forms";
-import {PanelComponent} from "@shared/components/panel/panel.component";
-import {LanguageService} from "@shared/services/language.service";
-import {CallbackPipe} from "@shared/pipes/callback.pipe";
+
+/** Shared Tailwind classes so every nav link has the same look and active state. */
+const NAV_LINK_CLASS =
+  'relative flex items-center gap-3 h-9 px-3 rounded-lg text-sm text-surface-600 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-800/50 hover:text-surface-900 dark:hover:text-surface-100 transition-colors';
+const NAV_LINK_ACTIVE_CLASS =
+  'nav-active !bg-primary-500/10 !text-primary-600 dark:!text-primary-400 font-medium';
 
 @Component({
-    selector: 'app-basic-layout',
+  selector: 'app-basic-layout',
   imports: [
-    ButtonModule,
-    Ripple,
+    NgTemplateOutlet,
     RouterLink,
     RouterLinkActive,
     RouterOutlet,
+    Drawer,
     TranslatePipe,
-    NgClass,
-    FooterComponent,
-    Listbox,
-    FormsModule,
-    PanelComponent,
-    CallbackPipe
-],
-    templateUrl: './basic-layout.component.html',
-    styleUrl: './basic-layout.component.scss'
+    CommandPaletteComponent,
+    BottomNavComponent,
+    LanguageSelectorComponent,
+    ThemeSelectorComponent,
+    UserAvatarComponent,
+  ],
+  templateUrl: './basic-layout.component.html',
+  styleUrl: './basic-layout.component.scss'
 })
 export class BasicLayoutComponent {
+  private readonly router = inject(Router);
+  protected readonly authService = inject(AuthService);
 
   protected readonly logoPath = "assets/svg/logo-initial.svg";
-  sidebarVisible = true;
-  @Input() items: LayoutItem[] | undefined;
-  @Input() actionsTemplate!: TemplateRef<unknown>;
+  protected readonly linkClass = NAV_LINK_CLASS;
+  protected readonly activeClass = NAV_LINK_ACTIVE_CLASS;
 
-  constructor(
-    private router: Router,
-    protected themeService: ThemeService,
-    protected authService: AuthService,
-    protected languageService: LanguageService,
-  ) {
-    // If the permissions change, we need to re-evaluate the permissions of the items
-    this.authService.permissions$.subscribe(() => {
-      this.filterPermission = this.filterPermission.bind(this);
-    });
+  /** Sidebar content. Omit for public pages (no sidebar, no topbar). */
+  @Input() nav: LayoutNav | undefined;
+
+  protected readonly menuOpen = signal(false);
+  protected readonly palette = inject(CommandPaletteService);
+
+  /** Mobile bottom bar: first entries of the main groups plus the notifications entry (max 4). */
+  protected mobileItems(): LayoutItem[] {
+    const main = this.visibleGroups().flatMap(g => g.items);
+    const extra = this.visibleBottom().filter(i => i.badge === 'notifications');
+    return [...main.slice(0, 4 - extra.length), ...extra];
   }
 
-  filterPermission = (item: LayoutItem): boolean => {
-    if (!item.permission) return true;
-    return this.authService.currentUserHasPermission(item.permission);
+  private allowed = (item: LayoutItem): boolean =>
+    !item.permission || this.authService.currentUserHasPermission(item.permission);
+
+  protected visibleGroups(): LayoutGroup[] {
+    return (this.nav?.groups ?? [])
+      .map(g => ({...g, items: g.items.filter(this.allowed)}))
+      .filter(g => g.items.length > 0);
   }
 
-  home() {
+  protected visibleBottom(): LayoutItem[] {
+    return (this.nav?.bottom ?? []).filter(this.allowed);
+  }
+
+  /** Unread notifications badge (backend inbox). */
+  private readonly inbox = inject(InboxService);
+
+  protected unreadCount(): number {
+    return this.inbox.unreadCount();
+  }
+
+  /** Full name when the API provides it, falling back to the e-mail. */
+  protected displayName(u: {email?: string; first_name?: string; last_name?: string}): string {
+    const name = [u.first_name, u.last_name].filter(Boolean).join(' ');
+    return name || (u.email ?? '');
+  }
+
+  protected roleLabel(): string {
+    return (this.authService.currentUserRoles ?? []).map(r => r.name).filter(Boolean).join(', ');
+  }
+
+  protected closeMenu(): void {
+    this.menuOpen.set(false);
+  }
+
+  protected home(): void {
     this.router.navigate(['/']);
-  }
-
-  toggleSidebar() {
-    if (!this.items) {
-      return;
-    }
-    this.sidebarVisible = !this.sidebarVisible;
-  }
-
-  toggleSubItems(item: LayoutItem) {
-    if (!this.items) {
-      return;
-    }
-    item.subItemsInvisible = !item.subItemsInvisible;
-  }
-
-  isSubItemActive(item: LayoutItem): boolean {
-    if (!item.items) {
-      return false;
-    }
-    return item.items.some((subItem: LayoutItem) => this.router.isActive(subItem.route!, { paths: 'subset', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' }));
-  }
-
-  isItemOpen(item: LayoutItem): boolean {
-    return this.isSubItemActive(item) || !item.subItemsInvisible;
   }
 }

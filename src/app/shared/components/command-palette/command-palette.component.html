@@ -1,0 +1,80 @@
+<p-dialog
+  [visible]="palette.isOpen()"
+  (visibleChange)="onVisibleChange($event)"
+  [modal]="true"
+  [dismissableMask]="true"
+  [showHeader]="false"
+  [draggable]="false"
+  [resizable]="false"
+  position="top"
+  [style]="{ width: '40rem', maxWidth: '92vw' }"
+  contentStyleClass="!p-0">
+  <div class="flex items-center gap-3 px-4 h-14 border-b border-surface-200 dark:border-surface-800">
+    <i class="pi pi-search text-surface-400 text-sm"></i>
+    <input
+      #searchInput
+      pInputText
+      [ngModel]="query()"
+      (ngModelChange)="onQuery($event)"
+      (keydown)="onKeydown($event)"
+      [placeholder]="'cmd.placeholder' | translate"
+      autocomplete="off"
+      class="flex-1 !border-0 !bg-transparent !shadow-none !ring-0 !px-0 text-sm" />
+    <kbd class="hidden sm:inline text-[10px] px-1.5 py-0.5 rounded border border-surface-300 dark:border-surface-700 text-surface-400">
+      esc
+    </kbd>
+  </div>
+
+  <div class="max-h-[24rem] overflow-y-auto py-2">
+    @for (section of view().sections; track section.headerKey) {
+      <div class="px-4 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-surface-400 dark:text-surface-500">
+        {{ section.headerKey | translate }}
+      </div>
+      @for (item of section.items; track item.key) {
+        <button
+          type="button"
+          (click)="activate(item)"
+          (mouseenter)="activeIndex.set(item.flatIndex)"
+          [attr.data-cmd-active]="item.flatIndex === activeIndex()"
+          class="w-full flex items-center gap-3 px-4 h-10 text-sm text-left transition-colors"
+          [class.bg-primary-500]="item.flatIndex === activeIndex()"
+          [class.text-white]="item.flatIndex === activeIndex()"
+          [class.text-surface-600]="item.flatIndex !== activeIndex()"
+          [class.dark:text-surface-300]="item.flatIndex !== activeIndex()">
+          <i [class]="item.icon" class="text-base w-5 text-center opacity-80"></i>
+          <span class="truncate">
+            @for (seg of item.segments; track $index) {
+              <span [class.font-semibold]="seg.hit" [class.underline]="seg.hit">{{ seg.text }}</span>
+            }
+          </span>
+          @if (item.subtitle) {
+            <span
+              class="ml-auto pl-3 shrink-0 truncate text-xs"
+              [class.text-white]="item.flatIndex === activeIndex()"
+              [class.opacity-80]="item.flatIndex === activeIndex()"
+              [class.text-surface-400]="item.flatIndex !== activeIndex()">
+              {{ item.subtitle }}
+            </span>
+          }
+        </button>
+      }
+    }
+    @if (view().flat.length === 0) {
+      <div class="px-4 py-10 text-center text-sm text-surface-400">
+        {{ 'cmd.empty' | translate }}
+      </div>
+    }
+  </div>
+
+  <div class="hidden sm:flex items-center gap-4 px-4 h-9 border-t border-surface-200 dark:border-surface-800 text-[11px] text-surface-400">
+    <span class="inline-flex items-center gap-1">
+      <kbd class="px-1 rounded border border-surface-300 dark:border-surface-700">↑</kbd>
+      <kbd class="px-1 rounded border border-surface-300 dark:border-surface-700">↓</kbd>
+      {{ 'cmd.navigate' | translate }}
+    </span>
+    <span class="inline-flex items-center gap-1">
+      <kbd class="px-1 rounded border border-surface-300 dark:border-surface-700">↵</kbd>
+      {{ 'cmd.select' | translate }}
+    </span>
+  </div>
+</p-dialog>

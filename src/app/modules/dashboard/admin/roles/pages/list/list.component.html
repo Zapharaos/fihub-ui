@@ -1,4 +1,5 @@
 <app-dashboard-content-layout
+  level="section"
   title="admin.roles.title"
   subTitle="admin.roles.sub-title"
   [actionsTemplate]="actionsTemplate"
@@ -6,13 +7,13 @@
 ></app-dashboard-content-layout>
 
 <ng-template #actionsTemplate>
-  <p-iconfield>
-    <p-inputicon styleClass="pi pi-search" />
-    <input pInputText type="text"
+  <span class="relative w-full sm:w-64">
+    <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-surface-400 text-xs"></i>
+    <input pInputText pSize="small" type="text"
       (input)="applyFilterGlobal($event, dt, 'contains')"
       placeholder="{{'actions.search-placeholder' | translate}}"
-      />
-    </p-iconfield>
+      class="w-full !pl-9" />
+  </span>
     <p-button *appPermission="'admin.roles.create'"
       [routerLink]="'/dashboard/admin/roles/add'"
       [disabled]="loading"
@@ -21,7 +22,9 @@
     </ng-template>
 
     <ng-template #contentTemplate>
-      <p-table
+      <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
+<p-table
+      size="small"
         #dt
         dataKey="id"
         [value]="roles"
@@ -29,7 +32,7 @@
         [loading]="loading"
         [showLoader]="false"
         [rowHover]="true"
-        [styleClass]="'p-datatable-lg'"
+        
         sortField="name" [sortOrder]="1"
         selectionMode="single" [(selection)]="role" (onRowSelect)="onRowSelect(role)">
         <ng-template pTemplate="header">
@@ -51,6 +54,12 @@
           }
         </ng-template>
 
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="3" class="text-center text-surface-500 py-8">{{ 'search.no-results' | translate }}</td>
+          </tr>
+        </ng-template>
+
         <ng-template pTemplate="body" let-role>
           <ng-container *appPermission="'admin.roles.update'; else noPermission">
             <tr [pSelectableRow]="role">
@@ -65,27 +74,25 @@
         </ng-template>
 
         <ng-template #row let-role>
-          <td>
+          <td class="font-medium">
             {{role.name}}
           </td>
           <td>
             {{ role.permissions ? role.permissions.length : 0 }}
           </td>
           <td>
-            <div class="flex items-center justify-center gap-2">
+            <div class="flex items-center justify-end">
               <p-button *appPermission="'admin.roles.update'"
                 (click)="onRowSelect(role)"
                 icon="pi pi-pencil"
-                severity="secondary"
-                [rounded]="true"/>
+                size="small" [text]="true" severity="secondary" />
                 <p-button *appPermission="'admin.roles.delete'"
                   (click)="onRowDelete($event, role)"
                   icon="pi pi-trash"
-                  severity="danger"
-                  [rounded]="true"
-                  [outlined]="true"/>
+                  size="small" [text]="true" severity="danger" />
                 </div>
               </td>
             </ng-template>
           </p-table>
+</div>
         </ng-template>

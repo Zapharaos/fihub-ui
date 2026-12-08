@@ -1,4 +1,5 @@
 <app-dashboard-content-layout
+  level="section"
   title="admin.users.title"
   subTitle="admin.users.sub-title"
   [actionsTemplate]="actionsTemplate"
@@ -6,17 +7,19 @@
 ></app-dashboard-content-layout>
 
 <ng-template #actionsTemplate>
-  <p-iconfield>
-    <p-inputicon styleClass="pi pi-search" />
-    <input pInputText type="text"
+  <span class="relative w-full sm:w-64">
+    <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-surface-400 text-xs"></i>
+    <input pInputText pSize="small" type="text"
       (input)="applyFilterGlobal($event, dt, 'contains')"
       placeholder="{{'actions.search-placeholder' | translate}}"
-      />
-    </p-iconfield>
+      class="w-full !pl-9" />
+  </span>
   </ng-template>
 
   <ng-template #contentTemplate>
-    <p-table
+    <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
+<p-table
+      size="small"
       #dt
       dataKey="id"
       [value]="users"
@@ -24,7 +27,7 @@
       [loading]="loading"
       [showLoader]="false"
       [rowHover]="true"
-      [styleClass]="'p-datatable-lg'"
+      
       sortField="updated_at" [sortOrder]="-1"
       selectionMode="single" [(selection)]="user" (onRowSelect)="onRowSelect()">
       <ng-template pTemplate="header">
@@ -47,7 +50,13 @@
         }
       </ng-template>
 
-      <ng-template pTemplate="body" let-user>
+      <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="4" class="text-center text-surface-500 py-8">{{ 'search.no-results' | translate }}</td>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-user>
         <ng-container *appPermission="'admin.users.update'; else noPermission">
           <tr [pSelectableRow]="user">
             <ng-container *ngTemplateOutlet="row; context: {$implicit: user}"></ng-container>
@@ -61,7 +70,7 @@
       </ng-template>
 
       <ng-template #row let-user>
-        <td>
+        <td class="font-medium">
           {{user.email}}
         </td>
         <td>
@@ -74,12 +83,13 @@
             </p>
           }
         </td>
-        <td>
+        <td class="text-surface-500">
           {{user.created_at}}
         </td>
-        <td>
+        <td class="text-surface-500">
           {{user.updated_at}}
         </td>
       </ng-template>
     </p-table>
+</div>
   </ng-template>

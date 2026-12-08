@@ -1,6 +1,395 @@
 {
-  "settings": {
-    "title": "الإعدادات",
-    "language": "اللغة"
-  }
+    "settings": {
+        "title": "الإعدادات",
+        "language": "اللغة",
+        "sub-title": "إدارة حسابك وأمانك وتفضيلاتك.",
+        "appearance": {
+            "title": "المظهر",
+            "sub-title": "لغة التطبيق وسمته."
+        },
+        "theme": {
+            "title": "السمة",
+            "description": "اختر مظهر Fihub على جهازك.",
+            "light": "فاتح",
+            "dark": "داكن",
+            "system": "النظام"
+        },
+        "account": {
+            "member-since": "عضو منذ {{date}}"
+        },
+        "saved": "تم حفظ الإعدادات.",
+        "analysis-currency": {
+            "title": "عملة التحليل",
+            "description": "يتم تحويل جميع مبالغك إلى هذه العملة للإحصاءات بسعر يوم كل عملية شراء."
+        }
+    },
+    "nav": {
+        "menu": "القائمة",
+        "group": {
+            "portfolio": "المحفظة",
+            "administration": "الإدارة"
+        },
+        "short": {
+            "search": "Search"
+        }
+    },
+    "dashboard": {
+        "subtitle": "نشاطك في لمحة.",
+        "error": "تعذر تحميل لوحة التحكم.",
+        "empty": {
+            "title": "لا توجد معاملات بعد",
+            "body": "أضف أول معاملة أو اربط وسيطًا لبدء المتابعة."
+        },
+        "kpi": {
+            "total": "المعاملات",
+            "total-hint": "{{buys}} شراء · {{sells}} بيع",
+            "net-invested": "صافي المستثمر",
+            "net-invested-hint": "تم شراء {{invested}} − تم بيع {{proceeds}}",
+            "realized-pnl": "الربح/الخسارة المحققة",
+            "realized-pnl-hint": "طريقة متوسط التكلفة",
+            "positions": "المراكز",
+            "positions-hint": "تكلفة الاقتناء: {{cost}}"
+        },
+        "recent": {
+            "title": "أحدث المعاملات",
+            "all": "عرض الكل"
+        },
+        "period": {
+            "label": "الفترة",
+            "1m": "شهر واحد",
+            "3m": "3 أشهر",
+            "6m": "6 أشهر",
+            "ytd": "منذ بداية السنة",
+            "1y": "سنة واحدة",
+            "all": "الكل"
+        },
+        "currency": {
+            "label": "العملة"
+        },
+        "series": {
+            "title": "رأس المال المستثمر عبر الزمن",
+            "empty": "لا توجد بيانات لهذه الفترة.",
+            "aria": "مخطط شهري لصافي التدفق وتكلفة الاقتناء وصافي الاستثمار التراكمي",
+            "monthly-flow": "صافي تدفق الشهر",
+            "cost-basis": "تكلفة الاقتناء",
+            "cumulative-net": "صافي الاستثمار التراكمي"
+        },
+        "allocation": {
+            "title": "التوزيع (تكلفة الاقتناء)",
+            "by-asset": "حسب الأصل",
+            "by-broker": "حسب الوسيط",
+            "empty": "لا توجد مراكز مفتوحة.",
+            "aria": "توزيع تكلفة الاقتناء",
+            "other": "أخرى",
+            "total": "إجمالي تكلفة الاقتناء:"
+        },
+        "positions": {
+            "title": "المراكز المفتوحة",
+            "empty": "لا توجد مراكز مفتوحة في هذه الفترة.",
+            "asset": "الأصل",
+            "quantity": "الكمية",
+            "average-cost": "متوسط التكلفة",
+            "cost-basis": "تكلفة الاقتناء",
+            "realized-pnl": "الربح/الخسارة المحققة",
+            "weight": "الوزن"
+        },
+        "cost-basis-note": "تستند القيم إلى تكلفة الشراء: لا تتوفر أسعار سوق، لذلك لا تُعرض القيمة السوقية الحالية.",
+        "greeting": "Hello, {{name}}"
+    },
+    "admin": {
+        "overview": {
+            "sub-title": "نظرة عامة على بيانات التطبيق.",
+            "empty": "لا توجد أقسام إدارة متاحة لحسابك.",
+            "tiles": {
+                "manage": "إدارة",
+                "brokers-hint": "معطّل: {{disabled}}"
+            }
+        },
+        "subtitle": "إدارة المستخدمين والأدوار والوسطاء.",
+        "roles": {
+            "form": {
+                "info": "Information"
+            }
+        },
+        "audit": {
+            "title": "Audit",
+            "views": {
+                "history": "History",
+                "suspicious": "Suspicious logins",
+                "countries": "Countries"
+            },
+            "historyDesc": "Every recorded action: authentication, administration, transactions and imports.",
+            "suspiciousDesc": "Logins from a country different from the previous session of the user.",
+            "countriesDesc": "Logins by country, from the session geolocation.",
+            "search": "Search",
+            "searchPlaceholder": "Email, IP, resource…",
+            "all": "All",
+            "types": {
+                "label": "Event types",
+                "login_success": "Login",
+                "login_failure": "Failed login",
+                "login_suspicious": "Suspicious login",
+                "logout": "Logout",
+                "password_reset": "Password reset",
+                "password_change": "Password change",
+                "user_register": "Registration",
+                "user_update": "User updated",
+                "user_delete": "User deleted",
+                "user_preferences_update": "Preferences updated",
+                "avatar_update": "Avatar updated",
+                "avatar_delete": "Avatar removed",
+                "session_revoke": "Session revoked",
+                "mcp_token_create": "MCP token created",
+                "mcp_token_revoke": "MCP token revoked",
+                "permission_change": "Permission change",
+                "role_change": "Role change",
+                "broker_change": "Broker change",
+                "user_broker_change": "User broker change",
+                "account_change": "تم تعديل الحساب",
+                "asset_change": "Asset change",
+                "transaction_create": "Transaction created",
+                "transaction_update": "Transaction updated",
+                "transaction_delete": "Transaction deleted",
+                "transaction_import": "Transactions imported",
+                "transaction_export": "Transactions exported",
+                "notification_change": "Notification change",
+                "other": "Other"
+            },
+            "status": {
+                "label": "Status",
+                "success": "Success",
+                "failure": "Failure"
+            },
+            "from": "From",
+            "to": "To",
+            "date": "Date",
+            "event": "Event",
+            "user": "User",
+            "userFilter": "Filtered on a user",
+            "country": "Country",
+            "device": "Device",
+            "ip": "IP address",
+            "eventsCount": "{{count}} event(s)",
+            "empty": "No event matches these filters.",
+            "suspiciousEmpty": "No suspicious login.",
+            "viewHistory": "History",
+            "countriesEmpty": "No login recorded yet.",
+            "totalLogins": "Logins",
+            "totalSuspicious": "Suspicious logins",
+            "totalCountries": "Countries",
+            "logins": "Logins",
+            "suspicious": "Suspicious",
+            "share": "Share"
+        }
+    },
+    "profile": {
+        "title": "الملف الشخصي",
+        "subtitle": "أدر حسابك وأمانك وجلساتك.",
+        "tabs": {
+            "account": "الحساب",
+            "security": "الأمان",
+            "sessions": "الجلسات",
+            "mcp": "MCP"
+        },
+        "account": {
+            "picture": {
+                "title": "صورة الملف الشخصي",
+                "upload": "استيراد",
+                "replace": "استبدال",
+                "remove": "إزالة",
+                "hint": "JPEG أو PNG أو WebP أو GIF، بحد أقصى 5 ميغابايت.",
+                "updated": "تم تحديث صورة الملف الشخصي.",
+                "removed": "تمت إزالة صورة الملف الشخصي.",
+                "errors": {
+                    "type": "تنسيق غير مدعوم. استخدم JPEG أو PNG أو WebP أو GIF.",
+                    "size": "الصورة كبيرة جدًا (5 ميغابايت كحد أقصى)."
+                },
+                "description": "Shown next to your name in the app. JPEG, PNG, WebP or GIF, 5 MB max."
+            },
+            "info": {
+                "title": "المعلومات الشخصية",
+                "first-name": "الاسم الأول",
+                "last-name": "اسم العائلة",
+                "description": "This information is visible on your account."
+            },
+            "session": {
+                "title": "الجلسة الحالية",
+                "description": "أنت مسجّل الدخول على هذا الجهاز."
+            },
+            "danger": {
+                "title": "منطقة الخطر",
+                "description": "احذف حسابك وجميع بياناته نهائيًا."
+            }
+        },
+        "sessions": {
+            "current": "الجلسة الحالية",
+            "title": "الجلسات النشطة",
+            "description": "الأجهزة المتصلة حاليًا بحسابك.",
+            "loading": "جارٍ تحميل الجلسات...",
+            "error": "تعذر تحميل الجلسات.",
+            "created": "تسجيل الدخول",
+            "last-seen": "آخر نشاط",
+            "revoke": "إلغاء",
+            "revoke-others": "تسجيل الخروج من الجلسات الأخرى",
+            "revoked": "تم إلغاء الجلسة.",
+            "revoked-others": "تم تسجيل الخروج من الجلسات الأخرى.",
+            "empty": "No active sessions."
+        },
+        "mcp": {
+            "connect": {
+                "title": "ربط عميل MCP",
+                "description": "أنشئ رمزًا أدناه ثم أضفه كترويسة Bearer في إعدادات عميل MCP.",
+                "note": "تقبل واجهة API الرموز كبيانات اعتماد Bearer. نقطة نهاية خادم MCP نفسها غير متاحة بعد."
+            },
+            "tokens": {
+                "title": "رموز الوصول",
+                "description": "رموز شخصية للوصول إلى بياناتك من عملاء MCP. يمكن إلغاؤها في أي وقت.",
+                "create": "إنشاء رمز",
+                "created-once": "انسخ الرمز الآن: لن يتم عرضه مرة أخرى.",
+                "copy": "نسخ",
+                "copied": "تم نسخ الرمز.",
+                "loading": "جارٍ تحميل الرموز...",
+                "empty": "لا توجد رموز بعد.",
+                "created": "أُنشئ",
+                "last-used": "آخر استخدام",
+                "never": "أبدًا",
+                "expires": "ينتهي",
+                "revoke": "إلغاء",
+                "revoked": "تم إلغاء الرمز.",
+                "name": "الاسم",
+                "expires-days": "ينتهي خلال (أيام)",
+                "expires-hint": "اتركه فارغًا أو 0 لرمز لا ينتهي.",
+                "cancel": "إلغاء"
+            },
+            "status": {
+                "active": "نشط",
+                "expired": "منتهي",
+                "revoked": "ملغى"
+            }
+        },
+        "security": {
+            "description": "Change your password after one-time code verification."
+        }
+    },
+    "notifications": {
+        "title": "الإشعارات",
+        "subtitle": "ابقَ على اطلاع بحسابك.",
+        "empty": {
+            "title": "لا توجد إشعارات",
+            "body": "ستظهر هنا الأحداث الجديدة في حسابك."
+        },
+        "unread-only": "غير المقروءة فقط",
+        "mark-all": "تحديد الكل كمقروء",
+        "mark-read": "تحديد كمقروء",
+        "delete": "حذف",
+        "types": {
+            "login-new-device": {
+                "title": "تسجيل دخول جديد",
+                "body": "تسجيل دخول من جهاز جديد ({{user_agent}}، IP {{ip_address}}). إذا لم تكن أنت، فغيّر كلمة المرور."
+            },
+            "password-changed": {
+                "title": "تم تغيير كلمة المرور",
+                "body": "تم تغيير كلمة المرور الخاصة بك. إذا لم تكن أنت، فاتصل بالدعم فورًا."
+            },
+            "broker-linked": {
+                "title": "تم ربط الوسيط",
+                "body": "تمت إضافة الوسيط {{broker_name}} إلى حسابك."
+            },
+            "mcp-token-created": {
+                "title": "تم إنشاء رمز MCP",
+                "body": "تم إنشاء الرمز «{{name}}». ألغِه إذا لم تكن أنت من فعل ذلك."
+            },
+            "unknown": {
+                "title": "إشعار",
+                "body": "نشاط جديد على حسابك."
+            }
+        },
+        "empty-unread": "No unread notifications."
+    },
+    "privacy": {
+        "hideAll": "إخفاء جميع المبالغ",
+        "hideAllDesc": "يستبدل المبالغ بعلامات نجمية في كل التطبيق."
+    },
+    "transactions": {
+        "import": {
+            "button": "Import",
+            "title": "Import transactions",
+            "description": "Upload a CSV or XLSX file. The file is checked first: nothing is created until you confirm.",
+            "choose-file": "Choose a file",
+            "file-hint": "CSV or XLSX, 5 MB and 2,000 rows maximum.",
+            "template": "Template:",
+            "skip-duplicates": "Skip the transactions that already exist",
+            "summary": {
+                "total": "Rows",
+                "valid": "Valid",
+                "duplicates": "Duplicates",
+                "errors": "Errors"
+            },
+            "missing": "Missing columns: {{fields}}",
+            "mapping": "Detected columns",
+            "unmapped": "ignored",
+            "new-brokers": "Brokers that will be linked to your account:",
+            "new-assets": "Assets that will be created:",
+            "confirm": "Import",
+            "success": "{{count}} transaction(s) imported",
+            "status": {
+                "label": "Status",
+                "ok": "Ready",
+                "duplicate": "Duplicate",
+                "created": "Imported"
+            },
+            "fields": {
+                "date": "Date",
+                "type": "Type",
+                "broker": "Broker",
+                "asset_symbol": "Asset symbol",
+                "asset_name": "Asset name",
+                "asset_type": "Asset type",
+                "isin": "ISIN",
+                "quantity": "Quantity",
+                "price_unit": "Unit price",
+                "price": "Total price",
+                "currency": "Currency",
+                "fee": "Fee",
+                "fee_currency": "Fee currency",
+                "notes": "Notes",
+                "external_id": "External id"
+            },
+            "errors": {
+                "file-required": "Choose a file.",
+                "file-too-large": "The file is too large (5 MB maximum).",
+                "import-unsupported-format": "Unsupported format: use a CSV or XLSX file.",
+                "import-empty-file": "The file is empty.",
+                "import-too-many-rows": "Too many rows (2,000 maximum).",
+                "import-not-utf8": "The file must be encoded in UTF-8.",
+                "import-unreadable-file": "The file cannot be read.",
+                "broker-unknown": "Unknown broker",
+                "broker-required": "Broker required",
+                "asset-required": "Asset required",
+                "asset-unknown": "Invalid asset",
+                "asset-create-failed": "The asset could not be created",
+                "broker-link-failed": "The broker could not be linked",
+                "type-invalid": "Invalid type",
+                "date-invalid": "Invalid date",
+                "amount-invalid": "Invalid amount",
+                "quantity-invalid": "Invalid quantity",
+                "currency-invalid": "Invalid currency",
+                "create-failed": "The transaction could not be created"
+            }
+        }
+    },
+    "cmd": {
+        "open": "Search…",
+        "placeholder": "Search a page or an action…",
+        "empty": "No results",
+        "navigate": "navigate",
+        "select": "select",
+        "recent": "Recent",
+        "group": {
+            "nav": "Navigation",
+            "settings": "Account & settings",
+            "actions": "Actions",
+            "admin": "Administration"
+        }
+    }
 }
