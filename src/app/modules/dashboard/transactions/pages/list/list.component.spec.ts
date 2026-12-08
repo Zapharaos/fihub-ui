@@ -23,6 +23,7 @@ describe('Transactions ListComponent', () => {
     assetService = {getAsset: jest.fn().mockReturnValue(of({id: 'a1', symbol: 'BTC', name: 'Bitcoin'}))};
     const destroyRef = {onDestroy: jest.fn()};
     const document = {createElement: jest.fn(), body: {appendChild: jest.fn()}};
+    const translateService = {getCurrentLang: () => 'fr'};
     notificationService = {showToastError: jest.fn(), showToastWarn: jest.fn()};
     component = new ListComponent(
       notificationService as never,
@@ -34,6 +35,7 @@ describe('Transactions ListComponent', () => {
       {queryParams: queryParams$.asObservable()} as never,
       destroyRef as never,
       document as never,
+      translateService as never,
     );
     component.ngOnInit();
   };
@@ -112,7 +114,7 @@ describe('Transactions ListComponent', () => {
     component.export('csv');
 
     expect(transactionsService.exportTransactions).toHaveBeenCalledWith(
-      'csv', ['b1'], undefined, ['BUY'], undefined, undefined, undefined, undefined, '-date',
+      'csv', ['b1'], undefined, ['BUY'], undefined, undefined, undefined, undefined, 'fr', '-date',
       'response', false, {httpHeaderAccept: 'text/csv'});
     expect(download).toHaveBeenCalledWith(expect.any(Blob), 'transactions-20261204.csv');
     expect(component.exporting).toBe(false);

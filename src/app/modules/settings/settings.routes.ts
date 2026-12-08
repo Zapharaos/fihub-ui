@@ -1,14 +1,9 @@
 import {Routes} from "@angular/router";
-import {AccountComponent} from "@modules/settings/pages/account/account.component";
-import {PasswordComponent} from "@modules/settings/pages/password/password.component";
+import {SettingsComponent} from "@modules/settings/pages/settings/settings.component";
 
 export const routes: Routes = [
-  {
-    path: 'account',
-    component: AccountComponent,
-  },
-  {
-    path: 'security/password',
-    component: PasswordComponent,
-  },
+  {path: '', pathMatch: 'full', component: SettingsComponent},
+  // Account and security moved to the profile page (old URLs kept as redirects).
+  {path: 'account', redirectTo: '/profile/account'},
+  {path: 'security/password', redirectTo: '/profile/security'},
 ];

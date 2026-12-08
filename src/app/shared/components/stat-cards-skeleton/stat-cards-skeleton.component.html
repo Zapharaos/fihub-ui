@@ -1,0 +1,8 @@
+<div [class]="gridClass()">
+  @for (t of tiles(); track t) {
+    <div class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-2">
+      <p-skeleton width="60%" height="1.6rem" />
+      <p-skeleton width="40%" height="0.7rem" />
+    </div>
+  }
+</div>

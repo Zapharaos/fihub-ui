@@ -6,13 +6,13 @@
 ></app-dashboard-content-layout>
 
 <ng-template #actionsTemplate>
-  <p-iconfield>
-    <p-inputicon styleClass="pi pi-search" />
-    <input pInputText type="text"
+  <span class="relative w-full sm:w-64">
+    <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-surface-400 text-xs"></i>
+    <input pInputText pSize="small" type="text"
       (input)="applyFilterGlobal($event, dt, 'contains')"
       placeholder="{{'actions.search-placeholder' | translate}}"
-      />
-    </p-iconfield>
+      class="w-full !pl-9" />
+  </span>
     <p-button [routerLink]="'/dashboard/brokers/add'"
       [disabled]="loading"
       label="{{'brokers.add-button' | translate}}"
@@ -20,7 +20,9 @@
     </ng-template>
 
     <ng-template #contentTemplate>
-      <p-table
+      <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
+<p-table
+      size="small"
         #dt
         dataKey="broker.id"
         editMode="row"
@@ -28,7 +30,7 @@
         [globalFilterFields]="tablePropertiesFilter"
         [loading]="loading"
         [showLoader]="false"
-        [styleClass]="'p-datatable-lg'"
+        
         [rowHover]="true"
         sortField="broker.name" [sortOrder]="1">
         <ng-template pTemplate="header">
@@ -45,6 +47,12 @@
               <td><p-skeleton width="100%"></p-skeleton></td>
             </tr>
           }
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="2" class="text-center text-surface-500 py-8">{{ 'search.no-results' | translate }}</td>
+          </tr>
         </ng-template>
 
         <ng-template pTemplate="body" let-userBroker let-editing="editing" let-ri="rowIndex">
@@ -73,44 +81,39 @@
               </div>
             </td>
                 <td>
-                  <div class="flex items-center justify-center gap-2">
+                  <div class="flex items-center justify-end">
                     @if (!editing && canEdit) {
                       <p-button
                         pInitEditableRow
                         [ariaLabel]="'actions.edit' | translate"
                         (click)="onRowEditInit(userBroker)"
                         icon="pi pi-pencil"
-                        severity="secondary"
-                        [rounded]="true" />
+                        size="small" [text]="true" severity="secondary" />
                     }
                     @if (!editing) {
                       <p-button
                         (click)="onRowDelete($event, userBroker)"
                         icon="pi pi-trash"
-                        severity="danger"
-                        [rounded]="true"
-                        [outlined]="true"/>
+                        size="small" [text]="true" severity="danger" />
                     }
                     @if (editing) {
                       <p-button
                         pCancelEditableRow
                         (click)="onRowEditCancel(userBroker)"
                         icon="pi pi-times"
-                        severity="secondary"
-                        [rounded]="true"/>
+                        size="small" [text]="true" severity="secondary" />
                     }
                     @if (editing) {
                       <p-button
                         pSaveEditableRow
                         (click)="onWrapperRowEditSave(userBroker)"
                         icon="pi pi-check"
-                        severity="success"
-                        [outlined]="true"
-                        [rounded]="true"/>
+                        size="small" [text]="true" severity="success" />
                     }
                   </div>
                 </td>
               </tr>
             </ng-template>
           </p-table>
+</div>
         </ng-template>

@@ -10,7 +10,7 @@
 }
 
 .p-listbox .p-listbox-list-container {
-  @apply scroll-smooth scrollbar scrollbar-w-1 scrollbar-thumb-rounded-full scrollbar-thumb-muted;
+  @apply scroll-smooth;
 }
 
 // Paginator

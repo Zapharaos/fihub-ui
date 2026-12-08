@@ -1,6 +1,394 @@
 {
-  "settings": {
-    "title": "Mipangilio",
-    "language": "Lugha"
-  }
+    "settings": {
+        "title": "Mipangilio",
+        "language": "Lugha",
+        "sub-title": "Simamia akaunti, usalama na mapendeleo yako.",
+        "appearance": {
+            "title": "Mwonekano",
+            "sub-title": "Lugha na mandhari ya programu."
+        },
+        "theme": {
+            "title": "Mandhari",
+            "description": "Chagua jinsi Fihub inavyoonekana kwenye kifaa chako.",
+            "light": "Nyepesi",
+            "dark": "Nyeusi",
+            "system": "Mfumo"
+        },
+        "account": {
+            "member-since": "Mwanachama tangu {{date}}"
+        },
+        "saved": "Mipangilio imehifadhiwa.",
+        "analysis-currency": {
+            "title": "Sarafu ya uchambuzi",
+            "description": "Kiasi chako chote hubadilishwa kuwa sarafu hii kwa takwimu, kwa kiwango cha siku ya kila ununuzi."
+        }
+    },
+    "nav": {
+        "menu": "Menyu",
+        "group": {
+            "portfolio": "Jalada la uwekezaji",
+            "administration": "Usimamizi"
+        },
+        "short": {
+            "search": "Search"
+        }
+    },
+    "dashboard": {
+        "subtitle": "Shughuli zako kwa muhtasari.",
+        "error": "Imeshindwa kupakia dashibodi.",
+        "empty": {
+            "title": "Hakuna miamala bado",
+            "body": "Ongeza muamala wako wa kwanza au unganisha wakala."
+        },
+        "kpi": {
+            "total": "Miamala",
+            "total-hint": "Ununuzi {{buys}} · mauzo {{sells}}",
+            "net-invested": "Jumla iliyowekezwa",
+            "net-invested-hint": "Imenunuliwa {{invested}} − imeuzwa {{proceeds}}",
+            "realized-pnl": "Faida/hasara iliyotekelezwa",
+            "realized-pnl-hint": "Mbinu ya gharama ya wastani",
+            "positions": "Nafasi",
+            "positions-hint": "Msingi wa gharama: {{cost}}"
+        },
+        "recent": {
+            "title": "Miamala ya hivi karibuni",
+            "all": "Tazama yote"
+        },
+        "period": {
+            "label": "Kipindi",
+            "1m": "Mwezi 1",
+            "3m": "Miezi 3",
+            "6m": "Miezi 6",
+            "ytd": "Tangu mwanzo wa mwaka",
+            "1y": "Mwaka 1",
+            "all": "Zote"
+        },
+        "currency": {
+            "label": "Sarafu"
+        },
+        "series": {
+            "title": "Mtaji uliowekezwa kwa muda",
+            "empty": "Hakuna data kwa kipindi hiki.",
+            "aria": "Chati ya kila mwezi ya mtiririko halisi, msingi wa gharama na jumla iliyowekezwa kwa kuongezeka",
+            "monthly-flow": "Mtiririko halisi wa mwezi",
+            "cost-basis": "Msingi wa gharama",
+            "cumulative-net": "Jumla iliyowekezwa kwa kuongezeka"
+        },
+        "allocation": {
+            "title": "Mgawanyo (msingi wa gharama)",
+            "by-asset": "Kwa mali",
+            "by-broker": "Kwa dalali",
+            "empty": "Hakuna nafasi iliyo wazi.",
+            "aria": "Mgawanyo wa msingi wa gharama",
+            "other": "Nyingine",
+            "total": "Jumla ya msingi wa gharama:"
+        },
+        "positions": {
+            "title": "Nafasi zilizo wazi",
+            "empty": "Hakuna nafasi iliyo wazi katika kipindi hiki.",
+            "asset": "Mali",
+            "quantity": "Kiasi",
+            "average-cost": "Gharama ya wastani",
+            "cost-basis": "Msingi wa gharama",
+            "realized-pnl": "Faida/hasara iliyotekelezwa",
+            "weight": "Uzito"
+        },
+        "cost-basis-note": "Thamani zinatokana na gharama ya ununuzi: hakuna bei za soko zinazopatikana, kwa hivyo thamani ya sasa ya soko haionyeshwi.",
+        "greeting": "Hello, {{name}}"
+    },
+    "admin": {
+        "overview": {
+            "sub-title": "Muhtasari wa data ya programu.",
+            "empty": "Hakuna sehemu za usimamizi kwa akaunti yako.",
+            "tiles": {
+                "manage": "Simamia",
+                "brokers-hint": "{{disabled}} zimezimwa"
+            }
+        },
+        "subtitle": "Dhibiti watumiaji, majukumu na madalali.",
+        "roles": {
+            "form": {
+                "info": "Information"
+            }
+        },
+        "audit": {
+            "title": "Audit",
+            "views": {
+                "history": "History",
+                "suspicious": "Suspicious logins",
+                "countries": "Countries"
+            },
+            "historyDesc": "Every recorded action: authentication, administration, transactions and imports.",
+            "suspiciousDesc": "Logins from a country different from the previous session of the user.",
+            "countriesDesc": "Logins by country, from the session geolocation.",
+            "search": "Search",
+            "searchPlaceholder": "Email, IP, resource…",
+            "all": "All",
+            "types": {
+                "label": "Event types",
+                "login_success": "Login",
+                "login_failure": "Failed login",
+                "login_suspicious": "Suspicious login",
+                "logout": "Logout",
+                "password_reset": "Password reset",
+                "password_change": "Password change",
+                "user_register": "Registration",
+                "user_update": "User updated",
+                "user_delete": "User deleted",
+                "user_preferences_update": "Preferences updated",
+                "avatar_update": "Avatar updated",
+                "avatar_delete": "Avatar removed",
+                "session_revoke": "Session revoked",
+                "mcp_token_create": "MCP token created",
+                "mcp_token_revoke": "MCP token revoked",
+                "permission_change": "Permission change",
+                "role_change": "Role change",
+                "broker_change": "Broker change",
+                "user_broker_change": "User broker change",
+                "asset_change": "Asset change",
+                "transaction_create": "Transaction created",
+                "transaction_update": "Transaction updated",
+                "transaction_delete": "Transaction deleted",
+                "transaction_import": "Transactions imported",
+                "transaction_export": "Transactions exported",
+                "notification_change": "Notification change",
+                "other": "Other"
+            },
+            "status": {
+                "label": "Status",
+                "success": "Success",
+                "failure": "Failure"
+            },
+            "from": "From",
+            "to": "To",
+            "date": "Date",
+            "event": "Event",
+            "user": "User",
+            "userFilter": "Filtered on a user",
+            "country": "Country",
+            "device": "Device",
+            "ip": "IP address",
+            "eventsCount": "{{count}} event(s)",
+            "empty": "No event matches these filters.",
+            "suspiciousEmpty": "No suspicious login.",
+            "viewHistory": "History",
+            "countriesEmpty": "No login recorded yet.",
+            "totalLogins": "Logins",
+            "totalSuspicious": "Suspicious logins",
+            "totalCountries": "Countries",
+            "logins": "Logins",
+            "suspicious": "Suspicious",
+            "share": "Share"
+        }
+    },
+    "profile": {
+        "title": "Wasifu",
+        "subtitle": "Simamia akaunti, usalama na vipindi vyako.",
+        "tabs": {
+            "account": "Akaunti",
+            "security": "Usalama",
+            "sessions": "Vipindi",
+            "mcp": "MCP"
+        },
+        "account": {
+            "picture": {
+                "title": "Picha ya wasifu",
+                "upload": "Leta",
+                "replace": "Badilisha",
+                "remove": "Ondoa",
+                "hint": "JPEG, PNG, WebP au GIF, MB 5 kwa juu.",
+                "updated": "Picha ya wasifu imesasishwa.",
+                "removed": "Picha ya wasifu imeondolewa.",
+                "errors": {
+                    "type": "Muundo hautumiki. Tumia JPEG, PNG, WebP au GIF.",
+                    "size": "Picha ni kubwa mno (MB 5 kwa juu)."
+                },
+                "description": "Shown next to your name in the app. JPEG, PNG, WebP or GIF, 5 MB max."
+            },
+            "info": {
+                "title": "Taarifa binafsi",
+                "first-name": "Jina la kwanza",
+                "last-name": "Jina la ukoo",
+                "description": "This information is visible on your account."
+            },
+            "session": {
+                "title": "Kipindi cha sasa",
+                "description": "Umeingia kwenye kifaa hiki."
+            },
+            "danger": {
+                "title": "Eneo hatari",
+                "description": "Futa akaunti yako na data yote kabisa."
+            }
+        },
+        "sessions": {
+            "current": "Kipindi cha sasa",
+            "title": "Vipindi vinavyotumika",
+            "description": "Vifaa vilivyoingia kwenye akaunti yako kwa sasa.",
+            "loading": "Inapakia vipindi...",
+            "error": "Imeshindwa kupakia vipindi.",
+            "created": "umeingia",
+            "last-seen": "shughuli ya mwisho",
+            "revoke": "Batilisha",
+            "revoke-others": "Toa vipindi vingine",
+            "revoked": "Kipindi kimebatilishwa.",
+            "revoked-others": "Vipindi vingine vimetolewa.",
+            "empty": "No active sessions."
+        },
+        "mcp": {
+            "connect": {
+                "title": "Unganisha mteja wa MCP",
+                "description": "Unda tokeni hapa chini, kisha iongeze kama kichwa cha Bearer kwenye mipangilio ya mteja wako wa MCP.",
+                "note": "API hukubali tokeni kama vitambulisho vya Bearer. Sehemu ya seva ya MCP yenyewe bado haipatikani."
+            },
+            "tokens": {
+                "title": "Tokeni za ufikiaji",
+                "description": "Tokeni za kibinafsi za kufikia data yako kutoka kwa wateja wa MCP. Zinaweza kubatilishwa wakati wowote.",
+                "create": "Unda tokeni",
+                "created-once": "Nakili tokeni yako sasa: haitaonyeshwa tena.",
+                "copy": "Nakili",
+                "copied": "Tokeni imenakiliwa.",
+                "loading": "Inapakia tokeni...",
+                "empty": "Hakuna tokeni bado.",
+                "created": "imeundwa",
+                "last-used": "matumizi ya mwisho",
+                "never": "kamwe",
+                "expires": "inaisha",
+                "revoke": "Batilisha",
+                "revoked": "Tokeni imebatilishwa.",
+                "name": "Jina",
+                "expires-days": "Inaisha baada ya (siku)",
+                "expires-hint": "Acha tupu au 0 kwa tokeni isiyoisha.",
+                "cancel": "Ghairi"
+            },
+            "status": {
+                "active": "Hai",
+                "expired": "Imeisha",
+                "revoked": "Imebatilishwa"
+            }
+        },
+        "security": {
+            "description": "Change your password after one-time code verification."
+        }
+    },
+    "notifications": {
+        "title": "Arifa",
+        "subtitle": "Endelea kupata taarifa za akaunti yako.",
+        "empty": {
+            "title": "Hakuna arifa",
+            "body": "Matukio mapya ya akaunti yako yataonekana hapa."
+        },
+        "unread-only": "Ambazo hazijasomwa tu",
+        "mark-all": "Weka zote zimesomwa",
+        "mark-read": "Weka imesomwa",
+        "delete": "Futa",
+        "types": {
+            "login-new-device": {
+                "title": "Kuingia kwa kwanza",
+                "body": "Umeingia kutoka kifaa kipya ({{user_agent}}, IP {{ip_address}}). Kama si wewe, badilisha nenosiri lako."
+            },
+            "password-changed": {
+                "title": "Nenosiri limebadilishwa",
+                "body": "Nenosiri lako limebadilishwa. Kama si wewe, wasiliana na usaidizi mara moja."
+            },
+            "broker-linked": {
+                "title": "Dalali ameunganishwa",
+                "body": "Dalali {{broker_name}} ameongezwa kwenye akaunti yako."
+            },
+            "mcp-token-created": {
+                "title": "Tokeni ya MCP imeundwa",
+                "body": "Tokeni \"{{name}}\" imeundwa. Ibatilishe kama si wewe."
+            },
+            "unknown": {
+                "title": "Arifa",
+                "body": "Shughuli mpya kwenye akaunti yako."
+            }
+        },
+        "empty-unread": "No unread notifications."
+    },
+    "privacy": {
+        "hideAll": "Ficha kiasi chote",
+        "hideAllDesc": "Hubadilisha kiasi kwa nyota katika programu nzima."
+    },
+    "transactions": {
+        "import": {
+            "button": "Import",
+            "title": "Import transactions",
+            "description": "Upload a CSV or XLSX file. The file is checked first: nothing is created until you confirm.",
+            "choose-file": "Choose a file",
+            "file-hint": "CSV or XLSX, 5 MB and 2,000 rows maximum.",
+            "template": "Template:",
+            "skip-duplicates": "Skip the transactions that already exist",
+            "summary": {
+                "total": "Rows",
+                "valid": "Valid",
+                "duplicates": "Duplicates",
+                "errors": "Errors"
+            },
+            "missing": "Missing columns: {{fields}}",
+            "mapping": "Detected columns",
+            "unmapped": "ignored",
+            "new-brokers": "Brokers that will be linked to your account:",
+            "new-assets": "Assets that will be created:",
+            "confirm": "Import",
+            "success": "{{count}} transaction(s) imported",
+            "status": {
+                "label": "Status",
+                "ok": "Ready",
+                "duplicate": "Duplicate",
+                "created": "Imported"
+            },
+            "fields": {
+                "date": "Date",
+                "type": "Type",
+                "broker": "Broker",
+                "asset_symbol": "Asset symbol",
+                "asset_name": "Asset name",
+                "asset_type": "Asset type",
+                "isin": "ISIN",
+                "quantity": "Quantity",
+                "price_unit": "Unit price",
+                "price": "Total price",
+                "currency": "Currency",
+                "fee": "Fee",
+                "fee_currency": "Fee currency",
+                "notes": "Notes",
+                "external_id": "External id"
+            },
+            "errors": {
+                "file-required": "Choose a file.",
+                "file-too-large": "The file is too large (5 MB maximum).",
+                "import-unsupported-format": "Unsupported format: use a CSV or XLSX file.",
+                "import-empty-file": "The file is empty.",
+                "import-too-many-rows": "Too many rows (2,000 maximum).",
+                "import-not-utf8": "The file must be encoded in UTF-8.",
+                "import-unreadable-file": "The file cannot be read.",
+                "broker-unknown": "Unknown broker",
+                "broker-required": "Broker required",
+                "asset-required": "Asset required",
+                "asset-unknown": "Invalid asset",
+                "asset-create-failed": "The asset could not be created",
+                "broker-link-failed": "The broker could not be linked",
+                "type-invalid": "Invalid type",
+                "date-invalid": "Invalid date",
+                "amount-invalid": "Invalid amount",
+                "quantity-invalid": "Invalid quantity",
+                "currency-invalid": "Invalid currency",
+                "create-failed": "The transaction could not be created"
+            }
+        }
+    },
+    "cmd": {
+        "open": "Search…",
+        "placeholder": "Search a page or an action…",
+        "empty": "No results",
+        "navigate": "navigate",
+        "select": "select",
+        "recent": "Recent",
+        "group": {
+            "nav": "Navigation",
+            "settings": "Account & settings",
+            "actions": "Actions",
+            "admin": "Administration"
+        }
+    }
 }

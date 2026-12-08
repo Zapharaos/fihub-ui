@@ -1,33 +1,29 @@
-<div class="flex flex-col gap-10">
-  <!--  Header  -->
-  <div class="flex flex-col gap-8">
-    @if (backRoute) {
-      <p-button
-        [link]="true"
-        [routerLink]="backRoute"
-        label="{{backTitle | translate}}"
-        icon="pi pi-angle-left"
-        class="w-min"/>
-    }
-    <div class="flex justify-between">
-      <!--  Title  -->
-      <h1 class="text-3xl font-semibold">
-        {{title | translate}}
-      </h1>
-
-      <!--  Actions  -->
-      <div class="flex gap-5">
-        <ng-container *ngTemplateOutlet="actionsTemplate"></ng-container>
-      </div>
-    </div>
-  </div>
-
-  <!-- Subtitle -->
-  @if (subTitle) {
-    <div class="whitespace-pre-line text-light">
-      {{subTitle | translate}}
-    </div>
+<div class="flex flex-col" [class]="level === 'section' ? 'gap-5' : 'gap-6'">
+  <!--  Back link  -->
+  @if (backRoute) {
+    <a [routerLink]="backRoute" class="text-sm text-surface-500 hover:text-primary-500 inline-flex items-center gap-1 w-fit"><i class="pi pi-arrow-left text-xs"></i> {{ backTitle | translate }}</a>
   }
+
+  <!--  Header  -->
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-col gap-1">
+      <!--  Title  -->
+      @if (level === 'section') {
+        <h2 class="text-base font-semibold m-0">{{title | translate}}</h2>
+      } @else {
+        <h1 class="text-xl font-semibold tracking-tight m-0">{{title | translate}}</h1>
+      }
+      <!-- Subtitle -->
+      @if (subTitle) {
+        <p class="text-sm text-surface-500 dark:text-surface-400 m-0 whitespace-pre-line">{{subTitle | translate}}</p>
+      }
+    </div>
+
+    <!--  Actions  -->
+    <div class="flex items-center gap-2">
+      <ng-container *ngTemplateOutlet="actionsTemplate"></ng-container>
+    </div>
+  </header>
 
   <!--  Content  -->
   <ng-container *ngTemplateOutlet="contentTemplate"></ng-container>

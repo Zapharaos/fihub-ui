@@ -1,6 +1,394 @@
 {
-  "settings": {
-    "title": "设置",
-    "language": "语言"
-  }
+    "settings": {
+        "title": "设置",
+        "language": "语言",
+        "sub-title": "管理您的账户、安全和偏好设置。",
+        "appearance": {
+            "title": "外观",
+            "sub-title": "应用的语言和主题。"
+        },
+        "theme": {
+            "title": "主题",
+            "description": "选择 Fihub 在您设备上的外观。",
+            "light": "浅色",
+            "dark": "深色",
+            "system": "系统"
+        },
+        "account": {
+            "member-since": "加入于 {{date}}"
+        },
+        "saved": "设置已保存。",
+        "analysis-currency": {
+            "title": "分析货币",
+            "description": "所有金额都会按每笔买入当天的汇率转换为该货币用于统计。"
+        }
+    },
+    "nav": {
+        "menu": "菜单",
+        "group": {
+            "portfolio": "投资组合",
+            "administration": "管理"
+        },
+        "short": {
+            "search": "Search"
+        }
+    },
+    "dashboard": {
+        "subtitle": "一览您的交易活动。",
+        "error": "无法加载仪表板。",
+        "empty": {
+            "title": "暂无交易",
+            "body": "添加您的第一笔交易或关联券商以开始跟踪。"
+        },
+        "kpi": {
+            "total": "交易",
+            "total-hint": "{{buys}} 笔买入 · {{sells}} 笔卖出",
+            "net-invested": "净投入",
+            "net-invested-hint": "买入 {{invested}} − 卖出 {{proceeds}}",
+            "realized-pnl": "已实现盈亏",
+            "realized-pnl-hint": "平均成本法",
+            "positions": "持仓",
+            "positions-hint": "成本基础：{{cost}}"
+        },
+        "recent": {
+            "title": "最近交易",
+            "all": "查看全部"
+        },
+        "period": {
+            "label": "时间段",
+            "1m": "1 个月",
+            "3m": "3 个月",
+            "6m": "6 个月",
+            "ytd": "年初至今",
+            "1y": "1 年",
+            "all": "全部"
+        },
+        "currency": {
+            "label": "货币"
+        },
+        "series": {
+            "title": "投入资本变化",
+            "empty": "该时间段暂无数据。",
+            "aria": "净流量、成本基础和累计净投入的月度图表",
+            "monthly-flow": "当月净流量",
+            "cost-basis": "成本基础",
+            "cumulative-net": "累计净投入"
+        },
+        "allocation": {
+            "title": "配置（成本基础）",
+            "by-asset": "按资产",
+            "by-broker": "按券商",
+            "empty": "暂无持仓。",
+            "aria": "成本基础配置",
+            "other": "其他",
+            "total": "成本基础总额："
+        },
+        "positions": {
+            "title": "当前持仓",
+            "empty": "该时间段暂无持仓。",
+            "asset": "资产",
+            "quantity": "数量",
+            "average-cost": "平均成本",
+            "cost-basis": "成本基础",
+            "realized-pnl": "已实现盈亏",
+            "weight": "占比"
+        },
+        "cost-basis-note": "数值基于购入成本：暂无市场价格，因此不显示当前市值。",
+        "greeting": "Hello, {{name}}"
+    },
+    "admin": {
+        "overview": {
+            "sub-title": "应用数据概览。",
+            "empty": "您的账户没有可用的管理板块。",
+            "tiles": {
+                "manage": "管理",
+                "brokers-hint": "已禁用 {{disabled}}"
+            }
+        },
+        "subtitle": "管理用户、角色和券商。",
+        "roles": {
+            "form": {
+                "info": "Information"
+            }
+        },
+        "audit": {
+            "title": "Audit",
+            "views": {
+                "history": "History",
+                "suspicious": "Suspicious logins",
+                "countries": "Countries"
+            },
+            "historyDesc": "Every recorded action: authentication, administration, transactions and imports.",
+            "suspiciousDesc": "Logins from a country different from the previous session of the user.",
+            "countriesDesc": "Logins by country, from the session geolocation.",
+            "search": "Search",
+            "searchPlaceholder": "Email, IP, resource…",
+            "all": "All",
+            "types": {
+                "label": "Event types",
+                "login_success": "Login",
+                "login_failure": "Failed login",
+                "login_suspicious": "Suspicious login",
+                "logout": "Logout",
+                "password_reset": "Password reset",
+                "password_change": "Password change",
+                "user_register": "Registration",
+                "user_update": "User updated",
+                "user_delete": "User deleted",
+                "user_preferences_update": "Preferences updated",
+                "avatar_update": "Avatar updated",
+                "avatar_delete": "Avatar removed",
+                "session_revoke": "Session revoked",
+                "mcp_token_create": "MCP token created",
+                "mcp_token_revoke": "MCP token revoked",
+                "permission_change": "Permission change",
+                "role_change": "Role change",
+                "broker_change": "Broker change",
+                "user_broker_change": "User broker change",
+                "asset_change": "Asset change",
+                "transaction_create": "Transaction created",
+                "transaction_update": "Transaction updated",
+                "transaction_delete": "Transaction deleted",
+                "transaction_import": "Transactions imported",
+                "transaction_export": "Transactions exported",
+                "notification_change": "Notification change",
+                "other": "Other"
+            },
+            "status": {
+                "label": "Status",
+                "success": "Success",
+                "failure": "Failure"
+            },
+            "from": "From",
+            "to": "To",
+            "date": "Date",
+            "event": "Event",
+            "user": "User",
+            "userFilter": "Filtered on a user",
+            "country": "Country",
+            "device": "Device",
+            "ip": "IP address",
+            "eventsCount": "{{count}} event(s)",
+            "empty": "No event matches these filters.",
+            "suspiciousEmpty": "No suspicious login.",
+            "viewHistory": "History",
+            "countriesEmpty": "No login recorded yet.",
+            "totalLogins": "Logins",
+            "totalSuspicious": "Suspicious logins",
+            "totalCountries": "Countries",
+            "logins": "Logins",
+            "suspicious": "Suspicious",
+            "share": "Share"
+        }
+    },
+    "profile": {
+        "title": "个人资料",
+        "subtitle": "管理您的账户、安全和会话。",
+        "tabs": {
+            "account": "账户",
+            "security": "安全",
+            "sessions": "会话",
+            "mcp": "MCP"
+        },
+        "account": {
+            "picture": {
+                "title": "头像",
+                "upload": "上传",
+                "replace": "更换",
+                "remove": "删除",
+                "hint": "JPEG、PNG、WebP 或 GIF，最大 5 MB。",
+                "updated": "头像已更新。",
+                "removed": "头像已删除。",
+                "errors": {
+                    "type": "不支持的格式。请使用 JPEG、PNG、WebP 或 GIF。",
+                    "size": "图片过大（最大 5 MB）。"
+                },
+                "description": "Shown next to your name in the app. JPEG, PNG, WebP or GIF, 5 MB max."
+            },
+            "info": {
+                "title": "个人信息",
+                "first-name": "名",
+                "last-name": "姓",
+                "description": "This information is visible on your account."
+            },
+            "session": {
+                "title": "当前会话",
+                "description": "您已在此设备上登录。"
+            },
+            "danger": {
+                "title": "危险区域",
+                "description": "永久删除您的账户及所有数据。"
+            }
+        },
+        "sessions": {
+            "current": "当前会话",
+            "title": "活动会话",
+            "description": "当前登录您账户的设备。",
+            "loading": "正在加载会话...",
+            "error": "无法加载会话。",
+            "created": "登录于",
+            "last-seen": "最近活动",
+            "revoke": "撤销",
+            "revoke-others": "退出其他会话",
+            "revoked": "会话已撤销。",
+            "revoked-others": "其他会话已退出。",
+            "empty": "No active sessions."
+        },
+        "mcp": {
+            "connect": {
+                "title": "连接 MCP 客户端",
+                "description": "在下方创建令牌，然后将其作为 Bearer 请求头添加到 MCP 客户端配置中。",
+                "note": "API 接受令牌作为 Bearer 凭据。MCP 服务器端点本身尚不可用。"
+            },
+            "tokens": {
+                "title": "访问令牌",
+                "description": "用于从 MCP 客户端访问您数据的个人令牌，可随时撤销。",
+                "create": "创建令牌",
+                "created-once": "请立即复制令牌：之后将不再显示。",
+                "copy": "复制",
+                "copied": "令牌已复制。",
+                "loading": "正在加载令牌...",
+                "empty": "暂无令牌。",
+                "created": "创建于",
+                "last-used": "最近使用",
+                "never": "从未",
+                "expires": "到期",
+                "revoke": "撤销",
+                "revoked": "令牌已撤销。",
+                "name": "名称",
+                "expires-days": "有效期（天）",
+                "expires-hint": "留空或填 0 表示永不过期。",
+                "cancel": "取消"
+            },
+            "status": {
+                "active": "有效",
+                "expired": "已过期",
+                "revoked": "已撤销"
+            }
+        },
+        "security": {
+            "description": "Change your password after one-time code verification."
+        }
+    },
+    "notifications": {
+        "title": "通知",
+        "subtitle": "随时了解您的账户动态。",
+        "empty": {
+            "title": "暂无通知",
+            "body": "您账户的新事件将显示在这里。"
+        },
+        "unread-only": "仅未读",
+        "mark-all": "全部标为已读",
+        "mark-read": "标为已读",
+        "delete": "删除",
+        "types": {
+            "login-new-device": {
+                "title": "新的登录",
+                "body": "来自新设备的登录（{{user_agent}}，IP {{ip_address}}）。如非本人操作，请修改密码。"
+            },
+            "password-changed": {
+                "title": "密码已修改",
+                "body": "您的密码已被修改。如非本人操作，请立即联系支持。"
+            },
+            "broker-linked": {
+                "title": "已关联券商",
+                "body": "券商 {{broker_name}} 已添加到您的账户。"
+            },
+            "mcp-token-created": {
+                "title": "已创建 MCP 令牌",
+                "body": "已创建令牌“{{name}}”。如非本人操作，请撤销。"
+            },
+            "unknown": {
+                "title": "通知",
+                "body": "您的账户有新动态。"
+            }
+        },
+        "empty-unread": "No unread notifications."
+    },
+    "privacy": {
+        "hideAll": "隐藏所有金额",
+        "hideAllDesc": "在整个应用中用星号替换金额。"
+    },
+    "transactions": {
+        "import": {
+            "button": "Import",
+            "title": "Import transactions",
+            "description": "Upload a CSV or XLSX file. The file is checked first: nothing is created until you confirm.",
+            "choose-file": "Choose a file",
+            "file-hint": "CSV or XLSX, 5 MB and 2,000 rows maximum.",
+            "template": "Template:",
+            "skip-duplicates": "Skip the transactions that already exist",
+            "summary": {
+                "total": "Rows",
+                "valid": "Valid",
+                "duplicates": "Duplicates",
+                "errors": "Errors"
+            },
+            "missing": "Missing columns: {{fields}}",
+            "mapping": "Detected columns",
+            "unmapped": "ignored",
+            "new-brokers": "Brokers that will be linked to your account:",
+            "new-assets": "Assets that will be created:",
+            "confirm": "Import",
+            "success": "{{count}} transaction(s) imported",
+            "status": {
+                "label": "Status",
+                "ok": "Ready",
+                "duplicate": "Duplicate",
+                "created": "Imported"
+            },
+            "fields": {
+                "date": "Date",
+                "type": "Type",
+                "broker": "Broker",
+                "asset_symbol": "Asset symbol",
+                "asset_name": "Asset name",
+                "asset_type": "Asset type",
+                "isin": "ISIN",
+                "quantity": "Quantity",
+                "price_unit": "Unit price",
+                "price": "Total price",
+                "currency": "Currency",
+                "fee": "Fee",
+                "fee_currency": "Fee currency",
+                "notes": "Notes",
+                "external_id": "External id"
+            },
+            "errors": {
+                "file-required": "Choose a file.",
+                "file-too-large": "The file is too large (5 MB maximum).",
+                "import-unsupported-format": "Unsupported format: use a CSV or XLSX file.",
+                "import-empty-file": "The file is empty.",
+                "import-too-many-rows": "Too many rows (2,000 maximum).",
+                "import-not-utf8": "The file must be encoded in UTF-8.",
+                "import-unreadable-file": "The file cannot be read.",
+                "broker-unknown": "Unknown broker",
+                "broker-required": "Broker required",
+                "asset-required": "Asset required",
+                "asset-unknown": "Invalid asset",
+                "asset-create-failed": "The asset could not be created",
+                "broker-link-failed": "The broker could not be linked",
+                "type-invalid": "Invalid type",
+                "date-invalid": "Invalid date",
+                "amount-invalid": "Invalid amount",
+                "quantity-invalid": "Invalid quantity",
+                "currency-invalid": "Invalid currency",
+                "create-failed": "The transaction could not be created"
+            }
+        }
+    },
+    "cmd": {
+        "open": "Search…",
+        "placeholder": "Search a page or an action…",
+        "empty": "No results",
+        "navigate": "navigate",
+        "select": "select",
+        "recent": "Recent",
+        "group": {
+            "nav": "Navigation",
+            "settings": "Account & settings",
+            "actions": "Actions",
+            "admin": "Administration"
+        }
+    }
 }

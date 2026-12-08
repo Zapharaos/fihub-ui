@@ -1,4 +1,5 @@
 import {Component} from '@angular/core';
+import {TranslatePipe} from '@ngx-translate/core';
 import {AuthFlowComponent, AuthFlowStep} from "@shared/components/auth-flow/auth-flow.component";
 import {FormGroup} from "@angular/forms";
 import {AuthOtpStore, AuthRequestKey} from "@shared/stores/auth-otp.service";
@@ -11,7 +12,8 @@ import {LanguageService} from "@shared/services/language.service";
 @Component({
   selector: 'app-password',
     imports: [
-        AuthFlowComponent
+        AuthFlowComponent,
+        TranslatePipe,
     ],
   templateUrl: './password.component.html',
   styleUrl: './password.component.scss'
@@ -23,6 +25,7 @@ export class PasswordComponent {
     {
       formConfig: {
         hideImage: true,
+        cssFormRaw: true,
         hasOtp: true,
         submitLabel: "auth.otp-flow.step.verification.submit",
       },
@@ -33,6 +36,7 @@ export class PasswordComponent {
         hasPasswordFeedback: true,
         hasConfirmation: true,
         hideImage: true,
+        cssFormRaw: true,
         submitLabel: "auth.otp-flow.password.change.submit",
       },
       onSubmit: (form: FormGroup) => this.change(form),
@@ -108,7 +112,7 @@ export class PasswordComponent {
     )
 
     // Redirect to the auth page and show a success notification
-    this.router.navigate(['/settings/account']).then(() => {
+    this.router.navigate(['/profile/account']).then(() => {
       this.notificationService.showToastSuccess('auth.otp-flow.password.messages.reset-success')
     })
   }

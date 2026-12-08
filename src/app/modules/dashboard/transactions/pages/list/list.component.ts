@@ -9,12 +9,10 @@ import {
   DashboardContentLayoutComponent
 } from "@modules/dashboard/layouts/dashboard-content-layout/dashboard-content-layout.component";
 import {Button} from "primeng/button";
-import {TranslatePipe} from "@ngx-translate/core";
+import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {PrimeTemplate} from "primeng/api";
 import {TableLazyLoadEvent, TableModule} from "primeng/table";
 import {Tag} from "primeng/tag";
-import {IconField} from "primeng/iconfield";
-import {InputIcon} from "primeng/inputicon";
 import {InputTextModule} from "primeng/inputtext";
 import {Select} from "primeng/select";
 import {MultiSelect} from "primeng/multiselect";
@@ -36,6 +34,7 @@ import {UtcDatePipe} from "@shared/pipes/utc-date.pipe";
 import {DecimalAmountPipe} from "@shared/pipes/decimal-amount.pipe";
 import {TRANSACTION_TYPES, transactionTypeLabel, transactionTypeSeverity} from "@shared/utils/transaction-types";
 import {AssetSelectComponent} from "@shared/components/asset-select/asset-select.component";
+import {ImportDialogComponent} from "@modules/dashboard/transactions/components/import-dialog/import-dialog.component";
 import {fromIsoDay, toIsoDay} from "@shared/utils/date";
 import {
   defaultFilters,
@@ -65,8 +64,6 @@ export const EXPORT_MIME_TYPES = {
     TableModule,
     Button,
     Tag,
-    IconField,
-    InputIcon,
     InputTextModule,
     FormsModule,
     Select,
@@ -78,6 +75,7 @@ export const EXPORT_MIME_TYPES = {
     UtcDatePipe,
     DecimalAmountPipe,
     AssetSelectComponent,
+    ImportDialogComponent,
 ],
     templateUrl: './list.component.html',
     styleUrl: './list.component.scss'
@@ -91,6 +89,7 @@ export class ListComponent implements OnInit {
 
   loading = false;
   exporting = false;
+  importVisible = false;
   transactions: TransactionWithImage[] = [];
   totalRecords = 0;
   selectedTransaction: TransactionWithImage | undefined;
@@ -121,6 +120,7 @@ export class ListComponent implements OnInit {
     private route: ActivatedRoute,
     private destroyRef: DestroyRef,
     @Inject(DOCUMENT) private document: Document,
+    private translateService: TranslateService,
   ) { }
 
   ngOnInit(): void {
@@ -152,6 +152,21 @@ export class ListComponent implements OnInit {
       this.transactions = page.items;
       this.totalRecords = page.total;
       this.loading = false;
+    });
+  }
+
+  /** Refreshes the page after an import (new transactions and possibly new brokers). */
+  onImported() {
+    this.loadBrokers();
+    this.loading = true;
+    this.brokerImageService.cacheImagesAndGetTransactionsWithImages(filtersToQuery(this.filters)).pipe(
+      finalize(() => this.loading = false),
+    ).subscribe({
+      next: (page: TransactionPageWithImage) => {
+        this.transactions = page.items;
+        this.totalRecords = page.total;
+      },
+      error: (error) => handleErrors(error, this.notificationService),
     });
   }
 
@@ -285,7 +300,7 @@ export class ListComponent implements OnInit {
     const q = filtersToQuery(this.filters, false);
     this.exporting = true;
     this.transactionsService.exportTransactions(
-      format, q.brokerId ? [q.brokerId] : undefined, q.assetId ? [q.assetId] : undefined, q.type, q.currency, q.from, q.to, q.search, q.sort,
+      format, q.brokerId ? [q.brokerId] : undefined, q.assetId ? [q.assetId] : undefined, q.type, q.currency, q.from, q.to, q.search, this.translateService.getCurrentLang() ?? undefined, q.sort,
       'response', false, {httpHeaderAccept: EXPORT_MIME_TYPES[format]}
     ).pipe(finalize(() => {
       this.exporting = false;

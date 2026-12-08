@@ -1,159 +1,131 @@
-<div class="min-h-screen flex flex-col">
-  <!-- Header -->
-  <header class="fixed bg w-full z-10 touch-pan-x touch-pan-y">
-    <div class="flex justify-between items-center px-6">
-
-      <!-- Left side -->
-      <div>
-        <!-- Title -->
-        <img [src]="logoPath" alt="Fihub Logo" (click)="home()" (keydown.enter)="home()" tabindex="0" class="logo hover:cursor-pointer"/>
-      </div>
-
-      <!-- Right side -->
-      <div class="h-full flex gap-5">
-
-        <!-- Language -->
-        <app-panel icon="pi-language" [contentTemplate]="contentTemplate"></app-panel>
-
-        <ng-template #contentTemplate>
-          <span class="text-light">{{ 'settings.language' | translate }}</span>
-          <p-listbox [options]="languageService.languages"
-            [(ngModel)]="languageService.language"
-            (onChange)="languageService.setLanguage($event.value)"
-            [filter]="true"
-            emptyFilterMessage="{{ 'search.no-results' | translate }}"
-            optionLabel="name"
-            class="w-full md:w-56"
-            />
-          </ng-template>
-
-          <!-- Theme -->
-          <button (click)="themeService.toggleTheme()" class="flex items-center justify-center">
-            <i class="text-2xl pi"
-              style="color: var(--primary-color)"
-              [ngClass]="{'pi-sun': !themeService.isLight(), 'pi-moon': themeService.isLight()}"
-            ></i>
-          </button>
-
-          <!-- Actions - Authenticated -->
-          @if (authService.isAuthenticated()) {
-            <div class="flex gap-5 justify-between items-center">
-              <!-- Account -->
-              <p-button [routerLink]="'/settings'" icon="pi pi-user" [rounded]="true" severity="primary"/>
-            </div>
-          }
-
-          <!-- Actions - NonAuthenticated -->
-          @if (!authService.isAuthenticated()) {
-            <div class="flex gap-5 justify-between items-center">
-              <!-- Sign-up -->
-              <p-button [routerLink]="'/auth/register'" [outlined]="true" label="{{ 'actions.sign-up' | translate }}"/>
-              <!-- Sign-in -->
-              <p-button [routerLink]="'/auth'" label="{{ 'actions.sign-in' | translate }}"/>
-            </div>
-          }
-
-          <!-- Toggle Sidebar -->
-          <!-- Hidden starting from MEDIUM size -->
-          @if (items) {
-            <button (click)="toggleSidebar()"
-              class="md:hidden flex items-center justify-center">
-              @if (!sidebarVisible) {
-                <i class="pi pi-bars text-2xl"></i>
-              }
-              @if (sidebarVisible) {
-                <i class="pi pi-times text-2xl"></i>
-              }
-            </button>
-          }
-        </div>
-      </div>
-    </header>
-
-    <!-- Sidebar and Content Container -->
-    <div class="flex flex-row flex-grow pt-12 overflow-y-hidden">
-
-      <!-- Sidebar -->
-      <!-- Always visible. Hidden only when chosen until before MEDIUM size -->
-      @if (items) {
-        <div [ngClass]="{'max-md:hidden': !sidebarVisible}"
-          class="bg z-10 fixed h-full touch-pan-x touch-pan-y w-64 max-md:w-full">
-          <div class="overflow-y-auto overflow-x-hidden flex-grow">
-            <!-- Menu -->
-            <ul class="flex flex-col space-y-2">
-              <!-- Items -->
-              @for (item of items | callback: filterPermission; track item) {
-                <li>
-                  <!-- Item : single -->
-                  @if (!item.items) {
-                    <a
-                      [routerLink]="item.route"
-                      routerLinkActive="menu-active"
-                      [routerLinkActiveOptions]="{exact: item.routeActiveExact ?? false }"
-                      class="flex flex-row justify-between items-center px-6 rounded-r-xl max-md:rounded-none menu-hover"
-                      pRipple>
-                      <!-- Icon + Label -->
-                      <div class="flex py-3">
-                        <span class="inline-flex justify-center items-center">
-                          <i class="pi {{item.icon}} text-xl"></i>
-                        </span>
-                        <p class="item-label mx-3 break-all">
-                          {{ item.label | translate }}
-                        </p>
-                      </div>
-                    </a>
-                  }
-                  <!-- Item : with sub-items -->
-                  @if (item.items) {
-                    <div (click)="toggleSubItems(item)" (keydown.enter)="toggleSubItems(item)" tabindex="0" pRipple
-                      class="flex flex-row justify-between items-center px-6 rounded-r-xl max-md:rounded-none menu-hover select-none hover:cursor-pointer">
-                      <!-- Icon + Label -->
-                      <div class="flex py-3">
-                        <span class="inline-flex justify-center items-center">
-                          <i class="pi {{item.icon}} text-xl"></i>
-                        </span>
-                        <span class="mx-3 break-all">
-                          {{ item.label | translate }}
-                        </span>
-                      </div>
-                      <!-- Toggle Icon -->
-                      <i class="pi" [ngClass]="{'pi-angle-down': isItemOpen(item), 'pi-angle-right': !isItemOpen(item)}"></i>
-                    </div>
-                  }
-                  <!-- Menu : Sub items -->
-                  @if (isItemOpen(item)) {
-                    <ul class="flex flex-col space-y-2">
-                      <!-- Sub - Item -->
-                      @for (subItem of item.items | callback: filterPermission; track subItem) {
-                        <li>
-                          <a [routerLink]="subItem.route" routerLinkActive="menu-active"
-                            [routerLinkActiveOptions]="{exact: subItem.routeActiveExact ?? false }"
-                            class="flex flex-row justify-between items-center px-6 rounded-r-xl menu-hover" pRipple>
-                            <!-- Label -->
-                            <div class="flex py-3 ml-5">
-                              <p class="item-label mx-3 break-all">
-                                {{ subItem.label | translate }}
-                              </p>
-                            </div>
-                          </a>
-                        </li>
-                      }
-                    </ul>
-                  }
-                </li>
-              }
-            </ul>
+<!-- Shared sidebar content (desktop sidebar + mobile drawer) -->
+<ng-template #navContent>
+  @if (nav) {
+    <nav class="flex-1 px-3 py-3 flex flex-col gap-0.5 overflow-y-auto">
+      @for (group of visibleGroups(); track group.id) {
+        @if (group.label) {
+          <div class="px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-surface-400 dark:text-surface-500">
+            {{ group.label | translate }}
           </div>
-        </div>
+        } @else {
+          <div class="pt-2"></div>
+        }
+        @for (item of group.items; track item.label) {
+          <a [routerLink]="item.route"
+             [routerLinkActive]="activeClass"
+             [routerLinkActiveOptions]="{exact: item.routeActiveExact ?? false}"
+             (click)="closeMenu()"
+             [class]="linkClass">
+            <i class="pi {{item.icon}} text-base w-5 text-center"></i>
+            <span class="truncate">{{ item.label | translate }}</span>
+          </a>
+        }
       }
+    </nav>
 
-      <!-- Main Content -->
-      <div [ngClass]="{'max-md:ml-0': !sidebarVisible && items, 'ml-0': !items, 'ml-64': items}"
-        class="flex flex-col flex-grow">
-        <div class="content-wrapper flex-grow">
-          <router-outlet></router-outlet>
+    <nav class="px-3 py-2 flex flex-col gap-0.5 border-t border-surface-200 dark:border-surface-800">
+      @for (item of visibleBottom(); track item.label) {
+        <a [routerLink]="item.route"
+           [routerLinkActive]="activeClass"
+           (click)="closeMenu()"
+           [class]="linkClass">
+          <i class="pi {{item.icon}} text-base w-5 text-center"></i>
+          <span class="truncate">{{ item.label | translate }}</span>
+          @if (item.badge === 'notifications' && unreadCount() > 0) {
+            <span class="ml-auto min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-primary-500 text-white dark:text-surface-950 text-[10px] font-semibold flex items-center justify-center">
+              {{ unreadCount() > 99 ? '99+' : unreadCount() }}
+            </span>
+          }
+        </a>
+      }
+    </nav>
+
+    @if (authService.currentUser; as u) {
+      <a routerLink="/profile/account"
+         (click)="closeMenu()"
+         routerLinkActive="!bg-primary-500/10"
+         class="flex items-center gap-3 p-3 border-t border-surface-200 dark:border-surface-800 hover:bg-surface-500/10 transition-colors">
+        <app-user-avatar [name]="displayName(u)" />
+        <div class="flex flex-col min-w-0 flex-1">
+          <span class="text-sm font-medium truncate">{{ displayName(u) }}</span>
+          @if (displayName(u) !== u.email) {
+            <span class="text-xs text-surface-500 dark:text-surface-400 truncate">{{ u.email }}</span>
+          }
         </div>
-        <app-footer class="mt-auto"></app-footer>
+        <i class="pi pi-chevron-right !text-[10px] text-surface-400"></i>
+      </a>
+    }
+  }
+</ng-template>
+
+<div class="min-h-screen flex bg-surface-50 dark:bg-surface-950 text-surface-800 dark:text-surface-200">
+
+  <!-- Desktop sidebar (hidden < md) -->
+  @if (nav) {
+    <aside
+      class="hidden md:flex sticky top-0 h-screen flex-col w-64 shrink-0 border-r border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40">
+      <a (click)="home()" (keydown.enter)="home()" tabindex="0" class="h-16 flex items-center px-4 cursor-pointer">
+        <img [src]="logoPath" alt="Fihub" class="h-9 w-auto"/>
+      </a>
+      <div class="px-3">
+        <button
+          type="button"
+          (click)="palette.open()"
+          [title]="'cmd.open' | translate"
+          class="w-full flex items-center gap-2 h-9 px-3 rounded-lg border border-surface-200 dark:border-surface-800 text-sm text-surface-500 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-800/50 transition-colors">
+          <i class="pi pi-search text-xs"></i>
+          <span>{{ 'cmd.open' | translate }}</span>
+          <kbd class="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-surface-100 dark:bg-surface-800 text-surface-400">Ctrl K</kbd>
+        </button>
       </div>
+      <div class="flex-1 flex flex-col min-h-0">
+        <ng-container *ngTemplateOutlet="navContent"></ng-container>
+      </div>
+    </aside>
+  }
+
+  <main class="flex-1 min-w-0 flex flex-col">
+
+    @if (nav) {
+      <!-- Mobile topbar: logo left, burger right (sidebar hidden < md) -->
+      <header
+        class="md:hidden sticky top-0 z-30 h-14 flex items-center gap-2 px-4 border-b border-surface-200 dark:border-surface-800 bg-surface-0/90 dark:bg-surface-900/90 backdrop-blur">
+        <a (click)="home()" (keydown.enter)="home()" tabindex="0" class="flex items-center cursor-pointer">
+          <img [src]="logoPath" alt="Fihub" class="h-8 w-auto"/>
+        </a>
+        <button type="button" (click)="menuOpen.set(true)" aria-label="Menu"
+          class="ml-auto w-10 h-10 flex items-center justify-center rounded-lg text-surface-500 dark:text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-800/50 transition-colors">
+          <i class="pi pi-bars text-lg"></i>
+        </button>
+      </header>
+
+      <p-drawer
+        [visible]="menuOpen()"
+        (visibleChange)="menuOpen.set($event)"
+        position="right"
+        appendTo="body"
+        styleClass="!w-[20rem] !max-w-[85vw]"
+        [header]="'nav.menu' | translate">
+        <div class="flex flex-col h-full">
+          <ng-container *ngTemplateOutlet="navContent"></ng-container>
+        </div>
+      </p-drawer>
+    } @else {
+      <!-- Public pages: no topbar, floating language / theme controls (like purch) -->
+      <div class="absolute top-4 right-4 z-20 flex items-center gap-2">
+        <app-theme-selector class="max-sm:hidden" />
+        <app-language-selector />
+      </div>
+    }
+
+    <div class="content-wrapper w-full max-w-6xl mx-auto px-4 sm:px-10 py-6 md:py-10 flex-grow"
+         [class.pb-24]="nav" [class.md:pb-10]="nav">
+      <router-outlet></router-outlet>
     </div>
-  </div>
+
+    @if (nav) {
+      <app-bottom-nav [items]="mobileItems()" />
+      <app-command-palette />
+    }
+  </main>
+</div>

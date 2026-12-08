@@ -1,76 +1,37 @@
 import {Component} from '@angular/core';
 import {BasicLayoutComponent} from "@shared/layouts/basic-layout/basic-layout.component";
-import {LayoutItem} from "@shared/models/layout-item";
+import {LayoutNav} from "@shared/models/layout-item";
 
 @Component({
-    selector: 'app-overview-layout',
+  selector: 'app-overview-layout',
   imports: [
     BasicLayoutComponent,
   ],
-    templateUrl: './dashboard-layout.component.html',
-    styleUrl: './dashboard-layout.component.scss'
+  templateUrl: './dashboard-layout.component.html',
+  styleUrl: './dashboard-layout.component.scss'
 })
 export class DashboardLayoutComponent {
-  items: LayoutItem[] = [];
-
-  constructor() {
-    this.items = [
+  nav: LayoutNav = {
+    groups: [
       {
-        label: 'dashboard.title',
-        route: '/dashboard/',
-        icon: 'pi-th-large',
-        routeActiveExact: true
-      },
-      {
-        label: 'admin.title',
-        icon: 'pi-users',
-        subItemsInvisible: true,
-        permission: 'front.admin.overview',
+        id: 'home',
         items: [
-          {
-            label: 'admin.overview.title',
-            route: '/dashboard/admin',
-            routeActiveExact: true,
-            permission: 'front.admin.overview',
-          },
-          {
-            label: 'admin.brokers.title',
-            route: '/dashboard/admin/brokers',
-            permission: 'front.admin.brokers',
-          },
-          {
-            label: 'admin.roles.title',
-            route: '/dashboard/admin/roles',
-            permission: 'front.admin.roles',
-          },
-          {
-            label: 'admin.users.title',
-            route: '/dashboard/admin/users',
-            permission: 'front.admin.users',
-          }
-        ]
+          {label: 'dashboard.title', route: '/dashboard/', icon: 'pi-home', routeActiveExact: true},
+        ],
       },
       {
-        label: 'brokers.title',
-        route: '/dashboard/brokers',
-        icon: 'pi-wallet',
-      },
-      {
-        label: 'transactions.title',
-        route: '/dashboard/transactions',
-        icon: 'pi-book',
-      },
-      {
-        label: 'settings.title',
-        icon: 'pi-cog',
-        subItemsInvisible: true,
+        id: 'portfolio',
+        label: 'nav.group.portfolio',
         items: [
-          {
-            label: 'settings.account.title',
-            route: '/settings/account',
-          },
-        ]
+          {label: 'brokers.title', route: '/dashboard/brokers', icon: 'pi-wallet'},
+          {label: 'transactions.title', route: '/dashboard/transactions', icon: 'pi-book'},
+        ],
       },
-    ];
-  }
+    ],
+    bottom: [
+      {label: 'notifications.title', route: '/notifications', icon: 'pi-bell', badge: 'notifications'},
+      {label: 'nav.group.administration', route: '/dashboard/admin', icon: 'pi-shield', permission: 'front.admin.overview'},
+      {label: 'settings.title', route: '/settings', icon: 'pi-cog'},
+    ],
+  };
 }
