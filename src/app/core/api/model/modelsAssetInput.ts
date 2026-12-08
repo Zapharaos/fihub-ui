@@ -14,6 +14,10 @@ import { ModelsAssetType } from './modelsAssetType';
 export interface ModelsAssetInput { 
     exchange?: string;
     isin?: string;
+    /**
+     * LogoURL (https URL, max 500 characters). On update: absent keeps the logo, an empty string clears it. On creation, only a CoinGecko image is accepted (the administrators set the other logos).
+     */
+    logo_url?: string;
     name?: string;
     price_source?: ModelsPriceSource;
     /**

@@ -13,16 +13,31 @@ import { ModelsSyncTrigger } from './modelsSyncTrigger';
 
 export interface ModelsSyncRun { 
     account_id?: string;
+    /**
+     * Account context (lists): name, broker, owner and the provider currently configured (runs do not store it)
+     */
+    account_name?: string;
     attempt?: number;
+    broker_id?: string;
     created_at?: string;
     duplicates?: number;
+    /**
+     * DurationMs is finished_at − started_at in milliseconds (null while not finished)
+     */
+    duration_ms?: number;
     error_code?: string;
     finished_at?: string;
     id?: string;
     imported?: number;
+    provider?: string;
     started_at?: string;
     status?: ModelsSyncRunStatus;
     trigger?: ModelsSyncTrigger;
+    /**
+     * UserEmail is only filled by the admin list
+     */
+    user_email?: string;
+    user_id?: string;
 }
 export namespace ModelsSyncRun {
 }

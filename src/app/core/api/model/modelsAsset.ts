@@ -23,6 +23,10 @@ export interface ModelsAsset {
      * LastPriceDate is the day of the last known close
      */
     last_price_date?: string;
+    /**
+     * LogoURL is the logo of the asset (null: the UI shows the initials)
+     */
+    logo_url?: string;
     name?: string;
     /**
      * PriceSource is the provider of the daily closes

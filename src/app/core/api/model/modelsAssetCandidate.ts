@@ -14,6 +14,10 @@ import { ModelsAssetType } from './modelsAssetType';
 export interface ModelsAssetCandidate { 
     exchange?: string;
     isin?: string;
+    /**
+     * LogoURL is the image of the asset at the provider (CoinGecko only)
+     */
+    logo_url?: string;
     name?: string;
     quote_currency?: string;
     source?: ModelsPriceSource;
