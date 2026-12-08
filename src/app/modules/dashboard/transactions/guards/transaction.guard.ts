@@ -22,6 +22,9 @@ export const transactionGuard: CanActivateChildFn = (childRoute) => {
   // Retrieve the transaction from the store
   const transaction = transactionStore.transaction;
 
-  // IF the transaction is loaded and the ID matches, then pass
-  return !(transaction && transaction.id !== transactionID);
+  // A stale transaction (another one opened before) is dropped: the page loads the requested one
+  if (transaction && transaction.id !== transactionID) {
+    transactionStore.transaction = undefined;
+  }
+  return true;
 };

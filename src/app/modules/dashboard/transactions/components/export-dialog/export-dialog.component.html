@@ -1,0 +1,107 @@
+<p-dialog
+  [visible]="visible()"
+  (visibleChange)="$event ? null : close()"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{width: '40rem'}"
+  [breakpoints]="{'640px': '95vw'}"
+  [header]="'transactions.export.title' | translate">
+
+  <div class="flex flex-col gap-6">
+    <!-- Format -->
+    <section class="flex flex-col gap-2">
+      <span class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'transactions.export.format' | translate }}</span>
+      <p-selectbutton size="small" [options]="formats" optionLabel="label" optionValue="value" [allowEmpty]="false"
+                      [(ngModel)]="options.format" [ariaLabel]="'transactions.export.format' | translate" />
+    </section>
+
+    <!-- Columns -->
+    <section class="flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'transactions.export.columns-title' | translate }}</span>
+        <div class="flex items-center gap-2 text-sm">
+          <p-toggleswitch [ngModel]="options.columnsMode === 'custom'" (ngModelChange)="options.columnsMode = $event ? 'custom' : 'preset'" inputId="export-custom" />
+          <label for="export-custom">{{ 'transactions.export.custom-columns' | translate }}</label>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        @for (preset of presets; track preset) {
+          <button type="button" (click)="selectPreset(preset)"
+                  class="text-left rounded-lg border p-3 transition-colors flex flex-col gap-0.5"
+                  [class]="options.preset === preset ? 'border-primary-500 bg-primary-500/5' : 'border-surface-200 dark:border-surface-700 hover:border-surface-400'">
+            <span class="text-sm font-medium">{{ 'transactions.export.presets.' + preset + '.label' | translate }}</span>
+            <span class="text-xs text-surface-500">{{ 'transactions.export.presets.' + preset + '.hint' | translate }}</span>
+          </button>
+        }
+      </div>
+      @if (options.columnsMode === 'custom') {
+        <div class="rounded-lg border border-surface-200 dark:border-surface-700 p-3 grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-2">
+          @for (column of columns; track column) {
+            <div class="flex items-center gap-2 text-sm">
+              <p-checkbox [binary]="true" [inputId]="'export-col-' + column" [ngModel]="isChecked(column)" (ngModelChange)="toggleColumn(column, $event)" />
+              <label [for]="'export-col-' + column">{{ 'transactions.export.columns.' + column | translate }}</label>
+            </div>
+          }
+          <span class="col-span-full text-xs text-surface-500 pt-2 border-t border-surface-200 dark:border-surface-700">{{ 'transactions.export.extra-columns' | translate }}</span>
+          @for (column of extraColumns; track column) {
+            <div class="flex items-center gap-2 text-sm">
+              <p-checkbox [binary]="true" [inputId]="'export-col-' + column" [ngModel]="isChecked(column)" (ngModelChange)="toggleColumn(column, $event)" />
+              <label [for]="'export-col-' + column">{{ 'transactions.export.columns.' + column | translate }}</label>
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- Scope -->
+    <section class="flex flex-col gap-3">
+      <span class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'transactions.export.scope' | translate }}</span>
+      <div class="grid grid-cols-2 gap-3">
+        <p-datepicker [(ngModel)]="fromDate" [showIcon]="true" [showButtonBar]="true" appendTo="body" [maxDate]="toDate"
+                      [placeholder]="'transactions.filters.from' | translate" styleClass="w-full" />
+        <p-datepicker [(ngModel)]="toDate" [showIcon]="true" [showButtonBar]="true" appendTo="body" [minDate]="fromDate"
+                      [placeholder]="'transactions.filters.to' | translate" styleClass="w-full" />
+      </div>
+      <div class="flex items-center gap-2 text-sm">
+        <p-checkbox [binary]="true" inputId="export-use-filters" [(ngModel)]="options.useFilters" [disabled]="filterCount === 0" />
+        <label for="export-use-filters" [class.text-surface-500]="filterCount === 0">
+          {{ (filterCount > 0 ? 'transactions.export.use-filters' : 'transactions.export.no-filters') | translate: {count: filterCount} }}
+        </label>
+      </div>
+    </section>
+
+    <!-- CSV options -->
+    @if (options.format === 'csv') {
+      <section class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'transactions.export.csv-title' | translate }}</span>
+          <p-button size="small" [text]="!isExcelFr(options)" [outlined]="isExcelFr(options)" icon="pi pi-file-excel"
+                    [label]="'transactions.export.excel-fr' | translate" (click)="excelFr()" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="flex flex-col gap-1.5">
+            <span class="text-sm">{{ 'transactions.export.delimiter' | translate }}</span>
+            <p-selectbutton size="small" [options]="delimiters" [allowEmpty]="false" [(ngModel)]="options.delimiter">
+              <ng-template #item let-d>{{ 'transactions.export.delimiters.' + d | translate }}</ng-template>
+            </p-selectbutton>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <span class="text-sm">{{ 'transactions.export.decimal' | translate }}</span>
+            <p-selectbutton size="small" [options]="['dot', 'comma']" [allowEmpty]="false" [(ngModel)]="options.decimalSeparator">
+              <ng-template #item let-d>{{ 'transactions.export.decimals.' + d | translate }}</ng-template>
+            </p-selectbutton>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 text-sm">
+          <p-checkbox [binary]="true" inputId="export-header" [(ngModel)]="options.header" />
+          <label for="export-header">{{ 'transactions.export.header' | translate }}</label>
+        </div>
+      </section>
+    }
+  </div>
+
+  <ng-template #footer>
+    <p-button severity="secondary" [text]="true" [label]="'actions.cancel' | translate" (click)="close()" />
+    <p-button icon="pi pi-download" [loading]="exporting()" [label]="'transactions.export.download' | translate" (click)="submit()" />
+  </ng-template>
+</p-dialog>

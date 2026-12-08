@@ -1,64 +1,63 @@
-import {Component, DestroyRef, Inject, OnInit} from '@angular/core';
+import {Component, DestroyRef, OnInit} from '@angular/core';
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {DOCUMENT} from "@angular/common";
 import {FormsModule} from "@angular/forms";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
-import {HttpResponse} from "@angular/common/http";
-import {Subject, debounceTime, distinctUntilChanged, finalize, switchMap, tap, catchError, EMPTY} from "rxjs";
+import {BehaviorSubject, catchError, combineLatest, debounceTime, distinctUntilChanged, EMPTY, map, of, Subject, switchMap, tap} from "rxjs";
 import {
   DashboardContentLayoutComponent
 } from "@modules/dashboard/layouts/dashboard-content-layout/dashboard-content-layout.component";
 import {Button} from "primeng/button";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
-import {PrimeTemplate} from "primeng/api";
+import {MenuItem, PrimeTemplate} from "primeng/api";
 import {TableLazyLoadEvent, TableModule} from "primeng/table";
 import {Tag} from "primeng/tag";
 import {InputTextModule} from "primeng/inputtext";
-import {MultiSelect} from "primeng/multiselect";
-import {DatePicker} from "primeng/datepicker";
 import {Skeleton} from "primeng/skeleton";
-import {Menu} from "primeng/menu";
-import {MenuItem} from "primeng/api";
-import {AssetsService, ModelsAsset, TransactionsService} from "@core/api";
+import {Tooltip} from "primeng/tooltip";
+import {ModelsAsset, ModelsTransactionStats, TransactionsService} from "@core/api";
 import {NotificationService} from "@shared/services/notification.service";
+import {ConfirmService} from "@shared/services/confirm.service";
 import {TransactionStore} from "@modules/dashboard/transactions/stores/transaction.service";
 import {
+  AccountWithImage,
   BrokerImageService,
+  BrokerWithImage,
   TransactionPageWithImage,
   TransactionWithImage
 } from "@shared/services/broker-image.service";
 import {handleErrors} from "@shared/utils/errors";
 import {UtcDatePipe} from "@shared/pipes/utc-date.pipe";
 import {DecimalAmountPipe} from "@shared/pipes/decimal-amount.pipe";
+import {MoneyPipe} from "@shared/pipes/money.pipe";
 import {DISPLAY_SIGNIFICANT_DIGITS} from "@shared/utils/decimal";
-import {Tooltip} from "primeng/tooltip";
-import {TRANSACTION_TYPES, transactionTypeLabel, transactionTypeSeverity} from "@shared/utils/transaction-types";
-import {AssetSelectComponent} from "@shared/components/asset-select/asset-select.component";
-import {AccountSelectComponent} from "@shared/components/account-select/account-select.component";
-import {AccountGroup, groupAccountsByBroker} from "@shared/utils/accounts";
-import {fromIsoDay, toIsoDay} from "@shared/utils/date";
+import {transactionTypeLabel, transactionTypeSeverity} from "@shared/utils/transaction-types";
+import {EntityAvatarComponent} from "@shared/components/entity-avatar/entity-avatar.component";
+import {RowMenuComponent} from "@shared/components/row-menu/row-menu.component";
 import {
+  activeFilterCount,
+  clearedFilters,
   defaultFilters,
+  FilterChip,
+  filterChips,
   filtersToQuery,
   filtersToQueryParams,
   PAGE_SIZES,
   queryParamsToFilters,
+  removeChip,
   sameFilters,
   sortToTableSort,
   tableSortToSort,
   TransactionFilters
 } from "@modules/dashboard/transactions/utils/transaction-filters";
+import {TransactionFilterDrawerComponent} from "../../components/filter-drawer/filter-drawer.component";
+import {TransactionExportDialogComponent} from "../../components/export-dialog/export-dialog.component";
 
-export type ExportFormat = 'csv' | 'xlsx';
-
-export const EXPORT_MIME_TYPES = {
-  csv: 'text/csv',
-  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-} as const;
+/** Icons of the transaction sources. */
+export const SOURCE_ICONS: Record<string, string> = {manual: 'pi-pencil', csv: 'pi-file', api: 'pi-sync'};
 
 @Component({
-    selector: 'app-transactions-list',
-    imports: [
+  selector: 'app-transactions-list',
+  imports: [
     DashboardContentLayoutComponent,
     TranslatePipe,
     PrimeTemplate,
@@ -67,66 +66,63 @@ export const EXPORT_MIME_TYPES = {
     Tag,
     InputTextModule,
     FormsModule,
-    MultiSelect,
-    DatePicker,
-    Menu,
     RouterLink,
     Skeleton,
     UtcDatePipe,
     DecimalAmountPipe,
+    MoneyPipe,
     Tooltip,
-    AssetSelectComponent,
-    AccountSelectComponent,
-],
-    templateUrl: './list.component.html',
-    styleUrl: './list.component.scss'
+    EntityAvatarComponent,
+    RowMenuComponent,
+    TransactionFilterDrawerComponent,
+    TransactionExportDialogComponent,
+  ],
+  templateUrl: './list.component.html',
+  styleUrl: './list.component.scss'
 })
 export class ListComponent implements OnInit {
 
   protected readonly displayDigits = DISPLAY_SIGNIFICANT_DIGITS;
-
   protected readonly pageSizes = PAGE_SIZES;
-  protected readonly transactionTypes = TRANSACTION_TYPES.map(type => ({value: type, label: transactionTypeLabel(type)}));
   protected readonly transactionTypeLabel = transactionTypeLabel;
   protected readonly transactionTypeSeverity = transactionTypeSeverity;
+  protected readonly sourceIcons = SOURCE_ICONS;
 
   loading = false;
-  exporting = false;
   transactions: TransactionWithImage[] = [];
   totalRecords = 0;
-  selectedTransaction: TransactionWithImage | undefined;
-  accountGroups: AccountGroup[] = [];
+  accounts: AccountWithImage[] = [];
+  brokers: BrokerWithImage[] = [];
+  /** Assets seen in the drawer / the rows, for the chips labels. */
+  knownAssets = new Map<string, ModelsAsset>();
+  stats: ModelsTransactionStats | undefined;
+
+  filtersVisible = false;
+  exportVisible = false;
 
   // Current state (mirrors the URL query params)
   filters: TransactionFilters = defaultFilters();
+  chips: FilterChip[] = [];
 
-  // Filter inputs
-  selectedAccountId: string | null = null;
-  selectedAsset: ModelsAsset | null = null;
-  dateRange: Date[] | null = null;
   searchText = '';
   private readonly search$ = new Subject<string>();
-
-  exportItems: MenuItem[] = [
-    {label: 'CSV', icon: 'pi pi-file', command: () => this.export('csv')},
-    {label: 'XLSX', icon: 'pi pi-file-excel', command: () => this.export('xlsx')},
-  ];
+  private readonly refresh$ = new BehaviorSubject<void>(undefined);
+  private readonly menus = new Map<string, MenuItem[]>();
 
   constructor(
     private notificationService: NotificationService,
     private brokerImageService: BrokerImageService,
     private transactionsService: TransactionsService,
-    private assetService: AssetsService,
     private transactionStore: TransactionStore,
+    private confirmService: ConfirmService,
     private router: Router,
     private route: ActivatedRoute,
     private destroyRef: DestroyRef,
-    @Inject(DOCUMENT) private document: Document,
     private translateService: TranslateService,
   ) { }
 
   ngOnInit(): void {
-    this.loadAccounts();
+    this.loadReferences();
 
     // Debounced search
     this.search$.pipe(
@@ -136,11 +132,17 @@ export class ListComponent implements OnInit {
     ).subscribe(search => this.applyFilters({search: search.trim() || undefined}));
 
     // The URL query params are the source of truth: each change reloads the page of transactions
-    this.route.queryParams.pipe(
+    combineLatest([this.route.queryParams, this.refresh$]).pipe(
+      map(([params]) => params),
       tap(params => {
+        const previous = this.filters;
         this.filters = queryParamsToFilters(params);
-        this.syncInputs();
+        this.chips = filterChips(this.filters);
+        this.searchText = this.filters.search ?? '';
         this.loading = true;
+        if (!this.stats || statsKey(previous) !== statsKey(this.filters)) {
+          this.loadStats();
+        }
       }),
       switchMap(() => this.brokerImageService.cacheImagesAndGetTransactionsWithImages(filtersToQuery(this.filters)).pipe(
         catchError((error) => {
@@ -153,47 +155,35 @@ export class ListComponent implements OnInit {
     ).subscribe((page: TransactionPageWithImage) => {
       this.transactions = page.items;
       this.totalRecords = page.total;
+      this.menus.clear();
+      page.items.forEach(t => t.asset?.id && this.knownAssets.set(t.asset.id, t.asset));
       this.loading = false;
     });
   }
 
-  // Accounts (filter options, archived ones included to filter on their transactions)
+  // References (filter options, archived accounts included to filter on their transactions)
 
-  loadAccounts() {
+  loadReferences() {
     this.brokerImageService.getAccountsWithImages(true).subscribe({
       next: accounts => {
-        this.accountGroups = groupAccountsByBroker(accounts, true);
-        this.syncInputs();
+        this.accounts = accounts;
+        const brokers = new Map<string, BrokerWithImage>();
+        accounts.forEach(a => a.broker?.id && brokers.set(a.broker.id, a.broker));
+        this.brokers = [...brokers.values()].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''));
       },
       error: (error: Error) => handleErrors(error, this.notificationService),
     });
   }
 
-  // Filters
-
-  /** Updates the filters inputs from the current state. */
-  private syncInputs() {
-    this.selectedAccountId = this.filters.accountId ?? null;
-    this.searchText = this.filters.search ?? '';
-    const from = fromIsoDay(this.filters.from);
-    const to = fromIsoDay(this.filters.to);
-    this.dateRange = from ? (to ? [from, to] : [from]) : null;
-
-    // Load the asset when only its id is known (e.g. page opened from a URL)
-    if (!this.filters.assetId) {
-      this.selectedAsset = null;
-    } else if (this.selectedAsset?.id !== this.filters.assetId) {
-      const assetId = this.filters.assetId;
-      this.assetService.getAsset(assetId).subscribe({
-        next: (asset: ModelsAsset) => {
-          if (this.filters.assetId === assetId) {
-            this.selectedAsset = asset;
-          }
-        },
-        error: () => this.selectedAsset = null,
-      });
-    }
+  /** Summary strip: the stats endpoint supports the accounts, brokers and period filters. */
+  private loadStats() {
+    const q = filtersToQuery(this.filters, false);
+    this.transactionsService.getTransactionStats(q.brokerId, q.accountId, undefined, q.from, q.to)
+      .pipe(catchError(() => of(undefined)))
+      .subscribe(stats => this.stats = stats);
   }
+
+  // Filters
 
   /** Applies a filters change: back to the first page and updates the URL. */
   applyFilters(changes: Partial<TransactionFilters>, resetPage = true) {
@@ -219,37 +209,75 @@ export class ListComponent implements OnInit {
     this.search$.next(value);
   }
 
-  onAccountChange(accountId: string | null) {
-    // The account filter replaces the (legacy) broker filter
-    this.applyFilters({accountId: accountId ?? undefined, brokerId: undefined});
+  onDrawerChange(filters: TransactionFilters) {
+    this.navigate(filters);
   }
 
-  onAssetChange(asset: ModelsAsset | null) {
-    this.selectedAsset = asset;
-    this.applyFilters({assetId: asset?.id});
+  onAssetsLoaded(assets: ModelsAsset[]) {
+    assets.forEach(a => a.id && this.knownAssets.set(a.id, a));
   }
 
-  onTypesChange(types: TransactionFilters['types']) {
-    this.applyFilters({types: types ?? []});
+  get knownAssetList(): ModelsAsset[] {
+    return [...this.knownAssets.values()];
   }
 
-  onDateRangeChange(range: (Date | null)[] | null) {
-    const from = range?.[0] ?? null;
-    const to = range?.[1] ?? null;
-    // Wait for the second date of the range before filtering
-    if (from && !to) {
-      return;
-    }
-    this.applyFilters({from: from ? toIsoDay(from) : undefined, to: to ? toIsoDay(to) : undefined});
+  removeChip(chip: FilterChip) {
+    this.navigate(removeChip(this.filters, chip));
   }
 
   clearFilters() {
-    this.navigate({...defaultFilters(), pageSize: this.filters.pageSize});
+    this.navigate(clearedFilters(this.filters));
   }
 
-  hasFilters(): boolean {
-    const f = this.filters;
-    return !!(f.brokerId || f.accountId || f.assetId || f.types.length || f.from || f.to || f.search);
+  get filterCount(): number {
+    return activeFilterCount(this.filters);
+  }
+
+  /** Label of a chip (translation key or plain text) and its params. */
+  chipLabel(chip: FilterChip): string {
+    const t = (key: string, params?: object) => this.translateService.instant(key, params);
+    switch (chip.key) {
+      case 'accountIds':
+        return this.accounts.find(a => a.id === chip.value)?.name ?? t('transactions.filters.account');
+      case 'brokerIds':
+        return this.brokers.find(b => b.id === chip.value)?.name ?? t('transactions.filters.broker');
+      case 'assetIds':
+        return this.knownAssets.get(chip.value ?? '')?.symbol ?? t('transactions.filters.asset');
+      case 'types':
+        return t(transactionTypeLabel(chip.value));
+      case 'sources':
+        return t(`transactions.sources.${chip.value}`);
+      case 'currencies':
+        return chip.value ?? '';
+      case 'minAmount':
+      case 'maxAmount':
+        return t('transactions.filters.amount-chip', {min: this.filters.minAmount ?? '0', max: this.filters.maxAmount ?? '∞'});
+      case 'from':
+      case 'to':
+        return `${this.filters.from ?? '…'} → ${this.filters.to ?? '…'}`;
+      case 'syncRunId':
+        return t('transactions.filters.sync-run');
+      case 'importId':
+        return t('transactions.filters.import');
+      case 'search':
+        return `“${this.filters.search}”`;
+    }
+  }
+
+  chipIcon(chip: FilterChip): string {
+    switch (chip.key) {
+      case 'accountIds': return 'pi-wallet';
+      case 'brokerIds': return 'pi-building';
+      case 'assetIds': return 'pi-chart-line';
+      case 'types': return 'pi-tag';
+      case 'sources': return 'pi-inbox';
+      case 'currencies': return 'pi-money-bill';
+      case 'from': case 'to': return 'pi-calendar';
+      case 'syncRunId': return 'pi-sync';
+      case 'importId': return 'pi-upload';
+      case 'search': return 'pi-search';
+      default: return 'pi-filter';
+    }
   }
 
   // Table
@@ -273,57 +301,48 @@ export class ListComponent implements OnInit {
     this.applyFilters(changes, resetPage);
   }
 
-  onRowSelect() {
-
-    // Store transaction
-    this.transactionStore.transaction = this.selectedTransaction;
-
-    // Move to transaction page
-    this.router.navigate(['/dashboard/transactions', this.selectedTransaction?.id]);
+  open(transaction: TransactionWithImage) {
+    this.transactionStore.transaction = transaction;
+    this.router.navigate(['/dashboard/transactions', transaction.id]);
   }
 
-  // Export
+  /** Overflow menu of a row (cached per row so the menu keeps its identity). */
+  rowMenu(transaction: TransactionWithImage): MenuItem[] {
+    const id = transaction.id ?? '';
+    let items = this.menus.get(id);
+    if (!items) {
+      const t = (key: string) => this.translateService.instant(key);
+      items = [
+        {label: t('actions.view'), icon: 'pi pi-eye', command: () => this.open(transaction)},
+        {label: t('actions.edit'), icon: 'pi pi-pencil', command: () => {
+          this.transactionStore.transaction = transaction;
+          this.router.navigate(['/dashboard/transactions', id, 'update']);
+        }},
+        {label: t('transactions.actions.filter-asset'), icon: 'pi pi-filter', visible: !!transaction.asset_id,
+          command: () => this.applyFilters({assetIds: [transaction.asset_id!]})},
+        {separator: true},
+        {label: t('actions.delete'), icon: 'pi pi-trash', styleClass: 'text-red-500', command: () => this.delete(transaction)},
+      ];
+      this.menus.set(id, items);
+    }
+    return items;
+  }
 
-  export(format: ExportFormat) {
-    const q = filtersToQuery(this.filters, false);
-    this.exporting = true;
-    this.transactionsService.exportTransactions(
-      format, q.accountId ? [q.accountId] : undefined, q.brokerId ? [q.brokerId] : undefined, q.assetId ? [q.assetId] : undefined, q.type, q.currency, q.from, q.to, q.search, this.translateService.getCurrentLang() ?? undefined, q.sort,
-      'response', false, {httpHeaderAccept: EXPORT_MIME_TYPES[format]}
-    ).pipe(finalize(() => {
-      this.exporting = false;
-    })).subscribe({
-      next: (response: HttpResponse<Blob>) => {
-        if (response.headers.get('X-Export-Truncated') === 'true') {
-          this.notificationService.showToastWarn('transactions.export.truncated');
-        }
-        if (response.body) {
-          this.downloadBlob(response.body, exportFilename(response.headers.get('Content-Disposition'), format));
-        }
-      },
-      error: (error) => handleErrors(error, this.notificationService),
+  delete(transaction: TransactionWithImage) {
+    this.confirmService.showDeleteConfirmation({
+      accept: () => this.transactionsService.deleteTransaction(transaction.id!).subscribe({
+        next: () => {
+          this.notificationService.showToastSuccess('transactions.messages.delete-success');
+          this.stats = undefined;
+          this.refresh$.next();
+        },
+        error: (error) => handleErrors(error, this.notificationService),
+      }),
     });
-  }
-
-  private downloadBlob(blob: Blob, filename: string) {
-    const url = URL.createObjectURL(blob);
-    const link = this.document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    this.document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
   }
 }
 
-/**
- * Filename of an export: from the Content-Disposition header when readable, else "transactions-YYYYMMDD.<format>".
- */
-export function exportFilename(contentDisposition: string | null, format: ExportFormat, now = new Date()): string {
-  const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(contentDisposition ?? '');
-  if (match) {
-    return decodeURIComponent(match[1]);
-  }
-  return `transactions-${toIsoDay(now).replace(/-/g, '')}.${format}`;
+/** The stats only depend on these filters. */
+function statsKey(f: TransactionFilters): string {
+  return JSON.stringify([f.accountIds, f.brokerIds, f.from, f.to]);
 }

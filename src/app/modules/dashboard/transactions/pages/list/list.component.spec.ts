@@ -1,87 +1,89 @@
 import {BehaviorSubject, of} from 'rxjs';
-import {HttpHeaders, HttpResponse} from '@angular/common/http';
 import {Params} from '@angular/router';
-import {exportFilename, ListComponent} from './list.component';
+import {ListComponent} from './list.component';
 
 describe('Transactions ListComponent', () => {
   let queryParams$: BehaviorSubject<Params>;
   let router: { navigate: jest.Mock };
   let brokerImageService: { getAccountsWithImages: jest.Mock, cacheImagesAndGetTransactionsWithImages: jest.Mock };
-  let transactionsService: { exportTransactions: jest.Mock };
-  let assetService: { getAsset: jest.Mock };
+  let transactionsService: { getTransactionStats: jest.Mock, deleteTransaction: jest.Mock };
   let component: ListComponent;
-  let notificationService: { showToastError: jest.Mock, showToastWarn: jest.Mock };
 
   const createComponent = (params: Params = {}) => {
     queryParams$ = new BehaviorSubject<Params>(params);
     router = {navigate: jest.fn().mockResolvedValue(true)};
     brokerImageService = {
-      getAccountsWithImages: jest.fn().mockReturnValue(of([{id: 'acc1', name: 'PEA', broker: {id: 'b1', name: 'Broker 1'}}])),
-      cacheImagesAndGetTransactionsWithImages: jest.fn().mockReturnValue(of({items: [{id: 't1'}], total: 42, page: 1, pageSize: 25})),
+      getAccountsWithImages: jest.fn().mockReturnValue(of([
+        {id: 'acc1', name: 'PEA', broker: {id: 'b1', name: 'Broker 1'}},
+        {id: 'acc2', name: 'CTO', broker: {id: 'b1', name: 'Broker 1'}},
+      ])),
+      cacheImagesAndGetTransactionsWithImages: jest.fn().mockReturnValue(of({
+        items: [{id: 't1', asset: {id: 'a1', symbol: 'BTC'}}], total: 42, page: 1, pageSize: 25,
+      })),
     };
-    transactionsService = {exportTransactions: jest.fn()};
-    assetService = {getAsset: jest.fn().mockReturnValue(of({id: 'a1', symbol: 'BTC', name: 'Bitcoin'}))};
+    transactionsService = {
+      getTransactionStats: jest.fn().mockReturnValue(of({currency: 'EUR', totals: {transaction_count: 42}})),
+      deleteTransaction: jest.fn().mockReturnValue(of({})),
+    };
     const destroyRef = {onDestroy: jest.fn()};
-    const document = {createElement: jest.fn(), body: {appendChild: jest.fn()}};
-    const translateService = {getCurrentLang: () => 'fr'};
-    notificationService = {showToastError: jest.fn(), showToastWarn: jest.fn()};
+    const translateService = {getCurrentLang: () => 'fr', instant: (key: string) => key};
+    const notificationService = {showToastError: jest.fn(), showToastWarn: jest.fn(), showToastSuccess: jest.fn()};
+    const confirmService = {showDeleteConfirmation: jest.fn((p: {accept: () => void}) => p.accept())};
     component = new ListComponent(
       notificationService as never,
       brokerImageService as never,
       transactionsService as never,
-      assetService as never,
       {} as never,
+      confirmService as never,
       router as never,
       {queryParams: queryParams$.asObservable()} as never,
       destroyRef as never,
-      document as never,
       translateService as never,
     );
     component.ngOnInit();
   };
 
   it('should load the page described by the query params', () => {
-    createComponent({page: '2', type: ['BUY', 'SELL'], broker_id: 'b1', account_id: 'acc1', asset_id: 'a1', from: '2026-01-01', to: '2026-01-31'});
+    createComponent({page: '2', type: ['BUY', 'SELL'], broker_id: 'b1', account_id: ['acc1', 'acc2'], asset_id: 'a1', from: '2026-01-01', to: '2026-01-31'});
 
     expect(brokerImageService.cacheImagesAndGetTransactionsWithImages).toHaveBeenCalledWith(expect.objectContaining({
-      page: 2, pageSize: 25, brokerId: 'b1', accountId: 'acc1', assetId: 'a1', type: ['BUY', 'SELL'],
+      page: 2, pageSize: 25, brokerId: ['b1'], accountId: ['acc1', 'acc2'], assetId: ['a1'], type: ['BUY', 'SELL'],
       from: '2026-01-01T00:00:00Z', to: '2026-01-31T23:59:59Z', sort: '-date',
     }));
+    expect(transactionsService.getTransactionStats).toHaveBeenCalledWith(['b1'], ['acc1', 'acc2'], undefined, '2026-01-01T00:00:00Z', '2026-01-31T23:59:59Z');
     expect(component.totalRecords).toBe(42);
     expect(component.first).toBe(25);
-    expect(component.selectedAccountId).toBe('acc1');
-    expect(component.accountGroups[0].items[0].id).toBe('acc1');
-    expect(component.selectedAsset?.symbol).toBe('BTC');
-    expect(component.dateRange?.length).toBe(2);
+    expect(component.brokers.map(b => b.id)).toEqual(['b1']);
+    expect(component.chips.length).toBe(7);
+    expect(component.chipLabel({key: 'accountIds', value: 'acc2'})).toBe('CTO');
+    expect(component.chipLabel({key: 'assetIds', value: 'a1'})).toBe('BTC');
   });
 
-  it('should reload when the query params change', () => {
+  it('should reload when the query params change, and the stats only when their filters change', () => {
     createComponent();
     queryParams$.next({search: 'apple'});
     expect(brokerImageService.cacheImagesAndGetTransactionsWithImages).toHaveBeenLastCalledWith(expect.objectContaining({search: 'apple'}));
+    expect(transactionsService.getTransactionStats).toHaveBeenCalledTimes(1);
+    queryParams$.next({account_id: 'acc1'});
+    expect(transactionsService.getTransactionStats).toHaveBeenCalledTimes(2);
   });
 
-  it('should write the filters to the query params and go back to the first page', () => {
+  it('should write the drawer filters to the query params', () => {
     createComponent({page: '3'});
-    component.onTypesChange(['DIVIDEND', 'INTEREST']);
+    component.onDrawerChange({...component.filters, types: ['DIVIDEND', 'INTEREST'], page: 1});
     expect(router.navigate).toHaveBeenCalledWith([], expect.objectContaining({
       queryParams: {type: ['DIVIDEND', 'INTEREST']},
       replaceUrl: true,
     }));
-
-    component.onAccountChange('acc1');
-    expect(router.navigate).toHaveBeenLastCalledWith([], expect.objectContaining({queryParams: {account_id: 'acc1'}}));
-
-    component.onAssetChange({id: 'a9'});
-    expect(router.navigate).toHaveBeenLastCalledWith([], expect.objectContaining({queryParams: {asset_id: 'a9'}}));
   });
 
-  it('should write the period once both dates are selected', () => {
-    createComponent();
-    component.onDateRangeChange([new Date(2026, 0, 1), null]);
-    expect(router.navigate).not.toHaveBeenCalled();
-    component.onDateRangeChange([new Date(2026, 0, 1), new Date(2026, 5, 30)]);
-    expect(router.navigate).toHaveBeenCalledWith([], expect.objectContaining({queryParams: {from: '2026-01-01', to: '2026-06-30'}}));
+  it('should remove a chip and clear every filter', () => {
+    createComponent({page_size: '50', search: 'x', type: ['FEE', 'BUY']});
+    expect(component.filterCount).toBe(3);
+    component.removeChip({key: 'types', value: 'FEE'});
+    expect(router.navigate).toHaveBeenLastCalledWith([], expect.objectContaining({queryParams: {page_size: '50', search: 'x', type: ['BUY']}}));
+    component.clearFilters();
+    expect(router.navigate).toHaveBeenLastCalledWith([], expect.objectContaining({queryParams: {page_size: '50'}}));
   });
 
   it('should write pagination and sort from the lazy table', () => {
@@ -97,43 +99,15 @@ describe('Transactions ListComponent', () => {
     expect(router.navigate).toHaveBeenLastCalledWith([], expect.objectContaining({queryParams: {sort: 'price'}}));
   });
 
-  it('should keep the page size when clearing the filters', () => {
-    createComponent({page_size: '50', search: 'x', type: 'FEE'});
-    expect(component.hasFilters()).toBe(true);
-    component.clearFilters();
-    expect(router.navigate).toHaveBeenCalledWith([], expect.objectContaining({queryParams: {page_size: '50'}}));
-  });
-
-  it('should export with the current filters', () => {
-    createComponent({broker_id: 'b1', account_id: 'acc1', type: ['BUY'], page: '4'});
-    const download = jest.spyOn(component as never, 'downloadBlob' as never).mockImplementation(() => undefined as never);
-    transactionsService.exportTransactions.mockReturnValue(of(new HttpResponse({
-      body: new Blob(['a,b']),
-      headers: new HttpHeaders({'Content-Disposition': 'attachment; filename="transactions-20261204.csv"'}),
-    })));
-
-    component.export('csv');
-
-    expect(transactionsService.exportTransactions).toHaveBeenCalledWith(
-      'csv', ['acc1'], ['b1'], undefined, ['BUY'], undefined, undefined, undefined, undefined, 'fr', '-date',
-      'response', false, {httpHeaderAccept: 'text/csv'});
-    expect(download).toHaveBeenCalledWith(expect.any(Blob), 'transactions-20261204.csv');
-    expect(component.exporting).toBe(false);
-  });
-
-  it('should warn when the export is truncated', () => {
+  it('should open the detail on row click and reload after a delete from the row menu', () => {
     createComponent();
-    jest.spyOn(component as never, 'downloadBlob' as never).mockImplementation(() => undefined as never);
-    transactionsService.exportTransactions.mockReturnValue(of(new HttpResponse({
-      body: new Blob(['a']),
-      headers: new HttpHeaders({'X-Export-Truncated': 'true'}),
-    })));
-    component.export('xlsx');
-    expect(notificationService.showToastWarn).toHaveBeenCalledWith('transactions.export.truncated');
-  });
+    const transaction = component.transactions[0];
+    component.open(transaction);
+    expect(router.navigate).toHaveBeenCalledWith(['/dashboard/transactions', 't1']);
 
-  it('should compute a default export filename', () => {
-    expect(exportFilename(null, 'xlsx', new Date(2026, 11, 4))).toBe('transactions-20261204.xlsx');
-    expect(exportFilename("attachment; filename*=UTF-8''export%20a.csv", 'csv')).toBe('export a.csv');
+    const deleteItem = component.rowMenu(transaction).find(i => i.icon === 'pi pi-trash');
+    deleteItem?.command?.({} as never);
+    expect(transactionsService.deleteTransaction).toHaveBeenCalledWith('t1');
+    expect(brokerImageService.cacheImagesAndGetTransactionsWithImages).toHaveBeenCalledTimes(2);
   });
 });

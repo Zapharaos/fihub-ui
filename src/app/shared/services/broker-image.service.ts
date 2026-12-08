@@ -9,6 +9,7 @@ import {
   ModelsTransaction,
   ModelsTransactionPage,
   ModelsTransactionType,
+  ModelsTransactionSource,
 } from "@core/api";
 import {catchError, forkJoin, map, Observable, of, switchMap, tap} from "rxjs";
 import {BrokerImageStore} from "@shared/stores/broker-image.service";
@@ -30,11 +31,16 @@ export type TransactionSort = 'date' | '-date' | 'price' | '-price' | 'quantity'
 export interface TransactionQuery {
   page?: number;
   pageSize?: number;
-  brokerId?: string;
-  accountId?: string;
-  assetId?: string;
+  brokerId?: string[];
+  accountId?: string[];
+  assetId?: string[];
   type?: ModelsTransactionType[];
-  currency?: string;
+  source?: ModelsTransactionSource[];
+  currency?: string[];
+  minAmount?: string;
+  maxAmount?: string;
+  syncRunId?: string;
+  importId?: string;
   from?: string;
   to?: string;
   search?: string;
@@ -220,8 +226,8 @@ export class BrokerImageService {
 
     // Fetch a page of transactions from the service
     return this.transactionService.getTransactions(
-      query.page, query.pageSize, query.accountId ? [query.accountId] : undefined, query.brokerId ? [query.brokerId] : undefined, query.assetId ? [query.assetId] : undefined, query.type, query.currency,
-      query.from, query.to, query.search, query.sort
+      query.page, query.pageSize, query.accountId, query.brokerId, query.assetId, query.type, query.source, query.currency,
+      query.minAmount, query.maxAmount, query.syncRunId, query.importId, query.from, query.to, query.search, query.sort
     ).pipe(
       switchMap((page: ModelsTransactionPage) => {
         const transactions = page.items ?? [];
