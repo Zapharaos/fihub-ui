@@ -1,13 +1,13 @@
 import {ChangeDetectionStrategy, Component, computed, input} from '@angular/core';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
-import {DecimalAmountPipe} from '@shared/pipes/decimal-amount.pipe';
+import {MoneyPipe} from '@shared/pipes/money.pipe';
 import {formatDecimal} from '@shared/utils/decimal';
 import {Allocation, buildDonutSlices} from './chart-utils';
 
 /** Doughnut of the cost basis allocation (no external chart library). */
 @Component({
   selector: 'app-allocation-donut',
-  imports: [TranslatePipe, DecimalAmountPipe],
+  imports: [TranslatePipe, MoneyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (slices().length === 0) {
@@ -35,7 +35,7 @@ import {Allocation, buildDonutSlices} from './chart-utils';
           }
         </ul>
       </div>
-      <p class="text-xs text-surface-500 m-0 mt-3">{{ 'dashboard.allocation.total-value' | translate }} {{ total() | decimalAmount: currency() }}</p>
+      <p class="text-xs text-surface-500 m-0 mt-3">{{ 'dashboard.allocation.total-value' | translate }} {{ total() | money: currency() }}</p>
     }
   `,
 })

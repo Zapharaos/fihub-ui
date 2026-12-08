@@ -15,6 +15,7 @@ import {AssetsService, ModelsAsset, ModelsAssetPrice, ModelsPortfolioAssetPositi
 import {LineChartComponent} from '@shared/components/charts/line-chart.component';
 import {ListSkeletonComponent} from '@shared/components/list-skeleton/list-skeleton.component';
 import {DecimalAmountPipe} from '@shared/pipes/decimal-amount.pipe';
+import {MoneyPipe} from '@shared/pipes/money.pipe';
 import {UtcDatePipe} from '@shared/pipes/utc-date.pipe';
 import {NotificationService} from '@shared/services/notification.service';
 import {toIsoDay} from '@shared/utils/date';
@@ -31,7 +32,7 @@ const PRICE_PERIODS: PortfolioPeriod[] = ['1M', '3M', 'YTD', '1Y', '3Y'];
   selector: 'app-asset-detail',
   imports: [
     FormsModule, ReactiveFormsModule, RouterLink, TranslatePipe, Button, DatePicker, InputText, Message, SelectButton, TableModule, Tag,
-    LineChartComponent, ListSkeletonComponent, DecimalAmountPipe, UtcDatePipe,
+    LineChartComponent, ListSkeletonComponent, DecimalAmountPipe, MoneyPipe, UtcDatePipe,
   ],
   templateUrl: './detail.component.html',
 })

@@ -30,6 +30,7 @@ import {StackedAreaChartComponent} from '@shared/components/charts/stacked-area-
 import {LineChartComponent} from '@shared/components/charts/line-chart.component';
 import {BarChartComponent} from '@shared/components/charts/bar-chart.component';
 import {DecimalAmountPipe} from '@shared/pipes/decimal-amount.pipe';
+import {MoneyPipe} from '@shared/pipes/money.pipe';
 import {UtcDatePipe} from '@shared/pipes/utc-date.pipe';
 import {transactionTypeLabel, transactionTypeSeverity} from '@shared/utils/transaction-types';
 import {BarInput, LineInput, num, StackInput} from '@shared/utils/portfolio-charts';
@@ -55,7 +56,7 @@ type AllocationGroup = 'asset' | 'account' | 'asset_class' | 'currency';
   selector: 'app-overview',
   imports: [
     FormsModule, RouterLink, TranslatePipe, ButtonModule, SelectButton, TableModule, Tag, Tooltip,
-    ListSkeletonComponent, StatCardsSkeletonComponent, UtcDatePipe, DecimalAmountPipe, AllocationDonutComponent,
+    ListSkeletonComponent, StatCardsSkeletonComponent, UtcDatePipe, DecimalAmountPipe, MoneyPipe, AllocationDonutComponent,
     StackedAreaChartComponent, LineChartComponent, BarChartComponent, AssetSelectComponent,
   ],
   templateUrl: './overview.component.html',
@@ -156,7 +157,7 @@ export class OverviewComponent implements OnInit {
     this.loading.set(true);
     this.failed.set(false);
     forkJoin({
-      recent: this.transactionsService.getTransactions(1, 5, undefined, undefined, undefined, undefined, undefined, undefined, undefined, '-date'),
+      recent: this.transactionsService.getTransactions(1, 5, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, '-date'),
       status: this.portfolioService.getPortfolioStatus(),
       positions: this.portfolioService.getPortfolioPositions(),
       topFlop: this.portfolioService.getPortfolioTopFlop(undefined, this.period, undefined, undefined, 5).pipe(catchError(() => of(undefined))),

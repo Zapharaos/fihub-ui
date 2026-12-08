@@ -31,13 +31,13 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-sm font-semibold m-0">{{ 'tax.crypto.title' | translate }}</h2>
         @if (r.crypto?.exempt) {
-          <p-tag severity="success" [value]="'tax.crypto.exempt' | translate: {threshold: (r.crypto?.threshold | decimalAmount: r.currency)}" />
+          <p-tag severity="success" [value]="'tax.crypto.exempt' | translate: {threshold: (r.crypto?.threshold | money: r.currency)}" />
         }
       </div>
       <dl class="grid grid-cols-2 md:grid-cols-4 gap-3 m-0">
-        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.crypto.proceeds' | translate }}</dt><dd class="m-0 font-semibold">{{ r.crypto?.total_proceeds | decimalAmount: r.currency }}</dd></div>
-        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.crypto.fees' | translate }}</dt><dd class="m-0 font-semibold">{{ r.crypto?.total_fees | decimalAmount: r.currency }}</dd></div>
-        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.crypto.gain' | translate }}</dt><dd class="m-0 font-semibold" [class]="signClass(r.crypto?.total_gain)">{{ r.crypto?.total_gain | decimalAmount: r.currency }}</dd></div>
+        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.crypto.proceeds' | translate }}</dt><dd class="m-0 font-semibold">{{ r.crypto?.total_proceeds | money: r.currency }}</dd></div>
+        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.crypto.fees' | translate }}</dt><dd class="m-0 font-semibold">{{ r.crypto?.total_fees | money: r.currency }}</dd></div>
+        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.crypto.gain' | translate }}</dt><dd class="m-0 font-semibold" [class]="signClass(r.crypto?.total_gain)">{{ r.crypto?.total_gain | money: r.currency }}</dd></div>
         <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.crypto.exchanges' | translate }}</dt><dd class="m-0 font-semibold">{{ r.crypto?.crypto_exchanges ?? 0 }}</dd></div>
       </dl>
       @if ((r.crypto?.disposals?.length ?? 0) === 0) {
@@ -59,11 +59,11 @@
             <tr>
               <td>{{ d.date | utcDate }}</td>
               <td>{{ d.symbol }} <span class="text-xs text-surface-500">{{ d.account_name }}</span></td>
-              <td class="text-right">{{ d.portfolio_value | decimalAmount: r.currency }}</td>
-              <td class="text-right">{{ d.proceeds | decimalAmount: r.currency }}</td>
-              <td class="text-right">{{ d.fees | decimalAmount: r.currency }}</td>
-              <td class="text-right">{{ d.net_acquisition | decimalAmount: r.currency }}</td>
-              <td class="text-right" [class]="signClass(d.gain)">{{ d.gain | decimalAmount: r.currency }}</td>
+              <td class="text-right">{{ d.portfolio_value | money: r.currency }}</td>
+              <td class="text-right">{{ d.proceeds | money: r.currency }}</td>
+              <td class="text-right">{{ d.fees | money: r.currency }}</td>
+              <td class="text-right">{{ d.net_acquisition | money: r.currency }}</td>
+              <td class="text-right" [class]="signClass(d.gain)">{{ d.gain | money: r.currency }}</td>
             </tr>
           </ng-template>
         </p-table>
@@ -74,12 +74,12 @@
     <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-4">
       <h2 class="text-sm font-semibold m-0">{{ 'tax.securities.title' | translate }}</h2>
       <dl class="grid grid-cols-2 md:grid-cols-6 gap-3 m-0">
-        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.securities.proceeds' | translate }}</dt><dd class="m-0 font-semibold">{{ r.securities?.proceeds | decimalAmount: r.currency }}</dd></div>
-        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.securities.gains' | translate }}</dt><dd class="m-0 font-semibold">{{ r.securities?.gains | decimalAmount: r.currency }}</dd></div>
-        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.securities.losses' | translate }}</dt><dd class="m-0 font-semibold">{{ r.securities?.losses | decimalAmount: r.currency }}</dd></div>
-        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.securities.net' | translate }}</dt><dd class="m-0 font-semibold" [class]="signClass(r.securities?.net)">{{ r.securities?.net | decimalAmount: r.currency }}</dd></div>
-        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.securities.dividends' | translate }}</dt><dd class="m-0 font-semibold">{{ r.securities?.dividends | decimalAmount: r.currency }}</dd></div>
-        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.securities.interest' | translate }}</dt><dd class="m-0 font-semibold">{{ r.securities?.interest | decimalAmount: r.currency }}</dd></div>
+        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.securities.proceeds' | translate }}</dt><dd class="m-0 font-semibold">{{ r.securities?.proceeds | money: r.currency }}</dd></div>
+        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.securities.gains' | translate }}</dt><dd class="m-0 font-semibold">{{ r.securities?.gains | money: r.currency }}</dd></div>
+        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.securities.losses' | translate }}</dt><dd class="m-0 font-semibold">{{ r.securities?.losses | money: r.currency }}</dd></div>
+        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.securities.net' | translate }}</dt><dd class="m-0 font-semibold" [class]="signClass(r.securities?.net)">{{ r.securities?.net | money: r.currency }}</dd></div>
+        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.securities.dividends' | translate }}</dt><dd class="m-0 font-semibold">{{ r.securities?.dividends | money: r.currency }}</dd></div>
+        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.securities.interest' | translate }}</dt><dd class="m-0 font-semibold">{{ r.securities?.interest | money: r.currency }}</dd></div>
       </dl>
       @if ((r.securities?.disposals?.length ?? 0) === 0) {
         <p class="text-sm text-surface-500 m-0">{{ 'tax.securities.empty' | translate }}</p>
@@ -101,10 +101,10 @@
               <td>{{ d.date | utcDate }}</td>
               <td>{{ d.symbol }} <span class="text-xs text-surface-500">{{ d.account_name }}</span></td>
               <td class="text-right">{{ d.quantity | decimalAmount }}</td>
-              <td class="text-right">{{ d.proceeds | decimalAmount: r.currency }}</td>
-              <td class="text-right">{{ d.cost_basis | decimalAmount: r.currency }}</td>
-              <td class="text-right">{{ d.fees | decimalAmount: r.currency }}</td>
-              <td class="text-right" [class]="signClass(d.gain)">{{ d.gain | decimalAmount: r.currency }}</td>
+              <td class="text-right">{{ d.proceeds | money: r.currency }}</td>
+              <td class="text-right">{{ d.cost_basis | money: r.currency }}</td>
+              <td class="text-right">{{ d.fees | money: r.currency }}</td>
+              <td class="text-right" [class]="signClass(d.gain)">{{ d.gain | money: r.currency }}</td>
             </tr>
           </ng-template>
         </p-table>
@@ -139,10 +139,10 @@
                   }
                 </span>
               }
-              <span class="text-xs text-surface-500">{{ 'tax.wrappers.flows' | translate: {deposits: (w.deposits | decimalAmount: r.currency), withdrawals: (w.withdrawals | decimalAmount: r.currency)} }}</span>
+              <span class="text-xs text-surface-500">{{ 'tax.wrappers.flows' | translate: {deposits: (w.deposits | money: r.currency), withdrawals: (w.withdrawals | money: r.currency)} }}</span>
               @if (ceilingProgress(w.deposits, w.ceiling); as progress) {
                 <p-progressbar [value]="progress" [showValue]="false" styleClass="!h-2" />
-                <span class="text-xs text-surface-500">{{ 'tax.wrappers.ceiling' | translate: {ceiling: (w.ceiling | decimalAmount: r.currency), remaining: (w.remaining | decimalAmount: r.currency)} }}</span>
+                <span class="text-xs text-surface-500">{{ 'tax.wrappers.ceiling' | translate: {ceiling: (w.ceiling | money: r.currency), remaining: (w.remaining | money: r.currency)} }}</span>
               }
             </div>
           }

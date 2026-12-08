@@ -52,18 +52,18 @@
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-1">
           <span class="text-xs text-surface-500">{{ 'dashboard.kpi.market-value' | translate }}</span>
-          <span class="text-2xl font-semibold">{{ pos.totals?.market_value | decimalAmount: currency() }}</span>
-          <span class="text-xs text-surface-500">{{ 'dashboard.kpi.cash' | translate: {cash: (pos.totals?.cash | decimalAmount: currency())} }}</span>
+          <span class="text-2xl font-semibold">{{ pos.totals?.market_value | money: currency() }}</span>
+          <span class="text-xs text-surface-500">{{ 'dashboard.kpi.cash' | translate: {cash: (pos.totals?.cash | money: currency())} }}</span>
         </div>
         <div class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-1">
           <span class="text-xs text-surface-500">{{ 'dashboard.kpi.unrealized-pnl' | translate }}</span>
-          <span class="text-2xl font-semibold" [class]="signClass(pos.totals?.unrealized_pnl)">{{ pos.totals?.unrealized_pnl | decimalAmount: currency() }}</span>
-          <span class="text-xs text-surface-500">{{ 'dashboard.kpi.cost-basis' | translate: {cost: (pos.totals?.cost_basis | decimalAmount: currency())} }}</span>
+          <span class="text-2xl font-semibold" [class]="signClass(pos.totals?.unrealized_pnl)">{{ pos.totals?.unrealized_pnl | money: currency() }}</span>
+          <span class="text-xs text-surface-500">{{ 'dashboard.kpi.cost-basis' | translate: {cost: (pos.totals?.cost_basis | money: currency())} }}</span>
         </div>
         <div class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-1">
           <span class="text-xs text-surface-500">{{ 'dashboard.kpi.realized-pnl' | translate }}</span>
-          <span class="text-2xl font-semibold" [class]="signClass(pos.totals?.realized_pnl)">{{ pos.totals?.realized_pnl | decimalAmount: currency() }}</span>
-          <span class="text-xs text-surface-500">{{ 'dashboard.kpi.income-fees' | translate: {income: (pos.totals?.income | decimalAmount: currency()), fees: (pos.totals?.fees | decimalAmount: currency())} }}</span>
+          <span class="text-2xl font-semibold" [class]="signClass(pos.totals?.realized_pnl)">{{ pos.totals?.realized_pnl | money: currency() }}</span>
+          <span class="text-xs text-surface-500">{{ 'dashboard.kpi.income-fees' | translate: {income: (pos.totals?.income | money: currency()), fees: (pos.totals?.fees | money: currency())} }}</span>
         </div>
         <div class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-1">
           <span class="text-xs text-surface-500">{{ 'dashboard.kpi.twr' | translate }}</span>
@@ -129,11 +129,11 @@
           </div>
           <div class="flex flex-col gap-0.5">
             <dt class="text-xs text-surface-500">{{ 'dashboard.performance.gain' | translate }}</dt>
-            <dd class="m-0 font-semibold" [class]="signClass(perf.gain)">{{ perf.gain | decimalAmount: currency() }}</dd>
+            <dd class="m-0 font-semibold" [class]="signClass(perf.gain)">{{ perf.gain | money: currency() }}</dd>
           </div>
           <div class="flex flex-col gap-0.5">
             <dt class="text-xs text-surface-500">{{ 'dashboard.performance.net-flows' | translate }}</dt>
-            <dd class="m-0 font-semibold">{{ perf.net_flows | decimalAmount: currency() }}</dd>
+            <dd class="m-0 font-semibold">{{ perf.net_flows | money: currency() }}</dd>
           </div>
           @if (perf.benchmark; as b) {
             <div class="flex flex-col gap-0.5">
@@ -195,13 +195,13 @@
                 <td class="text-right">{{ p.quantity | decimalAmount }}</td>
                 <td class="text-right">{{ p.average_cost | decimalAmount: p.currency }}</td>
                 <td class="text-right">{{ p.price | decimalAmount: p.price_currency }}</td>
-                <td class="text-right">{{ p.market_value | decimalAmount: currency() }}</td>
+                <td class="text-right">{{ p.market_value | money: currency() }}</td>
                 <td class="text-right" [class]="signClass(p.unrealized_pnl)">
-                  {{ p.unrealized_pnl | decimalAmount: currency() }}
+                  {{ p.unrealized_pnl | money: currency() }}
                   <span class="block text-xs">{{ p.unrealized_pnl_percent | decimalAmount }} %</span>
                 </td>
-                <td class="text-right" [class]="signClass(p.realized_pnl)">{{ p.realized_pnl | decimalAmount: currency() }}</td>
-                <td class="text-right text-surface-500">{{ p.fees | decimalAmount: currency() }}</td>
+                <td class="text-right" [class]="signClass(p.realized_pnl)">{{ p.realized_pnl | money: currency() }}</td>
+                <td class="text-right text-surface-500">{{ p.fees | money: currency() }}</td>
                 <td class="text-right text-surface-500">{{ p.weight | decimalAmount }} %</td>
               </tr>
             </ng-template>
@@ -227,7 +227,7 @@
                       <li class="flex items-center justify-between gap-2 py-1.5 text-sm">
                         <a [routerLink]="['/dashboard/assets', c.asset_id]" class="no-underline text-inherit hover:text-primary-500 truncate">{{ c.symbol }}</a>
                         <span class="text-right" [class]="signClass(c.gain)">
-                          {{ c.gain | decimalAmount: currency() }}
+                          {{ c.gain | money: currency() }}
                           @if (c.gain_percent) { <span class="text-xs">({{ c.gain_percent | decimalAmount }} %)</span> }
                         </span>
                       </li>
@@ -247,7 +247,7 @@
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-sm font-semibold m-0">{{ 'dashboard.income.title' | translate }}</h2>
           @if (income()?.totals; as totals) {
-            <span class="text-xs text-surface-500">{{ 'dashboard.income.total' | translate: {total: (totals.total | decimalAmount: currency())} }}</span>
+            <span class="text-xs text-surface-500">{{ 'dashboard.income.total' | translate: {total: (totals.total | money: currency())} }}</span>
           }
         </div>
         @if (incomeRows().length === 0) {

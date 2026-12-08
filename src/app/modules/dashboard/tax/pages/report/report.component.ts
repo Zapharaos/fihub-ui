@@ -11,6 +11,7 @@ import {Tag} from 'primeng/tag';
 import {ModelsPortfolioTaxReport, PortfolioService} from '@core/api';
 import {ListSkeletonComponent} from '@shared/components/list-skeleton/list-skeleton.component';
 import {DecimalAmountPipe} from '@shared/pipes/decimal-amount.pipe';
+import {MoneyPipe} from '@shared/pipes/money.pipe';
 import {UtcDatePipe} from '@shared/pipes/utc-date.pipe';
 import {accountTypeLabel} from '@shared/utils/accounts';
 import {ceilingProgress, signClass} from '@shared/utils/portfolio';
@@ -23,7 +24,7 @@ export function taxYears(now = new Date(), count = 10): number[] {
 /** Tax helper: crypto (2086), securities of the CTO (2074) and wrapper (PEA, life insurance, PER) milestones. */
 @Component({
   selector: 'app-tax-report',
-  imports: [FormsModule, RouterLink, TranslatePipe, Button, Message, ProgressBar, Select, TableModule, Tag, ListSkeletonComponent, DecimalAmountPipe, UtcDatePipe],
+  imports: [FormsModule, RouterLink, TranslatePipe, Button, Message, ProgressBar, Select, TableModule, Tag, ListSkeletonComponent, DecimalAmountPipe, MoneyPipe, UtcDatePipe],
   templateUrl: './report.component.html',
 })
 export class TaxReportComponent implements OnInit {
