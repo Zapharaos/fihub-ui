@@ -30,7 +30,7 @@ export const AUDIT_EVENT_TYPES = [
   'login_success', 'login_failure', 'login_suspicious', 'logout', 'password_reset', 'password_change',
   'user_register', 'user_update', 'user_delete', 'user_preferences_update', 'avatar_update', 'avatar_delete',
   'session_revoke', 'mcp_token_create', 'mcp_token_revoke', 'permission_change', 'role_change', 'broker_change',
-  'user_broker_change', 'asset_change', 'transaction_create', 'transaction_update', 'transaction_delete',
+  'user_broker_change', 'account_change', 'asset_change', 'transaction_create', 'transaction_update', 'transaction_delete',
   'transaction_import', 'transaction_export', 'notification_change', 'other',
 ] as const;
 

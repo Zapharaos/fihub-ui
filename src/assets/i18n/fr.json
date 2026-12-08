@@ -252,6 +252,7 @@
                 "role_change": "Changement de rôle",
                 "broker_change": "Changement de courtier",
                 "user_broker_change": "Changement de courtier utilisateur",
+                "account_change": "Compte modifié",
                 "asset_change": "Changement d'actif",
                 "transaction_create": "Transaction créée",
                 "transaction_update": "Transaction modifiée",

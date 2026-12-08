@@ -248,6 +248,7 @@
                 "role_change": "Role change",
                 "broker_change": "Broker change",
                 "user_broker_change": "User broker change",
+                "account_change": "Account changed",
                 "asset_change": "Asset change",
                 "transaction_create": "Transaction created",
                 "transaction_update": "Transaction updated",
