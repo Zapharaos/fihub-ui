@@ -239,3 +239,17 @@ export function buildBarChart(rows: BarInput[], colors: string[], g: ChartGeomet
     labels: dateLabels(rows.map(r => r.label), cx, 12),
   };
 }
+
+/**
+ * Closes a line path down to a baseline (area fill). Gaps are ignored: the area spans from the first to the last point.
+ * Returns '' for an empty path.
+ */
+export function areaPath(path: string, baselineY: number): string {
+  const points = [...path.matchAll(/[ML]\s*(-?[\d.]+)\s+(-?[\d.]+)/g)].map(m => [m[1], m[2]]);
+  if (!points.length) {
+    return '';
+  }
+  const body = points.map((p, i) => `${i ? 'L' : 'M'}${p[0]} ${p[1]}`).join(' ');
+  const base = baselineY.toFixed(1);
+  return `${body} L${points[points.length - 1][0]} ${base} L${points[0][0]} ${base} Z`;
+}

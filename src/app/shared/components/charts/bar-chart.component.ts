@@ -45,12 +45,17 @@ export class BarChartComponent {
   readonly locale = input('en');
   readonly currency = input<string | undefined>();
   readonly ariaLabel = input('');
+  /** `count`: plain numbers (not masked by the privacy mode). */
+  readonly format = input<'amount' | 'count'>('amount');
 
   private readonly privacy = inject(PrivacyService);
   protected readonly geometry = GEOMETRY;
   protected readonly chart = computed(() => buildBarChart(this.rows(), this.colors(), GEOMETRY));
 
   protected fmt(value: number): string {
+    if (this.format() === 'count') {
+      return formatChartValue(value, this.locale(), 'count');
+    }
     return this.privacy.hideAmounts() ? this.privacy.mask : formatChartValue(value, this.locale(), 'amount', this.currency());
   }
 }

@@ -271,6 +271,7 @@
           @for (t of recent(); track t.id) {
             <li>
               <a [routerLink]="['/dashboard/transactions', t.id]" class="no-underline text-inherit w-full flex items-center gap-3 py-2 text-left hover:text-primary-500 transition-colors">
+                <app-entity-avatar [src]="t.asset?.logo_url" [name]="t.asset?.symbol || t.asset?.name" size="sm" />
                 <span class="flex flex-col min-w-0 flex-1">
                   <span class="text-sm truncate">{{ t.asset?.symbol }}@if (t.broker?.name) { · {{ t.broker?.name }} }</span>
                   <span class="text-xs text-surface-500">{{ t.date | utcDate }}</span>

@@ -10,6 +10,7 @@ export interface AssetOption {
   exchange?: string;
   currency?: string;
   source?: string;
+  logo_url?: string;
   asset?: ModelsAsset;
   candidate?: ModelsAssetCandidate;
 }
@@ -32,6 +33,7 @@ export function assetToOption(asset: ModelsAsset): AssetOption {
     exchange: asset.exchange,
     currency: asset.quote_currency,
     source: asset.price_source,
+    logo_url: asset.logo_url || undefined,
     asset,
   };
 }
@@ -45,6 +47,7 @@ export function candidateToOption(candidate: ModelsAssetCandidate): AssetOption 
     exchange: candidate.exchange,
     currency: candidate.quote_currency,
     source: candidate.source,
+    logo_url: candidate.logo_url || undefined,
     candidate,
   };
 }

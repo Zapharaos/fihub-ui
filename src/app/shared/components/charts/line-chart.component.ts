@@ -1,6 +1,6 @@
 import {ChangeDetectionStrategy, Component, computed, inject, input} from '@angular/core';
 import {PrivacyService} from '@shared/services/privacy.service';
-import {buildLineChart, ChartGeometry, LineInput} from '@shared/utils/portfolio-charts';
+import {areaPath, buildLineChart, ChartGeometry, LineInput} from '@shared/utils/portfolio-charts';
 import {ChartFormat, formatChartValue} from './chart-format';
 
 const GEOMETRY: ChartGeometry = {width: 640, height: 220, left: 52, right: 12, top: 12, bottom: 26};
@@ -20,6 +20,11 @@ const GEOMETRY: ChartGeometry = {width: 640, height: 220, left: 52, right: 12, t
         @if (chart().zeroY !== null) {
           <line [attr.x1]="geometry.left" [attr.x2]="geometry.width - geometry.right" [attr.y1]="chart().zeroY" [attr.y2]="chart().zeroY"
                 class="stroke-surface-400" stroke-width="1" />
+        }
+        @if (area()) {
+          @for (line of chart().lines; track line.key) {
+            <path [attr.d]="fill(line.path)" [attr.fill]="line.color" fill-opacity="0.12" stroke="none" />
+          }
         }
         @for (line of chart().lines; track line.key) {
           <path [attr.d]="line.path" fill="none" [attr.stroke]="line.color" stroke-width="2" stroke-linejoin="round"
@@ -49,10 +54,17 @@ export class LineChartComponent {
   readonly locale = input('en');
   readonly currency = input<string | undefined>();
   readonly ariaLabel = input('');
+  /** Fills the area under the lines (down to zero when visible, else to the bottom of the plot). */
+  readonly area = input(false);
 
   private readonly privacy = inject(PrivacyService);
   protected readonly geometry = GEOMETRY;
   protected readonly chart = computed(() => buildLineChart(this.dates(), this.lines(), GEOMETRY, this.includeZero()));
+
+  protected fill(path: string): string {
+    const zero = this.chart().zeroY;
+    return areaPath(path, zero ?? GEOMETRY.height - GEOMETRY.bottom);
+  }
 
   protected fmt(value: number): string {
     if (this.format() === 'amount' && this.privacy.hideAmounts()) {

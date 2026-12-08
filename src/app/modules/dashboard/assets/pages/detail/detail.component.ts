@@ -1,4 +1,7 @@
-import {Component, computed, OnInit, signal} from '@angular/core';
+import {Component, computed, inject, OnInit, signal} from '@angular/core';
+import {AuthService} from '@core/services/auth.service';
+import {EntityAvatarComponent} from '@shared/components/entity-avatar/entity-avatar.component';
+import {isLogoUrl} from '@shared/utils/avatar';
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {ActivatedRoute, RouterLink} from '@angular/router';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
@@ -32,7 +35,7 @@ const PRICE_PERIODS: PortfolioPeriod[] = ['1M', '3M', 'YTD', '1Y', '3Y'];
   selector: 'app-asset-detail',
   imports: [
     FormsModule, ReactiveFormsModule, RouterLink, TranslatePipe, Button, DatePicker, InputText, Message, SelectButton, TableModule, Tag,
-    LineChartComponent, ListSkeletonComponent, DecimalAmountPipe, MoneyPipe, UtcDatePipe,
+    LineChartComponent, ListSkeletonComponent, DecimalAmountPipe, MoneyPipe, UtcDatePipe, EntityAvatarComponent,
   ],
   templateUrl: './detail.component.html',
 })
@@ -65,6 +68,13 @@ export class AssetDetailComponent implements OnInit {
 
   readonly form: FormGroup;
   private id = '';
+
+  /** Logo administration (admin.assets.update). */
+  protected readonly canEditLogo = inject(AuthService).currentUserHasPermission('admin.assets.update');
+  protected readonly logoEditing = signal(false);
+  protected readonly logoSaving = signal(false);
+  protected logoUrl = '';
+  protected readonly isLogoUrl = isLogoUrl;
 
   constructor(
     fb: FormBuilder,
@@ -163,6 +173,32 @@ export class AssetDetailComponent implements OnInit {
     const day = (price.date ?? '').slice(0, 10);
     this.assetsService.deleteAssetManualPrice(this.id, day).subscribe({
       next: () => this.loadPrices(),
+      error: (error: ResponseError) => handleErrors(error, this.notificationService),
+    });
+  }
+
+  protected editLogo(): void {
+    this.logoUrl = this.asset()?.logo_url ?? '';
+    this.logoEditing.set(true);
+  }
+
+  /** Sets (https URL) or clears ("") the logo; the other fields are sent unchanged. */
+  protected saveLogo(clear = false): void {
+    const asset = this.asset();
+    const url = clear ? '' : this.logoUrl.trim();
+    if (!asset || (!clear && !isLogoUrl(url))) {
+      return;
+    }
+    this.logoSaving.set(true);
+    this.assetsService.updateAsset(this.id, {
+      symbol: asset.symbol, name: asset.name, isin: asset.isin, exchange: asset.exchange, quote_currency: asset.quote_currency,
+      type: asset.type, price_source: asset.price_source, price_source_id: asset.price_source_id, logo_url: url,
+    }).pipe(finalize(() => this.logoSaving.set(false))).subscribe({
+      next: updated => {
+        this.asset.set({...asset, ...updated, logo_url: updated.logo_url ?? (url || undefined)});
+        this.logoEditing.set(false);
+        this.notificationService.showToastSuccess(clear ? 'assets.logo.cleared' : 'assets.logo.saved');
+      },
       error: (error: ResponseError) => handleErrors(error, this.notificationService),
     });
   }

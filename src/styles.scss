@@ -298,3 +298,40 @@ app-panel .p-listbox-header .p-inputtext {
 html.dark .p-datatable {
   border-color: var(--p-surface-800);
 }
+
+/* Shared building blocks of the data pages (KPI tiles, section cards, amounts). */
+@layer tailwind-utilities {
+  .kpi-tile {
+    @apply rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/30 p-4 flex flex-col gap-1 min-w-0;
+  }
+  .kpi-label {
+    @apply text-xs font-medium text-surface-500 dark:text-surface-400 truncate;
+  }
+  .kpi-value {
+    @apply text-xl font-semibold tracking-tight tabular-nums truncate;
+  }
+  .kpi-hint {
+    @apply text-xs text-surface-500 dark:text-surface-400 truncate;
+  }
+  .section-card {
+    @apply rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/30;
+  }
+  .section-title {
+    @apply text-sm font-semibold m-0;
+  }
+  .amount {
+    @apply font-mono tabular-nums;
+  }
+}
+
+@layer tailwind-utilities {
+  .detail-item {
+    @apply flex flex-col gap-0.5 min-w-0;
+  }
+  .detail-item dt {
+    @apply text-xs text-surface-500 dark:text-surface-400;
+  }
+  .detail-item dd {
+    @apply m-0 text-sm;
+  }
+}

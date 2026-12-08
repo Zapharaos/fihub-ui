@@ -1,4 +1,5 @@
 import {Component, forwardRef, Input} from '@angular/core';
+import {EntityAvatarComponent} from "@shared/components/entity-avatar/entity-avatar.component";
 import {ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR} from "@angular/forms";
 import {TranslatePipe} from "@ngx-translate/core";
 import {AutoComplete, AutoCompleteCompleteEvent} from "primeng/autocomplete";
@@ -24,7 +25,7 @@ import {AssetCreateDialogComponent} from "@shared/components/asset-create-dialog
  */
 @Component({
   selector: 'app-asset-select',
-  imports: [FormsModule, TranslatePipe, AutoComplete, Button, AssetCreateDialogComponent],
+  imports: [FormsModule, TranslatePipe, AutoComplete, Button, AssetCreateDialogComponent, EntityAvatarComponent],
   templateUrl: './asset-select.component.html',
   providers: [{
     provide: NG_VALUE_ACCESSOR,

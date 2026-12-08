@@ -22,7 +22,7 @@ describe('OverviewComponent', () => {
     (component as unknown as { load: () => void }).load();
 
     const args = transactionsService.getTransactions.mock.calls[0];
-    expect(args[9]).toBeUndefined(); // search
-    expect(args[10]).toBe('-date'); // sort
+    expect(args[14]).toBeUndefined(); // search
+    expect(args[15]).toBe('-date'); // sort
   });
 });

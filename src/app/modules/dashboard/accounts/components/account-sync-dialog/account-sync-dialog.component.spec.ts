@@ -98,7 +98,7 @@ describe('AccountSyncDialogComponent', () => {
   it('should load the runs page by page and the balances', () => {
     open({id: 'w1', type: 'wallet'});
     component.loadRuns({first: 10, rows: 10});
-    expect(syncService['listAccountSyncRuns']).toHaveBeenCalledWith('w1', 2, 10);
+    expect(syncService['listAccountSyncRuns']).toHaveBeenCalledWith('w1', undefined, undefined, undefined, undefined, undefined, 2, 10);
     expect(component.runsTotal).toBe(25);
     component.onTabChange('balances');
     expect(component.balances).toEqual([{quantity: '1.5'}]);

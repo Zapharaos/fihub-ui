@@ -1,3 +1,4 @@
+import {EntityAvatarComponent} from '@shared/components/entity-avatar/entity-avatar.component';
 import {Component, computed, DestroyRef, inject, OnInit, signal} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormsModule} from '@angular/forms';
@@ -54,7 +55,7 @@ type AllocationGroup = 'asset' | 'account' | 'asset_class' | 'currency';
  */
 @Component({
   selector: 'app-overview',
-  imports: [
+  imports: [EntityAvatarComponent, 
     FormsModule, RouterLink, TranslatePipe, ButtonModule, SelectButton, TableModule, Tag, Tooltip,
     ListSkeletonComponent, StatCardsSkeletonComponent, UtcDatePipe, DecimalAmountPipe, MoneyPipe, AllocationDonutComponent,
     StackedAreaChartComponent, LineChartComponent, BarChartComponent, AssetSelectComponent,
@@ -157,11 +158,11 @@ export class OverviewComponent implements OnInit {
     this.loading.set(true);
     this.failed.set(false);
     forkJoin({
-      recent: this.transactionsService.getTransactions(1, 5, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, '-date'),
+      recent: this.transactionsService.getTransactions(1, 5, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, '-date'),
       status: this.portfolioService.getPortfolioStatus(),
       positions: this.portfolioService.getPortfolioPositions(),
-      topFlop: this.portfolioService.getPortfolioTopFlop(undefined, this.period, undefined, undefined, 5).pipe(catchError(() => of(undefined))),
-      income: this.portfolioService.getPortfolioIncome(undefined, monthsAgoStartDay(11)).pipe(catchError(() => of(undefined))),
+      topFlop: this.portfolioService.getPortfolioTopFlop(undefined, undefined, this.period, undefined, undefined, 5).pipe(catchError(() => of(undefined))),
+      income: this.portfolioService.getPortfolioIncome(undefined, undefined, monthsAgoStartDay(11)).pipe(catchError(() => of(undefined))),
     }).subscribe({
       next: r => {
         this.total.set(r.recent.total ?? 0);
@@ -192,7 +193,7 @@ export class OverviewComponent implements OnInit {
     this.period = period;
     this.loadSeries();
     this.loadPerformance();
-    this.portfolioService.getPortfolioTopFlop(undefined, period, undefined, undefined, 5).subscribe({
+    this.portfolioService.getPortfolioTopFlop(undefined, undefined, period, undefined, undefined, 5).subscribe({
       next: t => this.topFlop.set(t),
       error: () => this.topFlop.set(undefined),
     });
@@ -250,7 +251,7 @@ export class OverviewComponent implements OnInit {
 
   private loadSeries(): void {
     this.seriesLoading.set(true);
-    this.portfolioService.getPortfolioSeries(undefined, periodStartDay(this.period), undefined, this.seriesGroup, periodGranularity(this.period)).subscribe({
+    this.portfolioService.getPortfolioSeries(undefined, undefined, periodStartDay(this.period), undefined, this.seriesGroup, periodGranularity(this.period)).subscribe({
       next: s => {
         this.series.set(s);
         this.seriesLoading.set(false);
@@ -264,7 +265,7 @@ export class OverviewComponent implements OnInit {
 
   private loadAllocation(): void {
     this.allocationLoading.set(true);
-    this.portfolioService.getPortfolioAllocation(undefined, undefined, this.allocationGroup).subscribe({
+    this.portfolioService.getPortfolioAllocation(undefined, undefined, undefined, this.allocationGroup).subscribe({
       next: a => {
         this.allocation.set(a);
         this.allocationLoading.set(false);
@@ -278,7 +279,7 @@ export class OverviewComponent implements OnInit {
 
   private loadPerformance(): void {
     this.performanceLoading.set(true);
-    this.portfolioService.getPortfolioPerformance(undefined, this.period, undefined, undefined, this.benchmark?.id, periodGranularity(this.period)).subscribe({
+    this.portfolioService.getPortfolioPerformance(undefined, undefined, this.period, undefined, undefined, this.benchmark?.id, periodGranularity(this.period)).subscribe({
       next: p => {
         this.performance.set(p);
         this.performanceLoading.set(false);
