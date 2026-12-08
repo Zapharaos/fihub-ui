@@ -16,12 +16,12 @@ describe('transaction filters', () => {
 
   it('should write and read back the full state', () => {
     const filters = {
-      page: 3, pageSize: 50, brokerId: 'b1', assetId: 'a1', types: ['BUY', 'SELL'] as const,
+      page: 3, pageSize: 50, brokerId: 'b1', accountId: 'acc1', assetId: 'a1', types: ['BUY', 'SELL'] as const,
       from: '2026-01-01', to: '2026-12-31', search: 'apple', sort: 'price' as const,
     };
     const params = filtersToQueryParams({...filters, types: [...filters.types]});
     expect(params).toEqual({
-      page: '3', page_size: '50', broker_id: 'b1', asset_id: 'a1', type: ['BUY', 'SELL'],
+      page: '3', page_size: '50', broker_id: 'b1', account_id: 'acc1', asset_id: 'a1', type: ['BUY', 'SELL'],
       from: '2026-01-01', to: '2026-12-31', search: 'apple', sort: 'price',
     });
     expect(queryParamsToFilters(params)).toEqual({...filters, types: ['BUY', 'SELL']});
@@ -41,7 +41,7 @@ describe('transaction filters', () => {
   it('should convert to API arguments with inclusive UTC bounds', () => {
     const query = filtersToQuery({...defaultFilters(), from: '2026-01-01', to: '2026-01-31', types: ['FEE']});
     expect(query).toEqual({
-      page: 1, pageSize: 25, brokerId: undefined, assetId: undefined, type: ['FEE'],
+      page: 1, pageSize: 25, brokerId: undefined, accountId: undefined, assetId: undefined, type: ['FEE'],
       from: '2026-01-01T00:00:00Z', to: '2026-01-31T23:59:59Z', search: undefined, sort: '-date',
     });
     expect(filtersToQuery(defaultFilters(), false).page).toBeUndefined();

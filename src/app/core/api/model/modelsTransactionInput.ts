@@ -11,8 +11,8 @@ import { ModelsTransactionType } from './modelsTransactionType';
 
 
 export interface ModelsTransactionInput { 
+    account_id?: string;
     asset_id?: string;
-    broker_id?: string;
     currency?: string;
     date?: string;
     fee?: string;

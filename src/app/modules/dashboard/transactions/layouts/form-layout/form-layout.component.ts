@@ -5,11 +5,12 @@ import {
   ModelsTransactionType,
 } from "@core/api";
 import {
+  AccountWithImage,
   BrokerImageService,
-  BrokerWithImage,
   TransactionWithImage,
-  UserBrokerWithImage
 } from "@shared/services/broker-image.service";
+import {AccountGroup, groupAccountsByBroker} from "@shared/utils/accounts";
+import {AccountSelectComponent} from "@shared/components/account-select/account-select.component";
 import {NotificationService} from "@shared/services/notification.service";
 import {FormBuilder, ReactiveFormsModule, Validators} from "@angular/forms";
 import {FormService} from "@shared/services/form.service";
@@ -45,6 +46,7 @@ export const NOTES_MAX_LENGTH = 500;
     Textarea,
     Button,
     AssetSelectComponent,
+    AccountSelectComponent,
   ],
     templateUrl: './form-layout.component.html',
     styleUrl: './form-layout.component.scss'
@@ -58,7 +60,8 @@ export class FormLayoutComponent implements OnInit {
 
   isCreateForm = true;
   loading = true;
-  brokers!: BrokerWithImage[];
+  accounts: AccountWithImage[] = [];
+  accountGroups: AccountGroup[] = [];
   transaction: TransactionWithImage | undefined;
   submitLabel = '';
   readonly today = new Date();
@@ -88,7 +91,7 @@ export class FormLayoutComponent implements OnInit {
 
     // Init form
     this.formService.init(this.fb.group({
-      broker: [null, Validators.required],
+      account: [null as string | null, Validators.required],
       date: [null, Validators.required],
       transaction_type: [null, Validators.required],
       asset: [null, Validators.required],
@@ -103,18 +106,25 @@ export class FormLayoutComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loadBrokers();
+    this.loadAccounts();
   }
 
-  // Brokers
+  // Accounts
 
-  loadBrokers() {
+  loadAccounts() {
     this.loading = true;
-    this.brokerImageService.getUsersBrokersWithImages().pipe(finalize(() => {
+    // Archived accounts are loaded too, so that an existing transaction keeps its account
+    this.brokerImageService.getAccountsWithImages(true).pipe(finalize(() => {
       this.loading = false;
     })).subscribe({
-      next: (brokers: UserBrokerWithImage[]) => {
-        this.brokers = brokers.map(broker => broker.broker);
+      next: (accounts: AccountWithImage[]) => {
+        this.accounts = accounts;
+        this.accountGroups = groupAccountsByBroker(accounts);
+        // Preselect the account given in the URL (e.g. from the accounts page)
+        const accountId = this.route.snapshot.queryParamMap?.get('account_id');
+        if (this.isCreateForm && accountId && accounts.some(a => a.id === accountId && !a.archived)) {
+          this.formService.patchValue({account: accountId});
+        }
 
         // Load transaction data if it's an update form
         if (!this.isCreateForm) {
@@ -123,7 +133,7 @@ export class FormLayoutComponent implements OnInit {
       },
       error: (error: Error) => {
         handleErrors(error, this.notificationService);
-        // Could not load brokers : nothing to do on this page
+        // Could not load accounts : nothing to do on this page
         this.router.navigate(['dashboard/transactions']);
       }
     })
@@ -160,12 +170,13 @@ export class FormLayoutComponent implements OnInit {
 
   patchForm() {
     const transaction = this.transaction;
-    // Find the broker inside the brokers array
-    const broker = this.brokers.find(broker => broker.id === transaction?.broker?.id) ?? null;
+    // An archived account is only listed when it is the account of the edited transaction
+    const accountId = transaction?.account_id ?? transaction?.account?.id ?? null;
+    this.accountGroups = groupAccountsByBroker(this.accounts.filter(a => !a.archived || a.id === accountId), true);
 
     // Update the form values according to the transaction data
     this.formService.patchValue({
-      broker: broker,
+      account: accountId,
       // The API date is midnight UTC of the day: show that same day in the date picker
       date: utcIsoToLocalDate(transaction?.date),
       transaction_type: transaction?.transaction_type ?? null,
@@ -187,7 +198,7 @@ export class FormLayoutComponent implements OnInit {
     const priceUnit = normalizeDecimal(value.price_unit);
     const notes = (value.notes ?? '').trim();
     return {
-      broker_id: value.broker?.id,
+      account_id: value.account ?? undefined,
       asset_id: value.asset?.id,
       date: toUtcMidnightIso(value.date),
       transaction_type: value.transaction_type as ModelsTransactionType,
@@ -260,11 +271,12 @@ export class FormLayoutComponent implements OnInit {
   handleErrors400(error: ResponseError) {
     const code = error.error?.message ?? error.message;
     switch (code) {
-      case 'broker-required':
-        this.formService.setFieldErrors('broker', ['submit-required']);
+      case 'account-required':
+        this.formService.setFieldErrors('account', ['submit-required']);
         break;
+      case 'account-invalid':
       case 'broker-invalid':
-        this.formService.setFieldErrors('broker', ['submit-invalid']);
+        this.formService.setFieldErrors('account', ['submit-invalid']);
         break;
       case 'type-invalid':
         this.formService.setFieldErrors('transaction_type', ['submit-invalid']);

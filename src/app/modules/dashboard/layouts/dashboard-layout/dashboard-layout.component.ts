@@ -23,8 +23,10 @@ export class DashboardLayoutComponent {
         id: 'portfolio',
         label: 'nav.group.portfolio',
         items: [
-          {label: 'brokers.title', route: '/dashboard/brokers', icon: 'pi-wallet'},
+          {label: 'accounts.title', route: '/dashboard/accounts', icon: 'pi-wallet'},
+          {label: 'brokers.title', route: '/dashboard/brokers', icon: 'pi-building'},
           {label: 'transactions.title', route: '/dashboard/transactions', icon: 'pi-book'},
+          {label: 'imports.title', route: '/dashboard/imports', icon: 'pi-upload'},
         ],
       },
     ],

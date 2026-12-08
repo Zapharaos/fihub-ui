@@ -6,7 +6,7 @@ import {exportFilename, ListComponent} from './list.component';
 describe('Transactions ListComponent', () => {
   let queryParams$: BehaviorSubject<Params>;
   let router: { navigate: jest.Mock };
-  let brokerImageService: { getUsersBrokersWithImages: jest.Mock, cacheImagesAndGetTransactionsWithImages: jest.Mock };
+  let brokerImageService: { getAccountsWithImages: jest.Mock, cacheImagesAndGetTransactionsWithImages: jest.Mock };
   let transactionsService: { exportTransactions: jest.Mock };
   let assetService: { getAsset: jest.Mock };
   let component: ListComponent;
@@ -16,7 +16,7 @@ describe('Transactions ListComponent', () => {
     queryParams$ = new BehaviorSubject<Params>(params);
     router = {navigate: jest.fn().mockResolvedValue(true)};
     brokerImageService = {
-      getUsersBrokersWithImages: jest.fn().mockReturnValue(of([{broker: {id: 'b1', name: 'Broker 1'}}])),
+      getAccountsWithImages: jest.fn().mockReturnValue(of([{id: 'acc1', name: 'PEA', broker: {id: 'b1', name: 'Broker 1'}}])),
       cacheImagesAndGetTransactionsWithImages: jest.fn().mockReturnValue(of({items: [{id: 't1'}], total: 42, page: 1, pageSize: 25})),
     };
     transactionsService = {exportTransactions: jest.fn()};
@@ -41,15 +41,16 @@ describe('Transactions ListComponent', () => {
   };
 
   it('should load the page described by the query params', () => {
-    createComponent({page: '2', type: ['BUY', 'SELL'], broker_id: 'b1', asset_id: 'a1', from: '2026-01-01', to: '2026-01-31'});
+    createComponent({page: '2', type: ['BUY', 'SELL'], broker_id: 'b1', account_id: 'acc1', asset_id: 'a1', from: '2026-01-01', to: '2026-01-31'});
 
     expect(brokerImageService.cacheImagesAndGetTransactionsWithImages).toHaveBeenCalledWith(expect.objectContaining({
-      page: 2, pageSize: 25, brokerId: 'b1', assetId: 'a1', type: ['BUY', 'SELL'],
+      page: 2, pageSize: 25, brokerId: 'b1', accountId: 'acc1', assetId: 'a1', type: ['BUY', 'SELL'],
       from: '2026-01-01T00:00:00Z', to: '2026-01-31T23:59:59Z', sort: '-date',
     }));
     expect(component.totalRecords).toBe(42);
     expect(component.first).toBe(25);
-    expect(component.selectedBroker?.id).toBe('b1');
+    expect(component.selectedAccountId).toBe('acc1');
+    expect(component.accountGroups[0].items[0].id).toBe('acc1');
     expect(component.selectedAsset?.symbol).toBe('BTC');
     expect(component.dateRange?.length).toBe(2);
   });
@@ -68,8 +69,8 @@ describe('Transactions ListComponent', () => {
       replaceUrl: true,
     }));
 
-    component.onBrokerChange({id: 'b1'});
-    expect(router.navigate).toHaveBeenLastCalledWith([], expect.objectContaining({queryParams: {broker_id: 'b1'}}));
+    component.onAccountChange('acc1');
+    expect(router.navigate).toHaveBeenLastCalledWith([], expect.objectContaining({queryParams: {account_id: 'acc1'}}));
 
     component.onAssetChange({id: 'a9'});
     expect(router.navigate).toHaveBeenLastCalledWith([], expect.objectContaining({queryParams: {asset_id: 'a9'}}));
@@ -104,7 +105,7 @@ describe('Transactions ListComponent', () => {
   });
 
   it('should export with the current filters', () => {
-    createComponent({broker_id: 'b1', type: ['BUY'], page: '4'});
+    createComponent({broker_id: 'b1', account_id: 'acc1', type: ['BUY'], page: '4'});
     const download = jest.spyOn(component as never, 'downloadBlob' as never).mockImplementation(() => undefined as never);
     transactionsService.exportTransactions.mockReturnValue(of(new HttpResponse({
       body: new Blob(['a,b']),
@@ -114,7 +115,7 @@ describe('Transactions ListComponent', () => {
     component.export('csv');
 
     expect(transactionsService.exportTransactions).toHaveBeenCalledWith(
-      'csv', ['b1'], undefined, ['BUY'], undefined, undefined, undefined, undefined, 'fr', '-date',
+      'csv', ['acc1'], ['b1'], undefined, ['BUY'], undefined, undefined, undefined, undefined, 'fr', '-date',
       'response', false, {httpHeaderAccept: 'text/csv'});
     expect(download).toHaveBeenCalledWith(expect.any(Blob), 'transactions-20261204.csv');
     expect(component.exporting).toBe(false);

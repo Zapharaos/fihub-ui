@@ -5,6 +5,8 @@ import {FormLayoutComponent} from './form-layout.component';
 
 describe('Transactions FormLayoutComponent', () => {
   const broker = {id: 'b1', name: 'Broker'};
+  const account = {id: 'acc1', name: 'PEA', broker_id: 'b1', broker};
+  const archived = {id: 'acc2', name: 'Old', broker_id: 'b1', broker, archived: true};
   const asset = {id: 'a1', symbol: 'BTC', name: 'Bitcoin', type: 'crypto'};
   let formService: FormService;
   let transactionsService: { createTransaction: jest.Mock, updateTransaction: jest.Mock };
@@ -20,9 +22,9 @@ describe('Transactions FormLayoutComponent', () => {
     };
     transactionStore = {clearTransaction: jest.fn()};
     router = {navigate: jest.fn().mockResolvedValue(true)};
-    const route = {snapshot: {paramMap: {get: () => id ?? null}}};
+    const route = {snapshot: {paramMap: {get: () => id ?? null}, queryParamMap: {get: () => null}}};
     const brokerImageService = {
-      getUsersBrokersWithImages: jest.fn().mockReturnValue(of([{broker}])),
+      getAccountsWithImages: jest.fn().mockReturnValue(of([account, archived])),
       getTransactionWithImage: jest.fn(),
     };
     return new FormLayoutComponent(
@@ -33,7 +35,7 @@ describe('Transactions FormLayoutComponent', () => {
 
   const fill = (values: Record<string, unknown>) => {
     formService.patchValue({
-      broker, date: new Date(2026, 11, 4, 22, 30), transaction_type: 'BUY', asset,
+      account: 'acc1', date: new Date(2026, 11, 4, 22, 30), transaction_type: 'BUY', asset,
       quantity: '0,00012345', price: '1 234.5', currency: 'eur', fee: '0.5', ...values,
     });
     formService.getForm().markAsDirty();
@@ -47,7 +49,7 @@ describe('Transactions FormLayoutComponent', () => {
     component.submit();
 
     expect(transactionsService.createTransaction).toHaveBeenCalledWith({
-      broker_id: 'b1',
+      account_id: 'acc1',
       asset_id: 'a1',
       date: '2026-12-04T00:00:00Z',
       transaction_type: 'BUY',
@@ -86,7 +88,7 @@ describe('Transactions FormLayoutComponent', () => {
   it('should reload the transaction in the update form with the right day', () => {
     const component = createComponent('t1');
     transactionStore.transaction = {
-      id: 't1', broker, asset, date: '2026-12-04T00:00:00Z', transaction_type: 'DIVIDEND',
+      id: 't1', broker, account_id: 'acc2', account: {id: 'acc2', name: 'Old'}, asset, date: '2026-12-04T00:00:00Z', transaction_type: 'DIVIDEND',
       quantity: '0', price: '12.34', price_unit: '0', currency: 'USD', fee: '0', fee_currency: 'USD', notes: 'Q4',
     };
     component.ngOnInit();
@@ -94,8 +96,11 @@ describe('Transactions FormLayoutComponent', () => {
     const value = formService.getFormValue();
     expect([value.date.getFullYear(), value.date.getMonth(), value.date.getDate()]).toEqual([2026, 11, 4]);
     expect(value).toEqual(expect.objectContaining({
-      broker, asset, transaction_type: 'DIVIDEND', quantity: '0', price: '12.34', currency: 'USD', fee_currency: '', notes: 'Q4',
+      account: 'acc2', asset, transaction_type: 'DIVIDEND', quantity: '0', price: '12.34', currency: 'USD', fee_currency: '', notes: 'Q4',
     }));
+
+    // The archived account of the transaction stays selectable
+    expect(component.accountGroups[0].items.map(a => a.id)).toEqual(['acc2', 'acc1']);
 
     // Re-submitting without change keeps the same day
     component.submit();

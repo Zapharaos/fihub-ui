@@ -16,10 +16,11 @@ export class DecimalAmountPipe implements PipeTransform {
   private readonly privacy = inject(PrivacyService);
   constructor(private translateService: TranslateService) {}
 
-  transform(value: string | null | undefined, currency?: string | null): string {
+  /** @param maxSignificant limits the displayed decimals (rounded for display only, see displayScale) */
+  transform(value: string | null | undefined, currency?: string | null, maxSignificant?: number): string {
     if (this.privacy.hideAmounts()) {
       return this.privacy.mask;
     }
-    return formatDecimal(value, this.translateService.getCurrentLang() ?? 'en', currency);
+    return formatDecimal(value, this.translateService.getCurrentLang() ?? 'en', currency, maxSignificant);
   }
 }

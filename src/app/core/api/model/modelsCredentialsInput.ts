@@ -7,14 +7,12 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
-import { TransactionimportField } from './transactionimportField';
 
 
-export interface TransactionimportRowError { 
-    code?: string;
-    field?: TransactionimportField;
+export interface ModelsCredentialsInput { 
+    api_key?: string;
+    api_secret?: string;
+    kind?: string;
+    passphrase?: string;
 }
-export namespace TransactionimportRowError {
-}
-
 

@@ -89,7 +89,7 @@ export class OverviewComponent implements OnInit {
   protected readonly shortcuts: Shortcut[] = [
     {route: '/dashboard/transactions/add', icon: 'pi-plus', title: 'dashboard.shortcuts.add-transaction.title', description: 'dashboard.shortcuts.add-transaction.description'},
     {route: '/dashboard/transactions', icon: 'pi-book', title: 'dashboard.shortcuts.transactions.title', description: 'dashboard.shortcuts.transactions.description'},
-    {route: '/dashboard/brokers', icon: 'pi-wallet', title: 'dashboard.shortcuts.brokers.title', description: 'dashboard.shortcuts.brokers.description'},
+    {route: '/dashboard/accounts', icon: 'pi-wallet', title: 'dashboard.shortcuts.accounts.title', description: 'dashboard.shortcuts.accounts.description'},
   ];
 
   protected readonly firstName = computed(() => this.authService.user()?.first_name?.trim() ?? '');
@@ -106,7 +106,7 @@ export class OverviewComponent implements OnInit {
 
     forkJoin({
       recent: this.transactionsService.getTransactions(1, 5, undefined, undefined, undefined, undefined, undefined, undefined, undefined, '-date'),
-      stats: this.transactionsService.getTransactionStats(undefined, undefined, periodFrom(this.period)),
+      stats: this.transactionsService.getTransactionStats(undefined, undefined, undefined, periodFrom(this.period)),
     }).subscribe({
       next: r => {
         this.total.set(r.recent.total ?? 0);
@@ -153,7 +153,7 @@ export class OverviewComponent implements OnInit {
 
   private loadStats(): void {
     this.statsLoading.set(true);
-    this.transactionsService.getTransactionStats(undefined, this.currency, periodFrom(this.period)).subscribe({
+    this.transactionsService.getTransactionStats(undefined, undefined, this.currency, periodFrom(this.period)).subscribe({
       next: s => {
         this.applyStats(s);
         this.statsLoading.set(false);

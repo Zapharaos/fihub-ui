@@ -14,7 +14,6 @@ import {PrimeTemplate} from "primeng/api";
 import {TableLazyLoadEvent, TableModule} from "primeng/table";
 import {Tag} from "primeng/tag";
 import {InputTextModule} from "primeng/inputtext";
-import {Select} from "primeng/select";
 import {MultiSelect} from "primeng/multiselect";
 import {DatePicker} from "primeng/datepicker";
 import {Skeleton} from "primeng/skeleton";
@@ -25,16 +24,18 @@ import {NotificationService} from "@shared/services/notification.service";
 import {TransactionStore} from "@modules/dashboard/transactions/stores/transaction.service";
 import {
   BrokerImageService,
-  BrokerWithImage,
   TransactionPageWithImage,
   TransactionWithImage
 } from "@shared/services/broker-image.service";
 import {handleErrors} from "@shared/utils/errors";
 import {UtcDatePipe} from "@shared/pipes/utc-date.pipe";
 import {DecimalAmountPipe} from "@shared/pipes/decimal-amount.pipe";
+import {DISPLAY_SIGNIFICANT_DIGITS} from "@shared/utils/decimal";
+import {Tooltip} from "primeng/tooltip";
 import {TRANSACTION_TYPES, transactionTypeLabel, transactionTypeSeverity} from "@shared/utils/transaction-types";
 import {AssetSelectComponent} from "@shared/components/asset-select/asset-select.component";
-import {ImportDialogComponent} from "@modules/dashboard/transactions/components/import-dialog/import-dialog.component";
+import {AccountSelectComponent} from "@shared/components/account-select/account-select.component";
+import {AccountGroup, groupAccountsByBroker} from "@shared/utils/accounts";
 import {fromIsoDay, toIsoDay} from "@shared/utils/date";
 import {
   defaultFilters,
@@ -66,7 +67,6 @@ export const EXPORT_MIME_TYPES = {
     Tag,
     InputTextModule,
     FormsModule,
-    Select,
     MultiSelect,
     DatePicker,
     Menu,
@@ -74,13 +74,16 @@ export const EXPORT_MIME_TYPES = {
     Skeleton,
     UtcDatePipe,
     DecimalAmountPipe,
+    Tooltip,
     AssetSelectComponent,
-    ImportDialogComponent,
+    AccountSelectComponent,
 ],
     templateUrl: './list.component.html',
     styleUrl: './list.component.scss'
 })
 export class ListComponent implements OnInit {
+
+  protected readonly displayDigits = DISPLAY_SIGNIFICANT_DIGITS;
 
   protected readonly pageSizes = PAGE_SIZES;
   protected readonly transactionTypes = TRANSACTION_TYPES.map(type => ({value: type, label: transactionTypeLabel(type)}));
@@ -89,17 +92,16 @@ export class ListComponent implements OnInit {
 
   loading = false;
   exporting = false;
-  importVisible = false;
   transactions: TransactionWithImage[] = [];
   totalRecords = 0;
   selectedTransaction: TransactionWithImage | undefined;
-  brokers: BrokerWithImage[] = [];
+  accountGroups: AccountGroup[] = [];
 
   // Current state (mirrors the URL query params)
   filters: TransactionFilters = defaultFilters();
 
   // Filter inputs
-  selectedBroker: BrokerWithImage | null = null;
+  selectedAccountId: string | null = null;
   selectedAsset: ModelsAsset | null = null;
   dateRange: Date[] | null = null;
   searchText = '';
@@ -124,7 +126,7 @@ export class ListComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.loadBrokers();
+    this.loadAccounts();
 
     // Debounced search
     this.search$.pipe(
@@ -155,27 +157,12 @@ export class ListComponent implements OnInit {
     });
   }
 
-  /** Refreshes the page after an import (new transactions and possibly new brokers). */
-  onImported() {
-    this.loadBrokers();
-    this.loading = true;
-    this.brokerImageService.cacheImagesAndGetTransactionsWithImages(filtersToQuery(this.filters)).pipe(
-      finalize(() => this.loading = false),
-    ).subscribe({
-      next: (page: TransactionPageWithImage) => {
-        this.transactions = page.items;
-        this.totalRecords = page.total;
-      },
-      error: (error) => handleErrors(error, this.notificationService),
-    });
-  }
+  // Accounts (filter options, archived ones included to filter on their transactions)
 
-  // Brokers (filter options)
-
-  loadBrokers() {
-    this.brokerImageService.getUsersBrokersWithImages().subscribe({
-      next: userBrokers => {
-        this.brokers = userBrokers.map(userBroker => userBroker.broker);
+  loadAccounts() {
+    this.brokerImageService.getAccountsWithImages(true).subscribe({
+      next: accounts => {
+        this.accountGroups = groupAccountsByBroker(accounts, true);
         this.syncInputs();
       },
       error: (error: Error) => handleErrors(error, this.notificationService),
@@ -186,7 +173,7 @@ export class ListComponent implements OnInit {
 
   /** Updates the filters inputs from the current state. */
   private syncInputs() {
-    this.selectedBroker = this.brokers.find(broker => broker.id === this.filters.brokerId) ?? null;
+    this.selectedAccountId = this.filters.accountId ?? null;
     this.searchText = this.filters.search ?? '';
     const from = fromIsoDay(this.filters.from);
     const to = fromIsoDay(this.filters.to);
@@ -232,8 +219,9 @@ export class ListComponent implements OnInit {
     this.search$.next(value);
   }
 
-  onBrokerChange(broker: BrokerWithImage | null) {
-    this.applyFilters({brokerId: broker?.id});
+  onAccountChange(accountId: string | null) {
+    // The account filter replaces the (legacy) broker filter
+    this.applyFilters({accountId: accountId ?? undefined, brokerId: undefined});
   }
 
   onAssetChange(asset: ModelsAsset | null) {
@@ -261,7 +249,7 @@ export class ListComponent implements OnInit {
 
   hasFilters(): boolean {
     const f = this.filters;
-    return !!(f.brokerId || f.assetId || f.types.length || f.from || f.to || f.search);
+    return !!(f.brokerId || f.accountId || f.assetId || f.types.length || f.from || f.to || f.search);
   }
 
   // Table
@@ -300,7 +288,7 @@ export class ListComponent implements OnInit {
     const q = filtersToQuery(this.filters, false);
     this.exporting = true;
     this.transactionsService.exportTransactions(
-      format, q.brokerId ? [q.brokerId] : undefined, q.assetId ? [q.assetId] : undefined, q.type, q.currency, q.from, q.to, q.search, this.translateService.getCurrentLang() ?? undefined, q.sort,
+      format, q.accountId ? [q.accountId] : undefined, q.brokerId ? [q.brokerId] : undefined, q.assetId ? [q.assetId] : undefined, q.type, q.currency, q.from, q.to, q.search, this.translateService.getCurrentLang() ?? undefined, q.sort,
       'response', false, {httpHeaderAccept: EXPORT_MIME_TYPES[format]}
     ).pipe(finalize(() => {
       this.exporting = false;

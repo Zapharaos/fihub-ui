@@ -3,42 +3,19 @@
   <!--  Form fields  -->
   <div class="grid grid-cols-12 gap-x-4 gap-y-8">
 
-    <!-- Broker & date -->
+    <!-- Account & date -->
     <div class="col-span-12 grid grid-cols-1 md:grid-cols-2 gap-4">
       <div class="flex flex-col gap-2">
-        <label for="broker" class="font-medium">{{'transactions.form.label.broker' | translate}}</label>
-        <p-select formControlName="broker"
-          [options]="brokers"
-          [loading]="loading"
-          [filter]="true"
-          filterBy="name"
-          optionLabel="name"
-          placeholder="{{'transactions.form.label.broker' | translate}}"
-          inputId="broker">
-          <ng-template #selectedItem let-selectedOption>
-            @if (selectedOption) {
-              <div class="flex items-center gap-2">
-                @if (selectedOption.imageUrl) {
-                  <img [src]="selectedOption.imageUrl" [alt]="selectedOption.name" class="rounded-full w-7 h-7" />
-                }
-                <div>{{ selectedOption.name }}</div>
-              </div>
-            }
-          </ng-template>
-          <ng-template let-broker #item>
-            <div class="flex items-center gap-2">
-              @if (broker.imageUrl) {
-                <img [src]="broker.imageUrl" [alt]="broker.name" class="rounded-full w-7 h-7" />
-              }
-              <div>{{ broker.name }}</div>
-            </div>
-          </ng-template>
-        </p-select>
-        @if (formService.hasSpecifiedErrors('broker', ['required'], ['submit-required'])) {
-          <p-message severity="error" variant="simple" size="small">{{'transactions.form.error.broker-required' | translate}}</p-message>
+        <label for="account" class="font-medium">{{'transactions.form.label.account' | translate}}</label>
+        <app-account-select formControlName="account" inputId="account" [groups]="accountGroups" [loading]="loading" />
+        @if (!loading && !accountGroups.length) {
+          <small class="text-light">{{'transactions.form.hint.no-account' | translate}}</small>
         }
-        @if (formService.hasSpecifiedError('broker', 'submit-invalid')) {
-          <p-message severity="error" variant="simple" size="small">{{'transactions.form.error.broker-invalid' | translate}}</p-message>
+        @if (formService.hasSpecifiedErrors('account', ['required'], ['submit-required'])) {
+          <p-message severity="error" variant="simple" size="small">{{'transactions.form.error.account-required' | translate}}</p-message>
+        }
+        @if (formService.hasSpecifiedError('account', 'submit-invalid')) {
+          <p-message severity="error" variant="simple" size="small">{{'transactions.form.error.account-invalid' | translate}}</p-message>
         }
       </div>
 

@@ -426,6 +426,10 @@
             "brokers": {
                 "title": "My brokers",
                 "description": "Manage the brokers you are using."
+            },
+            "accounts": {
+                "title": "My accounts",
+                "description": "Manage your accounts and import your files."
             }
         },
         "subtitle": "Your trading activity at a glance.",
@@ -529,7 +533,7 @@
     },
     "transactions": {
         "title": "Transactions",
-        "sub-title": "View all your transactions from your linked brokers.",
+        "sub-title": "Browse all the transactions of your accounts.",
         "add-button": "Add transaction",
         "table-column": {
             "date": "Date",
@@ -539,7 +543,8 @@
             "quantity": "Quantity",
             "price": "Total",
             "priceUnit": "Price/unit",
-            "fee": "Fee"
+            "fee": "Fee",
+            "account": "Account"
         },
         "form": {
             "label": {
@@ -555,7 +560,8 @@
                 "price-unit": "Unit price",
                 "currency": "Currency",
                 "fee-currency": "Fee currency",
-                "notes": "Notes"
+                "notes": "Notes",
+                "account": "Select an account"
             },
             "error": {
                 "broker-required": "Please select a broker.",
@@ -563,13 +569,16 @@
                 "type-required": "Please select a transaction type.",
                 "type-invalid": "Transaction type is invalid.",
                 "asset-required": "Please select an asset.",
-                "date-invalid": "Please select a valid date."
+                "date-invalid": "Please select a valid date.",
+                "account-required": "Please select an account.",
+                "account-invalid": "The account is invalid."
             },
             "hint": {
                 "date-utc": "The day is saved as is, regardless of your time zone.",
                 "price": "Total amount of the operation.",
                 "price-unit": "Optional: computed from the total and the quantity if empty.",
-                "fee-currency": "Same as the currency"
+                "fee-currency": "Same as the currency",
+                "no-account": "No account: create one from the Accounts page."
             }
         },
         "messages": {
@@ -604,7 +613,8 @@
                 "fee": "Fee",
                 "currency": "Currency",
                 "source": "Source",
-                "notes": "Notes"
+                "notes": "Notes",
+                "account": "Account"
             },
             "analytics": {
                 "title": "Analytics"
@@ -635,77 +645,15 @@
             "types": "Types",
             "types-selected": "{{count}} type(s)",
             "period": "Period",
-            "clear": "Clear filters"
+            "clear": "Clear filters",
+            "account": "Account"
         },
         "export": {
             "button": "Export",
             "truncated": "The export was limited to the first 50,000 transactions."
         },
         "import": {
-            "button": "Import",
-            "title": "Import transactions",
-            "description": "Upload a CSV or XLSX file. The file is checked first: nothing is created until you confirm.",
-            "choose-file": "Choose a file",
-            "file-hint": "CSV or XLSX, 5 MB and 2,000 rows maximum.",
-            "template": "Template:",
-            "skip-duplicates": "Skip the transactions that already exist",
-            "summary": {
-                "total": "Rows",
-                "valid": "Valid",
-                "duplicates": "Duplicates",
-                "errors": "Errors"
-            },
-            "missing": "Missing columns: {{fields}}",
-            "mapping": "Detected columns",
-            "unmapped": "ignored",
-            "new-brokers": "Brokers that will be linked to your account:",
-            "new-assets": "Assets that will be created:",
-            "confirm": "Import",
-            "success": "{{count}} transaction(s) imported",
-            "status": {
-                "label": "Status",
-                "ok": "Ready",
-                "duplicate": "Duplicate",
-                "created": "Imported"
-            },
-            "fields": {
-                "date": "Date",
-                "type": "Type",
-                "broker": "Broker",
-                "asset_symbol": "Asset symbol",
-                "asset_name": "Asset name",
-                "asset_type": "Asset type",
-                "isin": "ISIN",
-                "quantity": "Quantity",
-                "price_unit": "Unit price",
-                "price": "Total price",
-                "currency": "Currency",
-                "fee": "Fee",
-                "fee_currency": "Fee currency",
-                "notes": "Notes",
-                "external_id": "External id"
-            },
-            "errors": {
-                "file-required": "Choose a file.",
-                "file-too-large": "The file is too large (5 MB maximum).",
-                "import-unsupported-format": "Unsupported format: use a CSV or XLSX file.",
-                "import-empty-file": "The file is empty.",
-                "import-too-many-rows": "Too many rows (2,000 maximum).",
-                "import-not-utf8": "The file must be encoded in UTF-8.",
-                "import-unreadable-file": "The file cannot be read.",
-                "broker-unknown": "Unknown broker",
-                "broker-required": "Broker required",
-                "asset-required": "Asset required",
-                "asset-unknown": "Invalid asset",
-                "asset-create-failed": "The asset could not be created",
-                "broker-link-failed": "The broker could not be linked",
-                "type-invalid": "Invalid type",
-                "date-invalid": "Invalid date",
-                "amount-invalid": "Invalid amount",
-                "quantity-invalid": "Invalid quantity",
-                "currency-invalid": "Invalid currency",
-                "create-failed": "The transaction could not be created"
-            }
+            "button": "Import"
         }
     },
     "home": {
@@ -896,6 +844,247 @@
             "settings": "Account & settings",
             "actions": "Actions",
             "admin": "Administration"
+        }
+    },
+    "accounts": {
+        "title": "Accounts",
+        "sub-title": "Your accounts at your brokers, banks, exchanges and wallets.",
+        "add-button": "Add an account",
+        "show-archived": "Show archived ({{count}})",
+        "archived": "Archived",
+        "empty": "You don't have any account yet. Create one to attach your transactions to it.",
+        "types": {
+            "bank": "Bank",
+            "brokerage": "Brokerage",
+            "exchange": "Exchange",
+            "wallet": "Wallet",
+            "other": "Other"
+        },
+        "select": {
+            "placeholder": "Select an account"
+        },
+        "table-column": {
+            "name": "Name",
+            "type": "Type",
+            "currency": "Currency",
+            "transactions": "Transactions"
+        },
+        "actions": {
+            "import": "Import a file",
+            "archive": "Archive",
+            "unarchive": "Unarchive"
+        },
+        "form": {
+            "title-create": "New account",
+            "title-update": "Edit account",
+            "label": {
+                "broker": "Provider",
+                "name": "Account name",
+                "type": "Account type",
+                "currency": "Reference currency",
+                "external-ref": "Reference (optional)",
+                "archived": "Archived account (hidden by default)"
+            },
+            "hint": {
+                "external-ref": "E.g. masked IBAN, account number, public wallet address."
+            },
+            "error": {
+                "broker-required": "Please select a provider.",
+                "name-used": "You already have an account with this name.",
+                "name-invalid": "The name is invalid (1 to 100 characters).",
+                "external-ref-invalid": "The reference is invalid (200 characters max)."
+            }
+        },
+        "messages": {
+            "create-success": "The account {{name}} has been created.",
+            "update-success": "The account {{name}} has been saved.",
+            "archive-success": "The account {{name}} has been archived.",
+            "unarchive-success": "The account {{name}} has been unarchived.",
+            "delete-success": "The account {{name}} has been deleted.",
+            "delete-confirmation": "Delete the account {{name}}? This action cannot be undone.",
+            "cascade-header": "This account has transactions",
+            "cascade-confirmation": "The account {{name}} has {{count}} transaction(s). Deleting it will also PERMANENTLY delete all of its transactions. You can archive it instead. Continue?",
+            "cascade-button": "Delete everything"
+        },
+        "credentials": {
+            "title": "API keys",
+            "description": "Used for the automatic synchronization (coming soon). They are encrypted and never displayed again.",
+            "read-only-warning": "Only use READ-ONLY keys: never enable withdrawal or trading permissions.",
+            "configured": "Configured {{hint}}",
+            "configured-short": "API keys configured",
+            "not-configured": "No key configured.",
+            "label": {
+                "api-key": "API key",
+                "api-secret": "API secret",
+                "passphrase": "Passphrase (optional)"
+            },
+            "hint": {
+                "passphrase": "Only if your platform requires one."
+            },
+            "save": "Save the keys",
+            "replace": "Replace the keys",
+            "delete": "Delete the keys",
+            "messages": {
+                "save-success": "The API keys have been saved.",
+                "save-invalid": "The API keys are invalid.",
+                "delete-success": "The API keys have been deleted.",
+                "delete-confirmation": "Delete the API keys of this account?"
+            }
+        }
+    },
+    "imports": {
+        "title": "Imports",
+        "new-button": "Import a file",
+        "status": {
+            "new": "New",
+            "duplicate": "Duplicate",
+            "error": "Error"
+        },
+        "summary": {
+            "total": "Rows",
+            "new": "New",
+            "duplicate": "Duplicates",
+            "error": "Errors",
+            "assets-to-create": "Assets to create"
+        },
+        "table-column": {
+            "include": "Import",
+            "include-line": "Import line {{line}}",
+            "line": "Line",
+            "status": "Status",
+            "errors": "Errors"
+        },
+        "row-errors": {
+            "date-invalid": "Invalid date",
+            "quantity-invalid": "Invalid quantity",
+            "quantity-missing": "Missing quantity",
+            "price-invalid": "Invalid price",
+            "fee-invalid": "Invalid fee",
+            "type-unknown": "Unknown type",
+            "type-missing": "Missing type",
+            "asset-missing": "Missing asset",
+            "asset-invalid": "Invalid asset",
+            "isin-invalid": "Invalid ISIN",
+            "currency-invalid": "Invalid currency",
+            "currency-missing": "Missing currency",
+            "duplicate-in-file": "Duplicate in the file",
+            "row-invalid": "Invalid row"
+        },
+        "errors": {
+            "file-required": "Please choose a file.",
+            "file-format": "Unsupported format: CSV or XLSX only.",
+            "file-empty": "The file is empty.",
+            "file-too-large": "The file exceeds the maximum size ({{size}} MiB).",
+            "file-invalid": "The file could not be read.",
+            "file-format-invalid": "Unsupported format: CSV or XLSX only.",
+            "too-many-rows": "The file exceeds 50,000 rows.",
+            "encoding-invalid": "Unsupported file encoding.",
+            "preset-not-detected": "The file format was not recognized: please map the columns manually.",
+            "preset-invalid": "Unknown import format.",
+            "mapping-invalid": "The column mapping is invalid.",
+            "mapping-required": "The column mapping is required.",
+            "account-required": "Please select an account.",
+            "account-invalid": "The account is invalid.",
+            "import-already-committed": "This import has already been committed.",
+            "preview-expired": "The preview expired (30 min): please upload the file again.",
+            "file-too-many-rows": "The file exceeds 50,000 rows.",
+            "format-invalid": "This file format is not accepted by the selected preset (e.g. Ledger Live: CSV only).",
+            "skip-lines-invalid": "The excluded lines are invalid.",
+            "operation-not-confirmed": "The operation was not confirmed.",
+            "credentials-invalid": "The API keys are invalid.",
+            "broker-invalid": "The provider is invalid.",
+            "account-name-invalid": "The account name is invalid.",
+            "account-type-invalid": "The account type is invalid.",
+            "external-ref-invalid": "The reference is invalid (200 characters max).",
+            "import-not-found": "The preview expired (30 min): please upload the file again."
+        },
+        "wizard": {
+            "title": "Import a file",
+            "sub-title": "Import your transactions from a CSV or XLSX export of your broker.",
+            "steps": {
+                "upload": "File",
+                "mapping": "Columns",
+                "preview": "Preview",
+                "result": "Result"
+            },
+            "label": {
+                "account": "Target account",
+                "preset": "Format",
+                "file": "File"
+            },
+            "hint": {
+                "no-account": "You must create an account first:",
+                "preset": "Automatic detection recognizes known exports; \"Generic\" lets you map the columns.",
+                "file": "CSV or XLSX, {{size}} MiB maximum."
+            },
+            "preset-auto": "Automatic detection",
+            "preset-not-validated": "not validated",
+            "dropzone": "Drag and drop your file here or click to choose it",
+            "next": "Next",
+            "detected": "Detected format: {{preset}}",
+            "filter-status": "Filter by status",
+            "include-all": "Include all",
+            "exclude-all": "Exclude all",
+            "to-import": "{{count}} transaction(s) will be imported ({{skipped}} manually excluded).",
+            "commit": "Import {{count}} transaction(s)",
+            "mapping": {
+                "description": "Select the file column matching each piece of information. Fields marked * are required.",
+                "column-placeholder": "File column",
+                "fields": {
+                    "date": "Date",
+                    "type": "Operation type",
+                    "asset_symbol": "Asset symbol",
+                    "asset_isin": "ISIN",
+                    "quantity": "Quantity",
+                    "price": "Total amount",
+                    "price_unit": "Unit price",
+                    "currency": "Currency",
+                    "fee": "Fee",
+                    "fee_currency": "Fee currency",
+                    "external_id": "Unique identifier",
+                    "notes": "Notes"
+                },
+                "date-format": "Date format",
+                "date-format-hint": "\"auto\" or a Go layout (e.g. 02/01/2006 for DD/MM/YYYY).",
+                "decimal-separator": "Decimal separator",
+                "default-type": "Default type",
+                "default-currency": "Default currency",
+                "type-values": "Type mapping",
+                "type-values-hint": "Map the values of the file \"type\" column to transaction types.",
+                "type-value": "Value in the file",
+                "add-type-value": "Add a mapping",
+                "missing": "Fill in the required columns (date, symbol, quantity)."
+            },
+            "template": {
+                "label": "Download the template:"
+            }
+        },
+        "result": {
+            "imported": "Imported",
+            "skipped": "Excluded",
+            "duplicates": "Duplicates",
+            "errors": "Errors",
+            "assets-created": "Assets created",
+            "see-transactions": "See the transactions"
+        },
+        "messages": {
+            "commit-success": "{{count}} transaction(s) imported."
+        },
+        "history": {
+            "title": "Import history",
+            "sub-title": "Your file imports; cancelling an import deletes the transactions it created.",
+            "empty": "No import yet.",
+            "cancel": "Cancel the import",
+            "cancel-header": "Cancel the import",
+            "cancel-confirmation": "The {{count}} transaction(s) imported from {{filename}} will be permanently deleted. Continue?",
+            "cancel-success": "The import {{filename}} has been cancelled.",
+            "column": {
+                "date": "Date",
+                "account": "Account",
+                "file": "File",
+                "preset": "Format"
+            },
+            "cancel-success-count": "The import {{filename}} has been cancelled: {{count}} transaction(s) deleted."
         }
     }
 }

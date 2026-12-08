@@ -1,0 +1,72 @@
+<app-dashboard-content-layout
+  title="imports.history.title"
+  subTitle="imports.history.sub-title"
+  [actionsTemplate]="actionsTemplate"
+  [contentTemplate]="contentTemplate"
+></app-dashboard-content-layout>
+
+<ng-template #actionsTemplate>
+  <p-button routerLink="/dashboard/imports/new" label="{{ 'imports.new-button' | translate }}" icon="pi pi-upload" />
+</ng-template>
+
+<ng-template #contentTemplate>
+  <p-table
+    dataKey="id"
+    [value]="records"
+    [lazy]="true"
+    (onLazyLoad)="onLazyLoad($event)"
+    [paginator]="true"
+    [rows]="pageSize"
+    [totalRecords]="totalRecords"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="{first} - {last} / {totalRecords}"
+    [loading]="loading"
+    [showLoader]="false"
+    [rowHover]="true">
+    <ng-template #header>
+      <tr>
+        <th>{{ 'imports.history.column.date' | translate }}</th>
+        <th>{{ 'imports.history.column.account' | translate }}</th>
+        <th>{{ 'imports.history.column.file' | translate }}</th>
+        <th>{{ 'imports.history.column.preset' | translate }}</th>
+        <th class="text-right">{{ 'imports.result.imported' | translate }}</th>
+        <th class="text-right">{{ 'imports.result.skipped' | translate }}</th>
+        <th class="text-right">{{ 'imports.result.duplicates' | translate }}</th>
+        <th class="text-right">{{ 'imports.result.errors' | translate }}</th>
+        <th></th>
+      </tr>
+    </ng-template>
+    <ng-template #loadingbody>
+      @for (i of [1, 2, 3]; track i) {
+        <tr>
+          @for (j of [1, 2, 3, 4, 5, 6, 7, 8, 9]; track j) {
+            <td><p-skeleton width="100%" /></td>
+          }
+        </tr>
+      }
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr><td colspan="9" class="text-center">{{ 'imports.history.empty' | translate }}</td></tr>
+    </ng-template>
+    <ng-template #body let-record>
+      <tr>
+        <td>{{ record.created_at | utcDate: {dateStyle: 'short', timeStyle: 'short'} }}</td>
+        <td>
+          <a routerLink="/dashboard/transactions" [queryParams]="{account_id: record.account_id}">{{ record.account_name }}</a>
+        </td>
+        <td>{{ record.filename }}</td>
+        <td>{{ record.preset }}</td>
+        <td class="text-right">{{ record.imported ?? 0 }}</td>
+        <td class="text-right">{{ record.skipped ?? 0 }}</td>
+        <td class="text-right">{{ record.duplicates ?? 0 }}</td>
+        <td class="text-right">{{ record.errors ?? 0 }}</td>
+        <td class="text-right">
+          <p-button icon="pi pi-undo" severity="danger" [outlined]="true" size="small"
+            [disabled]="loading"
+            label="{{ 'imports.history.cancel' | translate }}"
+            (click)="onCancel($event, record)" />
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</ng-template>

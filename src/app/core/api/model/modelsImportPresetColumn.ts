@@ -7,14 +7,11 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
-import { TransactionimportField } from './transactionimportField';
 
 
-export interface TransactionimportMappedColumn { 
-    field?: TransactionimportField;
-    header?: string;
+export interface ModelsImportPresetColumn { 
+    key?: string;
+    label?: string;
+    required?: boolean;
 }
-export namespace TransactionimportMappedColumn {
-}
-
 
