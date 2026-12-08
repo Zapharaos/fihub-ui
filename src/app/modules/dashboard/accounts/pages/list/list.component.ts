@@ -1,6 +1,6 @@
 import {Component, OnDestroy, OnInit} from '@angular/core';
 import {FormsModule} from "@angular/forms";
-import {RouterLink} from "@angular/router";
+import {Router, RouterLink} from "@angular/router";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {finalize, Subscription, switchMap, timer} from "rxjs";
 import {Button} from "primeng/button";
@@ -9,7 +9,14 @@ import {Tag} from "primeng/tag";
 import {Skeleton} from "primeng/skeleton";
 import {ToggleSwitch} from "primeng/toggleswitch";
 import {Tooltip} from "primeng/tooltip";
-import {AccountsService} from "@core/api";
+import {AccountsService, ModelsPortfolioSummary, PortfolioService} from "@core/api";
+import {MenuItem} from "primeng/api";
+import {InputText} from "primeng/inputtext";
+import {EntityAvatarComponent} from "@shared/components/entity-avatar/entity-avatar.component";
+import {RowMenuComponent} from "@shared/components/row-menu/row-menu.component";
+import {MoneyPipe} from "@shared/pipes/money.pipe";
+import {signClass} from "@shared/utils/portfolio";
+import {SyncStatusTagComponent} from "@modules/dashboard/sync/components/sync-status-tag.component";
 import {
   DashboardContentLayoutComponent
 } from "@modules/dashboard/layouts/dashboard-content-layout/dashboard-content-layout.component";
@@ -49,6 +56,11 @@ export const SYNC_POLL_INTERVAL_MS = 3000;
     AccountFormDialogComponent,
     AccountSyncDialogComponent,
     UtcDatePipe,
+    InputText,
+    EntityAvatarComponent,
+    RowMenuComponent,
+    MoneyPipe,
+    SyncStatusTagComponent,
   ],
   templateUrl: './list.component.html',
 })
@@ -57,12 +69,19 @@ export class ListComponent implements OnInit, OnDestroy {
   protected readonly accountTypeLabel = accountTypeLabel;
   protected readonly syncErrorKey = syncErrorKey;
   protected readonly syncStatusSeverity = syncStatusSeverity;
+  protected readonly signClass = signClass;
 
   loading = true;
   accounts: AccountWithImage[] = [];
   groups: AccountGroup[] = [];
   brokers: BrokerWithImage[] = [];
   showArchived = false;
+  search = '';
+  /** Portfolio summaries by account id (value, P&L, returns). */
+  summaries = new Map<string, ModelsPortfolioSummary>();
+  baseCurrency: string | undefined;
+  summariesLoading = true;
+  private menus = new Map<string, MenuItem[]>();
 
   dialogVisible = false;
   editedAccount: AccountWithImage | null = null;
@@ -79,11 +98,82 @@ export class ListComponent implements OnInit, OnDestroy {
     private confirmService: ConfirmService,
     private syncService: SyncService,
     private translateService: TranslateService,
+    private portfolioService?: PortfolioService,
+    private router?: Router,
   ) {}
 
   ngOnInit(): void {
     this.loadAccounts();
     this.loadBrokers();
+    this.loadSummaries();
+  }
+
+  loadSummaries() {
+    if (!this.portfolioService) {
+      this.summariesLoading = false;
+      return;
+    }
+    this.summariesLoading = true;
+    this.portfolioService.getPortfolioAccountSummaries().pipe(finalize(() => this.summariesLoading = false)).subscribe({
+      next: result => {
+        this.baseCurrency = result.base_currency;
+        this.summaries = new Map((result.items ?? []).map(i => [i.id ?? '', i]));
+      },
+      error: () => this.summaries = new Map(),
+    });
+  }
+
+  /** Totals of the visible accounts for the summary strip. */
+  get totals() {
+    const items = this.groups.flatMap(g => g.items);
+    const sum = (key: keyof ModelsPortfolioSummary) => items.reduce((acc, a) => acc + (parseFloat(this.summaries.get(a.id ?? '')?.[key] as string ?? '') || 0), 0);
+    return {
+      count: items.length,
+      synced: items.filter(a => this.sync(a).sync_provider).length,
+      errors: items.filter(a => this.sync(a).last_sync_status === 'error').length,
+      value: String(sum('market_value')),
+      unrealized: String(sum('unrealized_pnl')),
+      income: String(sum('income')),
+      fees: String(sum('fees')),
+    };
+  }
+
+  /** Rows of the table: the visible groups flattened (grouped by broker), filtered by the search. */
+  get rows(): AccountWithImage[] {
+    const q = this.search.trim().toLowerCase();
+    return this.groups.flatMap(g => g.items).filter(a => !q
+      || (a.name ?? '').toLowerCase().includes(q)
+      || (a.broker?.name ?? '').toLowerCase().includes(q)
+      || (a.external_ref ?? '').toLowerCase().includes(q));
+  }
+
+  summary(account: AccountWithImage): ModelsPortfolioSummary | undefined {
+    return this.summaries.get(account.id ?? '');
+  }
+
+  open(account: AccountWithImage) {
+    this.router?.navigate(['/dashboard/accounts', account.id]);
+  }
+
+  /** Overflow menu of a row (cached so the popup keeps its model). */
+  rowMenu(account: AccountWithImage): MenuItem[] {
+    const key = `${account.id}:${account.archived}:${!!this.sync(account).sync_provider}`;
+    let items = this.menus.get(key);
+    if (!items) {
+      const t = (k: string) => this.translateService.instant(k);
+      items = [
+        {label: t('actions.view'), icon: 'pi pi-eye', command: () => this.open(account)},
+        {label: t('actions.edit'), icon: 'pi pi-pencil', command: () => this.openEdit(account)},
+        {label: t('accounts.sync.settings'), icon: 'pi pi-cog', command: () => this.openSync(account)},
+        {label: t('accounts.actions.import'), icon: 'pi pi-upload', command: () => this.router?.navigate(['/dashboard/imports/new'], {queryParams: {account_id: account.id}})},
+        {label: t('accounts.actions.transactions'), icon: 'pi pi-list', command: () => this.router?.navigate(['/dashboard/transactions'], {queryParams: {account_id: account.id}})},
+        {separator: true},
+        {label: t(account.archived ? 'accounts.actions.unarchive' : 'accounts.actions.archive'), icon: account.archived ? 'pi pi-replay' : 'pi pi-inbox', command: () => this.toggleArchived(account)},
+        {label: t('actions.delete'), icon: 'pi pi-trash', styleClass: 'text-red-500', command: (e) => this.onDelete(e.originalEvent as Event, account)},
+      ];
+      this.menus.set(key, items);
+    }
+    return items;
   }
 
   ngOnDestroy(): void {
@@ -99,6 +189,7 @@ export class ListComponent implements OnInit, OnDestroy {
     })).subscribe({
       next: accounts => {
         this.accounts = accounts;
+        this.menus.clear();
         this.regroup();
         // Resume the polling of syncs started elsewhere (scheduler, other tab)
         accounts.filter(a => this.isSyncActive(a)).forEach(a => this.pollSync(a));

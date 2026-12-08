@@ -1,0 +1,317 @@
+<div class="flex flex-col gap-6">
+  <a [routerLink]="kind === 'account' ? '/dashboard/accounts' : '/dashboard/brokers'"
+     class="text-sm text-surface-500 hover:text-primary-500 inline-flex items-center gap-1 w-fit no-underline">
+    <i class="pi pi-arrow-left text-xs"></i> {{ (kind === 'account' ? 'accounts.title' : 'brokers.title') | translate }}
+  </a>
+
+  @if (loading()) {
+    <div class="section-card p-6 flex items-center gap-4">
+      <p-skeleton shape="circle" size="3.5rem" />
+      <div class="flex flex-col gap-2 flex-1"><p-skeleton width="14rem" height="1.5rem" /><p-skeleton width="9rem" /></div>
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-6 gap-3">
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) { <div class="kpi-tile"><p-skeleton width="60%" /><p-skeleton width="45%" height="1.5rem" /></div> }
+    </div>
+    <div class="section-card p-5"><p-skeleton height="14rem" /></div>
+  } @else if (failed()) {
+    <div class="rounded-xl border border-dashed border-surface-300 dark:border-surface-700 p-10 flex flex-col items-center gap-3 text-center text-sm text-surface-500">
+      {{ 'scope.error' | translate }}
+      <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-replay" [label]="'actions.retry' | translate" (click)="load()" />
+    </div>
+  } @else {
+    <!-- Header -->
+    <header class="section-card p-5 sm:p-6 flex flex-wrap items-center gap-4">
+      <app-entity-avatar [src]="broker()?.imageUrl" [name]="kind === 'account' ? (broker()?.name || title()) : title()" size="xl" />
+      <div class="flex flex-col gap-1.5 min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-xl font-semibold tracking-tight m-0 truncate">{{ title() }}</h1>
+          @if (kind === 'account' && account()?.type) {
+            <p-tag severity="secondary" [value]="accountTypeLabel(account()?.type) | translate" />
+          }
+          @if (account()?.archived) { <p-tag severity="warn" [value]="'accounts.archived' | translate" /> }
+        </div>
+        <span class="text-sm text-surface-500 flex flex-wrap items-center gap-x-2">
+          @if (kind === 'account' && broker()?.id) {
+            <a [routerLink]="['/dashboard/brokers', broker()?.id]" class="text-inherit hover:text-primary-500 inline-flex items-center gap-1"><i class="pi pi-building !text-xs"></i>{{ broker()?.name }}</a>
+            <span>·</span>
+          }
+          @if (kind === 'broker') {
+            <span>{{ 'scope.accounts-count' | translate: {count: summary()?.account_ids?.length ?? accounts().length} }}</span><span>·</span>
+          }
+          <span>{{ 'scope.positions-count' | translate: {count: summary()?.position_count ?? 0} }}</span>
+          @if (summary()?.first_date) { <span>·</span><span>{{ 'scope.since' | translate: {date: (summary()?.first_date | utcDate)} }}</span> }
+        </span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        @if (kind === 'account') {
+          <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-upload" [label]="'accounts.actions.import' | translate"
+                    routerLink="/dashboard/imports/new" [queryParams]="{account_id: id}" styleClass="max-sm:!hidden" />
+        }
+        <p-button size="small" icon="pi pi-list" [label]="'scope.see-transactions' | translate" routerLink="/dashboard/transactions" [queryParams]="transactionsQuery()" />
+      </div>
+    </header>
+
+    <!-- KPIs -->
+    @if (summary(); as s) {
+      <div class="grid grid-cols-2 lg:grid-cols-6 gap-3">
+        <div class="kpi-tile lg:col-span-2">
+          <span class="kpi-label">{{ 'dashboard.kpi.market-value' | translate }}</span>
+          <span class="kpi-value !text-2xl">{{ s.market_value | money: currency() }}</span>
+          <span class="kpi-hint">{{ 'dashboard.kpi.cash' | translate: {cash: (s.cash | money: currency())} }}</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">{{ 'dashboard.kpi.unrealized-pnl' | translate }}</span>
+          <span class="kpi-value" [class]="signClass(s.unrealized_pnl)">{{ s.unrealized_pnl | money: currency() }}</span>
+          <span class="kpi-hint">{{ 'dashboard.kpi.cost-basis' | translate: {cost: (s.cost_basis | money: currency())} }}</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">{{ 'dashboard.kpi.realized-pnl' | translate }}</span>
+          <span class="kpi-value" [class]="signClass(s.realized_pnl)">{{ s.realized_pnl | money: currency() }}</span>
+          <span class="kpi-hint">{{ 'scope.kpi.net-invested' | translate: {amount: (s.net_invested | money: currency())} }}</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">{{ 'scope.kpi.income' | translate }}</span>
+          <span class="kpi-value text-green-600 dark:text-green-400">{{ s.income | money: currency() }}</span>
+          <span class="kpi-hint">{{ 'scope.kpi.fees' | translate: {amount: (s.fees | money: currency())} }}</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">{{ 'scope.kpi.returns' | translate }}</span>
+          <span class="kpi-value" [class]="signClass(s.twr)">@if (ratioToPercent(s.twr); as v) { {{ v | decimalAmount }} % } @else { — }</span>
+          <span class="kpi-hint">XIRR @if (ratioToPercent(s.xirr); as x) { <span [class]="signClass(s.xirr)">{{ x | decimalAmount }} %</span> } @else { — }</span>
+        </div>
+      </div>
+    } @else {
+      <div class="rounded-xl border border-dashed border-surface-300 dark:border-surface-700 p-6 text-center text-sm text-surface-500">{{ 'scope.no-summary' | translate }}</div>
+    }
+
+    <!-- Chart -->
+    <section class="section-card p-5 flex flex-col gap-4 transition-opacity" [class.opacity-60]="chartLoading()" [attr.aria-busy]="chartLoading()">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <h2 class="section-title">{{ (metric === 'value' ? 'scope.chart.title-value' : 'scope.chart.title-performance') | translate }}</h2>
+          @if (chartLoading()) { <i class="pi pi-spin pi-spinner text-xs text-surface-400"></i> }
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <p-selectbutton size="small" [options]="[{v: 'value', l: 'scope.chart.metric.value'}, {v: 'performance', l: 'scope.chart.metric.performance'}]"
+                          optionValue="v" [allowEmpty]="false" [(ngModel)]="metric" (ngModelChange)="onChartOption()" [ariaLabel]="'scope.chart.metric.label' | translate">
+            <ng-template #item let-o>{{ o.l | translate }}</ng-template>
+          </p-selectbutton>
+          @if (metric === 'value') {
+            <p-selectbutton size="small" [options]="[{v: 'line', i: 'pi-chart-line'}, {v: 'area', i: 'pi-wave-pulse'}, {v: 'stacked', i: 'pi-chart-bar'}]"
+                            optionValue="v" [allowEmpty]="false" [(ngModel)]="chartType" (ngModelChange)="onChartOption()" [ariaLabel]="'scope.chart.type.label' | translate">
+              <ng-template #item let-o><i class="pi {{ o.i }} !text-xs" [pTooltip]="('scope.chart.type.' + o.v) | translate" tooltipPosition="top"></i></ng-template>
+            </p-selectbutton>
+          }
+          <p-select size="small" [options]="granularityOptions" optionValue="value" [(ngModel)]="granularity" (ngModelChange)="onChartOption()"
+                    styleClass="w-32" [ariaLabel]="'scope.chart.granularity.label' | translate">
+            <ng-template #item let-o>{{ o.label | translate }}</ng-template>
+            <ng-template #selectedItem let-o>{{ o?.label | translate }}</ng-template>
+          </p-select>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <p-selectbutton size="small" [options]="periods" [allowEmpty]="false" [ngModel]="period" (ngModelChange)="onPeriod($event)" [ariaLabel]="'dashboard.period.label' | translate">
+          <ng-template #item let-p>{{ 'scope.chart.periods.' + p | translate }}</ng-template>
+        </p-selectbutton>
+        @if (period === 'CUSTOM') {
+          <p-datepicker size="small" selectionMode="range" [ngModel]="customRange" (ngModelChange)="onCustomRange($event)" [readonlyInput]="true"
+                        [showIcon]="true" [maxDate]="today" appendTo="body" [placeholder]="'scope.chart.custom-placeholder' | translate" styleClass="w-60" />
+        }
+      </div>
+
+      @if (metric === 'value') {
+        @if (valueDates().length < 2) {
+          <div class="h-48 flex items-center justify-center text-sm text-surface-500">{{ chartLoading() ? '' : ('dashboard.value.empty' | translate) }}</div>
+        } @else if (chartType === 'stacked') {
+          <app-stacked-area-chart [series]="stackSeries()" [locale]="locale" [currency]="currency()" [ariaLabel]="'scope.chart.title-value' | translate" />
+        } @else {
+          <app-line-chart [dates]="valueDates()" [lines]="valueLines()" [area]="chartType === 'area'" [locale]="locale" [currency]="currency()"
+                          [ariaLabel]="'scope.chart.title-value' | translate" />
+        }
+      } @else {
+        @if (perfDates().length < 2) {
+          <div class="h-48 flex items-center justify-center text-sm text-surface-500">{{ chartLoading() ? '' : ('dashboard.value.empty' | translate) }}</div>
+        } @else {
+          @if (performance(); as p) {
+            <dl class="grid grid-cols-2 sm:grid-cols-4 gap-3 m-0">
+              <div class="detail-item"><dt>TWR</dt><dd class="font-semibold" [class]="signClass(p.twr)">@if (ratioToPercent(p.twr); as v) { {{ v | decimalAmount }} % } @else { — }</dd></div>
+              <div class="detail-item"><dt>XIRR</dt><dd class="font-semibold" [class]="signClass(p.xirr)">@if (ratioToPercent(p.xirr); as v) { {{ v | decimalAmount }} % } @else { — }</dd></div>
+              <div class="detail-item"><dt>{{ 'dashboard.performance.gain' | translate }}</dt><dd class="font-semibold" [class]="signClass(p.gain)">{{ p.gain | money: currency() }}</dd></div>
+              <div class="detail-item"><dt>{{ 'dashboard.performance.net-flows' | translate }}</dt><dd class="font-semibold">{{ p.net_flows | money: currency() }}</dd></div>
+            </dl>
+          }
+          <app-line-chart [dates]="perfDates()" [lines]="perfLines()" format="percent" [includeZero]="true" [area]="chartType === 'area'" [locale]="locale"
+                          [ariaLabel]="'scope.chart.title-performance' | translate" />
+        }
+      }
+    </section>
+
+    <!-- Tabs -->
+    <p-tabs [(value)]="tab" class="section-card overflow-hidden">
+      <p-tablist>
+        <p-tab value="positions"><i class="pi pi-chart-pie !text-xs mr-2"></i>{{ 'scope.tabs.positions' | translate }}</p-tab>
+        <p-tab value="transactions"><i class="pi pi-book !text-xs mr-2"></i>{{ 'scope.tabs.transactions' | translate }}</p-tab>
+        @if (kind === 'broker') {
+          <p-tab value="accounts"><i class="pi pi-wallet !text-xs mr-2"></i>{{ 'scope.tabs.accounts' | translate }}</p-tab>
+        }
+        @if (hasSync()) {
+          <p-tab value="sync"><i class="pi pi-sync !text-xs mr-2"></i>{{ 'scope.tabs.sync' | translate }}</p-tab>
+        }
+      </p-tablist>
+      <p-tabpanels class="!p-0">
+        <!-- Positions -->
+        <p-tabpanel value="positions">
+          @if (positionsLoading()) {
+            <div class="p-4 flex flex-col gap-2">@for (i of [1, 2, 3]; track i) { <p-skeleton height="2rem" /> }</div>
+          } @else if (!positions()?.positions?.length) {
+            <p class="text-sm text-surface-500 m-0 p-6 text-center">{{ 'dashboard.positions.empty' | translate }}</p>
+          } @else {
+            <p-table size="small" [value]="positions()?.positions ?? []" [rowHover]="true" [scrollable]="true" [tableStyle]="{'min-width': '48rem'}">
+              <ng-template #header>
+                <tr>
+                  <th>{{ 'dashboard.positions.asset' | translate }}</th>
+                  <th class="text-right">{{ 'dashboard.positions.quantity' | translate }}</th>
+                  <th class="text-right">{{ 'dashboard.positions.average-cost' | translate }}</th>
+                  <th class="text-right">{{ 'dashboard.positions.price' | translate }}</th>
+                  <th class="text-right">{{ 'dashboard.positions.market-value' | translate }}</th>
+                  <th class="text-right">{{ 'dashboard.positions.unrealized-pnl' | translate }}</th>
+                  <th class="text-right">{{ 'dashboard.positions.weight' | translate }}</th>
+                </tr>
+              </ng-template>
+              <ng-template #body let-p>
+                <tr class="cursor-pointer" [routerLink]="['/dashboard/assets', p.asset_id]">
+                  <td>
+                    <div class="flex items-center gap-3 min-w-0">
+                      <app-entity-avatar [src]="p.logo_url" [name]="p.symbol || p.name" size="sm" />
+                      <div class="flex flex-col min-w-0">
+                        <span class="font-medium text-sm">{{ p.symbol }}</span>
+                        <span class="text-xs text-surface-500 truncate max-w-[14rem]">{{ p.name }}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="text-right amount text-sm">{{ p.quantity | decimalAmount }}</td>
+                  <td class="text-right amount text-sm">{{ p.average_cost | decimalAmount: p.currency }}</td>
+                  <td class="text-right amount text-sm">{{ p.price | decimalAmount: p.price_currency }}</td>
+                  <td class="text-right amount text-sm font-medium">{{ p.market_value | money: currency() }}</td>
+                  <td class="text-right amount text-sm" [class]="signClass(p.unrealized_pnl)">
+                    {{ p.unrealized_pnl | money: currency() }}
+                    @if (ratioToPercent(p.unrealized_pnl_percent); as pct) { <span class="block text-[11px]">{{ pct | decimalAmount }} %</span> }
+                  </td>
+                  <td class="text-right amount text-sm">@if (ratioToPercent(p.weight, 1); as w) { {{ w | decimalAmount }} % }</td>
+                </tr>
+              </ng-template>
+            </p-table>
+          }
+        </p-tabpanel>
+
+        <!-- Recent transactions -->
+        <p-tabpanel value="transactions">
+          @if (transactionsLoading()) {
+            <div class="p-4 flex flex-col gap-2">@for (i of [1, 2, 3]; track i) { <p-skeleton height="2rem" /> }</div>
+          } @else if (!transactions().length) {
+            <p class="text-sm text-surface-500 m-0 p-6 text-center">{{ 'transactions.empty.none' | translate }}</p>
+          } @else {
+            <p-table size="small" [value]="transactions()" [rowHover]="true" [scrollable]="true" [tableStyle]="{'min-width': '40rem'}">
+              <ng-template #header>
+                <tr>
+                  <th>{{ 'transactions.table-column.date' | translate }}</th>
+                  <th>{{ 'transactions.table-column.asset' | translate }}</th>
+                  <th>{{ 'transactions.table-column.type' | translate }}</th>
+                  <th class="text-right">{{ 'transactions.table-column.quantity' | translate }}</th>
+                  <th class="text-right">{{ 'transactions.table-column.price' | translate }}</th>
+                  @if (kind === 'broker') { <th>{{ 'transactions.table-column.account' | translate }}</th> }
+                </tr>
+              </ng-template>
+              <ng-template #body let-t>
+                <tr class="cursor-pointer" tabindex="0" (click)="openTransaction(t)" (keydown.enter)="openTransaction(t)">
+                  <td class="text-sm whitespace-nowrap">{{ t.date | utcDate }}</td>
+                  <td>
+                    <div class="flex items-center gap-2">
+                      <app-entity-avatar [src]="t.asset?.logo_url" [name]="t.asset?.symbol" size="sm" />
+                      <span class="font-medium text-sm">{{ t.asset?.symbol }}</span>
+                    </div>
+                  </td>
+                  <td><p-tag [value]="typeLabel(t.transaction_type) | translate" [severity]="typeSeverity(t.transaction_type)" styleClass="!text-[11px]" /></td>
+                  <td class="text-right amount text-sm">{{ t.quantity | decimalAmount }}</td>
+                  <td class="text-right amount text-sm">{{ t.price | decimalAmount: t.currency }}</td>
+                  @if (kind === 'broker') { <td class="text-sm">{{ t.account?.name }}</td> }
+                </tr>
+              </ng-template>
+            </p-table>
+            @if (transactionsTotal() > transactions().length) {
+              <div class="px-4 py-3 border-t border-surface-200 dark:border-surface-800 text-right">
+                <a routerLink="/dashboard/transactions" [queryParams]="transactionsQuery()" class="text-sm text-primary-600 dark:text-primary-400 hover:underline">
+                  {{ 'scope.see-all-transactions' | translate: {count: transactionsTotal()} }}
+                </a>
+              </div>
+            }
+          }
+        </p-tabpanel>
+
+        <!-- Broker accounts -->
+        @if (kind === 'broker') {
+          <p-tabpanel value="accounts">
+            @if (!accounts().length) {
+              <p class="text-sm text-surface-500 m-0 p-6 text-center">{{ 'accounts.empty' | translate }}</p>
+            } @else {
+              <p-table size="small" [value]="accounts()" [rowHover]="true" [scrollable]="true" [tableStyle]="{'min-width': '40rem'}">
+                <ng-template #header>
+                  <tr>
+                    <th>{{ 'accounts.table-column.name' | translate }}</th>
+                    <th class="text-right">{{ 'dashboard.kpi.market-value' | translate }}</th>
+                    <th class="text-right">{{ 'dashboard.kpi.unrealized-pnl' | translate }}</th>
+                    <th class="text-right">TWR</th>
+                  </tr>
+                </ng-template>
+                <ng-template #body let-a>
+                  <tr class="cursor-pointer" [routerLink]="['/dashboard/accounts', a.id]">
+                    <td>
+                      <div class="flex flex-col">
+                        <span class="font-medium text-sm">{{ a.name }}</span>
+                        @if (a.account_type) { <span class="text-xs text-surface-500">{{ accountTypeLabel(a.account_type) | translate }}</span> }
+                      </div>
+                    </td>
+                    <td class="text-right amount text-sm">{{ a.market_value | money: currency() }}</td>
+                    <td class="text-right amount text-sm" [class]="signClass(a.unrealized_pnl)">{{ a.unrealized_pnl | money: currency() }}</td>
+                    <td class="text-right amount text-sm" [class]="signClass(a.twr)">@if (ratioToPercent(a.twr); as v) { {{ v | decimalAmount }} % } @else { — }</td>
+                  </tr>
+                </ng-template>
+              </p-table>
+            }
+          </p-tabpanel>
+        }
+
+        <!-- Sync -->
+        @if (hasSync()) {
+          <p-tabpanel value="sync">
+            <div class="p-4 flex flex-col gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="rounded-lg bg-surface-50 dark:bg-surface-800/40 p-3 flex flex-col gap-1">
+                  <span class="kpi-label">{{ 'scope.sync.provider' | translate }}</span>
+                  <span class="text-sm font-medium">{{ 'accounts.sync.providers.' + account()?.sync_provider | translate }}</span>
+                  <span class="kpi-hint">{{ (syncSettings()?.auto_sync ? 'scope.sync.auto-on' : 'scope.sync.auto-off') | translate }}</span>
+                </div>
+                <div class="rounded-lg bg-surface-50 dark:bg-surface-800/40 p-3 flex flex-col gap-1">
+                  <span class="kpi-label">{{ 'scope.sync.last-run' | translate }}</span>
+                  @if (syncSettings()?.last_run; as run) {
+                    <span class="flex items-center gap-2"><app-sync-status-tag [status]="run.status" /><span class="text-xs text-surface-500">{{ duration(run.duration_ms) }}</span></span>
+                    <span class="kpi-hint">{{ (run.started_at || run.created_at) | utcDate: {dateStyle: 'medium', timeStyle: 'short'} }}</span>
+                  } @else {
+                    <span class="text-sm text-surface-500">{{ 'accounts.sync.never' | translate }}</span>
+                  }
+                </div>
+                <div class="rounded-lg bg-surface-50 dark:bg-surface-800/40 p-3 flex flex-col gap-1">
+                  <span class="kpi-label">{{ 'scope.sync.last-success' | translate }}</span>
+                  <span class="text-sm">{{ syncSettings()?.last_success_at ? (syncSettings()?.last_success_at | utcDate: {dateStyle: 'medium', timeStyle: 'short'}) : '—' }}</span>
+                  <a routerLink="/dashboard/sync" [queryParams]="{account_id: id}" class="text-xs text-primary-600 dark:text-primary-400 hover:underline">{{ 'scope.sync.open-history' | translate }}</a>
+                </div>
+              </div>
+              <app-sync-runs-table [runs]="runs()" [loading]="runsLoading()" [total]="runsTotal()" [rows]="runsPageSize" [showAccount]="false"
+                                   [first]="(runsPage - 1) * runsPageSize" (page)="onRunsPage($event)" (rowSelect)="openRun($event)" />
+            </div>
+          </p-tabpanel>
+        }
+      </p-tabpanels>
+    </p-tabs>
+  }
+</div>

@@ -49,6 +49,29 @@ export class BasicLayoutComponent {
   @Input() nav: LayoutNav | undefined;
 
   protected readonly menuOpen = signal(false);
+
+  /** Collapsed sidebar groups (persisted); a group holding the active page always stays open. */
+  protected readonly collapsed = signal<Set<string>>(readCollapsedGroups());
+
+  protected isCollapsed(group: LayoutGroup): boolean {
+    if (!group.label || !this.collapsed().has(group.id)) {
+      return false;
+    }
+    return !group.items.some(i => i.route && this.router.isActive(i.route, {
+      paths: i.routeActiveExact ? 'exact' : 'subset', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored',
+    }));
+  }
+
+  protected toggleGroup(id: string): void {
+    const next = new Set(this.collapsed());
+    if (next.has(id)) {
+      next.delete(id);
+    } else {
+      next.add(id);
+    }
+    this.collapsed.set(next);
+    writeCollapsedGroups(next);
+  }
   protected readonly palette = inject(CommandPaletteService);
 
   /** Mobile bottom bar: first entries of the main groups plus the notifications entry (max 4). */
@@ -94,5 +117,28 @@ export class BasicLayoutComponent {
 
   protected home(): void {
     this.router.navigate(['/']);
+  }
+}
+
+const COLLAPSED_GROUPS_KEY = 'fihub.nav.collapsed';
+
+/** Collapsed groups ids from the local storage (empty on the server or when unreadable). */
+export function readCollapsedGroups(): Set<string> {
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(COLLAPSED_GROUPS_KEY) : null;
+    const ids = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(ids) ? ids.filter((i: unknown) => typeof i === 'string') : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function writeCollapsedGroups(ids: Set<string>): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(COLLAPSED_GROUPS_KEY, JSON.stringify([...ids]));
+    }
+  } catch {
+    // Storage unavailable (private mode): the state is kept for the session only
   }
 }

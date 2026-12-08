@@ -6,114 +6,116 @@
 ></app-dashboard-content-layout>
 
 <ng-template #actionsTemplate>
-  <span class="relative w-full sm:w-64">
-    <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-surface-400 text-xs"></i>
-    <input pInputText pSize="small" type="text"
-      (input)="applyFilterGlobal($event, dt, 'contains')"
-      placeholder="{{'actions.search-placeholder' | translate}}"
-      class="w-full !pl-9" />
-  </span>
-    <p-button [routerLink]="'/dashboard/brokers/add'"
-      [disabled]="loading"
-      label="{{'brokers.add-button' | translate}}"
-      icon="pi pi-plus" />
-    </ng-template>
+  <p-button [routerLink]="'/dashboard/brokers/add'" [disabled]="loading" label="{{'brokers.add-button' | translate}}" icon="pi pi-plus" />
+</ng-template>
 
-    <ng-template #contentTemplate>
-      <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
-<p-table
-      size="small"
-        #dt
-        dataKey="broker.id"
-        editMode="row"
-        [value]="userBrokers"
-        [globalFilterFields]="tablePropertiesFilter"
-        [loading]="loading"
-        [showLoader]="false"
-        
-        [rowHover]="true"
-        sortField="broker.name" [sortOrder]="1">
-        <ng-template pTemplate="header">
+<ng-template #contentTemplate>
+  <!-- Summary strip -->
+  @let tot = totals;
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    <div class="kpi-tile">
+      <span class="kpi-label">{{ 'accounts.summary.value' | translate }}</span>
+      <span class="kpi-value">@if (summariesLoading) { <p-skeleton width="6rem" height="1.5rem" /> } @else { {{ tot.value | money: baseCurrency }} }</span>
+      <span class="kpi-hint">{{ 'brokers.summary.count' | translate: {brokers: tot.brokers, accounts: tot.accounts} }}</span>
+    </div>
+    <div class="kpi-tile">
+      <span class="kpi-label">{{ 'dashboard.kpi.unrealized-pnl' | translate }}</span>
+      <span class="kpi-value" [class]="signClass(tot.unrealized)">@if (summariesLoading) { <p-skeleton width="5rem" height="1.5rem" /> } @else { {{ tot.unrealized | money: baseCurrency }} }</span>
+      <span class="kpi-hint">{{ 'dashboard.kpi.realized-pnl' | translate }} <span [class]="signClass(tot.realized)">{{ tot.realized | money: baseCurrency }}</span></span>
+    </div>
+    <div class="kpi-tile">
+      <span class="kpi-label">{{ 'scope.kpi.income' | translate }}</span>
+      <span class="kpi-value text-green-600 dark:text-green-400">@if (summariesLoading) { <p-skeleton width="5rem" height="1.5rem" /> } @else { {{ tot.income | money: baseCurrency }} }</span>
+      <span class="kpi-hint">{{ 'scope.kpi.fees' | translate: {amount: (tot.fees | money: baseCurrency)} }}</span>
+    </div>
+    <div class="kpi-tile">
+      <span class="kpi-label">{{ 'brokers.summary.brokers' | translate }}</span>
+      <span class="kpi-value">{{ tot.brokers }}</span>
+      <span class="kpi-hint"><a routerLink="/dashboard/accounts" class="text-inherit hover:text-primary-500">{{ 'brokers.summary.manage-accounts' | translate }}</a></span>
+    </div>
+  </div>
+
+  <!-- Toolbar: the search grows, nothing wraps under it -->
+  <div class="flex items-center gap-2" role="search">
+    <span class="relative flex-1 min-w-0">
+      <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-surface-400 text-xs"></i>
+      <input pInputText pSize="small" type="search" (input)="applyFilterGlobal($event, dt, 'contains')"
+             placeholder="{{'actions.search-placeholder' | translate}}" [attr.aria-label]="'actions.search-placeholder' | translate" class="w-full !pl-9" />
+    </span>
+  </div>
+
+  <div class="section-card overflow-hidden">
+    <p-table size="small" #dt dataKey="broker.id" editMode="row" [value]="userBrokers" [globalFilterFields]="tablePropertiesFilter"
+             [loading]="loading" [showLoader]="false" [rowHover]="true" sortField="broker.name" [sortOrder]="1" [tableStyle]="{'min-width': '52rem'}">
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="broker.name">{{ 'brokers.table-column.name' | translate }} <p-sortIcon field="broker.name" /></th>
+          <th class="text-right">{{ 'brokers.table-column.accounts' | translate }}</th>
+          <th class="text-right">{{ 'accounts.table-column.value' | translate }}</th>
+          <th class="text-right">{{ 'accounts.table-column.pnl' | translate }}</th>
+          <th class="text-right">{{ 'scope.kpi.income' | translate }}</th>
+          <th class="text-right">TWR</th>
+          <th class="w-20"></th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="loadingbody">
+        @for (i of [1, 2, 3, 4]; track i) {
           <tr>
-            <th>{{ 'brokers.table-column.name' | translate }}</th>
-            <th></th>
+            <td><div class="flex items-center gap-3"><p-skeleton shape="circle" size="2.25rem" /><p-skeleton width="8rem" /></div></td>
+            @for (j of [1, 2, 3, 4, 5]; track j) { <td><p-skeleton width="100%" /></td> }
+            <td></td>
           </tr>
-        </ng-template>
+        }
+      </ng-template>
 
-        <ng-template pTemplate="loadingbody">
-          @for (i of [1, 2, 3, 4, 5]; track i) {
-            <tr>
-              <td><p-skeleton width="100%"></p-skeleton></td>
-              <td><p-skeleton width="100%"></p-skeleton></td>
-            </tr>
-          }
-        </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="7">
+            <div class="flex flex-col items-center gap-3 py-10 text-center">
+              <span class="w-12 h-12 rounded-full bg-surface-100 dark:bg-surface-800 flex items-center justify-center"><i class="pi pi-building text-xl text-surface-400"></i></span>
+              <span class="text-sm text-surface-500">{{ 'search.no-results' | translate }}</span>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
 
-        <ng-template pTemplate="emptymessage">
-          <tr>
-            <td colspan="2" class="text-center text-surface-500 py-8">{{ 'search.no-results' | translate }}</td>
-          </tr>
-        </ng-template>
-
-        <ng-template pTemplate="body" let-userBroker let-editing="editing" let-ri="rowIndex">
-          <tr [pEditableRow]="userBroker">
-            <td>
-              <div class="flex flex-row items-center gap-3">
-                @if (userBroker.broker.imageUrl) {
-                  <img
-                    [src]="userBroker.broker.imageUrl"
-                    [alt]="userBroker.broker.name"
-                    class="rounded-full w-7 h-7"
-                    />
-                }
-                <p-cellEditor>
-                  <ng-template pTemplate="input">
-                    <input
-                      pInputText type="text"
-                      [(ngModel)]="userBroker.broker.name"
-                      [attr.aria-label]="'brokers.table-column.name' | translate"
-                      required />
-                  </ng-template>
-                  <ng-template pTemplate="output">
-                    {{ userBroker.broker.name }}
-                  </ng-template>
-                </p-cellEditor>
-              </div>
-            </td>
-                <td>
-                  <div class="flex items-center justify-end">
-                    @if (!editing && canEdit) {
-                      <p-button
-                        pInitEditableRow
-                        [ariaLabel]="'actions.edit' | translate"
-                        (click)="onRowEditInit(userBroker)"
-                        icon="pi pi-pencil"
-                        size="small" [text]="true" severity="secondary" />
-                    }
-                    @if (!editing) {
-                      <p-button
-                        (click)="onRowDelete($event, userBroker)"
-                        icon="pi pi-trash"
-                        size="small" [text]="true" severity="danger" />
-                    }
-                    @if (editing) {
-                      <p-button
-                        pCancelEditableRow
-                        (click)="onRowEditCancel(userBroker)"
-                        icon="pi pi-times"
-                        size="small" [text]="true" severity="secondary" />
-                    }
-                    @if (editing) {
-                      <p-button
-                        pSaveEditableRow
-                        (click)="onWrapperRowEditSave(userBroker)"
-                        icon="pi pi-check"
-                        size="small" [text]="true" severity="success" />
-                    }
-                  </div>
-                </td>
-              </tr>
-            </ng-template>
-          </p-table>
-</div>
-        </ng-template>
+      <ng-template pTemplate="body" let-userBroker let-editing="editing">
+        @let sum = summary(userBroker);
+        <tr [pEditableRow]="userBroker" class="cursor-pointer" tabindex="0" (click)="open(userBroker)" (keydown.enter)="open(userBroker)">
+          <td>
+            <div class="flex items-center gap-3">
+              <app-entity-avatar [src]="userBroker.broker.imageUrl" [name]="userBroker.broker.name" size="md" />
+              <p-cellEditor>
+                <ng-template pTemplate="input">
+                  <input pInputText type="text" pSize="small" [(ngModel)]="userBroker.broker.name" (click)="$event.stopPropagation()"
+                         [attr.aria-label]="'brokers.table-column.name' | translate" required />
+                </ng-template>
+                <ng-template pTemplate="output">
+                  <span class="font-medium">{{ userBroker.broker.name }}</span>
+                </ng-template>
+              </p-cellEditor>
+            </div>
+          </td>
+          <td class="text-right amount text-sm">{{ sum?.account_ids?.length ?? 0 }}</td>
+          <td class="text-right amount text-sm font-medium">
+            @if (summariesLoading) { <p-skeleton width="5rem" styleClass="ml-auto" /> } @else { {{ sum ? (sum.market_value | money: baseCurrency) : '—' }} }
+          </td>
+          <td class="text-right amount text-sm" [class]="signClass(sum?.unrealized_pnl)">@if (sum) { {{ sum.unrealized_pnl | money: baseCurrency }} }</td>
+          <td class="text-right amount text-sm">@if (sum) { {{ sum.income | money: baseCurrency }} }</td>
+          <td class="text-right amount text-sm" [class]="signClass(sum?.twr)">@if (ratioToPercent(sum?.twr); as v) { {{ v | decimalAmount }} % } @else { — }</td>
+          <td (click)="$event.stopPropagation()">
+            <div class="flex items-center justify-end gap-1">
+              @if (editing) {
+                <p-button pCancelEditableRow (click)="onRowEditCancel(userBroker)" icon="pi pi-times" size="small" [text]="true" severity="secondary" [ariaLabel]="'actions.cancel' | translate" />
+                <p-button pSaveEditableRow (click)="onWrapperRowEditSave(userBroker)" icon="pi pi-check" size="small" [text]="true" severity="success" [ariaLabel]="'actions.save' | translate" />
+              } @else {
+                <app-row-menu [items]="rowMenu(userBroker)" />
+              }
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</ng-template>

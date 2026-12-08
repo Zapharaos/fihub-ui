@@ -6,129 +6,153 @@
 ></app-dashboard-content-layout>
 
 <ng-template #actionsTemplate>
-  <div class="flex items-center gap-2">
-    <p-toggleswitch inputId="show-archived" [ngModel]="showArchived" (ngModelChange)="onShowArchivedChange($event)" />
-    <label for="show-archived">{{ 'accounts.show-archived' | translate: {count: archivedCount} }}</label>
-  </div>
   <p-button [routerLink]="'/dashboard/imports/new'" severity="secondary" [outlined]="true"
-    label="{{ 'imports.new-button' | translate }}" icon="pi pi-upload" />
+    label="{{ 'imports.new-button' | translate }}" icon="pi pi-upload" styleClass="max-sm:!hidden" />
   <p-button (click)="openCreate()" [disabled]="loading" label="{{ 'accounts.add-button' | translate }}" icon="pi pi-plus" />
 </ng-template>
 
 <ng-template #contentTemplate>
   @if (loading && !groups.length) {
-    <div class="flex flex-col gap-3">
-      @for (i of [1, 2, 3]; track i) {
-        <p-skeleton height="4rem" />
-      }
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      @for (i of [1, 2, 3, 4]; track i) { <div class="kpi-tile"><p-skeleton width="60%" /><p-skeleton width="45%" height="1.5rem" /></div> }
     </div>
-  } @else if (!groups.length) {
-    <div class="flex flex-col items-center gap-4 py-10 text-center">
-      <i class="pi pi-wallet !text-4xl text-light"></i>
-      <span>{{ 'accounts.empty' | translate }}</span>
+    <div class="section-card p-4 flex flex-col gap-3">
+      @for (i of [1, 2, 3, 4]; track i) { <p-skeleton height="2.5rem" /> }
+    </div>
+  } @else if (!groups.length && !archivedCount) {
+    <div class="rounded-xl border border-dashed border-surface-300 dark:border-surface-700 p-10 flex flex-col items-center gap-3 text-center">
+      <span class="w-12 h-12 rounded-full bg-surface-100 dark:bg-surface-800 flex items-center justify-center"><i class="pi pi-wallet text-xl text-surface-400"></i></span>
+      <span class="text-sm text-surface-500 max-w-md">{{ 'accounts.empty' | translate }}</span>
       <p-button (click)="openCreate()" label="{{ 'accounts.add-button' | translate }}" icon="pi pi-plus" />
     </div>
   } @else {
-    <div class="flex flex-col gap-8">
-      @for (group of groups; track group.value) {
-        <section class="flex flex-col gap-3" [attr.aria-label]="group.label">
-          <div class="flex items-center gap-3">
-            @if (group.broker.imageUrl) {
-              <img [src]="group.broker.imageUrl" [alt]="group.label" class="rounded-full w-8 h-8" />
-            }
-            <h2 class="text-xl font-semibold m-0">{{ group.label }}</h2>
-          </div>
-          <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
-          <p-table size="small" [tableStyle]="{ 'min-width': '56rem' }" [value]="group.items" dataKey="id" [rowHover]="true">
-            <ng-template #header>
-              <tr>
-                <th>{{ 'accounts.table-column.name' | translate }}</th>
-                <th>{{ 'accounts.table-column.type' | translate }}</th>
-                <th>{{ 'accounts.table-column.currency' | translate }}</th>
-                <th class="text-right">{{ 'accounts.table-column.transactions' | translate }}</th>
-                <th>{{ 'accounts.table-column.sync' | translate }}</th>
-                <th></th>
-              </tr>
-            </ng-template>
-            <ng-template #body let-account>
-              <tr [class.opacity-60]="account.archived">
-                <td>
-                  <div class="flex flex-col">
-                    <span class="font-medium flex items-center gap-2">
-                      {{ account.name }}
-                      @if (account.has_credentials) {
-                        <i class="pi pi-key text-sm" [pTooltip]="'accounts.credentials.configured-short' | translate"></i>
-                      }
-                      @if (account.archived) {
-                        <p-tag severity="secondary" [value]="'accounts.archived' | translate" />
-                      }
-                    </span>
-                    @if (account.external_ref) {
-                      <span class="text-sm text-light">{{ account.external_ref }}</span>
-                    }
-                  </div>
-                </td>
-                <td><p-tag severity="info" [value]="accountTypeLabel(account.type) | translate" /></td>
-                <td>{{ account.currency }}</td>
-                <td class="text-right">
-                  <a [routerLink]="'/dashboard/transactions'" [queryParams]="{account_id: account.id}">{{ account.transactions_count ?? 0 }}</a>
-                </td>
-                <td>
-                  @let s = sync(account);
-                  @if (s.sync_provider) {
-                    <div class="flex flex-col gap-1">
-                      <div class="flex items-center gap-2">
-                        <p-tag [severity]="isSyncing(account) ? 'info' : syncStatusSeverity(s.last_sync_status)"
-                          [icon]="isSyncing(account) ? 'pi pi-spin pi-sync' : 'pi pi-sync'"
-                          [value]="('accounts.sync.providers.' + s.sync_provider) | translate"
-                          [pTooltip]="(isSyncing(account) ? 'accounts.sync.status.running' : ('accounts.sync.status.' + (s.last_sync_status ?? 'never'))) | translate" />
-                        @if (s.auto_sync) {
-                          <i class="pi pi-clock text-sm" [pTooltip]="'accounts.sync.label.auto-sync' | translate"></i>
-                        }
-                      </div>
-                      <small class="text-surface-500">
-                        @if (s.last_sync_at) {
-                          {{ s.last_sync_at | utcDate: {dateStyle: 'short', timeStyle: 'short'} }}
-                        } @else {
-                          {{ 'accounts.sync.never' | translate }}
-                        }
-                      </small>
-                    </div>
-                  } @else {
-                    <span class="text-surface-500 text-sm">{{ 'accounts.sync.not-configured' | translate }}</span>
-                  }
-                </td>
-                <td>
-                  <div class="flex items-center justify-end gap-2">
-                    @if (sync(account).sync_provider) {
-                      <p-button icon="pi pi-refresh" severity="secondary" [text]="true" [rounded]="true"
-                        (click)="runSync(account)" [disabled]="isSyncing(account) || account.archived" [loading]="isSyncing(account)"
-                        [ariaLabel]="'accounts.sync.run' | translate" [pTooltip]="'accounts.sync.run' | translate" />
-                    }
-                    <p-button icon="pi pi-cog" severity="secondary" [text]="true" [rounded]="true"
-                      (click)="openSync(account)"
-                      [ariaLabel]="'accounts.sync.settings' | translate" [pTooltip]="'accounts.sync.settings' | translate" />
-                    <p-button icon="pi pi-upload" severity="secondary" [text]="true" [rounded]="true"
-                      [routerLink]="'/dashboard/imports/new'" [queryParams]="{account_id: account.id}"
-                      [ariaLabel]="'accounts.actions.import' | translate" [pTooltip]="'accounts.actions.import' | translate" />
-                    <p-button icon="pi pi-pencil" severity="secondary" [rounded]="true"
-                      (click)="openEdit(account)"
-                      [ariaLabel]="'actions.edit' | translate" />
-                    <p-button [icon]="account.archived ? 'pi pi-replay' : 'pi pi-inbox'" severity="secondary" [outlined]="true" [rounded]="true"
-                      (click)="toggleArchived(account)"
-                      [ariaLabel]="(account.archived ? 'accounts.actions.unarchive' : 'accounts.actions.archive') | translate"
-                      [pTooltip]="(account.archived ? 'accounts.actions.unarchive' : 'accounts.actions.archive') | translate" />
-                    <p-button icon="pi pi-trash" severity="danger" [outlined]="true" [rounded]="true"
-                      (click)="onDelete($event, account)"
-                      [ariaLabel]="'actions.delete' | translate" />
-                  </div>
-                </td>
-              </tr>
-            </ng-template>
-          </p-table>
-          </div>
-        </section>
+    <!-- Summary strip -->
+    @let tot = totals;
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="kpi-tile">
+        <span class="kpi-label">{{ 'accounts.summary.value' | translate }}</span>
+        <span class="kpi-value">@if (summariesLoading) { <p-skeleton width="6rem" height="1.5rem" /> } @else { {{ tot.value | money: baseCurrency }} }</span>
+        <span class="kpi-hint">{{ 'accounts.summary.count' | translate: {count: tot.count} }}</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">{{ 'dashboard.kpi.unrealized-pnl' | translate }}</span>
+        <span class="kpi-value" [class]="signClass(tot.unrealized)">@if (summariesLoading) { <p-skeleton width="5rem" height="1.5rem" /> } @else { {{ tot.unrealized | money: baseCurrency }} }</span>
+        <span class="kpi-hint">{{ 'accounts.summary.visible' | translate }}</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">{{ 'scope.kpi.income' | translate }}</span>
+        <span class="kpi-value text-green-600 dark:text-green-400">@if (summariesLoading) { <p-skeleton width="5rem" height="1.5rem" /> } @else { {{ tot.income | money: baseCurrency }} }</span>
+        <span class="kpi-hint">{{ 'scope.kpi.fees' | translate: {amount: (tot.fees | money: baseCurrency)} }}</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">{{ 'accounts.summary.sync' | translate }}</span>
+        <span class="kpi-value">{{ tot.synced }}<span class="text-sm text-surface-500 font-normal"> / {{ tot.count }}</span></span>
+        <span class="kpi-hint" [class.!text-red-600]="tot.errors > 0">
+          @if (tot.errors > 0) { <i class="pi pi-exclamation-circle !text-[10px] mr-1"></i>{{ 'accounts.summary.sync-errors' | translate: {count: tot.errors} }} }
+          @else { <a routerLink="/dashboard/sync" class="text-inherit hover:text-primary-500">{{ 'accounts.summary.sync-history' | translate }}</a> }
+        </span>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="flex items-center gap-3" role="search">
+      <span class="relative flex-1 min-w-0">
+        <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-surface-400 text-xs"></i>
+        <input pInputText pSize="small" type="search" class="w-full !pl-9" [(ngModel)]="search"
+               [placeholder]="'accounts.search' | translate" [attr.aria-label]="'accounts.search' | translate" />
+      </span>
+      @if (archivedCount) {
+        <label class="flex items-center gap-2 text-sm whitespace-nowrap shrink-0" for="show-archived">
+          <p-toggleswitch inputId="show-archived" [ngModel]="showArchived" (ngModelChange)="onShowArchivedChange($event)" />
+          <span class="max-sm:hidden">{{ 'accounts.show-archived' | translate: {count: archivedCount} }}</span>
+          <i class="pi pi-inbox sm:hidden text-surface-500"></i>
+        </label>
       }
+    </div>
+
+    <div class="section-card overflow-hidden">
+      <p-table size="small" [tableStyle]="{ 'min-width': '60rem' }" [value]="rows" dataKey="id" [rowHover]="true"
+               rowGroupMode="subheader" groupRowsBy="broker.id">
+        <ng-template #header>
+          <tr>
+            <th>{{ 'accounts.table-column.name' | translate }}</th>
+            <th>{{ 'accounts.table-column.type' | translate }}</th>
+            <th class="text-right">{{ 'accounts.table-column.value' | translate }}</th>
+            <th class="text-right">{{ 'accounts.table-column.pnl' | translate }}</th>
+            <th class="text-right">{{ 'accounts.table-column.transactions' | translate }}</th>
+            <th>{{ 'accounts.table-column.sync' | translate }}</th>
+            <th class="w-24"></th>
+          </tr>
+        </ng-template>
+        <ng-template #groupheader let-account>
+          <tr class="!bg-surface-50 dark:!bg-surface-900/60">
+            <td colspan="7" class="!py-2">
+              <a [routerLink]="['/dashboard/brokers', account.broker?.id]" class="inline-flex items-center gap-2 no-underline text-inherit hover:text-primary-500">
+                <app-entity-avatar [src]="account.broker?.imageUrl" [name]="account.broker?.name" size="xs" />
+                <span class="text-xs font-semibold uppercase tracking-wide">{{ account.broker?.name }}</span>
+              </a>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+          <tr><td colspan="7" class="text-center text-sm text-surface-500 py-10">{{ 'search.no-results' | translate }}</td></tr>
+        </ng-template>
+        <ng-template #body let-account>
+          @let s = sync(account);
+          @let sum = summary(account);
+          <tr class="cursor-pointer" [class.opacity-60]="account.archived" tabindex="0" (click)="open(account)" (keydown.enter)="open(account)">
+            <td>
+              <div class="flex items-center gap-3 min-w-0">
+                <app-entity-avatar [src]="account.broker?.imageUrl" [name]="account.broker?.name || account.name" size="md" />
+                <div class="flex flex-col min-w-0">
+                  <span class="font-medium flex items-center gap-2 truncate">
+                    {{ account.name }}
+                    @if (account.has_credentials) { <i class="pi pi-key !text-[11px] text-surface-400" [pTooltip]="'accounts.credentials.configured-short' | translate"></i> }
+                    @if (account.archived) { <p-tag severity="secondary" [value]="'accounts.archived' | translate" styleClass="!text-[10px]" /> }
+                  </span>
+                  <span class="text-xs text-surface-500 truncate max-w-[16rem]">{{ account.external_ref || account.currency }}</span>
+                </div>
+              </div>
+            </td>
+            <td><span class="text-xs px-2 py-1 rounded-md bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-200 whitespace-nowrap">{{ accountTypeLabel(account.type) | translate }}</span></td>
+            <td class="text-right amount text-sm font-medium">
+              @if (summariesLoading) { <p-skeleton width="5rem" styleClass="ml-auto" /> } @else { {{ sum ? (sum.market_value | money: baseCurrency) : '—' }} }
+            </td>
+            <td class="text-right amount text-sm" [class]="signClass(sum?.unrealized_pnl)">
+              @if (!summariesLoading && sum) { {{ sum.unrealized_pnl | money: baseCurrency }} }
+            </td>
+            <td class="text-right amount text-sm" (click)="$event.stopPropagation()">
+              <a [routerLink]="'/dashboard/transactions'" [queryParams]="{account_id: account.id}" class="text-inherit hover:text-primary-500">{{ account.transactions_count ?? 0 }}</a>
+            </td>
+            <td>
+              @if (s.sync_provider) {
+                <div class="flex flex-col gap-0.5">
+                  <span class="flex items-center gap-1.5">
+                    <app-sync-status-tag [status]="isSyncing(account) ? 'running' : (s.last_sync_status ?? 'never')" />
+                    @if (s.auto_sync) { <i class="pi pi-clock !text-[11px] text-surface-400" [pTooltip]="'accounts.sync.label.auto-sync' | translate"></i> }
+                  </span>
+                  <small class="text-[11px] text-surface-500">
+                    {{ ('accounts.sync.providers.' + s.sync_provider) | translate }} ·
+                    @if (s.last_sync_at) { {{ s.last_sync_at | utcDate: {dateStyle: 'short', timeStyle: 'short'} }} } @else { {{ 'accounts.sync.never' | translate }} }
+                  </small>
+                </div>
+              } @else {
+                <span class="text-surface-400 text-xs">{{ 'accounts.sync.not-configured' | translate }}</span>
+              }
+            </td>
+            <td (click)="$event.stopPropagation()">
+              <div class="flex items-center justify-end gap-1">
+                @if (s.sync_provider) {
+                  <p-button icon="pi pi-refresh" severity="secondary" [text]="true" [rounded]="true" size="small"
+                    (click)="runSync(account)" [disabled]="isSyncing(account) || account.archived" [loading]="isSyncing(account)"
+                    [ariaLabel]="'accounts.sync.run' | translate" [pTooltip]="'accounts.sync.run' | translate" tooltipPosition="top" />
+                }
+                <app-row-menu [items]="rowMenu(account)" />
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
     </div>
   }
 

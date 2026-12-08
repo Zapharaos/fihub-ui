@@ -19,7 +19,8 @@
         "search-placeholder": "Search...",
         "sign-in": "Sign in",
         "sign-up": "Sign up",
-        "retry": "Retry"
+        "retry": "Retry",
+        "view": "Open"
     },
     "confirmation": {
         "cancel": "Cancel",
@@ -285,6 +286,32 @@
             "logins": "Logins",
             "suspicious": "Suspicious",
             "share": "Share"
+        },
+        "sync": {
+            "title": "Synchronizations",
+            "nav": "Sync supervision",
+            "subtitle": "Health of the synchronizations of every user.",
+            "window": "Window",
+            "days": "{{count}} days",
+            "stats-error": "The statistics could not be loaded.",
+            "kpi": {
+                "total": "Runs",
+                "success-rate": "Success rate",
+                "success": "{{count}} succeeded",
+                "errors": "Failures",
+                "errors-hint": "Finished in error",
+                "active": "Active",
+                "active-hint": "Queued or running",
+                "duration": "Average duration",
+                "duration-hint": "Finished runs",
+                "imported": "Imported",
+                "imported-hint": "Transactions created"
+            },
+            "by-day": "Runs per day",
+            "no-data": "No data on this period.",
+            "by-provider": "By provider",
+            "by-error": "By error",
+            "runs": "All runs"
         }
     },
     "auth": {
@@ -380,7 +407,8 @@
         "sub-title": "A broker is a third-party service that facilitates transactions between buyers and sellers.",
         "add-button": "Add broker",
         "table-column": {
-            "name": "Name"
+            "name": "Name",
+            "accounts": "Accounts"
         },
         "add": {
             "back": "Brokers",
@@ -410,6 +438,11 @@
             "edit-success": "Broker {{name}} has been edited.",
             "delete-success": "Broker {{name}} was removed.",
             "delete-confirmation": "Deleting this broker will remove all associated transactions.\nYou cannot undo this action. Are you sure?"
+        },
+        "summary": {
+            "count": "{{brokers}} broker(s), {{accounts}} account(s)",
+            "brokers": "Brokers",
+            "manage-accounts": "Manage the accounts"
         }
     },
     "dashboard": {
@@ -715,10 +748,38 @@
                 "currency": "Currency",
                 "source": "Source",
                 "notes": "Notes",
-                "account": "Account"
+                "account": "Account",
+                "external-id": "External ID"
             },
             "analytics": {
                 "title": "Analytics"
+            },
+            "error": "This transaction could not be loaded.",
+            "no-notes": "No notes.",
+            "open-broker": "Open {{name}}",
+            "same-asset": "Transactions on this asset",
+            "effect": {
+                "title": "Effect on the position",
+                "quantity": "Quantity",
+                "average-cost": "Average cost",
+                "cost-basis": "Cost basis",
+                "realized-pnl": "Realized P&L",
+                "none": "No effect on a position (cash movement or not computed yet)."
+            },
+            "origin": {
+                "title": "Origin",
+                "manual": "Entered by hand",
+                "csv": "Imported from a file",
+                "api": "Created by a synchronization",
+                "file": "File",
+                "same-import": "Same import",
+                "imports": "Imports",
+                "sync-run": "Synchronization"
+            },
+            "metadata": {
+                "title": "Metadata",
+                "created": "Created",
+                "updated": "Updated"
             }
         },
         "types": {
@@ -747,14 +808,128 @@
             "types-selected": "{{count}} type(s)",
             "period": "Period",
             "clear": "Clear filters",
-            "account": "Account"
+            "account": "Account",
+            "title": "Filters",
+            "from": "From",
+            "to": "To",
+            "accounts": "Accounts",
+            "brokers": "Brokers",
+            "assets": "Assets",
+            "sources": "Sources",
+            "currencies": "Currencies",
+            "all": "All",
+            "n-selected": "{{count}} selected",
+            "presets": {
+                "7d": "7 days",
+                "30d": "30 days",
+                "month": "This month",
+                "last-month": "Last month",
+                "ytd": "Year to date",
+                "last-year": "Last year",
+                "12m": "12 months"
+            },
+            "amount": "Amount",
+            "min": "Min",
+            "max": "Max",
+            "show-results": "Show results",
+            "active": "Active filters",
+            "remove": "Remove",
+            "clear-all": "Clear all",
+            "amount-chip": "{{min}} – {{max}}",
+            "sync-run": "Synchronization",
+            "import": "File import"
         },
         "export": {
             "button": "Export",
-            "truncated": "The export was limited to the first 50,000 transactions."
+            "truncated": "The export was limited to the first 50,000 transactions.",
+            "title": "Export transactions",
+            "format": "Format",
+            "columns-title": "Columns",
+            "custom-columns": "Pick the columns",
+            "presets": {
+                "full": {
+                    "label": "Full",
+                    "hint": "Every column"
+                },
+                "compact": {
+                    "label": "Compact",
+                    "hint": "Essentials only"
+                },
+                "tax": {
+                    "label": "Tax",
+                    "hint": "For the tax return"
+                }
+            },
+            "extra-columns": "Technical columns",
+            "columns": {
+                "date": "Date",
+                "type": "Type",
+                "broker": "Broker",
+                "account": "Account",
+                "asset_symbol": "Symbol",
+                "asset_name": "Asset name",
+                "asset_type": "Asset type",
+                "isin": "ISIN",
+                "quantity": "Quantity",
+                "price_unit": "Unit price",
+                "price": "Amount",
+                "currency": "Currency",
+                "fee": "Fee",
+                "fee_currency": "Fee currency",
+                "source": "Source",
+                "notes": "Notes",
+                "external_id": "External ID",
+                "id": "Transaction ID",
+                "account_id": "Account ID",
+                "asset_id": "Asset ID",
+                "import_filename": "Import file",
+                "sync_run_id": "Sync run ID"
+            },
+            "scope": "Scope",
+            "use-filters": "Apply the {{count}} active filter(s) of the list",
+            "no-filters": "No list filter: every transaction of the period",
+            "csv-title": "CSV options",
+            "excel-fr": "Excel FR",
+            "delimiter": "Delimiter",
+            "delimiters": {
+                "comma": ",",
+                "semicolon": ";",
+                "tab": "Tab",
+                "pipe": "|"
+            },
+            "decimal": "Decimal separator",
+            "decimals": {
+                "dot": "1.5",
+                "comma": "1,5"
+            },
+            "header": "Header row",
+            "download": "Download"
         },
         "import": {
             "button": "Import"
+        },
+        "summary": {
+            "count": "Transactions",
+            "filtered": "Matching the filters",
+            "all": "All transactions",
+            "invested": "Invested",
+            "buys": "{{count}} buys",
+            "proceeds": "Proceeds",
+            "sells": "{{count}} sells",
+            "income": "Income",
+            "income-hint": "Dividends, interest, rewards",
+            "fees": "Fees",
+            "scope": "Accounts and period selected"
+        },
+        "empty": {
+            "filtered": "No transaction matches these filters.",
+            "none": "No transaction yet."
+        },
+        "table": {
+            "fee-short": "fee"
+        },
+        "actions": {
+            "filter-asset": "Only this asset"
         }
     },
     "home": {
@@ -818,13 +993,24 @@
                 "saved": "The price has been saved.",
                 "error": "The price could not be saved."
             }
+        },
+        "logo": {
+            "edit": "Edit the logo",
+            "label": "Logo URL",
+            "hint": "An https URL to a square image (PNG, SVG, WebP).",
+            "clear": "Remove the logo",
+            "saved": "Logo updated.",
+            "cleared": "Logo removed."
         }
     },
     "nav": {
         "menu": "Menu",
         "group": {
             "portfolio": "Portfolio",
-            "administration": "Administration"
+            "administration": "Administration",
+            "wealth": "Wealth",
+            "analysis": "Analysis",
+            "sync": "Synchronization"
         },
         "short": {
             "search": "Search"
@@ -1028,12 +1214,15 @@
             "type": "Type",
             "currency": "Currency",
             "transactions": "Transactions",
-            "sync": "Sync"
+            "sync": "Sync",
+            "value": "Value",
+            "pnl": "Unrealized P&L"
         },
         "actions": {
             "import": "Import a file",
             "archive": "Archive",
-            "unarchive": "Unarchive"
+            "unarchive": "Unarchive",
+            "transactions": "Transactions"
         },
         "form": {
             "title-create": "New account",
@@ -1195,7 +1384,16 @@
             "crypto": "Crypto",
             "bank": "Bank",
             "other": "Other"
-        }
+        },
+        "summary": {
+            "value": "Total value",
+            "count": "{{count}} account(s)",
+            "visible": "Visible accounts",
+            "sync": "Synchronized",
+            "sync-errors": "{{count}} in error",
+            "sync-history": "Sync history"
+        },
+        "search": "Search an account or a broker"
     },
     "imports": {
         "title": "Imports",
@@ -1394,6 +1592,133 @@
             "milestone-reached": "{{years}}-year milestone reached",
             "flows": "Deposits {{deposits}} · Withdrawals {{withdrawals}}",
             "ceiling": "Ceiling {{ceiling}} · Remaining {{remaining}}"
+        }
+    },
+    "sync": {
+        "nav": "Sync history",
+        "title": "Sync history",
+        "sub-title": "Every synchronization of your accounts: status, duration, imported transactions.",
+        "manage-accounts": "Manage accounts",
+        "kpi": {
+            "runs": "Runs",
+            "filtered": "Matching the filters",
+            "all": "All accounts",
+            "success-rate": "Success rate",
+            "success-count": "{{count}} succeeded",
+            "errors": "Failures",
+            "errors-hint": "Open a run for the details",
+            "accounts": "Synced accounts",
+            "accounts-hint": "With a provider configured"
+        },
+        "filters": {
+            "search": "Search (user, account)",
+            "accounts": "Accounts",
+            "n-accounts": "{0} accounts",
+            "status": "Status",
+            "trigger": "Trigger",
+            "provider": "Provider",
+            "error": "Error",
+            "period": "Period",
+            "clear": "Clear",
+            "n-selected": "{{count}} selected"
+        },
+        "runs": {
+            "columns": {
+                "started": "Started",
+                "account": "Account",
+                "user": "User",
+                "status": "Status",
+                "trigger": "Trigger",
+                "imported": "Imported",
+                "duplicates": "Duplicates",
+                "duration": "Duration"
+            },
+            "attempt": "Attempt {{n}}",
+            "empty": "No synchronization yet.",
+            "empty-filtered": "No run matches these filters.",
+            "imported-count": "{{count}} transaction(s) imported"
+        },
+        "detail": {
+            "error": "This synchronization could not be loaded.",
+            "title": "Synchronization",
+            "view-transactions": "Created transactions",
+            "imported-hint": "New transactions",
+            "duplicates-hint": "Already known, skipped",
+            "queue": "Queue: {{duration}}",
+            "started": "Started",
+            "finished": "Finished at {{date}}",
+            "timeline": "Timeline",
+            "steps": {
+                "created": "Queued",
+                "started": "Started",
+                "finished": "Finished"
+            },
+            "transactions": "Created transactions",
+            "see-all": "See all",
+            "no-transactions": "This run created no transaction."
+        }
+    },
+    "scope": {
+        "error": "This page could not be loaded.",
+        "accounts-count": "{{count}} account(s)",
+        "positions-count": "{{count}} position(s)",
+        "since": "since {{date}}",
+        "see-transactions": "Transactions",
+        "no-summary": "No figures yet: add transactions to see the value and returns.",
+        "kpi": {
+            "net-invested": "Net invested {{amount}}",
+            "income": "Income",
+            "fees": "Fees {{amount}}",
+            "returns": "Return (TWR)"
+        },
+        "chart": {
+            "title-value": "Value over time",
+            "title-performance": "Performance",
+            "value": "Value",
+            "invested": "Net invested",
+            "metric": {
+                "label": "Metric",
+                "value": "Value",
+                "performance": "Performance %"
+            },
+            "type": {
+                "label": "Chart type",
+                "line": "Line",
+                "area": "Area",
+                "stacked": "Stacked"
+            },
+            "granularity": {
+                "label": "Granularity",
+                "auto": "Auto",
+                "day": "Daily",
+                "week": "Weekly",
+                "month": "Monthly"
+            },
+            "periods": {
+                "1M": "1M",
+                "3M": "3M",
+                "YTD": "YTD",
+                "1Y": "1Y",
+                "3Y": "3Y",
+                "ALL": "All",
+                "CUSTOM": "Custom"
+            },
+            "custom-placeholder": "Pick a range"
+        },
+        "tabs": {
+            "positions": "Positions",
+            "transactions": "Recent transactions",
+            "accounts": "Accounts",
+            "sync": "Synchronization"
+        },
+        "see-all-transactions": "See the {{count}} transactions",
+        "sync": {
+            "provider": "Provider",
+            "auto-on": "Automatic sync on",
+            "auto-off": "Manual sync only",
+            "last-run": "Last run",
+            "last-success": "Last success",
+            "open-history": "Full history"
         }
     }
 }
