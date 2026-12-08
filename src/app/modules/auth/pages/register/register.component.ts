@@ -37,6 +37,7 @@ export class RegisterComponent {
     },
     {
       formConfig: {
+        hasNames: true,
         hasPasswordFeedback: true,
         hasConfirmation: true,
         checkboxLabel: "auth.register.agreement",
@@ -109,6 +110,8 @@ export class RegisterComponent {
         {
           otp_request_id: request?.requestID,
           email: request?.identifier,
+          first_name: userForm.get('first_name')?.value?.trim() || undefined,
+          last_name: userForm.get('last_name')?.value?.trim() || undefined,
           password: userForm.get('password-feedback')?.value,
           confirmation: userForm.get('confirmation')?.value,
           checkbox: userForm.get('checkbox')?.value,

@@ -289,6 +289,8 @@
     },
     "auth": {
         "form": {
+            "first-name": "First name",
+            "last-name": "Last name",
             "email": "Email",
             "pwd": {
                 "password": "Password",

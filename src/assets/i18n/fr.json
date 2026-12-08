@@ -293,6 +293,8 @@
     },
     "auth": {
         "form": {
+            "first-name": "Prénom",
+            "last-name": "Nom",
             "email": "E-mail",
             "pwd": {
                 "password": "Mot de passe",
