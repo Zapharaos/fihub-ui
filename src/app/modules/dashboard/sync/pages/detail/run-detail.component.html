@@ -1,0 +1,133 @@
+<div class="flex flex-col gap-6">
+  <a routerLink="/dashboard/sync" class="text-sm text-surface-500 hover:text-primary-500 inline-flex items-center gap-1 w-fit no-underline">
+    <i class="pi pi-arrow-left text-xs"></i> {{ 'sync.title' | translate }}
+  </a>
+
+  @if (loading() && !run()) {
+    <div class="section-card p-6 flex flex-col gap-3"><p-skeleton width="16rem" height="1.75rem" /><p-skeleton width="10rem" /></div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      @for (i of [1, 2, 3, 4]; track i) { <div class="kpi-tile"><p-skeleton width="50%" /><p-skeleton width="30%" height="1.5rem" /></div> }
+    </div>
+  } @else if (failed() && !run()) {
+    <div class="rounded-xl border border-dashed border-surface-300 dark:border-surface-700 p-10 flex flex-col items-center gap-3 text-center text-sm text-surface-500">
+      {{ 'sync.detail.error' | translate }}
+      <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-replay" [label]="'actions.retry' | translate" (click)="load()" />
+    </div>
+  } @else if (run(); as r) {
+    <header class="section-card p-5 sm:p-6 flex flex-wrap items-center gap-4">
+      <span class="w-12 h-12 rounded-xl flex items-center justify-center"
+            [class]="r.status === 'error' ? 'bg-red-500/10 text-red-600' : r.status === 'success' ? 'bg-green-500/10 text-green-600' : 'bg-blue-500/10 text-blue-600'">
+        <i class="pi pi-sync text-lg" [class.pi-spin]="r.status === 'running'"></i>
+      </span>
+      <div class="flex flex-col gap-1 min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-xl font-semibold tracking-tight m-0">{{ 'sync.detail.title' | translate }}</h1>
+          <app-sync-status-tag [status]="r.status" />
+        </div>
+        <span class="text-sm text-surface-500">
+          @if (r.account_id) {
+            <a [routerLink]="['/dashboard/accounts', r.account_id]" class="text-inherit hover:text-primary-500">{{ r.account_name || '—' }}</a> ·
+          }
+          @if (r.provider) { {{ 'accounts.sync.providers.' + r.provider | translate }} · }
+          {{ 'accounts.sync.trigger.' + r.trigger | translate }}
+          @if ((r.attempt ?? 1) > 1) { · {{ 'sync.runs.attempt' | translate: {n: r.attempt} }} }
+        </span>
+      </div>
+      @if (r.imported) {
+        <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-list" [label]="'sync.detail.view-transactions' | translate"
+                  routerLink="/dashboard/transactions" [queryParams]="{sync_run_id: r.id}" />
+      }
+    </header>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="kpi-tile">
+        <span class="kpi-label">{{ 'sync.runs.columns.imported' | translate }}</span>
+        <span class="kpi-value">{{ r.imported ?? 0 }}</span>
+        <span class="kpi-hint">{{ 'sync.detail.imported-hint' | translate }}</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">{{ 'sync.runs.columns.duplicates' | translate }}</span>
+        <span class="kpi-value">{{ r.duplicates ?? 0 }}</span>
+        <span class="kpi-hint">{{ 'sync.detail.duplicates-hint' | translate }}</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">{{ 'sync.runs.columns.duration' | translate }}</span>
+        <span class="kpi-value">{{ duration(r.duration_ms) }}</span>
+        <span class="kpi-hint">{{ 'sync.detail.queue' | translate: {duration: duration(queueMs(r))} }}</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">{{ 'sync.detail.started' | translate }}</span>
+        <span class="kpi-value !text-base">{{ (r.started_at || r.created_at) | utcDate: {dateStyle: 'medium', timeStyle: 'medium'} }}</span>
+        <span class="kpi-hint">@if (r.finished_at) { {{ 'sync.detail.finished' | translate: {date: (r.finished_at | utcDate: {timeStyle: 'medium'})} }} } @else { — }</span>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <section class="section-card p-5 flex flex-col gap-3">
+      <h2 class="section-title">{{ 'sync.detail.timeline' | translate }}</h2>
+      <ol class="m-0 p-0 list-none flex flex-col sm:flex-row gap-4 sm:gap-0">
+        @for (step of [{key: 'created', at: r.created_at}, {key: 'started', at: r.started_at}, {key: 'finished', at: r.finished_at}]; track step.key; let last = $last) {
+          <li class="flex sm:flex-col items-center sm:items-start gap-3 sm:gap-2 flex-1">
+            <div class="flex items-center gap-0 sm:w-full">
+              <span class="w-3 h-3 rounded-full shrink-0" [class]="step.at ? 'bg-primary-500' : 'bg-surface-300 dark:bg-surface-700'"></span>
+              @if (!last) { <span class="hidden sm:block h-px flex-1 bg-surface-200 dark:bg-surface-700"></span> }
+            </div>
+            <div class="flex flex-col">
+              <span class="text-xs text-surface-500">{{ 'sync.detail.steps.' + step.key | translate }}</span>
+              <span class="text-sm amount">{{ step.at ? (step.at | utcDate: {dateStyle: 'short', timeStyle: 'medium'}) : '—' }}</span>
+            </div>
+          </li>
+        }
+      </ol>
+    </section>
+
+    @if (r.status === 'error') {
+      <section class="rounded-xl border border-red-500/30 bg-red-500/5 p-5 flex flex-col gap-2">
+        <h2 class="section-title text-red-700 dark:text-red-400 flex items-center gap-2"><i class="pi pi-exclamation-triangle"></i>{{ errorKey(r.error_code) | translate }}</h2>
+        @if (r.error_code) { <span class="text-xs font-mono text-surface-500">{{ r.error_code }}</span> }
+        @if (r.error_detail) {
+          <pre class="m-0 text-xs whitespace-pre-wrap break-words bg-surface-0 dark:bg-surface-900 rounded-lg p-3 border border-surface-200 dark:border-surface-800 max-h-64 overflow-auto">{{ r.error_detail }}</pre>
+        }
+      </section>
+    }
+
+    <!-- Created transactions -->
+    <section class="section-card overflow-hidden">
+      <div class="px-5 py-4 border-b border-surface-200 dark:border-surface-800 flex items-center justify-between gap-3">
+        <h2 class="section-title">{{ 'sync.detail.transactions' | translate }} <span class="text-surface-500 font-normal">({{ r.transactions_total ?? 0 }})</span></h2>
+        @if ((r.transactions_total ?? 0) > (r.transactions?.length ?? 0)) {
+          <a routerLink="/dashboard/transactions" [queryParams]="{sync_run_id: r.id}" class="text-sm text-primary-600 dark:text-primary-400 hover:underline">{{ 'sync.detail.see-all' | translate }}</a>
+        }
+      </div>
+      @if (!r.transactions?.length) {
+        <p class="text-sm text-surface-500 m-0 p-5">{{ 'sync.detail.no-transactions' | translate }}</p>
+      } @else {
+        <p-table size="small" [value]="r.transactions ?? []" [rowHover]="true" [scrollable]="true" [tableStyle]="{'min-width': '40rem'}">
+          <ng-template #header>
+            <tr>
+              <th>{{ 'transactions.table-column.date' | translate }}</th>
+              <th>{{ 'transactions.table-column.asset' | translate }}</th>
+              <th>{{ 'transactions.table-column.type' | translate }}</th>
+              <th class="text-right">{{ 'transactions.table-column.quantity' | translate }}</th>
+              <th class="text-right">{{ 'transactions.table-column.price' | translate }}</th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-t>
+            <tr class="cursor-pointer" tabindex="0" (click)="openTransaction(t)" (keydown.enter)="openTransaction(t)">
+              <td class="text-sm whitespace-nowrap">{{ t.date | utcDate }}</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <app-entity-avatar [src]="t.asset?.logo_url" [name]="t.asset?.symbol" size="sm" />
+                  <span class="font-medium text-sm">{{ t.asset?.symbol }}</span>
+                </div>
+              </td>
+              <td><p-tag [value]="typeLabel(t.transaction_type) | translate" [severity]="typeSeverity(t.transaction_type)" styleClass="!text-[11px]" /></td>
+              <td class="text-right amount text-sm">{{ t.quantity | decimalAmount }}</td>
+              <td class="text-right amount text-sm">{{ t.price | decimalAmount: t.currency }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      }
+    </section>
+  }
+</div>

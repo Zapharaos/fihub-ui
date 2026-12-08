@@ -1,0 +1,115 @@
+<div class="flex flex-col gap-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-col gap-1">
+      <h2 class="text-base font-semibold m-0">{{ 'admin.sync.title' | translate }}</h2>
+      <p class="text-sm text-surface-500 m-0">{{ 'admin.sync.subtitle' | translate }}</p>
+    </div>
+    <p-selectbutton size="small" [options]="windows" optionLabel="label" optionValue="value" [allowEmpty]="false"
+                    [ngModel]="window" (ngModelChange)="onWindowChange($event)" [ariaLabel]="'admin.sync.window' | translate">
+      <ng-template #item let-o>{{ 'admin.sync.days' | translate: {count: o.value} }}</ng-template>
+    </p-selectbutton>
+  </div>
+
+  <!-- Stats cards -->
+  @if (statsLoading() && !stats()) {
+    <div class="grid grid-cols-2 lg:grid-cols-6 gap-3">
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) { <div class="kpi-tile"><p-skeleton width="60%" /><p-skeleton width="40%" height="1.5rem" /></div> }
+    </div>
+  } @else if (statsFailed()) {
+    <div class="rounded-xl border border-dashed border-surface-300 dark:border-surface-700 p-6 flex items-center justify-center gap-3 text-sm text-surface-500">
+      {{ 'admin.sync.stats-error' | translate }}
+      <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-replay" [label]="'actions.retry' | translate" (click)="loadStats()" />
+    </div>
+  } @else if (stats(); as s) {
+    <div class="grid grid-cols-2 lg:grid-cols-6 gap-3 transition-opacity" [class.opacity-50]="statsLoading()">
+      <div class="kpi-tile"><span class="kpi-label">{{ 'admin.sync.kpi.total' | translate }}</span><span class="kpi-value">{{ s.total ?? 0 }}</span><span class="kpi-hint">{{ 'admin.sync.days' | translate: {count: window} }}</span></div>
+      <div class="kpi-tile"><span class="kpi-label">{{ 'admin.sync.kpi.success-rate' | translate }}</span><span class="kpi-value text-green-600 dark:text-green-400">{{ successRate(s) }}<span class="text-sm"> %</span></span><span class="kpi-hint">{{ 'admin.sync.kpi.success' | translate: {count: s.success ?? 0} }}</span></div>
+      <div class="kpi-tile"><span class="kpi-label">{{ 'admin.sync.kpi.errors' | translate }}</span><span class="kpi-value" [class.text-red-600]="(s.error ?? 0) > 0">{{ s.error ?? 0 }}</span><span class="kpi-hint">{{ 'admin.sync.kpi.errors-hint' | translate }}</span></div>
+      <div class="kpi-tile"><span class="kpi-label">{{ 'admin.sync.kpi.active' | translate }}</span><span class="kpi-value text-blue-600 dark:text-blue-400">{{ s.active ?? 0 }}</span><span class="kpi-hint">{{ 'admin.sync.kpi.active-hint' | translate }}</span></div>
+      <div class="kpi-tile"><span class="kpi-label">{{ 'admin.sync.kpi.duration' | translate }}</span><span class="kpi-value">{{ duration(s.average_duration_ms) }}</span><span class="kpi-hint">{{ 'admin.sync.kpi.duration-hint' | translate }}</span></div>
+      <div class="kpi-tile"><span class="kpi-label">{{ 'admin.sync.kpi.imported' | translate }}</span><span class="kpi-value">{{ s.imported ?? 0 }}</span><span class="kpi-hint">{{ 'admin.sync.kpi.imported-hint' | translate }}</span></div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <section class="lg:col-span-2 section-card p-5 flex flex-col gap-3">
+        <h3 class="section-title">{{ 'admin.sync.by-day' | translate }}</h3>
+        @if (byDay().length) {
+          <app-bar-chart [rows]="byDay()" format="count" [colors]="chartColors" [locale]="locale"
+                         [legends]="['accounts.sync.status.success' | translate, 'accounts.sync.status.error' | translate]"
+                         [ariaLabel]="'admin.sync.by-day' | translate" />
+        } @else {
+          <p class="text-sm text-surface-500 m-0">{{ 'admin.sync.no-data' | translate }}</p>
+        }
+      </section>
+      <div class="flex flex-col gap-4">
+        <ng-container *ngTemplateOutlet="breakdown; context: {title: 'admin.sync.by-provider', rows: s.by_provider, key: 'providers', label: 'accounts.sync.providers.'}" />
+        <ng-container *ngTemplateOutlet="breakdown; context: {title: 'admin.sync.by-error', rows: s.by_error_code, key: 'errorCodes', label: 'accounts.sync.errors.'}" />
+      </div>
+    </div>
+  }
+
+  <!-- Runs -->
+  <div class="flex flex-col gap-3">
+    <h3 class="section-title">{{ 'admin.sync.runs' | translate }}</h3>
+    <app-sync-runs-filters [filters]="filters()" [withSearch]="true" (filtersChange)="navigate($event)" (clear)="clear()" />
+    <app-sync-runs-table [runs]="runs()" [loading]="loading()" [total]="total()" [rows]="filters().pageSize" [showUser]="true"
+                         [first]="(filters().page - 1) * filters().pageSize" [filtered]="hasFilters()"
+                         (page)="navigate({...filters(), page: $event.page, pageSize: $event.pageSize})" (rowSelect)="open($event)" />
+  </div>
+</div>
+
+<ng-template #breakdown let-title="title" let-rows="rows" let-key="key" let-label="label">
+  <section class="section-card p-5 flex flex-col gap-3">
+    <h3 class="section-title">{{ title | translate }}</h3>
+    @if (!rows?.length) {
+      <p class="text-sm text-surface-500 m-0">{{ 'admin.sync.no-data' | translate }}</p>
+    } @else {
+      <ul class="m-0 p-0 list-none flex flex-col gap-2">
+        @for (row of rows; track row.key) {
+          <li>
+            <button type="button" (click)="filterBy(key, row.key)" class="w-full text-left flex flex-col gap-1 group">
+              <span class="flex items-center justify-between gap-2 text-sm">
+                <span class="truncate group-hover:text-primary-500">{{ (label + row.key) | translate }}</span>
+                <span class="amount text-xs text-surface-500">{{ row.total }}@if (row.error) { · <span class="text-red-600 dark:text-red-400">{{ row.error }}</span> }</span>
+              </span>
+              <span class="h-1.5 rounded-full bg-surface-100 dark:bg-surface-800 overflow-hidden flex">
+                <span class="h-full bg-green-500" [style.width.%]="share(row, rows) * ((row.success ?? 0) / (row.total || 1))"></span>
+                <span class="h-full bg-red-500" [style.width.%]="share(row, rows) * ((row.error ?? 0) / (row.total || 1))"></span>
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</ng-template>
+
+<p-drawer [(visible)]="drawerVisible" position="right" appendTo="body" styleClass="!w-[28rem] !max-w-full" [header]="'sync.detail.title' | translate">
+  @if (selected(); as r) {
+    <div class="flex flex-col gap-5">
+      <div class="flex items-center justify-between gap-2">
+        <app-sync-status-tag [status]="r.status" />
+        <span class="text-xs text-surface-500">{{ 'accounts.sync.trigger.' + r.trigger | translate }}@if ((r.attempt ?? 1) > 1) { · {{ 'sync.runs.attempt' | translate: {n: r.attempt} }} }</span>
+      </div>
+      <dl class="grid grid-cols-2 gap-x-4 gap-y-3 m-0">
+        <div class="detail-item col-span-2"><dt>{{ 'sync.runs.columns.user' | translate }}</dt><dd>{{ r.user_email || r.user_id }}</dd></div>
+        <div class="detail-item"><dt>{{ 'sync.runs.columns.account' | translate }}</dt><dd>{{ r.account_name || '—' }}</dd></div>
+        <div class="detail-item"><dt>{{ 'sync.filters.provider' | translate }}</dt><dd>{{ r.provider ? ('accounts.sync.providers.' + r.provider | translate) : '—' }}</dd></div>
+        <div class="detail-item"><dt>{{ 'sync.runs.columns.imported' | translate }}</dt><dd class="amount">{{ r.imported ?? 0 }}</dd></div>
+        <div class="detail-item"><dt>{{ 'sync.runs.columns.duplicates' | translate }}</dt><dd class="amount">{{ r.duplicates ?? 0 }}</dd></div>
+        <div class="detail-item"><dt>{{ 'sync.detail.steps.created' | translate }}</dt><dd>{{ r.created_at | utcDate: {dateStyle: 'short', timeStyle: 'medium'} }}</dd></div>
+        <div class="detail-item"><dt>{{ 'sync.detail.steps.started' | translate }}</dt><dd>{{ r.started_at ? (r.started_at | utcDate: {dateStyle: 'short', timeStyle: 'medium'}) : '—' }}</dd></div>
+        <div class="detail-item"><dt>{{ 'sync.detail.steps.finished' | translate }}</dt><dd>{{ r.finished_at ? (r.finished_at | utcDate: {dateStyle: 'short', timeStyle: 'medium'}) : '—' }}</dd></div>
+        <div class="detail-item"><dt>{{ 'sync.runs.columns.duration' | translate }}</dt><dd class="amount">{{ duration(r.duration_ms) }}</dd></div>
+      </dl>
+      @if (r.status === 'error') {
+        <div class="rounded-lg border border-red-500/30 bg-red-500/5 p-3 flex flex-col gap-2">
+          <span class="text-sm font-medium text-red-700 dark:text-red-400">{{ errorKey(r.error_code) | translate }}</span>
+          @if (r.error_code) { <span class="text-xs font-mono text-surface-500">{{ r.error_code }}</span> }
+          @if (r.error_detail) { <pre class="m-0 text-xs whitespace-pre-wrap break-words max-h-64 overflow-auto">{{ r.error_detail }}</pre> }
+        </div>
+      }
+      <span class="text-[11px] font-mono text-surface-400 break-all">{{ r.id }}</span>
+    </div>
+  }
+</p-drawer>

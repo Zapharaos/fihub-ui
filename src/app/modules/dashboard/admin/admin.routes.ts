@@ -30,6 +30,14 @@ export const routes: Routes = [
         }
       },
       {
+        path: 'sync',
+        loadComponent: () => import('./pages/sync/sync.component').then(m => m.AdminSyncComponent),
+        canActivate: [permissionGuard],
+        data: {
+          permission: 'front.admin.sync',
+        }
+      },
+      {
         path: 'roles',
         loadChildren: () => import('./roles/roles.routes').then(m => m.routes),
       },
