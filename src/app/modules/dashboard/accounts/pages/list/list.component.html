@@ -85,7 +85,7 @@
           </tr>
         </ng-template>
         <ng-template #groupheader let-account>
-          <tr class="!bg-surface-50 dark:!bg-surface-900/60">
+          <tr class="!bg-emphasis">
             <td colspan="7" class="!py-2">
               <a [routerLink]="['/dashboard/brokers', account.broker?.id]" class="inline-flex items-center gap-2 no-underline text-inherit hover:text-primary-500">
                 <app-entity-avatar [src]="account.broker?.imageUrl" [name]="account.broker?.name" size="xs" />
