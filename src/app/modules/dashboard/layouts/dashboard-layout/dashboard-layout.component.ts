@@ -43,18 +43,10 @@ export class DashboardLayoutComponent {
           {label: 'sync.nav', route: '/dashboard/sync', icon: 'pi-sync'},
         ],
       },
-      {
-        id: 'admin',
-        label: 'nav.group.administration',
-        items: [
-          {label: 'admin.overview.title', route: '/dashboard/admin', icon: 'pi-shield', permission: 'front.admin.overview', routeActiveExact: true},
-          {label: 'admin.sync.nav', route: '/dashboard/admin/sync', icon: 'pi-server', permission: 'front.admin.sync'},
-          {label: 'admin.users.title', route: '/dashboard/admin/users', icon: 'pi-users', permission: 'front.admin.users'},
-        ],
-      },
     ],
     bottom: [
       {label: 'notifications.title', route: '/notifications', icon: 'pi-bell', badge: 'notifications'},
+      {label: 'nav.group.administration', route: '/dashboard/admin', icon: 'pi-shield', permission: 'front.admin.overview'},
       {label: 'settings.title', route: '/settings', icon: 'pi-cog'},
     ],
   };
