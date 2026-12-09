@@ -603,7 +603,17 @@
             "other": "Autres",
             "total": "Coût de revient total :",
             "title-value": "Répartition (valeur de marché)",
-            "total-value": "Total :"
+            "total-value": "Total :",
+            "center-total": "Total",
+            "group-by-aria": "Répartir par",
+            "by": {
+                "asset_class": "Par classe d'actifs",
+                "account": "Par compte",
+                "broker": "Par courtier",
+                "country": "Par pays",
+                "currency": "Par devise",
+                "asset": "Par actif"
+            }
         },
         "positions": {
             "title": "Positions ouvertes",

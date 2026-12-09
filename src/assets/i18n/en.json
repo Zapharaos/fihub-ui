@@ -528,7 +528,17 @@
             "other": "Other",
             "total": "Total cost basis:",
             "title-value": "Allocation (market value)",
-            "total-value": "Total:"
+            "total-value": "Total:",
+            "center-total": "Total",
+            "group-by-aria": "Group by",
+            "by": {
+                "asset_class": "By asset class",
+                "account": "By account",
+                "broker": "By broker",
+                "country": "By country",
+                "currency": "By currency",
+                "asset": "By asset"
+            }
         },
         "positions": {
             "title": "Open positions",

@@ -25,4 +25,32 @@ describe('OverviewComponent', () => {
     expect(args[14]).toBeUndefined(); // search
     expect(args[15]).toBe('-date'); // sort
   });
+
+  it('should switch the allocation group from the menu and show country flags', () => {
+    const portfolioService = {
+      getPortfolioAllocation: jest.fn().mockReturnValue(of({group_by: 'country', total: '100', items: [
+        {key: 'FR', label: 'FR', weight: '60', value: '60'}, {key: 'none', label: 'none', weight: '40', value: '40'},
+      ]})),
+    };
+    const translateService = {instant: jest.fn((k: string) => k), getCurrentLang: () => 'en', onLangChange: of()};
+    const component = TestBed.runInInjectionContext(() =>
+      new OverviewComponent({} as never, {} as never, portfolioService as never, translateService as never));
+    const c = component as unknown as {
+      buildOptions: () => void; allocationGroupItems: {id: string; icon: string; command: () => void}[];
+      allocationGroup: string; allocationItems: () => {label: string; image: string | null; value: string}[];
+    };
+    c.buildOptions();
+    expect(c.allocationGroupItems.map(i => i.id)).toEqual(['asset_class', 'account', 'broker', 'country', 'currency', 'asset']);
+    expect(c.allocationGroupItems[0].icon).toBe('pi pi-check');
+
+    c.allocationGroupItems[3].command();
+    expect(c.allocationGroup).toBe('country');
+    expect(c.allocationGroupItems[3].icon).toBe('pi pi-check');
+    expect(portfolioService.getPortfolioAllocation.mock.lastCall[3]).toBe('country');
+    const items = c.allocationItems();
+    expect(items[0].image).toBe('https://flagcdn.com/20x15/fr.png');
+    expect(items[0].label).not.toMatch(/^\p{Regional_Indicator}/u);
+    expect(items[0].value).toBe('60');
+    expect(items[1].image).toBeNull();
+  });
 });

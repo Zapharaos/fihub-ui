@@ -25,6 +25,14 @@ describe('overview chart utils', () => {
     expect(other.weight).toBeCloseTo(items.slice(MAX_SLICES).reduce((sum, i) => sum + parseFloat(i.weight), 0));
   });
 
+  it('should carry the values and sum them in "other"', () => {
+    const items = Array.from({length: MAX_SLICES + 2}, (_, i) => ({id: `a${i}`, label: `A${i}`, weight: String(20 - i), value: String(100 - i), image: i === 0 ? 'flag.png' : null}));
+    const slices = buildDonutSlices(items, 'Other');
+    expect(slices[0].value).toBe(100);
+    expect(slices[0].image).toBe('flag.png');
+    expect(slices[slices.length - 1].value).toBe(100 - MAX_SLICES + 100 - MAX_SLICES - 1);
+  });
+
   it('should return no slice without allocation', () => {
     expect(buildDonutSlices([], 'Other')).toEqual([]);
   });

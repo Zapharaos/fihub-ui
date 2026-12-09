@@ -10,6 +10,7 @@ import {TableModule} from 'primeng/table';
 import {Tag} from 'primeng/tag';
 import {Tooltip} from 'primeng/tooltip';
 import {Menu} from 'primeng/menu';
+import {flagUrl} from '@shared/utils/country';
 import {MenuItem} from 'primeng/api';
 import {catchError, forkJoin, of, Subscription, switchMap, takeWhile, timer} from 'rxjs';
 import {
@@ -53,9 +54,8 @@ import {AllocationDonutComponent} from './allocation-donut.component';
 type SeriesGroup = 'total' | 'account' | 'asset_class' | 'country' | 'currency';
 type AllocationGroup = 'asset' | 'account' | 'broker' | 'asset_class' | 'country' | 'currency';
 
-/** Main allocation groups (segmented control); the others are under the "More" menu. */
-const ALLOCATION_MAIN_GROUPS: AllocationGroup[] = ['asset_class', 'account', 'country', 'currency'];
-const ALLOCATION_MORE_GROUPS: AllocationGroup[] = ['broker', 'asset'];
+/** Allocation groups of the "group by" menu, in display order. */
+export const ALLOCATION_GROUPS: AllocationGroup[] = ['asset_class', 'account', 'broker', 'country', 'currency', 'asset'];
 
 /**
  * Portfolio dashboard: market value over time, allocation, positions, top/flop, income and performance,
@@ -102,8 +102,7 @@ export class OverviewComponent implements OnInit {
   protected benchmark: ModelsAsset | null = null;
 
   protected seriesGroupOptions: {label: string; value: SeriesGroup}[] = [];
-  protected allocationGroupOptions: {label: string; value: AllocationGroup}[] = [];
-  protected allocationMoreItems: MenuItem[] = [];
+  protected allocationGroupItems: MenuItem[] = [];
 
   /** Granularity of the period points (date labels of the charts). */
   protected readonly granularity = signal<'day' | 'week' | 'month'>(periodGranularity('1Y'));
@@ -119,9 +118,15 @@ export class OverviewComponent implements OnInit {
     points: s.points ?? [],
   })));
 
-  protected readonly allocationItems = computed(() => (this.allocation()?.items ?? []).map(i => ({
-    id: i.key, label: this.groupLabel(this.allocation()?.group_by ?? this.allocationGroup, i.key, i.label), weight: i.weight,
-  })));
+  protected readonly allocationItems = computed(() => {
+    const group = this.allocation()?.group_by ?? this.allocationGroup;
+    return (this.allocation()?.items ?? []).map(i => {
+      const image = group === 'country' ? flagUrl(i.key, '20x15') : null;
+      const label = this.groupLabel(group, i.key, i.label);
+      // the flag picture replaces the flag emoji of the label
+      return {id: i.key, label: image ? label.replace(/^[\u{1F1E6}-\u{1F1FF}]{2}\s*/u, '') : label, weight: i.weight, value: i.value, image};
+    });
+  });
 
   protected readonly performanceDates = computed(() => (this.performance()?.points ?? []).map(p => p.date ?? ''));
   protected readonly performanceLines = computed<LineInput[]>(() => {
@@ -221,6 +226,7 @@ export class OverviewComponent implements OnInit {
   protected onAllocationGroupChange(group: AllocationGroup | null): void {
     if (group) {
       this.allocationGroup = group;
+      this.buildAllocationMenu();
       this.loadAllocation();
     }
   }
@@ -303,11 +309,6 @@ export class OverviewComponent implements OnInit {
     });
   }
 
-  /** Whether the allocation group is one of the "More" menu. */
-  protected isMoreGroup(): boolean {
-    return ALLOCATION_MORE_GROUPS.includes(this.allocationGroup);
-  }
-
   /** Translated label of a group key (asset classes, countries, cash...). */
   private groupLabel(group: string, key?: string, label?: string): string {
     return portfolioGroupLabel(group, key, label, k => this.translateService.instant(k), this.locale);
@@ -316,10 +317,15 @@ export class OverviewComponent implements OnInit {
   private buildOptions(): void {
     this.seriesGroupOptions = (['total', 'asset_class', 'account', 'country', 'currency'] as SeriesGroup[])
       .map(value => ({value, label: this.translateService.instant(`dashboard.group.${value}`)}));
-    this.allocationGroupOptions = ALLOCATION_MAIN_GROUPS
-      .map(value => ({value, label: this.translateService.instant(`dashboard.group.${value}`)}));
-    this.allocationMoreItems = ALLOCATION_MORE_GROUPS.map(value => ({
+    this.buildAllocationMenu();
+  }
+
+  /** "Group by" menu of the allocation card (the current group is checked). */
+  private buildAllocationMenu(): void {
+    this.allocationGroupItems = ALLOCATION_GROUPS.map(value => ({
+      id: value,
       label: this.translateService.instant(`dashboard.group.${value}`),
+      icon: value === this.allocationGroup ? 'pi pi-check' : 'pi pi-fw',
       command: () => this.onAllocationGroupChange(value),
     }));
   }

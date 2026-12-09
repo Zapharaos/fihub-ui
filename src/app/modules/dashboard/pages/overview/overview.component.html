@@ -102,14 +102,13 @@
       <!-- Allocation -->
       <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-3 transition-opacity"
                [class.opacity-50]="allocationLoading()">
-        <h2 class="text-sm font-semibold m-0">{{ 'dashboard.allocation.title-value' | translate }}</h2>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <p-selectbutton size="small" [options]="allocationGroupOptions" optionLabel="label" optionValue="value" [allowEmpty]="false"
-                          [ngModel]="allocationGroup" (ngModelChange)="onAllocationGroupChange($event)" [ariaLabel]="'dashboard.allocation.title-value' | translate" />
-          <p-button size="small" [text]="!isMoreGroup()" [outlined]="isMoreGroup()" severity="secondary" icon="pi pi-angle-down" iconPos="right"
-                    [label]="isMoreGroup() ? ('dashboard.group.' + allocationGroup | translate) : ('dashboard.group.more' | translate)"
-                    (click)="moreMenu.toggle($event)" [ariaLabel]="'dashboard.group.more' | translate" />
-          <p-menu #moreMenu [model]="allocationMoreItems" [popup]="true" appendTo="body" />
+        <div class="flex items-center justify-between gap-2 min-w-0">
+          <h2 class="text-sm font-semibold m-0 truncate">{{ 'dashboard.allocation.title-value' | translate }}</h2>
+          <p-button size="small" [text]="true" severity="secondary" icon="pi pi-angle-down" iconPos="right" styleClass="shrink-0 !px-2 whitespace-nowrap"
+                    [label]="('dashboard.allocation.by.' + allocationGroup) | translate"
+                    [ariaLabel]="'dashboard.allocation.group-by-aria' | translate"
+                    (click)="groupMenu.toggle($event)" />
+          <p-menu #groupMenu [model]="allocationGroupItems" [popup]="true" appendTo="body" />
         </div>
         <app-allocation-donut [items]="allocationItems()" [total]="allocation()?.total ?? '0'" [currency]="currency()" />
       </section>
