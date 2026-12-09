@@ -1,0 +1,143 @@
+<p-drawer
+  [visible]="visible()"
+  (visibleChange)="visible.set($event)"
+  position="right"
+  [modal]="true"
+  [blockScroll]="true"
+  appendTo="body"
+  styleClass="!w-[26rem] !max-w-full">
+  <ng-template #header>
+    <div class="flex items-center gap-2">
+      <i class="pi pi-filter text-surface-500"></i>
+      <span class="font-semibold">{{ 'transactions.filters.title' | translate }}</span>
+      @if (count > 0) {
+        <span class="text-xs px-2 py-0.5 rounded-full bg-primary-500/10 text-primary-600 dark:text-primary-400 font-medium">{{ count }}</span>
+      }
+    </div>
+  </ng-template>
+
+  <div class="flex flex-col gap-5 pb-4">
+    <!-- Period -->
+    <section class="flex flex-col gap-2">
+      <span class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'transactions.filters.period' | translate }}</span>
+      <div class="flex flex-wrap gap-1.5">
+        @for (preset of presets; track preset) {
+          <button type="button" (click)="applyPreset(preset)"
+                  class="h-7 px-2.5 rounded-full text-xs border transition-colors"
+                  [class]="isPreset(preset) ? 'border-primary-500 bg-primary-500/10 text-primary-600 dark:text-primary-400 font-medium' : 'border-surface-200 dark:border-surface-700 text-surface-600 dark:text-surface-300 hover:border-surface-400'">
+            {{ 'transactions.filters.presets.' + preset | translate }}
+          </button>
+        }
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <p-datepicker appendTo="body" size="small" [ngModel]="fromDate" (ngModelChange)="setDate('from', $event)" [maxDate]="toDate"
+                      [showButtonBar]="true" [showIcon]="true" [placeholder]="'transactions.filters.from' | translate" styleClass="w-full" />
+        <p-datepicker appendTo="body" size="small" [ngModel]="toDate" (ngModelChange)="setDate('to', $event)" [minDate]="fromDate"
+                      [showButtonBar]="true" [showIcon]="true" [placeholder]="'transactions.filters.to' | translate" styleClass="w-full" />
+      </div>
+    </section>
+
+    <!-- Accounts -->
+    <section class="flex flex-col gap-1.5">
+      <label for="f-accounts" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'transactions.filters.accounts' | translate }}</label>
+      <p-multiselect inputId="f-accounts" size="small" appendTo="body" [options]="accountOptions" optionLabel="name" optionValue="id"
+                     [filter]="true" filterBy="name,broker" [showToggleAll]="false" display="chip"
+                     [ngModel]="filters().accountIds" (ngModelChange)="setList('accountIds', $event)"
+                     [placeholder]="'transactions.filters.all' | translate" styleClass="w-full">
+        <ng-template #item let-o>
+          <span class="flex items-center gap-2 min-w-0">
+            <app-entity-avatar [src]="o.imageUrl" [name]="o.broker || o.name" size="xs" />
+            <span class="truncate">{{ o.name }}</span>
+            <span class="text-xs text-surface-500 truncate">{{ o.broker }}</span>
+          </span>
+        </ng-template>
+      </p-multiselect>
+    </section>
+
+    <!-- Brokers -->
+    <section class="flex flex-col gap-1.5">
+      <label for="f-brokers" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'transactions.filters.brokers' | translate }}</label>
+      <p-multiselect inputId="f-brokers" size="small" appendTo="body" [options]="brokers()" optionLabel="name" optionValue="id"
+                     [filter]="true" [showToggleAll]="false" display="chip"
+                     [ngModel]="filters().brokerIds" (ngModelChange)="setList('brokerIds', $event)"
+                     [placeholder]="'transactions.filters.all' | translate" styleClass="w-full">
+        <ng-template #item let-o>
+          <span class="flex items-center gap-2"><app-entity-avatar [src]="o.imageUrl" [name]="o.name" size="xs" />{{ o.name }}</span>
+        </ng-template>
+      </p-multiselect>
+    </section>
+
+    <!-- Assets -->
+    <section class="flex flex-col gap-1.5">
+      <label for="f-assets" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'transactions.filters.assets' | translate }}</label>
+      <p-multiselect inputId="f-assets" size="small" appendTo="body" [options]="mergedAssets" optionLabel="symbol" optionValue="id"
+                     [filter]="true" [resetFilterOnHide]="true" (onFilter)="onAssetFilter($event)" [showToggleAll]="false" display="chip"
+                     [ngModel]="filters().assetIds" (ngModelChange)="setList('assetIds', $event)"
+                     [placeholder]="'transactions.filters.all' | translate" styleClass="w-full">
+        <ng-template #item let-o>
+          <span class="flex items-center gap-2 min-w-0">
+            <app-entity-avatar [src]="o.logo_url" [name]="o.symbol || o.name" size="xs" />
+            <span class="font-medium">{{ o.symbol }}</span>
+            <span class="text-xs text-surface-500 truncate">{{ o.name }}</span>
+          </span>
+        </ng-template>
+      </p-multiselect>
+    </section>
+
+    <!-- Types -->
+    <section class="flex flex-col gap-1.5">
+      <label for="f-types" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'transactions.filters.types' | translate }}</label>
+      <p-multiselect inputId="f-types" size="small" appendTo="body" [options]="types" optionValue="value" [showToggleAll]="false"
+                     [ngModel]="filters().types" (ngModelChange)="setList('types', $event)"
+                     [placeholder]="'transactions.filters.all' | translate" styleClass="w-full">
+        <ng-template #item let-o>{{ o.label | translate }}</ng-template>
+        <ng-template #selecteditems let-values>
+          @if (values?.length) { {{ 'transactions.filters.types-selected' | translate: {count: values.length} }} }
+        </ng-template>
+      </p-multiselect>
+    </section>
+
+    <div class="grid grid-cols-2 gap-3">
+      <!-- Sources -->
+      <section class="flex flex-col gap-1.5">
+        <label for="f-sources" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'transactions.filters.sources' | translate }}</label>
+        <p-multiselect inputId="f-sources" size="small" appendTo="body" [options]="sources" optionValue="value" [showToggleAll]="false"
+                       [ngModel]="filters().sources" (ngModelChange)="setList('sources', $event)"
+                       [placeholder]="'transactions.filters.all' | translate" styleClass="w-full">
+          <ng-template #item let-o>{{ o.label | translate }}</ng-template>
+          <ng-template #selecteditems let-values>
+            @if (values?.length) { {{ 'transactions.filters.n-selected' | translate: {count: values.length} }} }
+          </ng-template>
+        </p-multiselect>
+      </section>
+      <!-- Currencies -->
+      <section class="flex flex-col gap-1.5">
+        <label for="f-currencies" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'transactions.filters.currencies' | translate }}</label>
+        <p-multiselect inputId="f-currencies" size="small" appendTo="body" [options]="currencyOptions" [showToggleAll]="false" [filter]="true"
+                       [ngModel]="filters().currencies" (ngModelChange)="setList('currencies', $event)"
+                       [placeholder]="'transactions.filters.all' | translate" styleClass="w-full" />
+      </section>
+    </div>
+
+    <!-- Amount -->
+    <section class="flex flex-col gap-1.5">
+      <span class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'transactions.filters.amount' | translate }}</span>
+      <div class="grid grid-cols-2 gap-3">
+        <input pInputText pSize="small" inputmode="decimal" [value]="filters().minAmount ?? ''"
+               (change)="setAmount('minAmount', $any($event.target).value)" (keydown.enter)="setAmount('minAmount', $any($event.target).value)"
+               [placeholder]="'transactions.filters.min' | translate" [attr.aria-label]="'transactions.filters.min' | translate" class="w-full font-mono" />
+        <input pInputText pSize="small" inputmode="decimal" [value]="filters().maxAmount ?? ''"
+               (change)="setAmount('maxAmount', $any($event.target).value)" (keydown.enter)="setAmount('maxAmount', $any($event.target).value)"
+               [placeholder]="'transactions.filters.max' | translate" [attr.aria-label]="'transactions.filters.max' | translate" class="w-full font-mono" />
+      </div>
+    </section>
+  </div>
+
+  <ng-template #footer>
+    <div class="flex items-center justify-between gap-2">
+      <p-button severity="secondary" [text]="true" icon="pi pi-filter-slash" [label]="'transactions.filters.clear' | translate"
+                [disabled]="count === 0" (click)="clear()" />
+      <p-button [label]="'transactions.filters.show-results' | translate" (click)="visible.set(false)" />
+    </div>
+  </ng-template>
+</p-drawer>

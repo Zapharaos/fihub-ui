@@ -9,6 +9,7 @@ import {Message} from "primeng/message";
 import {Button} from "primeng/button";
 import {ToggleSwitch} from "primeng/toggleswitch";
 import {Divider} from "primeng/divider";
+import {DatePicker} from "primeng/datepicker";
 import {AccountsService, ModelsAccount, ModelsAccountInput, ModelsAccountType} from "@core/api";
 import {AccountWithImage, BrokerWithImage} from "@shared/services/broker-image.service";
 import {NotificationService} from "@shared/services/notification.service";
@@ -18,9 +19,10 @@ import {currencyValidator} from "@shared/validators/decimal";
 import {
   ACCOUNT_EXTERNAL_REF_MAX_LENGTH,
   ACCOUNT_NAME_MAX_LENGTH,
-  ACCOUNT_TYPES,
-  accountTypeLabel
+  accountTypeLabel,
+  accountTypeOptionGroups,
 } from "@shared/utils/accounts";
+import {toIsoDay, utcIsoToLocalDate} from "@shared/utils/date";
 import {
   AccountCredentialsComponent
 } from "@modules/dashboard/accounts/components/account-credentials/account-credentials.component";
@@ -29,14 +31,15 @@ import {
 @Component({
   selector: 'app-account-form-dialog',
   imports: [
-    ReactiveFormsModule, TranslatePipe, Dialog, Select, InputText, Message, Button, ToggleSwitch, Divider,
+    ReactiveFormsModule, TranslatePipe, Dialog, Select, InputText, Message, Button, ToggleSwitch, Divider, DatePicker,
     AccountCredentialsComponent,
   ],
   templateUrl: './account-form-dialog.component.html',
 })
 export class AccountFormDialogComponent implements OnChanges {
 
-  protected readonly accountTypes = ACCOUNT_TYPES;
+  protected readonly accountTypeGroups = accountTypeOptionGroups();
+  protected readonly today = new Date();
   protected readonly accountTypeLabel = accountTypeLabel;
   protected readonly currencies = COMMON_CURRENCIES;
   protected readonly nameMaxLength = ACCOUNT_NAME_MAX_LENGTH;
@@ -63,6 +66,8 @@ export class AccountFormDialogComponent implements OnChanges {
       type: [ModelsAccountType.AccountTypeBrokerage as ModelsAccountType, Validators.required],
       currency: [DEFAULT_CURRENCY, [Validators.required, currencyValidator()]],
       external_ref: ['', [Validators.maxLength(ACCOUNT_EXTERNAL_REF_MAX_LENGTH)]],
+      opened_at: [null as Date | null],
+      track_cash: [false],
       archived: [false],
     });
   }
@@ -85,6 +90,8 @@ export class AccountFormDialogComponent implements OnChanges {
       type: account?.type ?? ModelsAccountType.AccountTypeBrokerage,
       currency: account?.currency ?? DEFAULT_CURRENCY,
       external_ref: account?.external_ref ?? '',
+      opened_at: utcIsoToLocalDate(account?.opened_at),
+      track_cash: account?.track_cash ?? false,
       archived: account?.archived ?? false,
     });
     // The broker of an existing account cannot be changed (PUT does not accept it)
@@ -102,6 +109,8 @@ export class AccountFormDialogComponent implements OnChanges {
       type: value.type,
       currency: normalizeCurrency(value.currency) ?? DEFAULT_CURRENCY,
       external_ref: (value.external_ref ?? '').trim(),
+      opened_at: value.opened_at ? toIsoDay(value.opened_at) : '',
+      track_cash: !!value.track_cash,
     };
     if (this.isEdit) {
       input.archived = !!value.archived;
@@ -155,6 +164,9 @@ export class AccountFormDialogComponent implements OnChanges {
       case 'type-invalid':
       case 'account-type-invalid':
         this.form.get('type')?.setErrors({invalid: true});
+        break;
+      case 'opened-at-invalid':
+        this.form.get('opened_at')?.setErrors({invalid: true});
         break;
       case 'currency-invalid':
         this.form.get('currency')?.setErrors({currency: true});

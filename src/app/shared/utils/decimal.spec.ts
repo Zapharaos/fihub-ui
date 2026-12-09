@@ -42,6 +42,18 @@ describe('decimal utils', () => {
   });
 
   describe('formatDecimal', () => {
+    it('should format negative computed amounts', () => {
+      expect(formatDecimal('-534.99361056', 'en', 'EUR', undefined, 2)).toBe('-€534.99');
+      expect(spaces(formatDecimal('-17.47', 'fr'))).toBe('-17,47');
+      expect(formatDecimal('-0', 'en')).toBe('0');
+    });
+
+    it('should cap the decimals of money amounts with maxDecimals', () => {
+      expect(spaces(formatDecimal('3844.83972277', 'fr', 'EUR', undefined, 2))).toBe('3 844,84 €');
+      expect(formatDecimal('10', 'en', 'EUR', undefined, 2)).toBe('€10.00');
+      expect(formatDecimal('1.23456', 'en', undefined, undefined, 2)).toBe('1.23');
+    });
+
     it('should format according to the locale', () => {
       expect(formatDecimal('1234.5', 'en')).toBe('1,234.5');
       expect(spaces(formatDecimal('1234.5', 'fr'))).toBe('1 234,5');

@@ -1,14 +1,14 @@
-import {Component, OnInit, ViewChild} from '@angular/core';
+import {Component, inject, OnInit, ViewChild} from '@angular/core';
 import {
   DashboardContentLayoutComponent
 } from "@modules/dashboard/layouts/dashboard-content-layout/dashboard-content-layout.component";
 import {Button} from "primeng/button";
 import {InputText} from "primeng/inputtext";
-import {TranslatePipe} from "@ngx-translate/core";
+import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {applyFilterGlobal} from "@shared/utils/table";
 import {Table, TableModule} from "primeng/table";
 import {NotificationService} from "@shared/services/notification.service";
-import {PrimeTemplate} from "primeng/api";
+import {MenuItem, PrimeTemplate} from "primeng/api";
 import {
   ModelsRoleWithPermissions,
   SecurityService
@@ -24,6 +24,8 @@ import {Skeleton} from "primeng/skeleton";
 import {Router, RouterLink} from "@angular/router";
 import {RoleStore} from "@modules/dashboard/admin/roles/stores/role.service";
 import {PermissionDirective} from "@shared/directives/permission.directive";
+import {RowMenuComponent} from "@shared/components/row-menu/row-menu.component";
+import {AuthService} from "@core/services/auth.service";
 
 @Component({
     selector: 'app-admin-roles',
@@ -40,7 +42,8 @@ import {PermissionDirective} from "@shared/directives/permission.directive";
     Button,
     RouterLink,
     PermissionDirective,
-    NgTemplateOutlet
+    NgTemplateOutlet,
+    RowMenuComponent,
 ],
     templateUrl: './list.component.html',
     styleUrl: './list.component.scss'
@@ -56,6 +59,10 @@ export class ListComponent implements OnInit {
   @ViewChild('dt') dt: Table | undefined;
 
   protected readonly tablePropertiesFilter = ['name', 'permissionValues'];
+  private readonly authService = inject(AuthService);
+  private readonly translateService = inject(TranslateService);
+  /** Row menus, cached by role id so the popup keeps its model. */
+  private readonly menus = new Map<string, MenuItem[]>();
 
   constructor(
     private router: Router,
@@ -79,6 +86,7 @@ export class ListComponent implements OnInit {
     })).subscribe({
       next: (roles: ModelsRoleWithPermissions[]) => {
         this.roles = roles;
+        this.menus.clear();
       },
       error: (error: Error) => {
         handleErrors(error, this.notificationService);
@@ -121,4 +129,21 @@ export class ListComponent implements OnInit {
   }
 
   protected readonly applyFilterGlobal = applyFilterGlobal;
+
+  /** Overflow menu of a row, limited to the actions the user is allowed to perform. */
+  rowMenu(role: ModelsRoleWithPermissions): MenuItem[] {
+    const key = String(role.id ?? '');
+    let items = this.menus.get(key);
+    if (!items) {
+      const t = (k: string) => this.translateService.instant(k);
+      const can = (p: string) => this.authService.currentUserHasPermission(p);
+      items = [
+        ...(can('admin.roles.update') ? [{label: t('actions.edit'), icon: 'pi pi-pencil', command: () => this.onRowSelect(role)}] : []),
+        ...(can('admin.roles.delete') ? [{label: t('actions.delete'), icon: 'pi pi-trash', styleClass: 'text-red-500',
+          command: (e: {originalEvent?: Event}) => this.onRowDelete(e.originalEvent as Event, role)}] : []),
+      ];
+      this.menus.set(key, items);
+    }
+    return items;
+  }
 }

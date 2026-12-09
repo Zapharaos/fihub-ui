@@ -11,6 +11,14 @@
 
 export interface ModelsUserInputCreate { 
     ID?: string;
+    alert_consent_expiring?: boolean;
+    alert_missing_price?: boolean;
+    /**
+     * Alert preferences (see UserPreferences)
+     */
+    alert_move_threshold?: number;
+    alert_strong_move?: boolean;
+    alert_sync_broken?: boolean;
     analysis_currency?: string;
     avatar_updated_at?: string;
     checkbox?: boolean;

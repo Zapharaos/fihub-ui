@@ -1,0 +1,157 @@
+<div class="flex flex-col gap-6">
+  <header class="flex flex-wrap items-end justify-between gap-3">
+    <div class="flex flex-col gap-1">
+      <h1 class="text-xl font-semibold tracking-tight m-0">{{ 'tax.title' | translate }}</h1>
+      <p class="text-sm text-surface-500 m-0">{{ 'tax.subtitle' | translate }}</p>
+    </div>
+    <p-select [options]="years" [ngModel]="year" (ngModelChange)="onYearChange($event)" inputId="tax-year" [ariaLabel]="'tax.year' | translate" />
+  </header>
+
+  <p-message severity="warn" icon="pi pi-exclamation-triangle">{{ 'tax.disclaimer' | translate }}</p-message>
+
+  @if (loading()) {
+    <app-list-skeleton [rows]="6" />
+  } @else if (failed()) {
+    <div class="rounded-xl border border-dashed border-surface-300 dark:border-surface-700 p-10 flex flex-col items-center gap-3 text-center text-sm text-surface-500">
+      {{ 'tax.error' | translate }}
+      <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-replay" [label]="'actions.retry' | translate" (click)="load()" />
+    </div>
+  } @else if (report(); as r) {
+    @if ((r.warnings?.length ?? 0) > 0) {
+      <p-message severity="info">
+        <div class="flex flex-col gap-1">
+          <span class="font-medium">{{ 'tax.warnings' | translate }}</span>
+          @for (w of r.warnings; track $index) { <span class="text-sm">{{ w }}</span> }
+        </div>
+      </p-message>
+    }
+
+    <!-- Crypto: form 2086 -->
+    <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-semibold m-0">{{ 'tax.crypto.title' | translate }}</h2>
+        @if (r.crypto?.exempt) {
+          <p-tag severity="success" [value]="'tax.crypto.exempt' | translate: {threshold: (r.crypto?.threshold | money: r.currency)}" />
+        }
+      </div>
+      <dl class="grid grid-cols-2 md:grid-cols-4 gap-3 m-0">
+        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.crypto.proceeds' | translate }}</dt><dd class="m-0 font-semibold">{{ r.crypto?.total_proceeds | money: r.currency }}</dd></div>
+        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.crypto.fees' | translate }}</dt><dd class="m-0 font-semibold">{{ r.crypto?.total_fees | money: r.currency }}</dd></div>
+        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.crypto.gain' | translate }}</dt><dd class="m-0 font-semibold" [class]="signClass(r.crypto?.total_gain)">{{ r.crypto?.total_gain | money: r.currency }}</dd></div>
+        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.crypto.exchanges' | translate }}</dt><dd class="m-0 font-semibold">{{ r.crypto?.crypto_exchanges ?? 0 }}</dd></div>
+      </dl>
+      @if ((r.crypto?.disposals?.length ?? 0) === 0) {
+        <p class="text-sm text-surface-500 m-0">{{ 'tax.crypto.empty' | translate }}</p>
+      } @else {
+        <div class="rounded-lg border border-surface-200 dark:border-surface-800 overflow-hidden">
+        <p-table [value]="r.crypto?.disposals ?? []" [scrollable]="true" styleClass="data-table !border-0 !rounded-none" [tableStyle]="{'min-width': '48rem'}">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>{{ 'tax.date' | translate }}</th>
+              <th>{{ 'tax.asset' | translate }}</th>
+              <th class="num">{{ 'tax.crypto.line-212' | translate }}</th>
+              <th class="num">{{ 'tax.crypto.line-213' | translate }}</th>
+              <th class="num">{{ 'tax.crypto.line-214' | translate }}</th>
+              <th class="num">{{ 'tax.crypto.line-220' | translate }}</th>
+              <th class="num">{{ 'tax.crypto.gain' | translate }}</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-d>
+            <tr>
+              <td class="whitespace-nowrap">{{ d.date | utcDate }}</td>
+              <td><span class="font-medium">{{ d.symbol }}</span><span class="cell-sub">{{ d.account_name }}</span></td>
+              <td class="num">{{ d.portfolio_value | money: r.currency }}</td>
+              <td class="num">{{ d.proceeds | money: r.currency }}</td>
+              <td class="num">{{ d.fees | money: r.currency }}</td>
+              <td class="num">{{ d.net_acquisition | money: r.currency }}</td>
+              <td class="num" [class]="signClass(d.gain)">{{ d.gain | money: r.currency }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+        </div>
+      }
+    </section>
+
+    <!-- Securities (CTO): form 2074 -->
+    <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-4">
+      <h2 class="text-sm font-semibold m-0">{{ 'tax.securities.title' | translate }}</h2>
+      <dl class="grid grid-cols-2 md:grid-cols-6 gap-3 m-0">
+        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.securities.proceeds' | translate }}</dt><dd class="m-0 font-semibold">{{ r.securities?.proceeds | money: r.currency }}</dd></div>
+        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.securities.gains' | translate }}</dt><dd class="m-0 font-semibold">{{ r.securities?.gains | money: r.currency }}</dd></div>
+        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.securities.losses' | translate }}</dt><dd class="m-0 font-semibold">{{ r.securities?.losses | money: r.currency }}</dd></div>
+        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.securities.net' | translate }}</dt><dd class="m-0 font-semibold" [class]="signClass(r.securities?.net)">{{ r.securities?.net | money: r.currency }}</dd></div>
+        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.securities.dividends' | translate }}</dt><dd class="m-0 font-semibold">{{ r.securities?.dividends | money: r.currency }}</dd></div>
+        <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'tax.securities.interest' | translate }}</dt><dd class="m-0 font-semibold">{{ r.securities?.interest | money: r.currency }}</dd></div>
+      </dl>
+      @if ((r.securities?.disposals?.length ?? 0) === 0) {
+        <p class="text-sm text-surface-500 m-0">{{ 'tax.securities.empty' | translate }}</p>
+      } @else {
+        <div class="rounded-lg border border-surface-200 dark:border-surface-800 overflow-hidden">
+        <p-table [value]="r.securities?.disposals ?? []" [scrollable]="true" styleClass="data-table !border-0 !rounded-none" [tableStyle]="{'min-width': '48rem'}">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>{{ 'tax.date' | translate }}</th>
+              <th>{{ 'tax.asset' | translate }}</th>
+              <th class="num">{{ 'dashboard.positions.quantity' | translate }}</th>
+              <th class="num">{{ 'tax.securities.proceeds' | translate }}</th>
+              <th class="num">{{ 'dashboard.positions.cost-basis' | translate }}</th>
+              <th class="num">{{ 'dashboard.positions.fees' | translate }}</th>
+              <th class="num">{{ 'tax.securities.gain' | translate }}</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-d>
+            <tr>
+              <td class="whitespace-nowrap">{{ d.date | utcDate }}</td>
+              <td><span class="font-medium">{{ d.symbol }}</span><span class="cell-sub">{{ d.account_name }}</span></td>
+              <td class="num">{{ d.quantity | decimalAmount }}</td>
+              <td class="num">{{ d.proceeds | money: r.currency }}</td>
+              <td class="num">{{ d.cost_basis | money: r.currency }}</td>
+              <td class="num">{{ d.fees | money: r.currency }}</td>
+              <td class="num" [class]="signClass(d.gain)">{{ d.gain | money: r.currency }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+        </div>
+      }
+    </section>
+
+    <!-- Wrappers -->
+    <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-4">
+      <h2 class="text-sm font-semibold m-0">{{ 'tax.wrappers.title' | translate }}</h2>
+      @if ((r.wrappers?.length ?? 0) === 0) {
+        <p class="text-sm text-surface-500 m-0">{{ 'tax.wrappers.empty' | translate }}
+          <a routerLink="/dashboard/accounts" class="text-primary-500">{{ 'accounts.title' | translate }}</a></p>
+      } @else {
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          @for (w of r.wrappers; track w.account_id) {
+            <div class="rounded-lg border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-medium">{{ w.name }}</span>
+                <p-tag severity="info" [value]="accountTypeLabel(w.type) | translate" />
+              </div>
+              @if (w.opened_at) {
+                <span class="text-xs text-surface-500">{{ 'tax.wrappers.opened' | translate: {date: (w.opened_at | utcDate)} }}</span>
+              } @else {
+                <span class="text-xs text-amber-600 dark:text-amber-400">{{ 'tax.wrappers.no-opened-at' | translate }}</span>
+              }
+              @if (w.milestone_years) {
+                <span class="text-sm flex items-center gap-1.5">
+                  @if (w.milestone_reached) {
+                    <i class="pi pi-check-circle text-green-600 dark:text-green-400"></i>{{ 'tax.wrappers.milestone-reached' | translate: {years: w.milestone_years} }}
+                  } @else if (w.milestone_date) {
+                    <i class="pi pi-clock text-surface-500"></i>{{ 'tax.wrappers.milestone' | translate: {years: w.milestone_years, date: (w.milestone_date | utcDate)} }}
+                  }
+                </span>
+              }
+              <span class="text-xs text-surface-500">{{ 'tax.wrappers.flows' | translate: {deposits: (w.deposits | money: r.currency), withdrawals: (w.withdrawals | money: r.currency)} }}</span>
+              @if (ceilingProgress(w.deposits, w.ceiling); as progress) {
+                <p-progressbar [value]="progress" [showValue]="false" styleClass="!h-2" />
+                <span class="text-xs text-surface-500">{{ 'tax.wrappers.ceiling' | translate: {ceiling: (w.ceiling | money: r.currency), remaining: (w.remaining | money: r.currency)} }}</span>
+              }
+            </div>
+          }
+        </div>
+      }
+    </section>
+  }
+</div>

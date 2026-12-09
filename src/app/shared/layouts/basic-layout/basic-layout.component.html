@@ -4,21 +4,26 @@
     <nav class="flex-1 px-3 py-3 flex flex-col gap-0.5 overflow-y-auto">
       @for (group of visibleGroups(); track group.id) {
         @if (group.label) {
-          <div class="px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-surface-400 dark:text-surface-500">
-            {{ group.label | translate }}
-          </div>
+          <button type="button" (click)="toggleGroup(group.id)"
+                  class="group/nav w-full flex items-center justify-between px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-surface-400 dark:text-surface-500 hover:text-surface-600 dark:hover:text-surface-300 transition-colors"
+                  [attr.aria-expanded]="!isCollapsed(group)">
+            <span>{{ group.label | translate }}</span>
+            <i class="pi !text-[9px] opacity-0 group-hover/nav:opacity-100 transition-opacity" [class]="isCollapsed(group) ? 'pi-chevron-right !opacity-100' : 'pi-chevron-down'"></i>
+          </button>
         } @else {
           <div class="pt-2"></div>
         }
-        @for (item of group.items; track item.label) {
-          <a [routerLink]="item.route"
-             [routerLinkActive]="activeClass"
-             [routerLinkActiveOptions]="{exact: item.routeActiveExact ?? false}"
-             (click)="closeMenu()"
-             [class]="linkClass">
-            <i class="pi {{item.icon}} text-base w-5 text-center"></i>
-            <span class="truncate">{{ item.label | translate }}</span>
-          </a>
+        @if (!isCollapsed(group)) {
+          @for (item of group.items; track item.label) {
+            <a [routerLink]="item.route"
+               [routerLinkActive]="activeClass"
+               [routerLinkActiveOptions]="{exact: item.routeActiveExact ?? false}"
+               (click)="closeMenu()"
+               [class]="linkClass">
+              <i class="pi {{item.icon}} text-base w-5 text-center"></i>
+              <span class="truncate">{{ item.label | translate }}</span>
+            </a>
+          }
         }
       }
     </nav>

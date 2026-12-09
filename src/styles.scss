@@ -298,3 +298,159 @@ app-panel .p-listbox-header .p-inputtext {
 html.dark .p-datatable {
   border-color: var(--p-surface-800);
 }
+
+/* Shared building blocks of the data pages (KPI tiles, section cards, amounts). */
+@layer tailwind-utilities {
+  .kpi-tile {
+    @apply rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/30 p-4 flex flex-col gap-1 min-w-0;
+  }
+  .kpi-label {
+    @apply text-xs font-medium text-surface-500 dark:text-surface-400 truncate;
+  }
+  .kpi-value {
+    @apply text-xl font-semibold tracking-tight tabular-nums truncate;
+  }
+  .kpi-hint {
+    @apply text-xs text-surface-500 dark:text-surface-400 truncate;
+  }
+  .section-card {
+    @apply rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/30;
+  }
+  .section-title {
+    @apply text-sm font-semibold m-0;
+  }
+  .amount {
+    @apply font-mono tabular-nums;
+  }
+}
+
+@layer tailwind-utilities {
+  .detail-item {
+    @apply flex flex-col gap-0.5 min-w-0;
+  }
+  .detail-item dt {
+    @apply text-xs text-surface-500 dark:text-surface-400;
+  }
+  .detail-item dd {
+    @apply m-0 text-sm;
+  }
+}
+
+/* ── Data tables of the portfolio pages (transactions, brokers, accounts, positions) ─────────────────────────
+   One shared, airy style: apply with styleClass="data-table". Generous rows and cell padding (wider between
+   numeric columns), quiet headers (the sorted column is only tinted, no solid block), monospace amounts
+   right-aligned, secondary lines spaced, narrow actions column, light group rows. */
+.p-datatable.data-table {
+  --data-table-head-bg: var(--p-surface-50);
+  --data-table-line: var(--p-surface-100);
+  --data-table-group-bg: color-mix(in srgb, var(--p-surface-100) 45%, transparent);
+
+  .p-datatable-thead > tr > th {
+    padding: 0.7rem 1rem !important;
+    font-size: 0.6875rem !important;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--p-surface-500);
+    background: var(--data-table-head-bg) !important;
+    border-bottom: 1px solid var(--p-surface-200);
+    white-space: nowrap;
+  }
+  .p-datatable-thead > tr > th.p-datatable-sortable-column:hover {
+    color: var(--p-text-color);
+  }
+  /* sorted column: text and icon tinted only */
+  .p-datatable-thead > tr > th.p-datatable-column-sorted,
+  .p-datatable-thead > tr > th.p-datatable-column-sorted:hover {
+    background: var(--data-table-head-bg) !important;
+    color: var(--p-text-color) !important;
+  }
+  .p-datatable-thead > tr > th .p-datatable-sort-icon {
+    width: 0.65rem;
+    height: 0.65rem;
+    margin-left: 0.35rem;
+    color: var(--p-surface-400);
+  }
+  .p-datatable-thead > tr > th.p-datatable-column-sorted .p-datatable-sort-icon {
+    color: var(--p-primary-500) !important;
+  }
+
+  .p-datatable-tbody > tr > td {
+    padding: 0.85rem 1rem !important;
+    vertical-align: middle;
+    border-color: var(--data-table-line);
+    line-height: 1.35;
+  }
+  .p-datatable-tbody > tr:last-child > td {
+    border-bottom: 0;
+  }
+
+  /* numeric columns: monospace, right-aligned, extra room on the left */
+  th.num, td.num {
+    text-align: right !important;
+    padding-left: 1.75rem !important;
+    white-space: nowrap;
+  }
+  td.num {
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-variant-numeric: tabular-nums;
+  }
+  th:first-child, td:first-child {
+    padding-left: 1.25rem !important;
+  }
+  th:last-child, td:last-child {
+    padding-right: 1.25rem !important;
+  }
+
+  /* secondary text below the main value (asset name, fee, percentage...) */
+  .cell-sub {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.72rem;
+    line-height: 1.2;
+    color: var(--p-surface-500);
+  }
+  td.num .cell-sub {
+    color: inherit;
+    opacity: 0.85;
+  }
+
+  /* actions column: narrow, right-aligned */
+  th.col-actions, td.col-actions {
+    width: 3.25rem;
+    padding-left: 0.25rem !important;
+    padding-right: 0.75rem !important;
+    text-align: right;
+  }
+
+  /* group header rows (accounts by broker): light, compact */
+  .p-datatable-tbody > tr.group-row > td {
+    padding-top: 0.6rem !important;
+    padding-bottom: 0.6rem !important;
+    background: var(--data-table-group-bg) !important;
+    border-bottom: 1px solid var(--data-table-line);
+    font-size: 0.75rem !important;
+  }
+}
+html.dark .p-datatable.data-table {
+  --data-table-head-bg: color-mix(in srgb, var(--p-surface-900) 70%, transparent);
+  --data-table-line: var(--p-surface-800);
+  --data-table-group-bg: color-mix(in srgb, var(--p-surface-800) 35%, transparent);
+
+  .p-datatable-thead > tr > th {
+    color: var(--p-surface-400);
+    border-bottom-color: var(--p-surface-800);
+  }
+}
+
+/* Labeled control groups of the portfolio charts (measure, chart type, granularity). */
+@layer tailwind-utilities {
+  .chart-controls {
+    @apply flex flex-wrap items-end gap-x-6 gap-y-3;
+  }
+  .chart-control {
+    @apply flex flex-col gap-1.5;
+  }
+  .chart-control-label {
+    @apply text-[11px] font-medium uppercase tracking-wide text-surface-500 dark:text-surface-400;
+  }
+}

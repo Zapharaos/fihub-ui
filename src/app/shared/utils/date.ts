@@ -68,3 +68,61 @@ export function formatUtcDate(value: string | null | undefined, locale: string, 
   }
   return new Intl.DateTimeFormat(locale, {...options, timeZone: 'UTC'}).format(d);
 }
+
+/** Granularity of a chart time axis. */
+export type DateGranularity = 'day' | 'week' | 'month';
+
+/**
+ * Formats a chart date ("YYYY-MM" or "YYYY-MM-DD", UTC calendar day) for the current locale:
+ *  - `axis`: short tick label — months "janv. 26", days / weeks "12 déc." (with a 2-digit year when `withYear`);
+ *  - `full`: tooltip / legend — months "janvier 2026", days "12 déc. 2026", weeks "sem. du 7 déc. 2026"
+ *    (`weekPrefix`, translated by the caller).
+ * Returns the raw value when it cannot be parsed.
+ */
+export function formatChartDate(value: string, locale: string, granularity: DateGranularity, style: 'axis' | 'full' = 'axis',
+                                withYear = false, weekPrefix = ''): string {
+  const match = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(value ?? '');
+  if (!match) {
+    return value ?? '';
+  }
+  const monthOnly = !match[3] || granularity === 'month';
+  const d = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, match[3] ? Number(match[3]) : 1));
+  const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, {...o, timeZone: 'UTC'}).format(d);
+  if (monthOnly) {
+    return style === 'axis' ? fmt({month: 'short', year: '2-digit'}) : fmt({month: 'long', year: 'numeric'});
+  }
+  if (style === 'axis') {
+    return fmt(withYear ? {day: 'numeric', month: 'short', year: '2-digit'} : {day: 'numeric', month: 'short'});
+  }
+  if (granularity === 'week') {
+    // the point is the last day of the week: show the week start
+    const start = new Date(d);
+    start.setUTCDate(start.getUTCDate() - ((start.getUTCDay() + 6) % 7));
+    const label = new Intl.DateTimeFormat(locale, {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'}).format(start);
+    return weekPrefix ? `${weekPrefix} ${label}` : label;
+  }
+  return fmt({day: 'numeric', month: 'short', year: 'numeric'});
+}
+
+/** Granularity guessed from the dates of a chart (largest spacing of the first points: the edges may be partial). */
+export function guessGranularity(dates: string[]): DateGranularity {
+  if (dates.some(d => /^\d{4}-\d{2}$/.test(d))) {
+    return 'month';
+  }
+  let days = 0;
+  for (let i = 1; i < Math.min(dates.length, 4); i++) {
+    days = Math.max(days, (Date.parse(dates[i]) - Date.parse(dates[i - 1])) / 86_400_000);
+  }
+  if (days >= 25) {
+    return 'month';
+  }
+  return days >= 6 ? 'week' : 'day';
+}
+
+/** Whether the dates of a chart span more than ~10 months (the axis then shows the year). */
+export function spansYears(dates: string[]): boolean {
+  if (dates.length < 2) {
+    return false;
+  }
+  return (Date.parse(dates[dates.length - 1]) - Date.parse(dates[0])) / 86_400_000 > 300;
+}

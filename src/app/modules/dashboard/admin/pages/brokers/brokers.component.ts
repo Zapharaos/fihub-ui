@@ -1,4 +1,4 @@
-import {Component, OnInit, ViewChild} from '@angular/core';
+import {Component, inject, OnInit, ViewChild} from '@angular/core';
 import {
   DashboardContentLayoutComponent
 } from "@modules/dashboard/layouts/dashboard-content-layout/dashboard-content-layout.component";
@@ -25,6 +25,10 @@ import {BrokerImageService, BrokerWithImage} from "@shared/services/broker-image
 import {handleErrors, ResponseError} from "@shared/utils/errors";
 import {Skeleton} from "primeng/skeleton";
 import {PermissionDirective} from "@shared/directives/permission.directive";
+import {EntityAvatarComponent} from "@shared/components/entity-avatar/entity-avatar.component";
+import {RowMenuComponent} from "@shared/components/row-menu/row-menu.component";
+import {AuthService} from "@core/services/auth.service";
+import {MenuItem} from "primeng/api";
 
 @Component({
     selector: 'app-admin-brokers',
@@ -43,7 +47,9 @@ import {PermissionDirective} from "@shared/directives/permission.directive";
     ToggleSwitch,
     Skeleton,
     PermissionDirective,
-    NgTemplateOutlet
+    NgTemplateOutlet,
+    EntityAvatarComponent,
+    RowMenuComponent,
 ],
     templateUrl: './brokers.component.html',
     styleUrl: './brokers.component.scss'
@@ -57,6 +63,9 @@ export class BrokersComponent implements OnInit {
   brokers!: BrokerWithImage[];
   @ViewChild('dt') dt: Table | undefined;
   protected readonly tablePropertiesFilter = ['name', 'disabled']
+  private readonly authService = inject(AuthService);
+  /** Row menus, cached by broker id so the popup keeps its model. */
+  private readonly menus = new Map<string, MenuItem[]>();
 
   // Dialog
   dialogVisible = false;
@@ -125,6 +134,7 @@ export class BrokersComponent implements OnInit {
     })).subscribe({
       next: (brokers: ModelsBroker[]) => {
         this.brokers = brokers;
+        this.menus.clear();
       },
       error: (error: Error) => {
         handleErrors(error, this.notificationService);
@@ -296,4 +306,21 @@ export class BrokersComponent implements OnInit {
 
   protected readonly applyFilterGlobal = applyFilterGlobal;
   protected readonly DialogMode = DialogMode;
+
+  /** Overflow menu of a row, limited to the actions the user is allowed to perform. */
+  rowMenu(broker: BrokerWithImage): MenuItem[] {
+    const key = broker.id ?? '';
+    let items = this.menus.get(key);
+    if (!items) {
+      const t = (k: string) => this.translateService.instant(k);
+      const can = (p: string) => this.authService.currentUserHasPermission(p);
+      items = [
+        ...(can('admin.brokers.update') ? [{label: t('actions.edit'), icon: 'pi pi-pencil', command: () => this.openDialog(DialogMode.UPDATE, broker)}] : []),
+        ...(can('admin.brokers.delete') ? [{label: t('actions.delete'), icon: 'pi pi-trash', styleClass: 'text-red-500',
+          command: (e: {originalEvent?: Event}) => this.onRowDelete(e.originalEvent as Event, broker)}] : []),
+      ];
+      this.menus.set(key, items);
+    }
+    return items;
+  }
 }

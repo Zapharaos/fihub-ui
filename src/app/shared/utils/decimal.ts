@@ -63,29 +63,39 @@ export function displayScale(normalized: string, maxSignificant: number): number
 
 /**
  * Formats a decimal string according to the locale, without losing precision.
+ * Negative values (computed amounts such as P&L) are supported.
  * When a currency is given, it is displayed with the amount (ISO 4217 codes through Intl, other tickers as suffix).
+ * `maxSignificant` rounds unit prices for display (see displayScale); `maxDecimals` caps the decimals (e.g. 2 for
+ * computed money amounts such as "3844.83972277").
  */
-export function formatDecimal(value: string | null | undefined, locale: string, currency?: string | null, maxSignificant?: number): string {
+export function formatDecimal(value: string | null | undefined, locale: string, currency?: string | null,
+                              maxSignificant?: number, maxDecimals?: number): string {
   if (value === null || value === undefined || value === '') {
     return '';
   }
-  const normalized = normalizeDecimal(value);
+  const raw = String(value).trim();
+  const negative = raw.startsWith('-');
+  const normalized = normalizeDecimal(negative ? raw.slice(1) : raw);
   if (normalized === null) {
     return String(value);
   }
-  // Rounded for display only when maxSignificant is given (Intl rounds the exact decimal string)
-  const scale = maxSignificant ? displayScale(normalized, maxSignificant) : decimalScale(normalized);
+  // Rounded for display only when maxSignificant / maxDecimals are given (Intl rounds the exact decimal string)
+  let scale = maxSignificant ? displayScale(normalized, maxSignificant) : decimalScale(normalized);
+  if (maxDecimals !== undefined) {
+    scale = Math.min(scale, maxDecimals);
+  }
   // Intl.NumberFormat formats numeric strings as exact decimals (no float conversion)
-  const exact = normalized as unknown as number;
+  const exact = (negative && /[1-9]/.test(normalized) ? '-' + normalized : normalized) as unknown as number;
 
   if (currency) {
     try {
       const defaultDigits = new Intl.NumberFormat(locale, {style: 'currency', currency}).resolvedOptions().maximumFractionDigits ?? 2;
+      const minDigits = maxDecimals !== undefined ? Math.min(defaultDigits, maxDecimals) : defaultDigits;
       return new Intl.NumberFormat(locale, {
         style: 'currency',
         currency,
-        minimumFractionDigits: defaultDigits,
-        maximumFractionDigits: Math.max(scale, defaultDigits),
+        minimumFractionDigits: minDigits,
+        maximumFractionDigits: Math.max(scale, minDigits),
       }).format(exact);
     } catch {
       // Not an ISO 4217 code (e.g. USDT): fallback to the plain number followed by the ticker

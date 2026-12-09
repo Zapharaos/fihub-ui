@@ -20,13 +20,27 @@ export class DashboardLayoutComponent {
         ],
       },
       {
-        id: 'portfolio',
-        label: 'nav.group.portfolio',
+        id: 'wealth',
+        label: 'nav.group.wealth',
         items: [
           {label: 'accounts.title', route: '/dashboard/accounts', icon: 'pi-wallet'},
           {label: 'brokers.title', route: '/dashboard/brokers', icon: 'pi-building'},
-          {label: 'transactions.title', route: '/dashboard/transactions', icon: 'pi-book'},
+          {label: 'transactions.title', route: '/dashboard/transactions', icon: 'pi-arrow-right-arrow-left'},
           {label: 'imports.title', route: '/dashboard/imports', icon: 'pi-upload'},
+        ],
+      },
+      {
+        id: 'analysis',
+        label: 'nav.group.analysis',
+        items: [
+          {label: 'tax.title', route: '/dashboard/tax', icon: 'pi-percentage'},
+        ],
+      },
+      {
+        id: 'sync',
+        label: 'nav.group.sync',
+        items: [
+          {label: 'sync.nav', route: '/dashboard/sync', icon: 'pi-sync'},
         ],
       },
     ],

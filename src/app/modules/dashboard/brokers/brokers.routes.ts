@@ -11,4 +11,9 @@ export const routes: Routes = [
     path: 'add',
     component: AddComponent,
   },
+  {
+    path: ':id',
+    loadComponent: () => import('@modules/dashboard/scope/pages/scope-detail/scope-detail.component').then(m => m.ScopeDetailComponent),
+    data: {kind: 'broker'},
+  },
 ];

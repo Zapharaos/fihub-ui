@@ -1145,7 +1145,7 @@ export class UserService {
 
     /**
      * Update the preferences of the authenticated user
-     * Updates the analysis currency and/or the amounts privacy. Omitted fields are left unchanged.
+     * Updates the analysis currency, the amounts privacy and/or the alert preferences (daily move threshold in percent, ]0, 100], default 5; toggles of the strong move, broken sync, missing price and expiring consent alerts). Omitted fields are left unchanged.
      * @param preferences preferences (json)
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.

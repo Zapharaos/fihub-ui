@@ -25,12 +25,18 @@ export interface DonutSlice {
   dash: string;
   offset: number;
   other: boolean;
+  /** Amount of the slice (sum of the merged ones for "other"), when the items carry one. */
+  value?: number;
+  /** Optional picture next to the label (country flag, logo). */
+  image?: string | null;
 }
 
 export interface Allocation {
   id?: string;
   label?: string;
   weight?: string;
+  value?: string;
+  image?: string | null;
 }
 
 const round = (v: number) => Math.round(v * 100) / 100;
@@ -38,7 +44,10 @@ const round = (v: number) => Math.round(v * 100) / 100;
 /** Builds the slices of a doughnut (circumference 100), merging the smallest ones into "other". */
 export function buildDonutSlices(items: Allocation[], otherLabel: string): DonutSlice[] {
   const parsed = items
-    .map(i => ({id: i.id ?? i.label ?? '', label: i.label ?? '', weight: Math.max(parseFloat(i.weight ?? '0') || 0, 0)}))
+    .map(i => ({
+      id: i.id ?? i.label ?? '', label: i.label ?? '', weight: Math.max(parseFloat(i.weight ?? '0') || 0, 0),
+      value: i.value !== undefined ? parseFloat(i.value) || 0 : undefined, image: i.image,
+    }))
     .filter(i => i.weight > 0)
     .sort((a, b) => b.weight - a.weight);
 
@@ -46,7 +55,11 @@ export function buildDonutSlices(items: Allocation[], otherLabel: string): Donut
   const rest = parsed.slice(MAX_SLICES);
   const slices = kept.map(i => ({...i, other: false}));
   if (rest.length > 0) {
-    slices.push({id: '__other__', label: otherLabel, weight: rest.reduce((sum, i) => sum + i.weight, 0), other: true});
+    const hasValue = rest.some(i => i.value !== undefined);
+    slices.push({
+      id: '__other__', label: otherLabel, weight: rest.reduce((sum, i) => sum + i.weight, 0), other: true,
+      value: hasValue ? rest.reduce((sum, i) => sum + (i.value ?? 0), 0) : undefined, image: null,
+    });
   }
 
   let offset = 25; // start at 12 o'clock

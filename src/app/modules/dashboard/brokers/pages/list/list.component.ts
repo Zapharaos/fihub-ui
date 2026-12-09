@@ -6,10 +6,17 @@ import {InputTextModule} from "primeng/inputtext";
 
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {finalize} from "rxjs";
-import {BrokerService, ModelsBroker, ModelsBrokerUser} from "@core/api";
+import {BrokerService, ModelsBroker, ModelsBrokerUser, ModelsPortfolioSummary, PortfolioService} from "@core/api";
+import {MenuItem} from "primeng/api";
+import {TranslateService} from "@ngx-translate/core";
+import {EntityAvatarComponent} from "@shared/components/entity-avatar/entity-avatar.component";
+import {RowMenuComponent} from "@shared/components/row-menu/row-menu.component";
+import {MoneyPipe} from "@shared/pipes/money.pipe";
+import {PercentValuePipe} from "@shared/pipes/percent-value.pipe";
+import {signClass} from "@shared/utils/portfolio";
 import {AuthService} from "@core/services/auth.service";
 import {NotificationService} from "@shared/services/notification.service";
-import {RouterLink} from "@angular/router";
+import {Router, RouterLink} from "@angular/router";
 import {
   DashboardContentLayoutComponent
 } from "@modules/dashboard/layouts/dashboard-content-layout/dashboard-content-layout.component";
@@ -30,7 +37,11 @@ import {Skeleton} from "primeng/skeleton";
     ReactiveFormsModule,
     RouterLink,
     DashboardContentLayoutComponent,
-    Skeleton
+    Skeleton,
+    EntityAvatarComponent,
+    RowMenuComponent,
+    MoneyPipe,
+    PercentValuePipe,
 ],
     templateUrl: './list.component.html',
     styleUrl: './list.component.scss'
@@ -47,17 +58,78 @@ export class ListComponent implements OnInit {
   /** Editing a broker (PUT /broker/{id}) requires the admin permission. */
   canEdit = false;
 
+  protected readonly signClass = signClass;
+  summaries = new Map<string, ModelsPortfolioSummary>();
+  baseCurrency: string | undefined;
+  summariesLoading = true;
+  private menus = new Map<string, MenuItem[]>();
+
   constructor(
     private authService: AuthService,
     private notificationService: NotificationService,
     private confirmService: ConfirmService,
     private brokerService: BrokerService,
     private brokerImageService: BrokerImageService,
+    private portfolioService: PortfolioService,
+    private translateService: TranslateService,
+    private router: Router,
   ) { }
 
   ngOnInit() {
     this.canEdit = this.authService.currentUserHasPermission('admin.brokers.update');
     this.loadBrokers()
+    this.loadSummaries();
+  }
+
+  loadSummaries() {
+    this.summariesLoading = true;
+    this.portfolioService.getPortfolioBrokerSummaries().pipe(finalize(() => this.summariesLoading = false)).subscribe({
+      next: result => {
+        this.baseCurrency = result.base_currency;
+        this.summaries = new Map((result.items ?? []).map(i => [i.id ?? '', i]));
+      },
+      error: () => this.summaries = new Map(),
+    });
+  }
+
+  summary(userBroker: UserBrokerWithImage): ModelsPortfolioSummary | undefined {
+    return this.summaries.get(userBroker.broker.id ?? '');
+  }
+
+  get totals() {
+    const items = [...this.summaries.values()];
+    const sum = (key: keyof ModelsPortfolioSummary) => String(items.reduce((acc, i) => acc + (parseFloat(i[key] as string ?? '') || 0), 0));
+    return {
+      brokers: this.userBrokers?.length ?? 0,
+      accounts: items.reduce((acc, i) => acc + (i.account_ids?.length ?? 0), 0),
+      value: sum('market_value'), unrealized: sum('unrealized_pnl'), realized: sum('realized_pnl'), income: sum('income'), fees: sum('fees'),
+    };
+  }
+
+  open(userBroker: UserBrokerWithImage) {
+    if (userBroker.broker.id && this.editedNames[userBroker.broker.id] === undefined) {
+      this.router.navigate(['/dashboard/brokers', userBroker.broker.id]);
+    }
+  }
+
+  rowMenu(userBroker: UserBrokerWithImage): MenuItem[] {
+    const id = userBroker.broker.id ?? '';
+    let items = this.menus.get(id);
+    if (!items) {
+      const t = (k: string) => this.translateService.instant(k);
+      items = [
+        {label: t('actions.view'), icon: 'pi pi-eye', command: () => this.open(userBroker)},
+        {label: t('accounts.actions.transactions'), icon: 'pi pi-list', command: () => this.router.navigate(['/dashboard/transactions'], {queryParams: {broker_id: id}})},
+        {label: t('actions.edit'), icon: 'pi pi-pencil', visible: this.canEdit, command: () => {
+          this.onRowEditInit(userBroker);
+          this.dt?.initRowEdit(userBroker);
+        }},
+        {separator: true},
+        {label: t('actions.delete'), icon: 'pi pi-trash', styleClass: 'text-red-500', command: (e) => this.onRowDelete(e.originalEvent as Event, userBroker)},
+      ];
+      this.menus.set(id, items);
+    }
+    return items;
   }
 
   // Brokers
@@ -69,6 +141,7 @@ export class ListComponent implements OnInit {
     })).subscribe({
       next: (brokers: UserBrokerWithImage[]) => {
         this.userBrokers = brokers;
+        this.menus.clear();
       },
       error: (error: Error) => {
         handleErrors(error, this.notificationService);

@@ -7,14 +7,43 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { ModelsPriceSource } from './modelsPriceSource';
 import { ModelsAssetType } from './modelsAssetType';
 
 
 export interface ModelsAsset { 
+    /**
+     * Country is the ISO 3166-1 alpha-2 country of the issuer (stocks) or the domicile (funds, set by an administrator); null for the crypto-assets and when unknown
+     */
+    country?: string;
     created_at?: string;
+    /**
+     * Exchange is the place of quotation (e.g. EPA, NMS)
+     */
+    exchange?: string;
     id?: string;
     isin?: string;
+    /**
+     * LastPriceDate is the day of the last known close
+     */
+    last_price_date?: string;
+    /**
+     * LogoURL is the logo of the asset (null: the UI shows the initials)
+     */
+    logo_url?: string;
     name?: string;
+    /**
+     * PriceSource is the provider of the daily closes
+     */
+    price_source?: ModelsPriceSource;
+    /**
+     * PriceSourceID is the identifier of the asset at its provider (e.g. CW8.PA, bitcoin)
+     */
+    price_source_id?: string;
+    /**
+     * QuoteCurrency is the currency of the quotation (and of the closes)
+     */
+    quote_currency?: string;
     symbol?: string;
     type?: ModelsAssetType;
     updated_at?: string;

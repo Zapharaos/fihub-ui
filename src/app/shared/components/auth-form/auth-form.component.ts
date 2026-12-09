@@ -9,6 +9,7 @@ import {
   FormGroup,
   FormsModule,
   ReactiveFormsModule,
+  Validators,
 } from "@angular/forms";
 import {Ripple} from "primeng/ripple";
 import {RouterLink} from "@angular/router";
@@ -26,6 +27,7 @@ import {NotificationService} from "@shared/services/notification.service";
 import {handleErrors, ResponseError} from "@shared/utils/errors";
 
 export interface AuthFormFieldConfig {
+  hasNames?: boolean;
   hasEmail?: boolean;
   hasEmailControl?: boolean;
   hasPassword?: boolean;
@@ -174,6 +176,12 @@ export class AuthFormComponent implements OnInit {
   initFormControls() {
     // Clear form service from any previous use
     this.formService.clear();
+
+    // First and last name (optional)
+    if (this.fieldConfig.hasNames) {
+      this.formService.addControl('first_name', this.user.first_name, Validators.maxLength(100));
+      this.formService.addControl('last_name', this.user.last_name, Validators.maxLength(100));
+    }
 
     // Email
     if (this.fieldConfig.hasEmail && this.fieldConfig.hasEmailControl) {

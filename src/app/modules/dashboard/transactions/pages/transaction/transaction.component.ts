@@ -1,51 +1,50 @@
-import {Component, OnInit} from '@angular/core';
-import {
-  DashboardContentLayoutComponent
-} from "@modules/dashboard/layouts/dashboard-content-layout/dashboard-content-layout.component";
-import {ActivatedRoute, Router} from "@angular/router";
-import {TransactionsService} from "@core/api";
-import {Button} from "primeng/button";
-import {TransactionStore} from "@modules/dashboard/transactions/stores/transaction.service";
-import {finalize} from "rxjs";
-import {NotificationService} from "@shared/services/notification.service";
-import { TabsModule } from 'primeng/tabs';
+import {Component, OnInit, signal} from '@angular/core';
+import {ActivatedRoute, Router, RouterLink} from "@angular/router";
+import {finalize, switchMap, map} from "rxjs";
 import {TranslatePipe} from "@ngx-translate/core";
-import {ConfirmService} from "@shared/services/confirm.service";
-import {BrokerImageService, TransactionWithImage} from "@shared/services/broker-image.service";
-import {handleErrors} from "@shared/utils/errors";
+import {Button} from "primeng/button";
 import {Skeleton} from "primeng/skeleton";
 import {Tag} from "primeng/tag";
+import {Tooltip} from "primeng/tooltip";
+import {ModelsTransactionDetail, ModelsTransactionEffect, TransactionsService} from "@core/api";
+import {TransactionStore} from "@modules/dashboard/transactions/stores/transaction.service";
+import {NotificationService} from "@shared/services/notification.service";
+import {ConfirmService} from "@shared/services/confirm.service";
+import {BrokerImageService, BrokerWithImage} from "@shared/services/broker-image.service";
+import {handleErrors} from "@shared/utils/errors";
 import {UtcDatePipe} from "@shared/pipes/utc-date.pipe";
 import {DecimalAmountPipe} from "@shared/pipes/decimal-amount.pipe";
+import {MoneyPipe} from "@shared/pipes/money.pipe";
 import {DISPLAY_SIGNIFICANT_DIGITS} from "@shared/utils/decimal";
-import {Tooltip} from "primeng/tooltip";
 import {transactionTypeLabel, transactionTypeSeverity} from "@shared/utils/transaction-types";
+import {signClass} from "@shared/utils/portfolio";
+import {EntityAvatarComponent} from "@shared/components/entity-avatar/entity-avatar.component";
+import {SyncStatusTagComponent} from "@modules/dashboard/sync/components/sync-status-tag.component";
+import {SOURCE_ICONS} from "../list/list.component";
 
+/** Transaction detail: header, details, account / broker, origin (import / sync run), effect on the position, metadata. */
 @Component({
-    selector: 'app-transaction',
+  selector: 'app-transaction',
   imports: [
-    DashboardContentLayoutComponent,
-    Button,
-    TabsModule,
-    TranslatePipe,
-    Skeleton,
-    Tag,
-    UtcDatePipe,
-    DecimalAmountPipe,
-    Tooltip,
+    RouterLink, TranslatePipe, Button, Skeleton, Tag, Tooltip, UtcDatePipe, DecimalAmountPipe, MoneyPipe,
+    EntityAvatarComponent, SyncStatusTagComponent,
   ],
-    templateUrl: './transaction.component.html',
-    styleUrl: './transaction.component.scss'
+  templateUrl: './transaction.component.html',
 })
 export class TransactionComponent implements OnInit {
 
   protected readonly displayDigits = DISPLAY_SIGNIFICANT_DIGITS;
-
   protected readonly transactionTypeLabel = transactionTypeLabel;
   protected readonly transactionTypeSeverity = transactionTypeSeverity;
+  protected readonly signClass = signClass;
+  protected readonly sourceIcons = SOURCE_ICONS;
 
-  loading = false;
-  transaction: TransactionWithImage | undefined;
+  protected readonly loading = signal(true);
+  protected readonly failed = signal(false);
+  protected readonly detail = signal<ModelsTransactionDetail | undefined>(undefined);
+  protected readonly broker = signal<BrokerWithImage | undefined>(undefined);
+  protected readonly deleting = signal(false);
+  private id = '';
 
   constructor(
     private route: ActivatedRoute,
@@ -58,56 +57,81 @@ export class TransactionComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    // Retrieve transaction data
-    this.transaction = this.transactionStore.transaction;
+    this.route.paramMap.subscribe(params => {
+      this.id = params.get('id') ?? '';
+      // Instant header from the list, then the full detail
+      const stored = this.transactionStore.transaction;
+      if (stored?.id === this.id) {
+        this.detail.set({transaction: stored as never});
+        this.broker.set(stored.broker);
+      } else {
+        this.detail.set(undefined);
+      }
+      this.load();
+    });
+  }
 
-    // If the transaction is already loaded
-    if (this.transaction) {
-      return;
-    }
-
-    // If the transaction is not loaded, then retrieve it from the API
-    this.loading = true;
-    const transactionID = this.route.snapshot.paramMap.get('id');
-    this.brokerImageService.getTransactionWithImage(transactionID!).pipe(finalize(() => {
-      this.loading = false;
-    })).subscribe({
-      next: (transaction: TransactionWithImage) => {
-        this.transactionStore.transaction = transaction;
-        this.transaction = transaction;
+  protected load(): void {
+    this.loading.set(true);
+    this.failed.set(false);
+    this.transactionsService.getTransactionDetail(this.id).pipe(
+      switchMap(detail => this.brokerImageService.getBrokerWithImage(detail.transaction?.broker).pipe(
+        map(broker => ({detail, broker})),
+      )),
+      finalize(() => this.loading.set(false)),
+    ).subscribe({
+      next: ({detail, broker}) => {
+        this.detail.set(detail);
+        this.broker.set(broker);
       },
       error: (error) => {
+        this.failed.set(true);
         handleErrors(error, this.notificationService);
-        // Could not retrieve the transaction : nothing to do on this page
-        this.router.navigate(['/dashboard/transactions']);
-        return false;
-      }
-    })
+      },
+    });
+  }
+
+  protected get transaction() {
+    return this.detail()?.transaction;
+  }
+
+  protected hasEffect(effect: ModelsTransactionEffect | undefined | null): boolean {
+    return !!effect && !!(effect.quantity_before || effect.quantity_after || effect.realized_pnl);
+  }
+
+  /** Change between two decimal strings, for the before -> after arrows. */
+  protected delta(before: string | undefined, after: string | undefined): string | undefined {
+    const b = parseFloat(before ?? '');
+    const a = parseFloat(after ?? '');
+    if (!isFinite(a) || !isFinite(b)) {
+      return undefined;
+    }
+    const d = a - b;
+    return d === 0 ? undefined : String(Number(d.toPrecision(12)));
   }
 
   routeToUpdate() {
-    this.transactionStore.transaction = this.transaction;
-    this.router.navigate(['/dashboard/transactions', this.transaction?.id, 'update']);
+    const t = this.transaction;
+    if (!t) return;
+    this.transactionStore.transaction = {...t, broker: this.broker() ?? t.broker ?? {}} as never;
+    this.router.navigate(['/dashboard/transactions', t.id, 'update']);
   }
 
   deleteTransaction(event: Event) {
     this.confirmService.showDeleteConfirmation({
-      event: event,
+      event,
       accept: () => {
-        this.transactionsService.deleteTransaction(this.transaction!.id!).pipe(finalize(() => {
-          this.loading = false;
-        })).subscribe({
+        this.deleting.set(true);
+        this.transactionsService.deleteTransaction(this.id).pipe(finalize(() => this.deleting.set(false))).subscribe({
           next: () => {
-            // Success : navigate back to transactions page
+            this.transactionStore.transaction = undefined;
             this.router.navigate(['/dashboard/transactions']).then(() => {
               this.notificationService.showToastSuccess('transactions.messages.delete-success');
             });
           },
-          error: (error) => {
-            handleErrors(error, this.notificationService);
-          }
-        })
+          error: (error) => handleErrors(error, this.notificationService),
+        });
       },
-    })
+    });
   }
 }

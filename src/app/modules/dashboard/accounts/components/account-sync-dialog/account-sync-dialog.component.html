@@ -111,15 +111,15 @@
 
       <p-tabpanel value="history">
         <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
-        <p-table size="small" [value]="runs" [lazy]="true" (onLazyLoad)="loadRuns($event)" [paginator]="true" [rows]="runsPageSize"
+        <p-table styleClass="data-table !border-0 !rounded-none" [value]="runs" [lazy]="true" (onLazyLoad)="loadRuns($event)" [paginator]="true" [rows]="runsPageSize"
           [totalRecords]="runsTotal" [loading]="runsLoading" dataKey="id">
           <ng-template #header>
             <tr>
               <th>{{ 'accounts.sync.runs.date' | translate }}</th>
               <th>{{ 'accounts.sync.runs.trigger' | translate }}</th>
               <th>{{ 'accounts.sync.runs.status' | translate }}</th>
-              <th class="text-right">{{ 'accounts.sync.runs.imported' | translate }}</th>
-              <th class="text-right">{{ 'accounts.sync.runs.duplicates' | translate }}</th>
+              <th class="num">{{ 'accounts.sync.runs.imported' | translate }}</th>
+              <th class="num">{{ 'accounts.sync.runs.duplicates' | translate }}</th>
             </tr>
           </ng-template>
           <ng-template #body let-run>
@@ -134,8 +134,8 @@
                   }
                 </div>
               </td>
-              <td class="text-right">{{ run.imported ?? 0 }}</td>
-              <td class="text-right">{{ run.duplicates ?? 0 }}</td>
+              <td class="num">{{ run.imported ?? 0 }}</td>
+              <td class="num">{{ run.duplicates ?? 0 }}</td>
             </tr>
           </ng-template>
           <ng-template #emptymessage>
@@ -147,11 +147,11 @@
 
       <p-tabpanel value="balances">
         <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
-        <p-table size="small" [value]="balances" [loading]="balancesLoading">
+        <p-table styleClass="data-table !border-0 !rounded-none" [value]="balances" [loading]="balancesLoading">
           <ng-template #header>
             <tr>
               <th>{{ 'accounts.sync.balances.asset' | translate }}</th>
-              <th class="text-right">{{ 'accounts.sync.balances.quantity' | translate }}</th>
+              <th class="num">{{ 'accounts.sync.balances.quantity' | translate }}</th>
               <th>{{ 'accounts.sync.balances.as-of' | translate }}</th>
             </tr>
           </ng-template>
@@ -159,9 +159,9 @@
             <tr>
               <td>
                 <span class="font-medium">{{ balance.asset?.symbol }}</span>
-                <span class="text-surface-500 text-sm ml-2">{{ balance.asset?.name }}</span>
+                <span class="cell-sub">{{ balance.asset?.name }}</span>
               </td>
-              <td class="text-right">{{ balance.quantity | decimalAmount }}</td>
+              <td class="num">{{ balance.quantity | decimalAmount }}</td>
               <td>{{ balance.as_of | utcDate: {dateStyle: 'short', timeStyle: 'short'} }}</td>
             </tr>
           </ng-template>

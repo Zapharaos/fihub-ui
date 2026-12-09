@@ -10,6 +10,17 @@
 
 
 export interface ModelsUserPreferences { 
+    alert_consent_expiring?: boolean;
+    alert_missing_price?: boolean;
+    /**
+     * AlertMoveThreshold is the daily move (percent, ]0, 100]) of a position or of the portfolio raising an alert
+     */
+    alert_move_threshold?: number;
+    /**
+     * Toggles of the alert kinds
+     */
+    alert_strong_move?: boolean;
+    alert_sync_broken?: boolean;
     analysis_currency?: string;
     hide_amounts?: boolean;
 }

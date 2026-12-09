@@ -24,7 +24,7 @@
     <ng-template #contentTemplate>
       <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
 <p-table
-      size="small"
+        styleClass="data-table !border-0 !rounded-none"
         #dt
         dataKey="id"
         [value]="brokers"
@@ -39,9 +39,8 @@
         <ng-template pTemplate="header">
           <tr>
             <th>{{ 'admin.brokers.table-column.name' | translate }}</th>
-            <th>{{ 'admin.brokers.table-column.image' | translate }}</th>
             <th>{{ 'admin.brokers.table-column.disabled' | translate }}</th>
-            <th></th>
+            <th class="col-actions"></th>
           </tr>
         </ng-template>
 
@@ -51,14 +50,13 @@
               <td><p-skeleton width="100%"></p-skeleton></td>
               <td><p-skeleton width="100%"></p-skeleton></td>
               <td><p-skeleton width="100%"></p-skeleton></td>
-              <td><p-skeleton width="100%"></p-skeleton></td>
             </tr>
           }
         </ng-template>
 
         <ng-template pTemplate="emptymessage">
           <tr>
-            <td colspan="4" class="text-center text-surface-500 py-8">{{ 'search.no-results' | translate }}</td>
+            <td colspan="3" class="text-center text-sm text-surface-500 py-10">{{ 'search.no-results' | translate }}</td>
           </tr>
         </ng-template>
 
@@ -76,34 +74,20 @@
         </ng-template>
 
         <ng-template #row let-broker>
-          <td class="font-medium">
-            {{broker.name}}
+          <td>
+            <div class="flex items-center gap-3">
+              <app-entity-avatar [src]="broker.imageUrl" [name]="broker.name" size="md" />
+              <span class="font-medium">{{ broker.name }}</span>
+            </div>
           </td>
           <td>
-            @if (broker.imageUrl) {
-              <img
-                [src]="broker.imageUrl"
-                [alt]="broker.name"
-                class="rounded-full w-7 h-7"
-                />
+            <p-tag [value]="getStatusValue(broker.disabled)" [severity]="getStatusSeverity(broker.disabled)" />
+          </td>
+          <td class="col-actions" (click)="$event.stopPropagation()">
+            @if (rowMenu(broker).length) {
+              <app-row-menu [items]="rowMenu(broker)" />
             }
           </td>
-          <td>
-            <p-tag [value]="getStatusValue(broker.disabled)"
-              [severity]="getStatusSeverity(broker.disabled)" />
-            </td>
-            <td>
-              <div class="flex items-center justify-end">
-                <p-button *appPermission="'admin.brokers.update'"
-                  (click)="openDialog(DialogMode.UPDATE, broker)"
-                  icon="pi pi-pencil"
-                  size="small" [text]="true" severity="secondary" />
-                  <p-button *appPermission="'admin.brokers.delete'"
-                    (click)="onRowDelete($event, broker)"
-                    icon="pi pi-trash"
-                    size="small" [text]="true" severity="danger" />
-                  </div>
-                </td>
               </ng-template>
             </p-table>
 </div>

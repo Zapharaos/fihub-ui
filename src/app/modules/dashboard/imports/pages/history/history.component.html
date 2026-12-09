@@ -10,7 +10,10 @@
 </ng-template>
 
 <ng-template #contentTemplate>
+  <div class="section-card overflow-hidden">
   <p-table
+    styleClass="data-table !border-0 !rounded-none"
+    [tableStyle]="{'min-width': '56rem'}"
     dataKey="id"
     [value]="records"
     [lazy]="true"
@@ -29,11 +32,11 @@
         <th>{{ 'imports.history.column.account' | translate }}</th>
         <th>{{ 'imports.history.column.file' | translate }}</th>
         <th>{{ 'imports.history.column.preset' | translate }}</th>
-        <th class="text-right">{{ 'imports.result.imported' | translate }}</th>
-        <th class="text-right">{{ 'imports.result.skipped' | translate }}</th>
-        <th class="text-right">{{ 'imports.result.duplicates' | translate }}</th>
-        <th class="text-right">{{ 'imports.result.errors' | translate }}</th>
-        <th></th>
+        <th class="num">{{ 'imports.result.imported' | translate }}</th>
+        <th class="num">{{ 'imports.result.skipped' | translate }}</th>
+        <th class="num">{{ 'imports.result.duplicates' | translate }}</th>
+        <th class="num">{{ 'imports.result.errors' | translate }}</th>
+        <th class="col-actions"></th>
       </tr>
     </ng-template>
     <ng-template #loadingbody>
@@ -46,7 +49,7 @@
       }
     </ng-template>
     <ng-template #emptymessage>
-      <tr><td colspan="9" class="text-center">{{ 'imports.history.empty' | translate }}</td></tr>
+      <tr><td colspan="9" class="text-center text-sm text-surface-500 py-10">{{ 'imports.history.empty' | translate }}</td></tr>
     </ng-template>
     <ng-template #body let-record>
       <tr>
@@ -54,19 +57,20 @@
         <td>
           <a routerLink="/dashboard/transactions" [queryParams]="{account_id: record.account_id}">{{ record.account_name }}</a>
         </td>
-        <td>{{ record.filename }}</td>
+        <td class="max-w-[16rem] truncate" [title]="record.filename">{{ record.filename }}</td>
         <td>{{ record.preset }}</td>
-        <td class="text-right">{{ record.imported ?? 0 }}</td>
-        <td class="text-right">{{ record.skipped ?? 0 }}</td>
-        <td class="text-right">{{ record.duplicates ?? 0 }}</td>
-        <td class="text-right">{{ record.errors ?? 0 }}</td>
-        <td class="text-right">
-          <p-button icon="pi pi-undo" severity="danger" [outlined]="true" size="small"
+        <td class="num">{{ record.imported ?? 0 }}</td>
+        <td class="num">{{ record.skipped ?? 0 }}</td>
+        <td class="num">{{ record.duplicates ?? 0 }}</td>
+        <td class="num">{{ record.errors ?? 0 }}</td>
+        <td class="col-actions">
+          <p-button icon="pi pi-undo" severity="danger" [text]="true" [rounded]="true" size="small"
             [disabled]="loading"
-            label="{{ 'imports.history.cancel' | translate }}"
+            [ariaLabel]="'imports.history.cancel' | translate" [pTooltip]="'imports.history.cancel' | translate" tooltipPosition="left"
             (click)="onCancel($event, record)" />
         </td>
       </tr>
     </ng-template>
   </p-table>
+  </div>
 </ng-template>

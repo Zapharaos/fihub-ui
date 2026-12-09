@@ -31,6 +31,20 @@
         </p-message>
       }
 
+      <!-- First and last name -->
+      @if (fieldConfig.hasNames) {
+        <div class="flex flex-col gap-4 sm:flex-row">
+          <div class="flex flex-1 flex-col gap-2">
+            <label for="first_name">{{'auth.form.first-name' | translate}}</label>
+            <input formControlName="first_name" pInputText type="text" id="first_name" autocomplete="given-name" maxlength="100" fluid />
+          </div>
+          <div class="flex flex-1 flex-col gap-2">
+            <label for="last_name">{{'auth.form.last-name' | translate}}</label>
+            <input formControlName="last_name" pInputText type="text" id="last_name" autocomplete="family-name" maxlength="100" fluid />
+          </div>
+        </div>
+      }
+
       <!-- Email -->
       @if (fieldConfig.hasEmail) {
         <div class="flex flex-col gap-2">

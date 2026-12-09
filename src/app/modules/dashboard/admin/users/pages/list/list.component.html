@@ -19,7 +19,8 @@
   <ng-template #contentTemplate>
     <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
 <p-table
-      size="small"
+      styleClass="data-table !border-0 !rounded-none"
+      [tableStyle]="{'min-width': '40rem'}"
       #dt
       dataKey="id"
       [value]="users"
@@ -52,7 +53,7 @@
 
       <ng-template pTemplate="emptymessage">
           <tr>
-            <td colspan="4" class="text-center text-surface-500 py-8">{{ 'search.no-results' | translate }}</td>
+            <td colspan="4" class="text-center text-sm text-surface-500 py-10">{{ 'search.no-results' | translate }}</td>
           </tr>
         </ng-template>
 
@@ -70,24 +71,25 @@
       </ng-template>
 
       <ng-template #row let-user>
-        <td class="font-medium">
-          {{user.email}}
+        <td>
+          <div class="flex items-center gap-3 min-w-0">
+            <app-user-avatar [name]="user.email" sizeClass="w-8 h-8 text-[11px]" />
+            <span class="font-medium truncate">{{ user.email }}</span>
+          </div>
         </td>
         <td>
           @if (user.roles && user.roles.length === 1) {
             <p-tag [value]="user.roles[0].name" />
           }
           @if (user.roles && user.roles.length > 1) {
-            <p>
-              {{ user.roles.length }}
-            </p>
+            <span class="text-sm text-surface-600 dark:text-surface-300">{{ user.roles.length }}</span>
           }
         </td>
-        <td class="text-surface-500">
-          {{user.created_at}}
+        <td class="text-surface-500 whitespace-nowrap">
+          {{ user.created_at | utcDate }}
         </td>
-        <td class="text-surface-500">
-          {{user.updated_at}}
+        <td class="text-surface-500 whitespace-nowrap">
+          {{ user.updated_at | utcDate }}
         </td>
       </ng-template>
     </p-table>

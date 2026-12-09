@@ -37,6 +37,21 @@ describe('Accounts ListComponent', () => {
     expect(component.groups[0].items.map(a => a.id)).toEqual(['acc2', 'acc1']);
   });
 
+  it('should only group brokers with several visible accounts', () => {
+    const solo = component.rows[0];
+    expect(component.isGrouped(solo)).toBe(false);
+    expect(component.secondaryText(solo)).toBe('Boursorama');
+    component.onShowArchivedChange(true);
+    const rows = component.rows;
+    expect(rows.every(a => component.isGrouped(a))).toBe(true);
+    expect(component.secondaryText(rows[1])).toBe('');
+  });
+
+  it('should not repeat the broker name when the account is named after it', () => {
+    const named = {id: 'x', name: 'boursorama ', currency: 'EUR', broker: {id: 'b9', name: 'Boursorama'}};
+    expect(component.secondaryText(named as never)).toBe('EUR');
+  });
+
   it('should delete an empty account after confirmation', () => {
     accountsService.deleteAccount.mockReturnValue(of(undefined));
     component.onDelete(event, account);

@@ -234,7 +234,7 @@ export class AccountSyncDialogComponent implements OnChanges {
     const first = event?.first ?? 0;
     const rows = event?.rows ?? RUNS_PAGE_SIZE;
     this.runsLoading = true;
-    this.syncService.listAccountSyncRuns(this.accountId, Math.floor(first / rows) + 1, rows)
+    this.syncService.listAccountSyncRuns(this.accountId, undefined, undefined, undefined, undefined, undefined, Math.floor(first / rows) + 1, rows)
       .pipe(finalize(() => this.runsLoading = false)).subscribe({
         next: page => {
           this.runs = page.items ?? [];

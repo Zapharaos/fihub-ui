@@ -28,11 +28,23 @@ export interface ModelsTransaction {
     fee?: string;
     fee_currency?: string;
     id?: string;
+    /**
+     * ImportFilename is the name of the imported file
+     */
+    import_filename?: string;
+    /**
+     * ImportID is the file import which created the transaction (null otherwise)
+     */
+    import_id?: string;
     notes?: string;
     price?: string;
     price_unit?: string;
     quantity?: string;
     source?: ModelsTransactionSource;
+    /**
+     * SyncRunID is the synchronization run which created the transaction (null otherwise)
+     */
+    sync_run_id?: string;
     transaction_type?: ModelsTransactionType;
     updated_at?: string;
     user_id?: string;

@@ -7,12 +7,31 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { ModelsPriceSource } from './modelsPriceSource';
 import { ModelsAssetType } from './modelsAssetType';
 
 
 export interface ModelsAssetInput { 
+    /**
+     * Country (ISO 3166-1 alpha-2). On update: absent keeps the country, an empty string clears it. On creation, absent: derived from the ISIN prefix for a stock (see CountryFromISIN).
+     */
+    country?: string;
+    exchange?: string;
     isin?: string;
+    /**
+     * LogoURL (https URL, max 500 characters). On update: absent keeps the logo, an empty string clears it. On creation, only a CoinGecko image is accepted (the administrators set the other logos).
+     */
+    logo_url?: string;
     name?: string;
+    price_source?: ModelsPriceSource;
+    /**
+     * PriceSourceID is required for the yahoo and coingecko price sources
+     */
+    price_source_id?: string;
+    /**
+     * QuoteCurrency is required for a yahoo or manual price source (coingecko defaults to USD)
+     */
+    quote_currency?: string;
     symbol?: string;
     type?: ModelsAssetType;
 }

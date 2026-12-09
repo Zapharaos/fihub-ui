@@ -44,6 +44,7 @@ export class AdminLayoutComponent {
     {path: '/dashboard/admin/brokers', label: 'admin.brokers.title', permission: 'front.admin.brokers'},
     {path: '/dashboard/admin/users', label: 'admin.users.title', permission: 'front.admin.users'},
     {path: '/dashboard/admin/roles', label: 'admin.roles.title', permission: 'front.admin.roles'},
+    {path: '/dashboard/admin/sync', label: 'admin.sync.title', permission: 'front.admin.sync'},
     {path: '/dashboard/admin/audit', label: 'admin.audit.title', permission: 'front.admin.audit'},
   ];
 

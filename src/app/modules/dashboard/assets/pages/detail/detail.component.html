@@ -1,0 +1,135 @@
+<div class="flex flex-col gap-6">
+  <a routerLink="/dashboard" class="text-xs text-primary-500 no-underline hover:underline"><i class="pi pi-arrow-left text-[10px] mr-1"></i>{{ 'dashboard.title' | translate }}</a>
+
+  @if (loading()) {
+    <app-list-skeleton [rows]="6" />
+  } @else if (failed() || !asset()) {
+    <div class="rounded-xl border border-dashed border-surface-300 dark:border-surface-700 p-10 flex flex-col items-center gap-3 text-center text-sm text-surface-500">
+      {{ 'assets.detail.error' | translate }}
+      <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-replay" [label]="'actions.retry' | translate" (click)="load()" />
+    </div>
+  } @else {
+    @if (asset(); as a) {
+      <header class="flex flex-wrap items-end justify-between gap-3">
+        <div class="flex items-center gap-4 min-w-0">
+        <div class="relative group/logo">
+          <app-entity-avatar [src]="a.logo_url" [name]="a.symbol || a.name" size="xl" shape="rounded" />
+          @if (canEditLogo) {
+            <button type="button" (click)="editLogo()" [attr.aria-label]="'assets.logo.edit' | translate"
+                    class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-surface-0 dark:bg-surface-800 border border-surface-200 dark:border-surface-700 flex items-center justify-center shadow-sm hover:text-primary-500">
+              <i class="pi pi-pencil !text-[10px]"></i>
+            </button>
+          }
+        </div>
+        <div class="flex flex-col gap-1 min-w-0">
+          <h1 class="text-xl font-semibold tracking-tight m-0 flex items-center gap-2">
+            {{ a.symbol }}
+            @if (a.type) { <p-tag severity="info" [value]="('assets.types.' + a.type) | translate" /> }
+          </h1>
+          <p class="text-sm text-surface-500 m-0">
+            {{ a.name }}@if (a.isin) { · {{ a.isin }} }@if (a.exchange) { · {{ a.exchange }} }@if (a.quote_currency) { · {{ a.quote_currency }} }@if (a.country) { · {{ countryLabel(a.country) }} }
+          </p>
+          <p class="text-xs text-surface-500 m-0">
+            {{ 'assets.detail.source' | translate }} : {{ ('assets.sources.' + (a.price_source || 'none')) | translate }}
+            @if (a.price_source_id) { ({{ a.price_source_id }}) }
+            @if (a.last_price_date) { · {{ 'assets.detail.last-price' | translate: {date: (a.last_price_date | utcDate)} }} }
+          </p>
+        </div>
+        </div>
+        @if (hasProvider()) {
+          <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-refresh" [loading]="refreshing()"
+                    [label]="'assets.detail.refresh' | translate" (click)="refresh()" />
+        }
+      </header>
+      @if (logoEditing()) {
+        <section class="section-card p-4 flex flex-col gap-3">
+          <div class="flex items-center gap-3">
+            <app-entity-avatar [src]="isLogoUrl(logoUrl) ? logoUrl : null" [name]="a.symbol || a.name" size="lg" shape="rounded" />
+            <div class="flex flex-col gap-1 flex-1 min-w-0">
+              <label for="asset-logo" class="text-sm font-medium">{{ 'assets.logo.label' | translate }}</label>
+              <input pInputText id="asset-logo" pSize="small" type="url" [(ngModel)]="logoUrl" placeholder="https://…" class="w-full font-mono" />
+              <small class="text-xs" [class]="logoUrl && !isLogoUrl(logoUrl) ? 'text-red-500' : 'text-surface-500'">{{ 'assets.logo.hint' | translate }}</small>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="asset-country" class="text-sm font-medium">{{ 'assets.country.label' | translate }}</label>
+            <div class="flex items-center gap-2">
+              <input pInputText id="asset-country" pSize="small" [(ngModel)]="countryCode" maxlength="2" placeholder="FR" class="w-20 font-mono uppercase" />
+              @if (isCountry(countryCode) && countryCode) { <span class="text-sm">{{ countryLabel(countryCode) }}</span> }
+            </div>
+            <small class="text-xs" [class]="isCountry(countryCode) ? 'text-surface-500' : 'text-red-500'">{{ 'assets.country.hint' | translate }}</small>
+          </div>
+          <div class="flex flex-wrap justify-end gap-2">
+            @if (a.logo_url) {
+              <p-button size="small" severity="danger" [text]="true" icon="pi pi-trash" [label]="'assets.logo.clear' | translate" [loading]="logoSaving()" (click)="saveLogo(true)" />
+            }
+            <p-button size="small" severity="secondary" [text]="true" [label]="'actions.cancel' | translate" (click)="logoEditing.set(false)" />
+            <p-button size="small" icon="pi pi-check" [label]="'actions.save' | translate" [disabled]="(!!logoUrl && !isLogoUrl(logoUrl)) || !isCountry(countryCode)" [loading]="logoSaving()" (click)="saveLogo()" />
+          </div>
+        </section>
+      }
+
+      <!-- Position -->
+      @if (position()?.position; as p) {
+        <dl class="grid grid-cols-2 md:grid-cols-5 gap-3 m-0 rounded-xl border border-surface-200 dark:border-surface-800 p-4">
+          <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'dashboard.positions.quantity' | translate }}</dt><dd class="m-0 font-semibold">{{ p.quantity | decimalAmount }}</dd></div>
+          <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'dashboard.positions.average-cost' | translate }}</dt><dd class="m-0 font-semibold">{{ p.average_cost | decimalAmount: p.currency }}</dd></div>
+          <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'dashboard.positions.market-value' | translate }}</dt><dd class="m-0 font-semibold">{{ p.market_value | money: position()?.base_currency }}</dd></div>
+          <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'dashboard.positions.unrealized-pnl' | translate }}</dt><dd class="m-0 font-semibold" [class]="signClass(p.unrealized_pnl)">{{ p.unrealized_pnl | money: position()?.base_currency }}</dd></div>
+          <div class="flex flex-col gap-0.5"><dt class="text-xs text-surface-500">{{ 'dashboard.positions.realized-pnl' | translate }}</dt><dd class="m-0 font-semibold" [class]="signClass(p.realized_pnl)">{{ p.realized_pnl | money: position()?.base_currency }}</dd></div>
+        </dl>
+      }
+
+      <!-- Price history -->
+      <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-3 transition-opacity" [class.opacity-50]="pricesLoading()">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold m-0">{{ 'assets.detail.prices' | translate }}</h2>
+          <p-selectbutton size="small" [options]="periodOptions" optionLabel="label" optionValue="value" [allowEmpty]="false"
+                          [ngModel]="period" (ngModelChange)="onPeriodChange($event)" [ariaLabel]="'dashboard.period.label' | translate" />
+        </div>
+        @if (dates().length > 1) {
+          <app-line-chart [dates]="dates()" [lines]="lines()" [locale]="locale" [currency]="a.quote_currency" [ariaLabel]="'assets.detail.prices' | translate" />
+        } @else {
+          <p class="text-sm text-surface-500 m-0">{{ 'assets.detail.no-prices' | translate }}</p>
+        }
+      </section>
+
+      <!-- Manual closes -->
+      @if (isManual()) {
+        <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-4">
+          <div class="flex flex-col gap-1">
+            <h2 class="text-sm font-semibold m-0">{{ 'assets.detail.manual.title' | translate }}</h2>
+            <p class="text-xs text-surface-500 m-0">{{ 'assets.detail.manual.hint' | translate }}</p>
+          </div>
+          <form [formGroup]="form" (ngSubmit)="saveManualPrice()" class="flex flex-col sm:flex-row sm:items-end gap-3">
+            <div class="flex flex-col gap-2">
+              <label for="manual-date" class="font-medium text-sm">{{ 'assets.detail.manual.date' | translate }}</label>
+              <p-datePicker formControlName="date" inputId="manual-date" [showIcon]="true" [maxDate]="today" appendTo="body" />
+            </div>
+            <div class="flex flex-col gap-2">
+              <label for="manual-close" class="font-medium text-sm">{{ 'assets.detail.manual.close' | translate }}</label>
+              <input pInputText id="manual-close" formControlName="close" inputmode="decimal" autocomplete="off" placeholder="0.00" />
+            </div>
+            <p-button type="submit" icon="pi pi-check" [loading]="saving()" [label]="'actions.save' | translate" />
+          </form>
+          @if (form.get('close')?.touched && form.get('close')?.invalid) {
+            <p-message severity="error" variant="simple" size="small">{{ 'error.decimal' | translate }}</p-message>
+          }
+          @if (manualPrices().length > 0) {
+            <ul class="m-0 p-0 list-none flex flex-col divide-y divide-surface-100 dark:divide-surface-800/60 max-h-64 overflow-auto">
+              @for (p of manualPrices(); track p.date) {
+                <li class="flex items-center justify-between gap-2 py-1.5 text-sm">
+                  <span>{{ p.date | utcDate }}</span>
+                  <span class="flex items-center gap-2">
+                    {{ p.close | decimalAmount: p.currency }}
+                    <p-button size="small" [text]="true" severity="danger" icon="pi pi-trash" [ariaLabel]="'actions.delete' | translate" (click)="deleteManualPrice(p)" />
+                  </span>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
+    }
+  }
+</div>

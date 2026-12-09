@@ -1,149 +1,202 @@
-<app-dashboard-content-layout
-  title="transactions.transaction.title"
-  subTitle="transactions.transaction.sub-title"
-  backRoute="/dashboard/transactions"
-  backTitle="transactions.transaction.back"
-  [actionsTemplate]="actionsTemplate"
-  [contentTemplate]="contentTemplate"
-></app-dashboard-content-layout>
+<div class="flex flex-col gap-6">
+  <a routerLink="/dashboard/transactions" class="text-sm text-surface-500 hover:text-primary-500 inline-flex items-center gap-1 w-fit no-underline">
+    <i class="pi pi-arrow-left text-xs"></i> {{ 'transactions.transaction.back' | translate }}
+  </a>
 
-<ng-template #actionsTemplate>
-  <p-button (click)="routeToUpdate()"
-    [disabled]="!transaction"
-    label="{{'actions.update' | translate}}"
-    icon="pi pi-pencil"/>
-    <p-button (click)="deleteTransaction($event)"
-      [disabled]="!transaction"
-      severity="danger"
-      label="{{'actions.delete' | translate}}"
-      icon="pi pi-trash"/>
-    </ng-template>
+  @if (!transaction && loading()) {
+    <div class="section-card p-6 flex items-center gap-4">
+      <p-skeleton shape="circle" size="3.5rem" />
+      <div class="flex flex-col gap-2 flex-1"><p-skeleton width="12rem" height="1.5rem" /><p-skeleton width="8rem" /></div>
+      <p-skeleton width="8rem" height="2rem" />
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 section-card p-5"><p-skeleton height="12rem" /></div>
+      <div class="section-card p-5"><p-skeleton height="12rem" /></div>
+    </div>
+  } @else if (!transaction && failed()) {
+    <div class="rounded-xl border border-dashed border-surface-300 dark:border-surface-700 p-10 flex flex-col items-center gap-3 text-center text-sm text-surface-500">
+      {{ 'transactions.transaction.error' | translate }}
+      <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-replay" [label]="'actions.retry' | translate" (click)="load()" />
+    </div>
+  } @else if (transaction; as t) {
+    <!-- Header -->
+    <header class="section-card p-5 sm:p-6 flex flex-wrap items-center gap-5">
+      <app-entity-avatar [src]="t.asset?.logo_url" [name]="t.asset?.symbol || t.asset?.name" size="xl" shape="rounded" />
+      <div class="flex flex-col gap-1.5 min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <p-tag [value]="transactionTypeLabel(t.transaction_type) | translate" [severity]="transactionTypeSeverity(t.transaction_type)" />
+          @if (t.source) {
+            <span class="inline-flex items-center gap-1 text-xs text-surface-500">
+              <i class="pi {{ sourceIcons[t.source] }} !text-[10px]"></i>{{ 'transactions.sources.' + t.source | translate }}
+            </span>
+          }
+        </div>
+        <h1 class="text-xl font-semibold tracking-tight m-0 truncate">
+          @if (t.asset?.id) {
+            <a [routerLink]="['/dashboard/assets', t.asset?.id]" class="no-underline text-inherit hover:text-primary-500">{{ t.asset?.symbol }}</a>
+          } @else { {{ t.asset?.symbol || '—' }} }
+          @if (t.asset?.name && t.asset?.name !== t.asset?.symbol) {
+            <span class="text-base font-normal text-surface-500 ml-1">{{ t.asset?.name }}</span>
+          }
+        </h1>
+        <span class="text-sm text-surface-500">{{ t.date | utcDate: {dateStyle: 'full'} }}</span>
+      </div>
+      <div class="flex flex-col items-end gap-2 ml-auto">
+        <span class="text-2xl font-semibold amount">{{ t.price | decimalAmount: t.currency }}</span>
+        <span class="text-xs text-surface-500 amount">{{ t.quantity | decimalAmount }} × {{ t.price_unit | decimalAmount: t.currency : displayDigits }}</span>
+        <div class="flex items-center gap-2">
+          <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-pencil" [label]="'actions.edit' | translate" (click)="routeToUpdate()" />
+          <p-button size="small" severity="danger" [text]="true" icon="pi pi-trash" [loading]="deleting()"
+                    [ariaLabel]="'actions.delete' | translate" [pTooltip]="'actions.delete' | translate" (click)="deleteTransaction($event)" />
+        </div>
+      </div>
+    </header>
 
-    <ng-template #contentTemplate>
-      <p-tabs value="0">
-        <p-tablist>
-          <p-tab value="0">
-            <i class="pi pi-info-circle"></i>
-            <span>{{'transactions.transaction.overview.title' | translate}}</span>
-          </p-tab>
-          <p-tab value="1" disabled>
-            <i class="pi pi-chart-bar"></i>
-            <span>{{'transactions.transaction.analytics.title' | translate}}</span>
-          </p-tab>
-        </p-tablist>
-        <p-tabpanels>
-          <p-tabpanel value="0">
-            <dl class="grid grid-cols-[auto_1fr] gap-x-10 gap-y-5 my-5">
-              <dt class="text-light">{{'transactions.transaction.overview.broker' | translate}}</dt>
-              <dd class="font-medium">
-                @if (loading) {
-                  <p-skeleton width="10rem" />
-                } @else {
-                  <div class="flex flex-row gap-3">
-                    @if (transaction?.broker?.imageUrl) {
-                      <img [src]="transaction?.broker?.imageUrl" [alt]="transaction?.broker?.name" class="rounded-full w-7 h-7" />
-                    }
-                    <span>{{ transaction?.broker?.name }}</span>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+      <div class="lg:col-span-2 flex flex-col gap-4">
+        <!-- Details -->
+        <section class="section-card">
+          <h2 class="section-title px-5 pt-4 pb-3 border-b border-surface-200 dark:border-surface-800">{{ 'transactions.transaction.overview.title' | translate }}</h2>
+          <dl class="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-4 p-5 m-0">
+            <div class="detail-item"><dt>{{ 'transactions.transaction.overview.quantity' | translate }}</dt><dd class="amount">{{ t.quantity | decimalAmount }}</dd></div>
+            <div class="detail-item"><dt>{{ 'transactions.transaction.overview.priceUnit' | translate }}</dt><dd class="amount">{{ t.price_unit | decimalAmount: t.currency }}</dd></div>
+            <div class="detail-item"><dt>{{ 'transactions.transaction.overview.price' | translate }}</dt><dd class="amount font-semibold">{{ t.price | decimalAmount: t.currency }}</dd></div>
+            <div class="detail-item"><dt>{{ 'transactions.transaction.overview.fee' | translate }}</dt><dd class="amount">{{ t.fee | decimalAmount: (t.fee_currency || t.currency) }}</dd></div>
+            <div class="detail-item"><dt>{{ 'transactions.transaction.overview.currency' | translate }}</dt><dd>{{ t.currency }}</dd></div>
+            <div class="detail-item"><dt>{{ 'transactions.transaction.overview.date' | translate }}</dt><dd>{{ t.date | utcDate: {dateStyle: 'medium', timeStyle: 'short'} }}</dd></div>
+            @if (t.asset?.isin) {
+              <div class="detail-item"><dt>ISIN</dt><dd class="font-mono text-sm">{{ t.asset?.isin }}</dd></div>
+            }
+            @if (t.external_id) {
+              <div class="detail-item col-span-2"><dt>{{ 'transactions.transaction.overview.external-id' | translate }}</dt><dd class="font-mono text-sm break-all">{{ t.external_id }}</dd></div>
+            }
+          </dl>
+        </section>
+
+        <!-- Effect on the position -->
+        <section class="section-card">
+          <h2 class="section-title px-5 pt-4 pb-3 border-b border-surface-200 dark:border-surface-800">{{ 'transactions.transaction.effect.title' | translate }}</h2>
+          @if (loading() && !detail()?.effect) {
+            <div class="p-5"><p-skeleton height="5rem" /></div>
+          } @else if (detail()?.effect; as e) {
+            @if (hasEffect(e)) {
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-5">
+                <div class="rounded-lg bg-surface-50 dark:bg-surface-800/40 p-3 flex flex-col gap-1">
+                  <span class="kpi-label">{{ 'transactions.transaction.effect.quantity' | translate }}</span>
+                  <span class="amount text-sm">{{ e.quantity_before | decimalAmount }} <i class="pi pi-arrow-right !text-[10px] text-surface-400 mx-1"></i> <strong>{{ e.quantity_after | decimalAmount }}</strong></span>
+                </div>
+                <div class="rounded-lg bg-surface-50 dark:bg-surface-800/40 p-3 flex flex-col gap-1">
+                  <span class="kpi-label">{{ 'transactions.transaction.effect.average-cost' | translate }}</span>
+                  <span class="amount text-sm">{{ e.average_cost_before | decimalAmount: e.currency : displayDigits }} <i class="pi pi-arrow-right !text-[10px] text-surface-400 mx-1"></i> <strong>{{ e.average_cost_after | decimalAmount: e.currency : displayDigits }}</strong></span>
+                  @if (delta(e.average_cost_before, e.average_cost_after); as d) {
+                    <span class="amount text-xs" [class]="signClass(d)">{{ d | decimalAmount: e.currency : displayDigits }}</span>
+                  }
+                </div>
+                <div class="rounded-lg bg-surface-50 dark:bg-surface-800/40 p-3 flex flex-col gap-1">
+                  <span class="kpi-label">{{ 'transactions.transaction.effect.cost-basis' | translate }}</span>
+                  <span class="amount text-sm">{{ e.cost_basis_before | money: e.currency }} <i class="pi pi-arrow-right !text-[10px] text-surface-400 mx-1"></i> <strong>{{ e.cost_basis_after | money: e.currency }}</strong></span>
+                </div>
+                @if (e.realized_pnl) {
+                  <div class="sm:col-span-3 rounded-lg border border-surface-200 dark:border-surface-700 p-3 flex items-center justify-between">
+                    <span class="text-sm">{{ 'transactions.transaction.effect.realized-pnl' | translate }}</span>
+                    <span class="amount text-lg font-semibold" [class]="signClass(e.realized_pnl)">{{ e.realized_pnl | money: e.currency }}</span>
                   </div>
                 }
-              </dd>
-              <dt class="text-light">{{'transactions.transaction.overview.account' | translate}}</dt>
-              <dd class="font-medium">
-                @if (loading) {
-                  <p-skeleton width="10rem" />
-                } @else {
-                  {{ transaction?.account?.name ?? '-' }}
-                }
-              </dd>
-              <dt class="text-light">{{'transactions.transaction.overview.date' | translate}}</dt>
-              <dd class="font-medium">
-                @if (loading) {
-                  <p-skeleton width="10rem" />
-                } @else {
-                  {{ transaction?.date | utcDate: {dateStyle: 'long'} }}
-                }
-              </dd>
-              <dt class="text-light">{{'transactions.transaction.overview.type' | translate}}</dt>
-              <dd class="font-medium">
-                @if (loading) {
-                  <p-skeleton width="10rem" />
-                } @else {
-                  @if (transaction?.transaction_type) {
-                    <p-tag [value]="transactionTypeLabel(transaction?.transaction_type) | translate"
-                      [severity]="transactionTypeSeverity(transaction?.transaction_type)" />
-                  }
-                }
-              </dd>
-              <dt class="text-light">{{'transactions.transaction.overview.asset' | translate}}</dt>
-              <dd class="font-medium">
-                @if (loading) {
-                  <p-skeleton width="10rem" />
-                } @else {
-                  <span>{{ transaction?.asset?.symbol }}</span>
-                  <span class="text-light font-normal"> · {{ transaction?.asset?.name }}</span>
-                  @if (transaction?.asset?.isin) {
-                    <span class="text-light font-normal"> · {{ transaction?.asset?.isin }}</span>
-                  }
-                }
-              </dd>
-              <dt class="text-light">{{'transactions.transaction.overview.quantity' | translate}}</dt>
-              <dd class="font-medium">
-                @if (loading) {
-                  <p-skeleton width="10rem" />
-                } @else {
-                  {{ transaction?.quantity | decimalAmount }}
-                }
-              </dd>
-              <dt class="text-light">{{'transactions.transaction.overview.priceUnit' | translate}}</dt>
-              <dd class="font-medium">
-                @if (loading) {
-                  <p-skeleton width="10rem" />
-                } @else {
-                  <span [pTooltip]="transaction?.price_unit | decimalAmount: transaction?.currency" tooltipPosition="top">{{ transaction?.price_unit | decimalAmount: transaction?.currency : displayDigits }}</span>
-                }
-              </dd>
-              <dt class="text-light">{{'transactions.transaction.overview.price' | translate}}</dt>
-              <dd class="font-medium">
-                @if (loading) {
-                  <p-skeleton width="10rem" />
-                } @else {
-                  {{ transaction?.price | decimalAmount: transaction?.currency }}
-                }
-              </dd>
-              <dt class="text-light">{{'transactions.transaction.overview.fee' | translate}}</dt>
-              <dd class="font-medium">
-                @if (loading) {
-                  <p-skeleton width="10rem" />
-                } @else {
-                  {{ transaction?.fee | decimalAmount: (transaction?.fee_currency || transaction?.currency) }}
-                }
-              </dd>
-              <dt class="text-light">{{'transactions.transaction.overview.currency' | translate}}</dt>
-              <dd class="font-medium">
-                @if (loading) {
-                  <p-skeleton width="10rem" />
-                } @else {
-                  {{ transaction?.currency }}
-                }
-              </dd>
-              <dt class="text-light">{{'transactions.transaction.overview.source' | translate}}</dt>
-              <dd class="font-medium">
-                @if (loading) {
-                  <p-skeleton width="10rem" />
-                } @else {
-                  {{ transaction?.source ? ('transactions.sources.' + transaction?.source | translate) : '-' }}
-                }
-              </dd>
-              <dt class="text-light">{{'transactions.transaction.overview.notes' | translate}}</dt>
-              <dd class="font-medium">
-                @if (loading) {
-                  <p-skeleton width="10rem" />
-                } @else {
-                  <span class="whitespace-pre-line">{{ transaction?.notes || '-' }}</span>
-                }
-              </dd>
-            </dl>
-          </p-tabpanel>
-        </p-tabpanels>
-      </p-tabs>
-    </ng-template>
+              </div>
+            } @else {
+              <p class="text-sm text-surface-500 m-0 p-5">{{ 'transactions.transaction.effect.none' | translate }}</p>
+            }
+          } @else {
+            <p class="text-sm text-surface-500 m-0 p-5">{{ 'transactions.transaction.effect.none' | translate }}</p>
+          }
+        </section>
+
+        <!-- Notes -->
+        <section class="section-card">
+          <h2 class="section-title px-5 pt-4 pb-3 border-b border-surface-200 dark:border-surface-800">{{ 'transactions.transaction.overview.notes' | translate }}</h2>
+          @if (t.notes) {
+            <p class="text-sm whitespace-pre-line m-0 p-5">{{ t.notes }}</p>
+          } @else {
+            <p class="text-sm text-surface-500 m-0 p-5">{{ 'transactions.transaction.no-notes' | translate }}</p>
+          }
+        </section>
+      </div>
+
+      <div class="flex flex-col gap-4">
+        <!-- Account / broker -->
+        <section class="section-card p-5 flex flex-col gap-4">
+          <h2 class="section-title">{{ 'transactions.transaction.overview.account' | translate }}</h2>
+          @if (t.account?.id) {
+            <a [routerLink]="['/dashboard/accounts', t.account?.id]" class="flex items-center gap-3 no-underline text-inherit group">
+              <app-entity-avatar [src]="broker()?.imageUrl" [name]="broker()?.name || t.account?.name" size="md" />
+              <div class="flex flex-col min-w-0">
+                <span class="font-medium group-hover:text-primary-500 truncate">{{ t.account?.name }}</span>
+                <span class="text-xs text-surface-500">{{ broker()?.name }}</span>
+              </div>
+              <i class="pi pi-chevron-right !text-[10px] text-surface-400 ml-auto"></i>
+            </a>
+          }
+          @if (t.broker?.id) {
+            <a [routerLink]="['/dashboard/brokers', t.broker?.id]" class="text-sm inline-flex items-center gap-2 no-underline text-primary-600 dark:text-primary-400 hover:underline">
+              <i class="pi pi-building !text-xs"></i>{{ 'transactions.transaction.open-broker' | translate: {name: broker()?.name ?? t.broker?.name} }}
+            </a>
+          }
+          @if (t.asset_id) {
+            <a routerLink="/dashboard/transactions" [queryParams]="{asset_id: t.asset_id}" class="text-sm inline-flex items-center gap-2 no-underline text-primary-600 dark:text-primary-400 hover:underline">
+              <i class="pi pi-list !text-xs"></i>{{ 'transactions.transaction.same-asset' | translate }}
+            </a>
+          }
+        </section>
+
+        <!-- Origin -->
+        <section class="section-card p-5 flex flex-col gap-3">
+          <h2 class="section-title">{{ 'transactions.transaction.origin.title' | translate }}</h2>
+          @let o = detail()?.origin;
+          @let source = o?.source ?? t.source;
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-lg bg-surface-100 dark:bg-surface-800 flex items-center justify-center"><i class="pi {{ sourceIcons[source ?? 'manual'] }} text-surface-500"></i></span>
+            <div class="flex flex-col min-w-0">
+              <span class="text-sm font-medium">{{ 'transactions.sources.' + (source ?? 'manual') | translate }}</span>
+              <span class="text-xs text-surface-500">{{ 'transactions.transaction.origin.' + (source ?? 'manual') | translate }}</span>
+            </div>
+          </div>
+          @if (o?.import_id || t.import_id) {
+            <div class="rounded-lg bg-surface-50 dark:bg-surface-800/40 p-3 flex flex-col gap-1.5">
+              <span class="text-xs text-surface-500">{{ 'transactions.transaction.origin.file' | translate }}</span>
+              <span class="text-sm font-medium break-all"><i class="pi pi-file !text-xs mr-1 text-surface-400"></i>{{ o?.import_filename || t.import_filename || '—' }}</span>
+              <div class="flex flex-wrap gap-3 text-xs">
+                <a routerLink="/dashboard/transactions" [queryParams]="{import_id: o?.import_id || t.import_id}" class="text-primary-600 dark:text-primary-400 hover:underline">{{ 'transactions.transaction.origin.same-import' | translate }}</a>
+                <a routerLink="/dashboard/imports" class="text-primary-600 dark:text-primary-400 hover:underline">{{ 'transactions.transaction.origin.imports' | translate }}</a>
+              </div>
+            </div>
+          }
+          @if (o?.sync_run_id || t.sync_run_id) {
+            @let runId = o?.sync_run_id || t.sync_run_id;
+            <a [routerLink]="['/dashboard/sync', runId]" class="rounded-lg bg-surface-50 dark:bg-surface-800/40 p-3 flex flex-col gap-1.5 no-underline text-inherit hover:ring-1 hover:ring-primary-500/40 transition">
+              <span class="flex items-center justify-between gap-2">
+                <span class="text-xs text-surface-500">{{ 'transactions.transaction.origin.sync-run' | translate }}</span>
+                @if (o?.sync_run?.status; as st) { <app-sync-status-tag [status]="st" /> }
+              </span>
+              @if (o?.sync_run; as run) {
+                <span class="text-sm">{{ run.started_at || run.created_at | utcDate: {dateStyle: 'medium', timeStyle: 'short'} }}</span>
+                <span class="text-xs text-surface-500">{{ 'sync.runs.imported-count' | translate: {count: run.imported ?? 0} }}</span>
+              } @else {
+                <span class="text-sm font-mono">{{ runId }}</span>
+              }
+            </a>
+          }
+        </section>
+
+        <!-- Metadata -->
+        <section class="section-card p-5 flex flex-col gap-3">
+          <h2 class="section-title">{{ 'transactions.transaction.metadata.title' | translate }}</h2>
+          <dl class="flex flex-col gap-2 m-0 text-sm">
+            <div class="flex justify-between gap-3"><dt class="text-surface-500">{{ 'transactions.transaction.metadata.created' | translate }}</dt><dd class="m-0">{{ t.created_at | utcDate: {dateStyle: 'medium', timeStyle: 'short'} }}</dd></div>
+            <div class="flex justify-between gap-3"><dt class="text-surface-500">{{ 'transactions.transaction.metadata.updated' | translate }}</dt><dd class="m-0">{{ t.updated_at | utcDate: {dateStyle: 'medium', timeStyle: 'short'} }}</dd></div>
+            <div class="flex justify-between gap-3"><dt class="text-surface-500">ID</dt><dd class="m-0 font-mono text-xs truncate max-w-[12rem]" [pTooltip]="t.id">{{ t.id }}</dd></div>
+          </dl>
+        </section>
+      </div>
+    </div>
+  }
+</div>

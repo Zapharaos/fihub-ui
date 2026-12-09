@@ -1,3 +1,4 @@
+import {UtcDatePipe} from "@shared/pipes/utc-date.pipe";
 import {Component, OnInit, ViewChild} from '@angular/core';
 import {
   DashboardContentLayoutComponent
@@ -17,10 +18,11 @@ import {NotificationService} from "@shared/services/notification.service";
 import {Tag} from "primeng/tag";
 import {DialogMode} from "@shared/services/dialog.service";
 import {PermissionDirective} from "@shared/directives/permission.directive";
+import {UserAvatarComponent} from "@shared/components/user-avatar/user-avatar.component";
 
 @Component({
   selector: 'app-list',
-  imports: [
+  imports: [UtcDatePipe,
     DashboardContentLayoutComponent,
     InputText,
     TranslatePipe,
@@ -29,7 +31,8 @@ import {PermissionDirective} from "@shared/directives/permission.directive";
     TableModule,
     Tag,
     PermissionDirective,
-    NgTemplateOutlet
+    NgTemplateOutlet,
+    UserAvatarComponent,
 ],
   templateUrl: './list.component.html',
   styleUrl: './list.component.scss'

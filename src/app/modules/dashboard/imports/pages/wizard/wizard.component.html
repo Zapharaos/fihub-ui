@@ -213,53 +213,55 @@
                 </div>
               </div>
 
-              <p-table [value]="visibleRows" dataKey="line" [scrollable]="true" scrollHeight="28rem"
-                [virtualScroll]="true" [virtualScrollItemSize]="48" styleClass="p-datatable-sm">
-                <ng-template #header>
-                  <tr>
-                    <th style="width: 3rem"><span class="sr-only">{{ 'imports.table-column.include' | translate }}</span></th>
-                    <th style="width: 5rem">{{ 'imports.table-column.line' | translate }}</th>
-                    <th>{{ 'imports.table-column.status' | translate }}</th>
-                    <th>{{ 'transactions.table-column.date' | translate }}</th>
-                    <th>{{ 'transactions.table-column.type' | translate }}</th>
-                    <th>{{ 'transactions.table-column.asset' | translate }}</th>
-                    <th class="text-right">{{ 'transactions.table-column.quantity' | translate }}</th>
-                    <th class="text-right">{{ 'transactions.table-column.price' | translate }}</th>
-                    <th class="text-right">{{ 'transactions.table-column.fee' | translate }}</th>
-                    <th>{{ 'imports.table-column.errors' | translate }}</th>
-                  </tr>
-                </ng-template>
-                <ng-template #body let-row>
-                  <tr style="height: 48px" [class.opacity-60]="!isIncluded(row)">
-                    <td>
-                      <p-checkbox [binary]="true" [disabled]="!isSelectable(row)" [ngModel]="isIncluded(row)"
-                        (ngModelChange)="setIncluded(row, $event)"
-                        [ariaLabel]="'imports.table-column.include-line' | translate: {line: row.line}" />
-                    </td>
-                    <td>{{ row.line }}</td>
-                    <td><p-tag [severity]="rowStatusSeverity(row.status)" [value]="'imports.status.' + row.status | translate" /></td>
-                    <td>{{ row.transaction?.date | utcDate }}</td>
-                    <td>
-                      @if (row.transaction?.transaction_type) {
-                        <p-tag [value]="transactionTypeLabel(row.transaction.transaction_type) | translate"
-                          [severity]="transactionTypeSeverity(row.transaction.transaction_type)" />
-                      }
-                    </td>
-                    <td>{{ row.transaction?.asset_symbol }}</td>
-                    <td class="text-right">{{ row.transaction?.quantity | decimalAmount }}</td>
-                    <td class="text-right">{{ row.transaction?.price | decimalAmount: row.transaction?.currency }}</td>
-                    <td class="text-right">{{ row.transaction?.fee | decimalAmount: (row.transaction?.fee_currency || row.transaction?.currency) }}</td>
-                    <td>
-                      @for (code of row.errors ?? []; track code) {
-                        <p-tag severity="danger" class="mr-1" [value]="rowErrorLabel(code)" />
-                      }
-                    </td>
-                  </tr>
-                </ng-template>
-                <ng-template #emptymessage>
-                  <tr><td colspan="10" class="text-center">{{ 'search.no-results' | translate }}</td></tr>
-                </ng-template>
-              </p-table>
+              <div class="section-card overflow-hidden">
+                <p-table [value]="visibleRows" dataKey="line" [scrollable]="true" scrollHeight="28rem"
+                  [virtualScroll]="true" [virtualScrollItemSize]="56" styleClass="data-table !border-0 !rounded-none" [tableStyle]="{'min-width': '60rem'}">
+                  <ng-template #header>
+                    <tr>
+                      <th style="width: 3rem"><span class="sr-only">{{ 'imports.table-column.include' | translate }}</span></th>
+                      <th style="width: 5rem">{{ 'imports.table-column.line' | translate }}</th>
+                      <th>{{ 'imports.table-column.status' | translate }}</th>
+                      <th>{{ 'transactions.table-column.date' | translate }}</th>
+                      <th>{{ 'transactions.table-column.type' | translate }}</th>
+                      <th>{{ 'transactions.table-column.asset' | translate }}</th>
+                      <th class="num">{{ 'transactions.table-column.quantity' | translate }}</th>
+                      <th class="num">{{ 'transactions.table-column.price' | translate }}</th>
+                      <th class="num">{{ 'transactions.table-column.fee' | translate }}</th>
+                      <th>{{ 'imports.table-column.errors' | translate }}</th>
+                    </tr>
+                  </ng-template>
+                  <ng-template #body let-row>
+                    <tr style="height: 56px" [class.opacity-60]="!isIncluded(row)">
+                      <td>
+                        <p-checkbox [binary]="true" [disabled]="!isSelectable(row)" [ngModel]="isIncluded(row)"
+                          (ngModelChange)="setIncluded(row, $event)"
+                          [ariaLabel]="'imports.table-column.include-line' | translate: {line: row.line}" />
+                      </td>
+                      <td class="font-mono tabular-nums text-surface-500">{{ row.line }}</td>
+                      <td><p-tag [severity]="rowStatusSeverity(row.status)" [value]="'imports.status.' + row.status | translate" /></td>
+                      <td>{{ row.transaction?.date | utcDate }}</td>
+                      <td>
+                        @if (row.transaction?.transaction_type) {
+                          <p-tag [value]="transactionTypeLabel(row.transaction.transaction_type) | translate"
+                            [severity]="transactionTypeSeverity(row.transaction.transaction_type)" />
+                        }
+                      </td>
+                      <td class="font-medium">{{ row.transaction?.asset_symbol }}</td>
+                      <td class="num">{{ row.transaction?.quantity | decimalAmount }}</td>
+                      <td class="num">{{ row.transaction?.price | decimalAmount: row.transaction?.currency }}</td>
+                      <td class="num">{{ row.transaction?.fee | decimalAmount: (row.transaction?.fee_currency || row.transaction?.currency) }}</td>
+                      <td>
+                        @for (code of row.errors ?? []; track code) {
+                          <p-tag severity="danger" class="mr-1" [value]="rowErrorLabel(code)" />
+                        }
+                      </td>
+                    </tr>
+                  </ng-template>
+                  <ng-template #emptymessage>
+                    <tr><td colspan="10" class="text-center text-sm text-surface-500 py-10">{{ 'search.no-results' | translate }}</td></tr>
+                  </ng-template>
+                </p-table>
+              </div>
 
               <div class="flex flex-wrap justify-between items-center gap-3">
                 <p-button severity="secondary" [outlined]="true" icon="pi pi-arrow-left" label="{{ 'actions.back' | translate }}" (click)="back()" />
