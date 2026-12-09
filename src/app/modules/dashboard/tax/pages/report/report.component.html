@@ -43,30 +43,32 @@
       @if ((r.crypto?.disposals?.length ?? 0) === 0) {
         <p class="text-sm text-surface-500 m-0">{{ 'tax.crypto.empty' | translate }}</p>
       } @else {
-        <p-table size="small" [value]="r.crypto?.disposals ?? []" [scrollable]="true">
+        <div class="rounded-lg border border-surface-200 dark:border-surface-800 overflow-hidden">
+        <p-table [value]="r.crypto?.disposals ?? []" [scrollable]="true" styleClass="data-table !border-0 !rounded-none" [tableStyle]="{'min-width': '48rem'}">
           <ng-template pTemplate="header">
             <tr>
               <th>{{ 'tax.date' | translate }}</th>
               <th>{{ 'tax.asset' | translate }}</th>
-              <th class="text-right">{{ 'tax.crypto.line-212' | translate }}</th>
-              <th class="text-right">{{ 'tax.crypto.line-213' | translate }}</th>
-              <th class="text-right">{{ 'tax.crypto.line-214' | translate }}</th>
-              <th class="text-right">{{ 'tax.crypto.line-220' | translate }}</th>
-              <th class="text-right">{{ 'tax.crypto.gain' | translate }}</th>
+              <th class="num">{{ 'tax.crypto.line-212' | translate }}</th>
+              <th class="num">{{ 'tax.crypto.line-213' | translate }}</th>
+              <th class="num">{{ 'tax.crypto.line-214' | translate }}</th>
+              <th class="num">{{ 'tax.crypto.line-220' | translate }}</th>
+              <th class="num">{{ 'tax.crypto.gain' | translate }}</th>
             </tr>
           </ng-template>
           <ng-template pTemplate="body" let-d>
             <tr>
-              <td>{{ d.date | utcDate }}</td>
-              <td>{{ d.symbol }} <span class="text-xs text-surface-500">{{ d.account_name }}</span></td>
-              <td class="text-right">{{ d.portfolio_value | money: r.currency }}</td>
-              <td class="text-right">{{ d.proceeds | money: r.currency }}</td>
-              <td class="text-right">{{ d.fees | money: r.currency }}</td>
-              <td class="text-right">{{ d.net_acquisition | money: r.currency }}</td>
-              <td class="text-right" [class]="signClass(d.gain)">{{ d.gain | money: r.currency }}</td>
+              <td class="whitespace-nowrap">{{ d.date | utcDate }}</td>
+              <td><span class="font-medium">{{ d.symbol }}</span><span class="cell-sub">{{ d.account_name }}</span></td>
+              <td class="num">{{ d.portfolio_value | money: r.currency }}</td>
+              <td class="num">{{ d.proceeds | money: r.currency }}</td>
+              <td class="num">{{ d.fees | money: r.currency }}</td>
+              <td class="num">{{ d.net_acquisition | money: r.currency }}</td>
+              <td class="num" [class]="signClass(d.gain)">{{ d.gain | money: r.currency }}</td>
             </tr>
           </ng-template>
         </p-table>
+        </div>
       }
     </section>
 
@@ -84,30 +86,32 @@
       @if ((r.securities?.disposals?.length ?? 0) === 0) {
         <p class="text-sm text-surface-500 m-0">{{ 'tax.securities.empty' | translate }}</p>
       } @else {
-        <p-table size="small" [value]="r.securities?.disposals ?? []" [scrollable]="true">
+        <div class="rounded-lg border border-surface-200 dark:border-surface-800 overflow-hidden">
+        <p-table [value]="r.securities?.disposals ?? []" [scrollable]="true" styleClass="data-table !border-0 !rounded-none" [tableStyle]="{'min-width': '48rem'}">
           <ng-template pTemplate="header">
             <tr>
               <th>{{ 'tax.date' | translate }}</th>
               <th>{{ 'tax.asset' | translate }}</th>
-              <th class="text-right">{{ 'dashboard.positions.quantity' | translate }}</th>
-              <th class="text-right">{{ 'tax.securities.proceeds' | translate }}</th>
-              <th class="text-right">{{ 'dashboard.positions.cost-basis' | translate }}</th>
-              <th class="text-right">{{ 'dashboard.positions.fees' | translate }}</th>
-              <th class="text-right">{{ 'tax.securities.gain' | translate }}</th>
+              <th class="num">{{ 'dashboard.positions.quantity' | translate }}</th>
+              <th class="num">{{ 'tax.securities.proceeds' | translate }}</th>
+              <th class="num">{{ 'dashboard.positions.cost-basis' | translate }}</th>
+              <th class="num">{{ 'dashboard.positions.fees' | translate }}</th>
+              <th class="num">{{ 'tax.securities.gain' | translate }}</th>
             </tr>
           </ng-template>
           <ng-template pTemplate="body" let-d>
             <tr>
-              <td>{{ d.date | utcDate }}</td>
-              <td>{{ d.symbol }} <span class="text-xs text-surface-500">{{ d.account_name }}</span></td>
-              <td class="text-right">{{ d.quantity | decimalAmount }}</td>
-              <td class="text-right">{{ d.proceeds | money: r.currency }}</td>
-              <td class="text-right">{{ d.cost_basis | money: r.currency }}</td>
-              <td class="text-right">{{ d.fees | money: r.currency }}</td>
-              <td class="text-right" [class]="signClass(d.gain)">{{ d.gain | money: r.currency }}</td>
+              <td class="whitespace-nowrap">{{ d.date | utcDate }}</td>
+              <td><span class="font-medium">{{ d.symbol }}</span><span class="cell-sub">{{ d.account_name }}</span></td>
+              <td class="num">{{ d.quantity | decimalAmount }}</td>
+              <td class="num">{{ d.proceeds | money: r.currency }}</td>
+              <td class="num">{{ d.cost_basis | money: r.currency }}</td>
+              <td class="num">{{ d.fees | money: r.currency }}</td>
+              <td class="num" [class]="signClass(d.gain)">{{ d.gain | money: r.currency }}</td>
             </tr>
           </ng-template>
         </p-table>
+        </div>
       }
     </section>
 

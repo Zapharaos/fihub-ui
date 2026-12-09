@@ -24,7 +24,7 @@
     <ng-template #contentTemplate>
       <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
 <p-table
-      size="small"
+        styleClass="data-table !border-0 !rounded-none"
         #dt
         dataKey="id"
         [value]="roles"
@@ -38,8 +38,8 @@
         <ng-template pTemplate="header">
           <tr>
             <th>{{ 'admin.roles.table-column.name' | translate }}</th>
-            <th>{{ 'admin.roles.table-column.permissions' | translate }}</th>
-            <th></th>
+            <th class="num">{{ 'admin.roles.table-column.permissions' | translate }}</th>
+            <th class="col-actions"></th>
           </tr>
         </ng-template>
 
@@ -49,14 +49,13 @@
               <td><p-skeleton width="100%"></p-skeleton></td>
               <td><p-skeleton width="100%"></p-skeleton></td>
               <td><p-skeleton width="100%"></p-skeleton></td>
-              <td><p-skeleton width="100%"></p-skeleton></td>
             </tr>
           }
         </ng-template>
 
         <ng-template pTemplate="emptymessage">
           <tr>
-            <td colspan="3" class="text-center text-surface-500 py-8">{{ 'search.no-results' | translate }}</td>
+            <td colspan="3" class="text-center text-sm text-surface-500 py-10">{{ 'search.no-results' | translate }}</td>
           </tr>
         </ng-template>
 
@@ -77,21 +76,12 @@
           <td class="font-medium">
             {{role.name}}
           </td>
-          <td>
-            {{ role.permissions ? role.permissions.length : 0 }}
+          <td class="num">{{ role.permissions ? role.permissions.length : 0 }}</td>
+          <td class="col-actions" (click)="$event.stopPropagation()">
+            @if (rowMenu(role).length) {
+              <app-row-menu [items]="rowMenu(role)" />
+            }
           </td>
-          <td>
-            <div class="flex items-center justify-end">
-              <p-button *appPermission="'admin.roles.update'"
-                (click)="onRowSelect(role)"
-                icon="pi pi-pencil"
-                size="small" [text]="true" severity="secondary" />
-                <p-button *appPermission="'admin.roles.delete'"
-                  (click)="onRowDelete($event, role)"
-                  icon="pi pi-trash"
-                  size="small" [text]="true" severity="danger" />
-                </div>
-              </td>
             </ng-template>
           </p-table>
 </div>

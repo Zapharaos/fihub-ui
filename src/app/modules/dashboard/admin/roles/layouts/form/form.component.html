@@ -22,7 +22,6 @@
     </div>
     <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
       <p-table
-        size="small"
         #dt
         id="permissions"
         dataKey="id"
@@ -32,7 +31,7 @@
         (onRowSelect)="onRowSelect($event)" (onRowUnselect)="onRowUnselect($event)"
         (onHeaderCheckboxToggle)="onHeaderCheckboxToggle($event)"
         [loading]="loading" [showLoader]="false"
-        [rowHover]="true" [styleClass]="'checkable-override-selectable'"
+        [rowHover]="true" styleClass="data-table checkable-override-selectable !border-0 !rounded-none"
         [sortMode]="'multiple'" [multiSortMeta]="[{field: 'value', order: 1}]"
         [paginator]="true" [rows]="25" [rowsPerPageOptions]="[25, 50, 100]" [showCurrentPageReport]="true"
         >
@@ -55,7 +54,7 @@
 
             <ng-template pTemplate="header">
               <tr>
-                <th style="width: 4rem"><p-tableHeaderCheckbox /></th>
+                <th class="!w-14"><p-tableHeaderCheckbox /></th>
                 <th pSortableColumn="value">{{ 'admin.roles.form.label.permissions.value' | translate }} <p-sortIcon field="value" /></th>
                 <th pSortableColumn="scope">{{ 'admin.roles.form.label.permissions.scope' | translate }} <p-sortIcon field="scope" /></th>
                 <th pSortableColumn="description">{{ 'admin.roles.form.label.permissions.description' | translate }} <p-sortIcon field="description" /></th>
@@ -78,13 +77,13 @@
                 <td>
                   <p-tableCheckbox [value]="permission" />
                 </td>
-                <td class="font-medium">
+                <td class="font-medium font-mono text-sm">
                   {{permission.value}}
                 </td>
                 <td>
-                  {{permission.scope}}
+                  <span class="text-xs px-2 py-1 rounded-md bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-200 whitespace-nowrap">{{ permission.scope }}</span>
                 </td>
-                <td>
+                <td class="text-surface-600 dark:text-surface-300">
                   {{permission.description}}
                 </td>
               </tr>

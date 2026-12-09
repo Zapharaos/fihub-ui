@@ -18,7 +18,6 @@
       </div>
       <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
         <p-table
-          size="small"
           #dt
           id="roles"
           dataKey="id"
@@ -28,7 +27,7 @@
           (onRowSelect)="onRowSelect($event)" (onRowUnselect)="onRowUnselect($event)"
           (onHeaderCheckboxToggle)="onHeaderCheckboxToggle($event)"
           [loading]="loading" [showLoader]="false"
-          [rowHover]="true" [styleClass]="'checkable-override-selectable'"
+          [rowHover]="true" styleClass="data-table checkable-override-selectable !border-0 !rounded-none"
           [sortMode]="'multiple'" [multiSortMeta]="[{field: 'value', order: 1}]"
           [paginator]="true" [rows]="25" [rowsPerPageOptions]="[25, 50, 100]" [showCurrentPageReport]="true"
           >
@@ -51,7 +50,7 @@
 
               <ng-template pTemplate="header">
                 <tr>
-                  <th style="width: 4rem"><p-tableHeaderCheckbox /></th>
+                  <th class="!w-14"><p-tableHeaderCheckbox /></th>
                   <th pSortableColumn="value">{{ 'admin.users.form.label.roles.name' | translate }} <p-sortIcon field="value" /></th>
                   <th pSortableColumn="scope">{{ 'admin.users.form.label.roles.permissions' | translate }} <p-sortIcon field="scope" /></th>
                 </tr>
@@ -75,11 +74,7 @@
                   <td class="font-medium">
                     {{role.name}}
                   </td>
-                  @if (role.permissions) {
-                    <td>
-                      {{ role.permissions.length }}
-                    </td>
-                  }
+                  <td class="font-mono tabular-nums">{{ role.permissions?.length ?? 0 }}</td>
                 </tr>
               </ng-template>
             </p-table>

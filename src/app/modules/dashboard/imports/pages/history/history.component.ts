@@ -1,3 +1,4 @@
+import {Tooltip} from 'primeng/tooltip';
 import {Component} from '@angular/core';
 import {RouterLink} from "@angular/router";
 import {HttpResponse} from "@angular/common/http";
@@ -26,7 +27,7 @@ export function deletedTransactions(value: string | null | undefined): number | 
 /** Imports history (paginated), with the cancellation of an import. */
 @Component({
   selector: 'app-imports-history',
-  imports: [DashboardContentLayoutComponent, TranslatePipe, RouterLink, Button, TableModule, Skeleton, UtcDatePipe],
+  imports: [DashboardContentLayoutComponent, TranslatePipe, RouterLink, Button, TableModule, Skeleton, UtcDatePipe, Tooltip],
   templateUrl: './history.component.html',
 })
 export class HistoryComponent {

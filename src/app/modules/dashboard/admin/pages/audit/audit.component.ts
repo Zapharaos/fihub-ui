@@ -114,7 +114,7 @@ function dayBoundary(date: Date | null, end: boolean): string | undefined {
           </div>
 
           <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
-            <p-table [value]="items()" [loading]="loading()" [tableStyle]="{'min-width': '56rem'}">
+            <p-table styleClass="data-table !border-0 !rounded-none" [value]="items()" [loading]="loading()" [tableStyle]="{'min-width': '56rem'}">
               <ng-template pTemplate="header">
                 <tr>
                   <th>{{ 'admin.audit.date' | translate }}</th>
@@ -142,7 +142,7 @@ function dayBoundary(date: Date | null, end: boolean): string | undefined {
                               (click)="filterUser(e.user_id)">
                         <span class="font-medium">{{ e.user_name || e.user_email || '—' }}</span>
                         @if (e.user_name && e.user_email) {
-                          <span class="text-xs text-surface-500">{{ e.user_email }}</span>
+                          <span class="cell-sub">{{ e.user_email }}</span>
                         }
                       </button>
                     } @else {
@@ -188,7 +188,7 @@ function dayBoundary(date: Date | null, end: boolean): string | undefined {
           </div>
 
           <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
-            <p-table [value]="items()" [loading]="loading()" [tableStyle]="{'min-width': '48rem'}">
+            <p-table styleClass="data-table !border-0 !rounded-none" [value]="items()" [loading]="loading()" [tableStyle]="{'min-width': '48rem'}">
               <ng-template pTemplate="header">
                 <tr>
                   <th>{{ 'admin.audit.date' | translate }}</th>
@@ -205,7 +205,7 @@ function dayBoundary(date: Date | null, end: boolean): string | undefined {
                     <div class="flex flex-col">
                       <span class="font-medium">{{ e.user_name || e.user_email || '—' }}</span>
                       @if (e.user_name && e.user_email) {
-                        <span class="text-xs text-surface-500">{{ e.user_email }}</span>
+                        <span class="cell-sub">{{ e.user_email }}</span>
                       }
                     </div>
                   </td>
@@ -216,7 +216,7 @@ function dayBoundary(date: Date | null, end: boolean): string | undefined {
                     </span>
                   </td>
                   <td class="text-surface-600 dark:text-surface-300">{{ device(e.user_agent) }}</td>
-                  <td class="text-right whitespace-nowrap">
+                  <td class="num whitespace-nowrap">
                     @if (e.user_id) {
                       <p-button size="small" [text]="true" severity="secondary" icon="pi pi-history"
                                 [label]="'admin.audit.viewHistory' | translate" (onClick)="openUserHistory(e.user_id)"/>
@@ -260,12 +260,12 @@ function dayBoundary(date: Date | null, end: boolean): string | undefined {
             <app-world-map [countries]="countryCodes()" [lang]="lang()"/>
 
             <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden">
-              <p-table [value]="countries()" [tableStyle]="{'min-width': '36rem'}">
+              <p-table styleClass="data-table !border-0 !rounded-none" [value]="countries()" [tableStyle]="{'min-width': '36rem'}">
                 <ng-template pTemplate="header">
                   <tr>
                     <th>{{ 'admin.audit.country' | translate }}</th>
-                    <th class="text-right">{{ 'admin.audit.logins' | translate }}</th>
-                    <th class="text-right">{{ 'admin.audit.suspicious' | translate }}</th>
+                    <th class="num">{{ 'admin.audit.logins' | translate }}</th>
+                    <th class="num">{{ 'admin.audit.suspicious' | translate }}</th>
                     <th class="w-[35%]">{{ 'admin.audit.share' | translate }}</th>
                   </tr>
                 </ng-template>
@@ -277,8 +277,8 @@ function dayBoundary(date: Date | null, end: boolean): string | undefined {
                         {{ country(c.country_code) }}
                       </span>
                     </td>
-                    <td class="text-right tabular-nums">{{ c.count }}</td>
-                    <td class="text-right tabular-nums" [class.text-red-500]="(c.suspicious_count ?? 0) > 0">{{ c.suspicious_count ?? 0 }}</td>
+                    <td class="num tabular-nums">{{ c.count }}</td>
+                    <td class="num tabular-nums" [class.text-red-500]="(c.suspicious_count ?? 0) > 0">{{ c.suspicious_count ?? 0 }}</td>
                     <td>
                       <div class="h-2 rounded-full bg-surface-100 dark:bg-surface-800 overflow-hidden">
                         <div class="h-full rounded-full bg-primary-500" [style.width.%]="share(c.count ?? 0)"></div>

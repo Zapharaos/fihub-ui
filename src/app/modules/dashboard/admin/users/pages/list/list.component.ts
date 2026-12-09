@@ -18,6 +18,7 @@ import {NotificationService} from "@shared/services/notification.service";
 import {Tag} from "primeng/tag";
 import {DialogMode} from "@shared/services/dialog.service";
 import {PermissionDirective} from "@shared/directives/permission.directive";
+import {UserAvatarComponent} from "@shared/components/user-avatar/user-avatar.component";
 
 @Component({
   selector: 'app-list',
@@ -30,7 +31,8 @@ import {PermissionDirective} from "@shared/directives/permission.directive";
     TableModule,
     Tag,
     PermissionDirective,
-    NgTemplateOutlet
+    NgTemplateOutlet,
+    UserAvatarComponent,
 ],
   templateUrl: './list.component.html',
   styleUrl: './list.component.scss'

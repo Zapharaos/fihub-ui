@@ -102,14 +102,14 @@
       @if (!r.transactions?.length) {
         <p class="text-sm text-surface-500 m-0 p-5">{{ 'sync.detail.no-transactions' | translate }}</p>
       } @else {
-        <p-table size="small" [value]="r.transactions ?? []" [rowHover]="true" [scrollable]="true" [tableStyle]="{'min-width': '40rem'}">
+        <p-table styleClass="data-table !border-0 !rounded-none" [value]="r.transactions ?? []" [rowHover]="true" [scrollable]="true" [tableStyle]="{'min-width': '40rem'}">
           <ng-template #header>
             <tr>
               <th>{{ 'transactions.table-column.date' | translate }}</th>
               <th>{{ 'transactions.table-column.asset' | translate }}</th>
               <th>{{ 'transactions.table-column.type' | translate }}</th>
-              <th class="text-right">{{ 'transactions.table-column.quantity' | translate }}</th>
-              <th class="text-right">{{ 'transactions.table-column.price' | translate }}</th>
+              <th class="num">{{ 'transactions.table-column.quantity' | translate }}</th>
+              <th class="num">{{ 'transactions.table-column.price' | translate }}</th>
             </tr>
           </ng-template>
           <ng-template #body let-t>
@@ -122,8 +122,8 @@
                 </div>
               </td>
               <td><p-tag [value]="typeLabel(t.transaction_type) | translate" [severity]="typeSeverity(t.transaction_type)" styleClass="!text-[11px]" /></td>
-              <td class="text-right amount text-sm">{{ t.quantity | decimalAmount }}</td>
-              <td class="text-right amount text-sm">{{ t.price | decimalAmount: t.currency }}</td>
+              <td class="num text-sm">{{ t.quantity | decimalAmount }}</td>
+              <td class="num text-sm">{{ t.price | decimalAmount: t.currency }}</td>
             </tr>
           </ng-template>
         </p-table>

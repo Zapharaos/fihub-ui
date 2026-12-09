@@ -18,7 +18,7 @@ export type SyncRunRow = ModelsSyncRun & Partial<Pick<ModelsAdminSyncRun, 'error
   imports: [TranslatePipe, TableModule, Skeleton, Tooltip, UtcDatePipe, SyncStatusTagComponent],
   template: `
     <div class="section-card overflow-hidden">
-      <p-table size="small" [value]="runs()" [lazy]="true" (onLazyLoad)="onLazy($event)" [paginator]="paginator()"
+      <p-table styleClass="data-table !border-0 !rounded-none" [value]="runs()" [lazy]="true" (onLazyLoad)="onLazy($event)" [paginator]="paginator()"
                [rows]="rows()" [first]="first()" [totalRecords]="total()" [rowsPerPageOptions]="pageSizes"
                [showCurrentPageReport]="true" currentPageReportTemplate="{first} - {last} / {totalRecords}"
                [loading]="loading()" [showLoader]="false" [rowHover]="true" dataKey="id" [tableStyle]="{'min-width': '48rem'}">
@@ -29,10 +29,10 @@ export type SyncRunRow = ModelsSyncRun & Partial<Pick<ModelsAdminSyncRun, 'error
             @if (showUser()) { <th>{{ 'sync.runs.columns.user' | translate }}</th> }
             <th>{{ 'sync.runs.columns.status' | translate }}</th>
             <th>{{ 'sync.runs.columns.trigger' | translate }}</th>
-            <th class="text-right">{{ 'sync.runs.columns.imported' | translate }}</th>
-            <th class="text-right">{{ 'sync.runs.columns.duplicates' | translate }}</th>
-            <th class="text-right">{{ 'sync.runs.columns.duration' | translate }}</th>
-            <th class="w-8"></th>
+            <th class="num">{{ 'sync.runs.columns.imported' | translate }}</th>
+            <th class="num">{{ 'sync.runs.columns.duplicates' | translate }}</th>
+            <th class="num">{{ 'sync.runs.columns.duration' | translate }}</th>
+            <th class="col-actions"></th>
           </tr>
         </ng-template>
         <ng-template #loadingbody>
@@ -80,10 +80,10 @@ export type SyncRunRow = ModelsSyncRun & Partial<Pick<ModelsAdminSyncRun, 'error
             <td class="text-sm text-surface-600 dark:text-surface-300">
               <i class="pi {{ run.trigger === 'schedule' ? 'pi-clock' : 'pi-user' }} !text-[11px] mr-1 text-surface-400"></i>{{ 'accounts.sync.trigger.' + run.trigger | translate }}
             </td>
-            <td class="text-right amount text-sm" [class.font-semibold]="run.imported > 0">{{ run.imported ?? 0 }}</td>
-            <td class="text-right amount text-sm text-surface-500">{{ run.duplicates ?? 0 }}</td>
-            <td class="text-right amount text-sm">{{ duration(run.duration_ms) }}</td>
-            <td><i class="pi pi-chevron-right !text-[10px] text-surface-400"></i></td>
+            <td class="num text-sm" [class.font-semibold]="run.imported > 0">{{ run.imported ?? 0 }}</td>
+            <td class="num text-sm text-surface-500">{{ run.duplicates ?? 0 }}</td>
+            <td class="num text-sm">{{ duration(run.duration_ms) }}</td>
+            <td class="col-actions"><i class="pi pi-chevron-right !text-[10px] text-surface-400"></i></td>
           </tr>
         </ng-template>
       </p-table>
