@@ -22,7 +22,7 @@ const SIZES: Record<AvatarSize, string> = {
   template: `
     @if (src() && !failed()) {
       <img [src]="src()" [alt]="name() ?? ''" loading="lazy" (error)="failed.set(true)"
-           class="object-contain bg-white ring-1 ring-surface-200 dark:ring-surface-700"
+           class="object-contain bg-white"
            [class]="sizeClass() + ' ' + shapeClass()" />
     } @else {
       <span aria-hidden="true" class="inline-flex items-center justify-center font-semibold text-white select-none tracking-tight"
