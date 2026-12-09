@@ -2,7 +2,7 @@ import {ChangeDetectionStrategy, Component, computed, inject, input} from '@angu
 import {PrivacyService} from '@shared/services/privacy.service';
 import {BarInput, buildBarChart, ChartGeometry, SERIES_COLORS} from '@shared/utils/portfolio-charts';
 import {DateGranularity} from '@shared/utils/date';
-import {formatChartValue} from './chart-format';
+import {axisLeftMargin, formatChartValue} from './chart-format';
 import {ChartDates} from './chart-dates';
 
 const GEOMETRY: ChartGeometry = {width: 640, height: 200, left: 52, right: 12, top: 12, bottom: 26};
@@ -53,11 +53,17 @@ export class BarChartComponent {
   readonly format = input<'amount' | 'count'>('amount');
 
   private readonly privacy = inject(PrivacyService);
-  protected readonly geometry = GEOMETRY;
   protected readonly dateFmt = new ChartDates();
   /** Labels of the bars (months "YYYY-MM": formatted as dates, any other text is kept). */
   protected readonly labels = computed(() => this.rows().map(r => r.label));
-  protected readonly chart = computed(() => buildBarChart(this.rows(), this.colors(), GEOMETRY));
+  /** Built once with the default margin to get the ticks, then with a left margin fitting their labels. */
+  protected readonly layout = computed(() => {
+    const base = buildBarChart(this.rows(), this.colors(), GEOMETRY);
+    const g: ChartGeometry = {...GEOMETRY, left: axisLeftMargin(base.ticks.map(t => this.fmt(t.value)))};
+    return {g, chart: buildBarChart(this.rows(), this.colors(), g)};
+  });
+  protected readonly chart = computed(() => this.layout().chart);
+  protected get geometry(): ChartGeometry { return this.layout().g; }
 
   protected fmt(value: number): string {
     if (this.format() === 'count') {

@@ -105,11 +105,17 @@ export interface StackedChart {
 
 /** Stacked areas of series sharing a time axis (missing points count as 0). */
 export function buildStackedChart(series: StackInput[], g: ChartGeometry, tickCount = 4): StackedChart {
-  const dates = [...new Set(series.flatMap(s => s.points.map(p => p.date ?? '')))].filter(d => d).sort();
-  const values = series.map(s => {
+  let dates = [...new Set(series.flatMap(s => s.points.map(p => p.date ?? '')))].filter(d => d).sort();
+  let values = series.map(s => {
     const byDate = new Map(s.points.map(p => [p.date ?? '', num(p.value)]));
     return dates.map(d => byDate.get(d) ?? 0);
   });
+  // Skip the leading empty dates (before the first holding) so the chart doesn't open on a vertical jump from 0.
+  const first = dates.findIndex((_, di) => values.some(row => row[di] !== 0));
+  if (first > 0) {
+    dates = dates.slice(first);
+    values = values.map(row => row.slice(first));
+  }
   const tops: number[][] = [];
   const totals = dates.map(() => 0);
   values.forEach((row, si) => {

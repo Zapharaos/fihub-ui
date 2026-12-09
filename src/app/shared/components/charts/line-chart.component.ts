@@ -2,7 +2,7 @@ import {ChangeDetectionStrategy, Component, computed, inject, input} from '@angu
 import {PrivacyService} from '@shared/services/privacy.service';
 import {DateGranularity} from '@shared/utils/date';
 import {areaPath, buildLineChart, ChartGeometry, LineInput} from '@shared/utils/portfolio-charts';
-import {ChartFormat, formatChartValue} from './chart-format';
+import {ChartFormat, formatChartValue, axisLeftMargin} from './chart-format';
 import {ChartDates} from './chart-dates';
 
 const GEOMETRY: ChartGeometry = {width: 640, height: 220, left: 52, right: 12, top: 12, bottom: 26};
@@ -68,13 +68,19 @@ export class LineChartComponent {
   readonly granularity = input<DateGranularity | undefined>();
 
   private readonly privacy = inject(PrivacyService);
-  protected readonly geometry = GEOMETRY;
   protected readonly dateFmt = new ChartDates();
-  protected readonly chart = computed(() => buildLineChart(this.dates(), this.lines(), GEOMETRY, this.includeZero()));
+  /** Built once with the default margin to get the ticks, then with a left margin fitting their labels. */
+  protected readonly layout = computed(() => {
+    const base = buildLineChart(this.dates(), this.lines(), GEOMETRY, this.includeZero());
+    const g: ChartGeometry = {...GEOMETRY, left: axisLeftMargin(base.ticks.map(t => this.fmt(t.value)))};
+    return {g, chart: buildLineChart(this.dates(), this.lines(), g, this.includeZero())};
+  });
+  protected readonly chart = computed(() => this.layout().chart);
+  protected get geometry(): ChartGeometry { return this.layout().g; }
 
   protected fill(path: string): string {
     const zero = this.chart().zeroY;
-    return areaPath(path, zero ?? GEOMETRY.height - GEOMETRY.bottom);
+    return areaPath(path, zero ?? this.geometry.height - this.geometry.bottom);
   }
 
   protected tooltip(index: number): string {

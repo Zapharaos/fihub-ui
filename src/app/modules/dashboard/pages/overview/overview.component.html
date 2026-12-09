@@ -232,8 +232,9 @@
                   <ul class="m-0 p-0 list-none flex flex-col divide-y divide-surface-100 dark:divide-surface-800/60">
                     @for (c of list.items; track c.asset_id) {
                       <li class="flex items-center justify-between gap-2 py-1.5 text-sm">
-                        <a [routerLink]="['/dashboard/assets', c.asset_id]" class="no-underline text-inherit hover:text-primary-500 truncate">{{ c.symbol }}</a>
-                        <span class="text-right" [class]="signClass(c.gain)">
+                        <a [routerLink]="['/dashboard/assets', c.asset_id]" [title]="c.symbol"
+                           class="no-underline text-inherit hover:text-primary-500 font-medium min-w-[3.5rem] shrink-0 truncate">{{ c.symbol }}</a>
+                        <span class="text-right min-w-0 flex flex-wrap justify-end gap-x-1" [class]="signClass(c.gain)">
                           {{ c.gain | money: currency() }}
                           @if (c.gain_percent) { <span class="text-xs">({{ c.gain_percent | pct }})</span> }
                         </span>
