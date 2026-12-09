@@ -85,14 +85,17 @@
           </tr>
         </ng-template>
         <ng-template #groupheader let-account>
-          <tr class="group-row">
-            <td colspan="7">
-              <a [routerLink]="['/dashboard/brokers', account.broker?.id]" class="inline-flex items-center gap-2 no-underline text-inherit hover:text-primary-500">
-                <app-entity-avatar [src]="account.broker?.imageUrl" [name]="account.broker?.name" size="xs" />
-                <span class="text-xs font-semibold text-surface-600 dark:text-surface-300">{{ account.broker?.name }}</span>
-              </a>
-            </td>
-          </tr>
+          <!-- Header rows only for brokers with several accounts: a single account carries its broker itself -->
+          @if (isGrouped(account)) {
+            <tr class="group-row">
+              <td colspan="7">
+                <a [routerLink]="['/dashboard/brokers', account.broker?.id]" class="inline-flex items-center gap-2 no-underline text-inherit hover:text-primary-500">
+                  <app-entity-avatar [src]="account.broker?.imageUrl" [name]="account.broker?.name" size="xs" />
+                  <span class="text-xs font-semibold text-surface-600 dark:text-surface-300">{{ account.broker?.name }}</span>
+                </a>
+              </td>
+            </tr>
+          }
         </ng-template>
         <ng-template #emptymessage>
           <tr><td colspan="7" class="text-center text-sm text-surface-500 py-10">{{ 'search.no-results' | translate }}</td></tr>
@@ -110,7 +113,7 @@
                     @if (account.has_credentials) { <i class="pi pi-key !text-[11px] text-surface-400" [pTooltip]="'accounts.credentials.configured-short' | translate"></i> }
                     @if (account.archived) { <p-tag severity="secondary" [value]="'accounts.archived' | translate" styleClass="!text-[10px]" /> }
                   </span>
-                  <span class="cell-sub truncate max-w-[16rem]">{{ account.external_ref || account.currency }}</span>
+                  <span class="cell-sub truncate max-w-[16rem]">{{ secondaryText(account) }}</span>
                 </div>
               </div>
             </td>

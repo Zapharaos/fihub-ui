@@ -37,6 +37,8 @@ import {AccountGroup, accountTypeLabel, groupAccountsByBroker} from "@shared/uti
 
 /** Error code of a DELETE on an account that still has transactions. */
 export const ACCOUNT_NOT_EMPTY = 'account-not-empty';
+/** Grouping key of an account (its broker). */
+const brokerKey = (a: AccountWithImage) => a.broker?.id ?? '';
 /** Polling interval of a running sync. */
 export const SYNC_POLL_INTERVAL_MS = 3000;
 
@@ -141,10 +143,35 @@ export class ListComponent implements OnInit, OnDestroy {
   /** Rows of the table: the visible groups flattened (grouped by broker), filtered by the search. */
   get rows(): AccountWithImage[] {
     const q = this.search.trim().toLowerCase();
-    return this.groups.flatMap(g => g.items).filter(a => !q
+    const rows = this.groups.flatMap(g => g.items).filter(a => !q
       || (a.name ?? '').toLowerCase().includes(q)
       || (a.broker?.name ?? '').toLowerCase().includes(q)
       || (a.external_ref ?? '').toLowerCase().includes(q));
+    const counts = new Map<string, number>();
+    rows.forEach(a => counts.set(brokerKey(a), (counts.get(brokerKey(a)) ?? 0) + 1));
+    this.groupedBrokers = new Set([...counts].filter(([, n]) => n > 1).map(([k]) => k));
+    return rows;
+  }
+
+  /** Brokers with several visible accounts (they get a group header row). */
+  private groupedBrokers = new Set<string>();
+
+  /** True when the account belongs to a broker shown as a group (2+ visible accounts). */
+  isGrouped(account: AccountWithImage): boolean {
+    return this.groupedBrokers.has(brokerKey(account));
+  }
+
+  /**
+   * Second line of the name cell: in a group, the reference or currency; alone, the broker name
+   * (unless the account is already named after it).
+   */
+  secondaryText(account: AccountWithImage): string {
+    const fallback = account.external_ref || account.currency || '';
+    const broker = account.broker?.name?.trim() ?? '';
+    if (this.isGrouped(account) || !broker || broker.toLowerCase() === (account.name ?? '').trim().toLowerCase()) {
+      return fallback;
+    }
+    return broker;
   }
 
   summary(account: AccountWithImage): ModelsPortfolioSummary | undefined {
