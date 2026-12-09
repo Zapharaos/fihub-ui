@@ -2,7 +2,7 @@ import {ChangeDetectionStrategy, Component, computed, inject, input} from '@angu
 import {PrivacyService} from '@shared/services/privacy.service';
 import {DateGranularity} from '@shared/utils/date';
 import {buildStackedChart, ChartGeometry, StackInput} from '@shared/utils/portfolio-charts';
-import {formatChartValue} from './chart-format';
+import {formatChartValue, axisLeftMargin} from './chart-format';
 import {ChartDates} from './chart-dates';
 
 const GEOMETRY: ChartGeometry = {width: 640, height: 240, left: 52, right: 12, top: 12, bottom: 26};
@@ -52,9 +52,15 @@ export class StackedAreaChartComponent {
   readonly granularity = input<DateGranularity | undefined>();
 
   private readonly privacy = inject(PrivacyService);
-  protected readonly geometry = GEOMETRY;
   protected readonly dateFmt = new ChartDates();
-  protected readonly chart = computed(() => buildStackedChart(this.series(), GEOMETRY));
+  /** Built once with the default margin to get the ticks, then with a left margin fitting their labels. */
+  protected readonly layout = computed(() => {
+    const base = buildStackedChart(this.series(), GEOMETRY);
+    const g: ChartGeometry = {...GEOMETRY, left: axisLeftMargin(base.ticks.map(t => this.fmt(t.value)))};
+    return {g, chart: buildStackedChart(this.series(), g)};
+  });
+  protected readonly chart = computed(() => this.layout().chart);
+  protected get geometry(): ChartGeometry { return this.layout().g; }
 
   /** Full date, total and value of each layer (when several) at a date. */
   protected tooltip(index: number): string {
