@@ -56,8 +56,14 @@ export class HelpComponent {
     }
     this.loading.set(true);
     this.error.set(false);
-    this.http.get(`assets/user-guide/${this.current().file}`, {responseType: 'text'}).subscribe({
+    this.http.get(`/assets/user-guide/${this.current().file}`, {responseType: 'text'}).subscribe({
       next: md => {
+        // A missing asset falls back to the SPA's index.html: never render the app inside itself.
+        if (/^\s*<!doctype html|^\s*<html/i.test(md)) {
+          this.error.set(true);
+          this.loading.set(false);
+          return;
+        }
         // Bound via [innerHTML]: Angular's DomSanitizer strips unsafe markup.
         this.html.set(this.marked.parse(md, {async: false}));
         this.loading.set(false);
