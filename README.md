@@ -1,5 +1,9 @@
 # FihubUi
 
+## Documentation utilisateur
+
+Le guide utilisateur (en français) se trouve dans [docs/user-guide/](docs/user-guide/README.md).
+
 This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.2.12.
 
 ## Development server
