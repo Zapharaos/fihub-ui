@@ -132,8 +132,8 @@ export class SettingsComponent {
   private readonly translate = inject(TranslateService);
   // `label` is a getter so it follows language changes (used for display and accessibility)
   protected readonly dateFormats = DATE_FORMAT_PREFERENCES.map(value => {
-    const self = this;
-    return {value, get label() { return self.dateFormatLabel(value); }};
+    const label = () => this.dateFormatLabel(value);
+    return {value, get label() { return label(); }};
   });
   /** Example date shown next to each format. */
   private readonly sampleDate = '2026-12-31T14:30:00Z';

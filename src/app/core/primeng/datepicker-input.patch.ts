@@ -10,7 +10,7 @@ import {parseLooseDate, parseLooseTime} from '@shared/utils/date';
  *  - a time-only picker also accepts "1430", "14h30", "14.30" or "9" (hours only).
  * Applied once, globally, from app.config.ts.
  */
-type DatePickerInternals = {
+interface DatePickerInternals {
   isKeydown: boolean;
   parseValueFromString(text: string): Date | Date[] | null;
   isSingleSelection(): boolean;
@@ -18,7 +18,7 @@ type DatePickerInternals = {
   dateFormat?: string;
   getTranslation(key: string): string;
   timeOnly?: boolean;
-};
+}
 
 let applied = false;
 
