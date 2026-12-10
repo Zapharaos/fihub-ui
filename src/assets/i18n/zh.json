@@ -317,6 +317,14 @@
             "unknown": {
                 "title": "通知",
                 "body": "您的账户有新动态。"
+            },
+            "analysis-signal-critical": {
+                "title": "分析严重信号",
+                "body": "在您的投资组合分析中检测到新的严重信号。"
+            },
+            "analysis-signal-critical-asset": {
+                "title": "{{symbol}} 出现严重信号",
+                "body": "检测到 {{symbol}} 的新严重信号。打开分析查看数据。"
             }
         },
         "empty-unread": "No unread notifications."
@@ -431,5 +439,341 @@
     },
     "charts": {
         "week-of": "Week of"
+    },
+    "analysis": {
+        "nav": "分析",
+        "title": "投资组合分析",
+        "subtitle": "收益、风险和配置指标，并附有解释这些指标的数据。",
+        "disclaimer": "这些内容是根据您的数据计算的指标，并非投资建议。做出任何决定前请自行研究。",
+        "error": "无法加载分析。",
+        "scope": {
+            "label": "分析的账户",
+            "all": "所有账户"
+        },
+        "tabs": {
+            "overview": "概览",
+            "positions": "持仓",
+            "risk": "风险 / 收益",
+            "signals": "信号",
+            "rebalance": "再平衡",
+            "settings": "设置"
+        },
+        "periods": {
+            "1M": "1个月",
+            "3M": "3个月",
+            "6M": "6个月",
+            "YTD": "年初至今",
+            "1Y": "1年",
+            "ALL": "全部"
+        },
+        "dimensions": {
+            "asset_type": "资产类别",
+            "country": "国家",
+            "currency": "货币",
+            "account_type": "账户类型",
+            "asset": "资产"
+        },
+        "kpi": {
+            "market-value": "市值",
+            "twr": "收益率 (TWR)",
+            "xirr": "年化收益率 (XIRR)",
+            "volatility": "波动率",
+            "max-drawdown": "最大回撤",
+            "sharpe": "夏普比率",
+            "cash": "现金",
+            "idle-cash": "闲置现金"
+        },
+        "concentration": {
+            "title": "集中度",
+            "top1": "第一大持仓",
+            "top5": "前 5 大持仓",
+            "hhi": "HHI 指数",
+            "effective": "有效持仓数",
+            "hint": "HHI 越高（有效持仓数越少），投资组合越集中。"
+        },
+        "allocation": {
+            "title": "实际配置与目标配置",
+            "empty": "没有配置数据。",
+            "legend": "条形：实际权重；竖线：目标。",
+            "edit-targets": "编辑目标"
+        },
+        "duplicates": {
+            "title": "可能重复的持仓",
+            "empty": "未检测到重复。",
+            "pair": "组合",
+            "correlation": "相关性",
+            "hint": "走势几乎相同的持仓：同时持有带来的分散化收益很小。",
+            "explain": "这 2 个持仓的相关性为 {{correlation}}：分散化收益很小。",
+            "line_a": "资产 1",
+            "line_b": "资产 2",
+            "combined_weight": "合计权重",
+            "read_me": "相关性接近 100% 表示两只持仓几乎总是同涨同跌。同时持有相当于在同一件事上下两次注：可以考虑合并（费用、账户）或将其中一只换成不同的敞口。",
+            "current_weight": "当前权重：{{weight}}"
+        },
+        "buckets": {
+            "reinforce": "加仓？",
+            "hold": "持有",
+            "watch": "关注",
+            "review": "需复查",
+            "none": "无"
+        },
+        "positions": {
+            "title": "持仓",
+            "empty": "没有可分析的持仓。",
+            "asset": "资产",
+            "score": "评分",
+            "bucket": "指标",
+            "weight": "权重",
+            "value": "价值",
+            "twr": "TWR",
+            "excess": "相对指数超额",
+            "vs": "对比 {{benchmark}}",
+            "volatility": "波动率",
+            "max-drawdown": "最大回撤",
+            "sharpe": "夏普",
+            "beta": "贝塔",
+            "trend": "趋势"
+        },
+        "risk": {
+            "title": "风险 / 收益",
+            "hint": "横轴：波动率；纵轴：收益率 (TWR)；气泡大小：在投资组合中的权重。"
+        },
+        "severity": {
+            "critical": "严重",
+            "warning": "警告",
+            "positive": "积极",
+            "info": "信息"
+        },
+        "signals": {
+            "title": "信号",
+            "filter": "按严重程度筛选",
+            "empty": "暂无信号。",
+            "simulate-sale": "模拟卖出",
+            "underperformance": {
+                "title": "{{symbol}} 跑输其指数",
+                "description": "相对 {{benchmark}}，12 个月差距 {{excess_12m}}，6 个月差距 {{excess_6m}}。"
+            },
+            "overweight": {
+                "title": "{{symbol}} 权重过高",
+                "description": "该持仓占投资组合的 {{weight}}（阈值：{{threshold}}）。"
+            },
+            "deep_drawdown": {
+                "title": "{{symbol}} 大幅回撤",
+                "description": "较最高点下跌 {{drawdown}}（阈值：{{threshold}}）。"
+            },
+            "duplicate": {
+                "title": "{{symbol_a}} 与 {{symbol_b}} 重叠",
+                "description": "相关性为 {{correlation}}：这些持仓的走势几乎相同。"
+            },
+            "outperformance": {
+                "title": "{{symbol}} 跑赢其指数",
+                "description": "相对 {{benchmark}}，12 个月差距 {{excess_12m}}。"
+            },
+            "trim_candidate": {
+                "title": "{{symbol}}：可考虑获利了结",
+                "description": "未实现收益 {{gain}}，权重 {{weight}}。"
+            },
+            "idle_cash": {
+                "title": "闲置现金",
+                "description": "投资组合中有 {{ratio}} 为未投资现金。"
+            },
+            "target_drift": {
+                "title": "偏离目标配置：{{key}}",
+                "description": "实际权重 {{actual}}，目标 {{target}}（偏离 {{drift}}）。"
+            },
+            "stale_price": {
+                "title": "{{symbol}} 的价格已过时",
+                "description": "最近已知价格为 {{days}} 天前：指标可能失真。"
+            }
+        },
+        "simulate": {
+            "title": "模拟卖出 {{symbol}}",
+            "account": "账户",
+            "account-placeholder": "选择账户",
+            "quantity": "数量",
+            "quantity-all": "全部持仓",
+            "run": "模拟",
+            "error": "模拟失败。",
+            "proceeds": "卖出所得",
+            "fees": "预估费用",
+            "cost-basis": "成本",
+            "realized-pnl": "盈亏",
+            "tax": "税务",
+            "taxable-gain": "应税收益",
+            "income-tax": "所得税",
+            "social-charges": "社会税费",
+            "tax-total": "税费合计",
+            "net-proceeds": "税后净额",
+            "new-weight": "新权重",
+            "disclaimer": "仅为参考估算，未考虑您的个人税务情况。"
+        },
+        "tax": {
+            "regime": {
+                "pfu": "统一税 (PFU)",
+                "pea": "PEA（< 5 年）",
+                "pea_closed_5y": "PEA（≥ 5 年）",
+                "assurance_vie": "人寿保险（< 8 年）",
+                "assurance_vie_8y": "人寿保险（≥ 8 年）",
+                "per": "PER",
+                "none": "免税"
+            },
+            "pea_under_5y": "从开立不满 5 年的 PEA 取款：计划将被关闭，收益按统一税征税。",
+            "pea_over_5y": "开立满 5 年的 PEA：收益免征所得税，仅征收社会税费。",
+            "pfu": "证券账户：收益按 30% 统一税征税（12.8% 所得税 + 17.2% 社会税费）。",
+            "loss_offset": "亏损可抵扣当年及其后 10 年的收益。",
+            "av_under_8y": "不满 8 年的人寿保险：赎回收益按统一税征税。",
+            "av_over_8y": "满 8 年的人寿保险：收益每年可扣除 4 600 €（夫妻 9 200 €）。",
+            "per_locked": "PER：储蓄锁定至退休，提前支取情形除外。",
+            "crypto": "数字资产：兑换为法定货币时，收益按统一税征税。",
+            "estimate": "基于持有批次和现行税率的估算。",
+            "opened_at_unknown": "账户开立日期未知：税费按最不利的规则估算。"
+        },
+        "rebalance": {
+            "extra-cash": "额外投入",
+            "allow-sales": "允许卖出",
+            "run": "计算",
+            "hint": "优先使用现金和额外投入；卖出时优先选择税负最低的账户和亏损批次。",
+            "error": "再平衡计算失败。",
+            "moves": "建议操作",
+            "no-moves": "无需操作。",
+            "total-tax": "预估税费",
+            "total-fees": "预估费用",
+            "action": "操作",
+            "actions": {
+                "buy": "买入",
+                "sell": "卖出"
+            },
+            "quantity": "数量",
+            "amount": "金额",
+            "tax": "预估税费",
+            "reason": "原因",
+            "drift": "调整前 / 后与目标的偏离",
+            "dimension": "配置",
+            "before": "调整前",
+            "after": "调整后",
+            "drift-before": "调整前偏离",
+            "drift-after": "调整后偏离",
+            "underweight": "低于目标权重",
+            "overweight": "高于目标权重",
+            "use_cash": "投资可用现金",
+            "tax_harvest": "卖出亏损批次（税务优化）",
+            "cheapest_wrapper": "在税负最低的账户中卖出",
+            "eligibility": "该资产不符合此账户的资格"
+        },
+        "settings": {
+            "title": "信号阈值",
+            "underperf_threshold": "相对指数跑输",
+            "overweight_threshold": "单一持仓最大权重",
+            "drawdown_threshold": "自高点回撤",
+            "outperf_threshold": "相对指数跑赢",
+            "idle_cash_threshold": "闲置现金",
+            "duplicate_correlation": "重复持仓相关性",
+            "notify_critical": "通知我严重信号",
+            "saved": "设置已保存。",
+            "save-error": "无法保存设置。"
+        },
+        "targets": {
+            "title": "目标配置",
+            "add": "添加目标",
+            "empty": "尚未设定目标。",
+            "dimension": "维度",
+            "key": "值",
+            "target": "目标",
+            "key-placeholder": {
+                "asset_type": "例如 stock",
+                "country": "例如 FR",
+                "currency": "例如 EUR",
+                "asset": "资产"
+            },
+            "sum-error": "同一维度的目标之和不能超过 100%。",
+            "saved": "目标配置已保存。",
+            "save-error": "无法保存目标配置。"
+        },
+        "benchmarks": {
+            "title": "各资产的基准指数",
+            "current": "当前指数",
+            "override": "替换为",
+            "default": "默认",
+            "saved": "基准指数已更新。",
+            "save-error": "无法更新指数。"
+        },
+        "errors": {
+            "position-not-found": "所选账户中没有该资产的持仓。",
+            "account-invalid": "账户无效。",
+            "asset-invalid": "资产无效。",
+            "invalid-quantity": "数量无效：必须为正数且不超过持有数量。",
+            "price-unavailable": "该资产没有最新价格：无法模拟。",
+            "targets-invalid": "目标无效：每个目标须在 0 到 100% 之间，且同一维度之和不超过 100%。",
+            "body-invalid": "请求无效。"
+        },
+        "score": {
+            "label": "评分",
+            "dialog-title": "{{symbol}} 的评分",
+            "open": "解释 {{symbol}} 的评分",
+            "click-hint": "点击查看详情。",
+            "not-computable": "无法计算评分：价格历史不足。",
+            "raw-value": "数值：",
+            "no-breakdown": "评分详情暂不可用。",
+            "reasons": "相关信号",
+            "how": {
+                "title": "评分如何计算",
+                "description": "评分（0-100）为 5 项标准之和：相对指数表现（35 分）、风险调整后收益（20）、趋势（15）、自高点回撤（15）和集中度（15）。",
+                "buckets": "{{reinforce}} 分及以上为“加仓？”（权重过高时除外），{{hold}} 分及以上为“持有”，{{watch}} 分及以上为“关注”，低于此为“需复查”。"
+            },
+            "unknown": {
+                "title": "其他因素",
+                "description": "分析计算的附加因素。"
+            },
+            "relative_performance": {
+                "title": "相对指数表现",
+                "description": "相对指数的超额收益：−25% 得 0 分，+25% 得 35 分。无指数时，按 TWR 从 −30% 到 +30% 计算。"
+            },
+            "risk_adjusted": {
+                "title": "风险调整后收益",
+                "description": "夏普比率（每单位波动的收益）：−1 得 0 分，1 得 20 分；无法计算时得中性 10 分。"
+            },
+            "concentration": {
+                "title": "集中度",
+                "description": "持仓权重：不超过超配阈值一半时得 15 分，达到阈值两倍时得 0 分。"
+            },
+            "trend": {
+                "title": "趋势",
+                "description": "期间最后四分之一（最多 91 天）的收益：−10% 得 0 分，+10% 得 15 分。"
+            },
+            "drawdown": {
+                "title": "自高点回撤",
+                "description": "与最高价的距离：处于高点得 15 分，达到您设置的回撤阈值得 0 分。"
+            },
+            "neutral": "无法计算：中性分"
+        },
+        "rules": {
+            "underperformance": "跑输指数",
+            "overweight": "持仓超配",
+            "deep_drawdown": "大幅回撤",
+            "duplicate": "与其他持仓重复",
+            "outperformance": "跑赢指数",
+            "trim_candidate": "可考虑获利了结",
+            "idle_cash": "闲置现金",
+            "target_drift": "偏离目标配置",
+            "stale_price": "价格过时"
+        },
+        "hints": {
+            "kpi": {
+                "market-value": "所分析持仓的当前价值，以您的基准货币计。",
+                "twr": "时间加权收益率：投资本身的表现，与您何时存入或取出资金无关。",
+                "xirr": "考虑存取款时间和金额的年化收益率：您的个人收益率。",
+                "volatility": "价值波动幅度（年化）。越高波动越大；15% 是分散化股票组合的典型水平。",
+                "max-drawdown": "期间内从高点到低点的最大跌幅：您可能经历的最大亏损。",
+                "sharpe": "每单位风险获得的收益。高于 1 为好；低于 0 表示承担的风险没有得到回报。",
+                "cash": "所分析账户中未投资的资金。",
+                "idle-cash": "投资组合中现金的占比。占比过高会拖累长期收益。"
+            },
+            "concentration": {
+                "top1": "最大持仓的权重。超过 15-20% 时，单一持仓可能大幅影响整个组合。",
+                "top5": "前 5 大持仓的合计权重。越高，您越依赖少数持仓。",
+                "hhi": "赫芬达尔指数：权重平方和，从接近 0（非常分散）到 1（单一持仓）。低于 0.10 表示分散良好。",
+                "effective": "{{n}} 个有效持仓：您的组合相当于 {{rounded}} 个等权重持仓。数值越高，分散化越好。"
+            }
+        }
     }
 }

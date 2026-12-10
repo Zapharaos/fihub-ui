@@ -13,13 +13,13 @@ import { ModelsAssetType } from './modelsAssetType';
 
 export interface ModelsAsset { 
     /**
+     * Alias is the custom name the current user gave to the asset (only set by the alias endpoints)
+     */
+    alias?: string;
+    /**
      * Country is the ISO 3166-1 alpha-2 country of the issuer (stocks) or the domicile (funds, set by an administrator); null for the crypto-assets and when unknown
      */
     country?: string;
-    /**
-     * Custom name given by the current user (alias endpoints only)
-     */
-    alias?: string;
     created_at?: string;
     /**
      * Exchange is the place of quotation (e.g. EPA, NMS)

@@ -1,0 +1,105 @@
+@if (loading()) {
+  <app-stat-cards-skeleton [count]="4" />
+  <app-list-skeleton [rows]="6" />
+} @else if (failed() || !data()) {
+  <div class="rounded-xl border border-dashed border-surface-300 dark:border-surface-700 p-10 flex flex-col items-center gap-3 text-center text-sm text-surface-500">
+    {{ 'analysis.error' | translate }}
+    <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-replay" [label]="'actions.retry' | translate" (click)="reload()" />
+  </div>
+} @else if (data(); as d) {
+  <div class="flex flex-col gap-6">
+    <!-- KPIs -->
+    <dl class="grid grid-cols-2 md:grid-cols-4 gap-3 m-0">
+      <div class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-1"><dt class="text-xs text-surface-500">{{ 'analysis.kpi.market-value' | translate }}<app-info-hint text='analysis.hints.kpi.market-value' /></dt><dd class="m-0 text-lg font-semibold">{{ str(d.market_value) | money: d.base_currency }}</dd></div>
+      <div class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-1"><dt class="text-xs text-surface-500">{{ 'analysis.kpi.twr' | translate }}<app-info-hint text='analysis.hints.kpi.twr' /></dt><dd class="m-0 text-lg font-semibold" [class]="signClass(str(d.twr))">{{ d.twr | pct: 'ratio' }}</dd></div>
+      <div class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-1"><dt class="text-xs text-surface-500">{{ 'analysis.kpi.xirr' | translate }}<app-info-hint text='analysis.hints.kpi.xirr' /></dt><dd class="m-0 text-lg font-semibold" [class]="signClass(str(d.xirr))">{{ d.xirr | pct: 'ratio' }}</dd></div>
+      <div class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-1"><dt class="text-xs text-surface-500">{{ 'analysis.kpi.volatility' | translate }}<app-info-hint text='analysis.hints.kpi.volatility' /></dt><dd class="m-0 text-lg font-semibold">{{ d.volatility | pct: 'ratio' }}</dd></div>
+      <div class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-1"><dt class="text-xs text-surface-500">{{ 'analysis.kpi.max-drawdown' | translate }}<app-info-hint text='analysis.hints.kpi.max-drawdown' /></dt><dd class="m-0 text-lg font-semibold text-red-600 dark:text-red-400">{{ d.max_drawdown | pct: 'ratio' }}</dd></div>
+      <div class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-1"><dt class="text-xs text-surface-500">{{ 'analysis.kpi.sharpe' | translate }}<app-info-hint text='analysis.hints.kpi.sharpe' /></dt><dd class="m-0 text-lg font-semibold">{{ d.sharpe ?? '—' }}</dd></div>
+      <div class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-1"><dt class="text-xs text-surface-500">{{ 'analysis.kpi.cash' | translate }}<app-info-hint text='analysis.hints.kpi.cash' /></dt><dd class="m-0 text-lg font-semibold">{{ str(d.cash) | money: d.base_currency }}</dd></div>
+      <div class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-1"><dt class="text-xs text-surface-500">{{ 'analysis.kpi.idle-cash' | translate }}<app-info-hint text='analysis.hints.kpi.idle-cash' /></dt><dd class="m-0 text-lg font-semibold">{{ d.idle_cash_ratio | pct: 'ratio' }}</dd></div>
+    </dl>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Concentration -->
+      <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-3">
+        <h2 class="text-sm font-semibold m-0">{{ 'analysis.concentration.title' | translate }}</h2>
+        <dl class="grid grid-cols-2 gap-3 m-0 text-sm">
+          <dt class="text-surface-500">{{ 'analysis.concentration.top1' | translate }}<app-info-hint text='analysis.hints.concentration.top1' /></dt><dd class="m-0 text-right font-medium">{{ d.concentration.top1_weight | pct: 'ratio' }}</dd>
+          <dt class="text-surface-500">{{ 'analysis.concentration.top5' | translate }}<app-info-hint text='analysis.hints.concentration.top5' /></dt><dd class="m-0 text-right font-medium">{{ d.concentration.top5_weight | pct: 'ratio' }}</dd>
+          <dt class="text-surface-500">{{ 'analysis.concentration.hhi' | translate }}<app-info-hint text='analysis.hints.concentration.hhi' /></dt><dd class="m-0 text-right font-medium">{{ d.concentration.hhi | number: '1.0-3' }}</dd>
+          <dt class="text-surface-500">{{ 'analysis.concentration.effective' | translate }}<i class="pi pi-info-circle !text-[11px] text-surface-400 hover:text-primary-500 cursor-help ml-1" tabindex="0" role="img"
+            [pTooltip]="'analysis.hints.concentration.effective' | translate: {n: (d.concentration.effective_positions | number: '1.0-1'), rounded: roundedEffective()}"
+            tooltipPosition="top" [tooltipOptions]="{tooltipStyleClass: 'max-w-xs'}"
+            [attr.aria-label]="'analysis.hints.concentration.effective' | translate: {n: (d.concentration.effective_positions | number: '1.0-1'), rounded: roundedEffective()}"></i></dt><dd class="m-0 text-right font-medium">{{ d.concentration.effective_positions | number: '1.0-1' }}</dd>
+        </dl>
+        <p class="text-xs text-surface-500 m-0">{{ 'analysis.concentration.hint' | translate }}</p>
+      </section>
+
+      <!-- Allocation actual vs target -->
+      <section class="lg:col-span-2 rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold m-0">{{ 'analysis.allocation.title' | translate }}</h2>
+          <p-selectbutton size="small" [options]="dimensionOptions()" optionValue="value" [allowEmpty]="false"
+                          [ngModel]="dimension()" (ngModelChange)="dimension.set($event)">
+            <ng-template #item let-o>{{ o.label | translate }}</ng-template>
+          </p-selectbutton>
+        </div>
+        @if (bars().length === 0) {
+          <p class="text-sm text-surface-500 m-0">{{ 'analysis.allocation.empty' | translate }}</p>
+        } @else {
+          <app-allocation-target-chart [bars]="bars()" [locale]="lang()" [ariaLabel]="'analysis.allocation.title' | translate" />
+          <p class="text-xs text-surface-500 m-0">{{ 'analysis.allocation.legend' | translate }} <a routerLink="settings" queryParamsHandling="preserve" class="text-primary-500">{{ 'analysis.allocation.edit-targets' | translate }}</a></p>
+        }
+      </section>
+    </div>
+
+    <!-- Duplicates -->
+    <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-3">
+      <div class="flex flex-col gap-1">
+        <h2 class="text-sm font-semibold m-0">{{ 'analysis.duplicates.title' | translate }}</h2>
+        <p class="text-xs text-surface-500 m-0">{{ 'analysis.duplicates.hint' | translate }}</p>
+      </div>
+      @if (!d.duplicates.length) {
+        <p class="text-sm text-surface-500 m-0">{{ 'analysis.duplicates.empty' | translate }}</p>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="text-xs uppercase text-surface-500 text-left">
+                <th class="font-medium py-2 pr-4">{{ 'analysis.duplicates.line_a' | translate }}</th>
+                <th class="font-medium py-2 pr-4">{{ 'analysis.duplicates.line_b' | translate }}</th>
+                <th class="font-medium py-2 pr-4 whitespace-nowrap">{{ 'analysis.duplicates.correlation' | translate }}</th>
+                <th class="font-medium py-2 text-right whitespace-nowrap">{{ 'analysis.duplicates.combined_weight' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of duplicates(); track p.key) {
+                <tr class="border-t border-surface-200 dark:border-surface-800 align-top">
+                  <td class="py-3 pr-4">
+                    <div class="font-semibold">{{ p.symbolA }}</div>
+                    <div class="text-xs text-surface-500 leading-snug">{{ p.nameA }}</div>
+                    @if (p.weightA !== null) { <div class="text-xs text-surface-400 mt-0.5">{{ 'analysis.duplicates.current_weight' | translate: {weight: (p.weightA | pct: 'ratio': 1)} }}</div> }
+                  </td>
+                  <td class="py-3 pr-4">
+                    <div class="font-semibold">{{ p.symbolB }}</div>
+                    <div class="text-xs text-surface-500 leading-snug">{{ p.nameB }}</div>
+                    @if (p.weightB !== null) { <div class="text-xs text-surface-400 mt-0.5">{{ 'analysis.duplicates.current_weight' | translate: {weight: (p.weightB | pct: 'ratio': 1)} }}</div> }
+                  </td>
+                  <td class="py-3 pr-4 whitespace-nowrap">
+                    <div class="font-semibold">{{ p.correlation | pct: 'ratio': 0 }}</div>
+                    <div class="h-1.5 w-20 rounded bg-surface-200 dark:bg-surface-800 mt-1">
+                      <div class="h-1.5 rounded bg-orange-400" [style.width.%]="p.correlation * 100"></div>
+                    </div>
+                  </td>
+                  <td class="py-3 text-right font-semibold whitespace-nowrap">{{ p.weight | pct: 'ratio': 1 }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="text-xs text-surface-500 m-0">{{ 'analysis.duplicates.read_me' | translate }}</p>
+      }
+    </section>
+  </div>
+}

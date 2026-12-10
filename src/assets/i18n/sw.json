@@ -317,6 +317,14 @@
             "unknown": {
                 "title": "Arifa",
                 "body": "Shughuli mpya kwenye akaunti yako."
+            },
+            "analysis-signal-critical": {
+                "title": "Ishara muhimu sana ya uchambuzi",
+                "body": "Ishara mpya muhimu sana imegunduliwa katika uchambuzi wa jalada lako."
+            },
+            "analysis-signal-critical-asset": {
+                "title": "Ishara muhimu sana kwa {{symbol}}",
+                "body": "Ishara mpya muhimu sana imegunduliwa kwa {{symbol}}. Fungua uchambuzi kuona takwimu."
             }
         },
         "empty-unread": "No unread notifications."
@@ -431,5 +439,341 @@
     },
     "charts": {
         "week-of": "Week of"
+    },
+    "analysis": {
+        "nav": "Uchambuzi",
+        "title": "Uchambuzi wa jalada",
+        "subtitle": "Viashiria vya utendaji, hatari na mgawanyo, pamoja na takwimu zinazovieleza.",
+        "disclaimer": "Hivi ni viashiria vilivyokokotolewa kutoka kwa data yako, si ushauri wa uwekezaji. Fanya utafiti wako mwenyewe kabla ya uamuzi wowote.",
+        "error": "Imeshindwa kupakia uchambuzi.",
+        "scope": {
+            "label": "Akaunti zinazochambuliwa",
+            "all": "Akaunti zote"
+        },
+        "tabs": {
+            "overview": "Muhtasari",
+            "positions": "Nafasi",
+            "risk": "Hatari / faida",
+            "signals": "Ishara",
+            "rebalance": "Kusawazisha upya",
+            "settings": "Mipangilio"
+        },
+        "periods": {
+            "1M": "Mwezi 1",
+            "3M": "Miezi 3",
+            "6M": "Miezi 6",
+            "YTD": "Tangu mwanzo wa mwaka",
+            "1Y": "Mwaka 1",
+            "ALL": "Zote"
+        },
+        "dimensions": {
+            "asset_type": "Aina ya mali",
+            "country": "Nchi",
+            "currency": "Sarafu",
+            "account_type": "Aina ya akaunti",
+            "asset": "Mali"
+        },
+        "kpi": {
+            "market-value": "Thamani ya soko",
+            "twr": "Utendaji (TWR)",
+            "xirr": "Faida ya mwaka (XIRR)",
+            "volatility": "Kubadilika-badilika",
+            "max-drawdown": "Anguko kubwa zaidi",
+            "sharpe": "Uwiano wa Sharpe",
+            "cash": "Pesa taslimu",
+            "idle-cash": "Pesa zisizowekezwa"
+        },
+        "concentration": {
+            "title": "Mkusanyiko",
+            "top1": "Nafasi kubwa zaidi",
+            "top5": "Nafasi 5 za juu",
+            "hhi": "Kielezo cha HHI",
+            "effective": "Nafasi halisi",
+            "hint": "Kadiri HHI inavyokuwa juu (na nafasi halisi chache), ndivyo jalada linavyokuwa limejikusanya zaidi."
+        },
+        "allocation": {
+            "title": "Mgawanyo halisi dhidi ya lengo",
+            "empty": "Hakuna data ya mgawanyo.",
+            "legend": "Upau: uzito halisi; mstari: lengo.",
+            "edit-targets": "Hariri malengo"
+        },
+        "duplicates": {
+            "title": "Marudio yanayowezekana",
+            "empty": "Hakuna marudio yaliyogunduliwa.",
+            "pair": "Jozi",
+            "correlation": "Uhusiano",
+            "hint": "Nafasi zinazoenda karibu sawa kabisa: kushikilia zote mbili kunaongeza utawanyiko mdogo.",
+            "explain": "Nafasi hizi 2 zinaenda pamoja kwa {{correlation}}: faida ndogo ya utawanyiko.",
+            "line_a": "Mali 1",
+            "line_b": "Mali 2",
+            "combined_weight": "Uzito wa pamoja",
+            "read_me": "Uhusiano karibu na 100 % unamaanisha nafasi zote mbili karibu kila mara hupanda na kushuka pamoja. Kuzishika zote ni kama kubeti mara mbili kwa kitu kimoja: unaweza kufikiria kuziunganisha (ada, akaunti) au kubadilisha moja kwa uwekezaji tofauti.",
+            "current_weight": "Uzito wa sasa: {{weight}}"
+        },
+        "buckets": {
+            "reinforce": "Ongeza?",
+            "hold": "Shikilia",
+            "watch": "Fuatilia",
+            "review": "Kagua upya",
+            "none": "haipo"
+        },
+        "positions": {
+            "title": "Nafasi",
+            "empty": "Hakuna nafasi za kuchambua.",
+            "asset": "Mali",
+            "score": "Alama",
+            "bucket": "Kiashiria",
+            "weight": "Uzito",
+            "value": "Thamani",
+            "twr": "TWR",
+            "excess": "Tofauti dhidi ya kielezo",
+            "vs": "dhidi ya {{benchmark}}",
+            "volatility": "Kubadilika-badilika",
+            "max-drawdown": "Anguko kubwa",
+            "sharpe": "Sharpe",
+            "beta": "Beta",
+            "trend": "Mwelekeo"
+        },
+        "risk": {
+            "title": "Hatari / faida",
+            "hint": "Mhimili mlalo: kubadilika-badilika; mhimili wima: utendaji (TWR); ukubwa wa kiputo: uzito katika jalada."
+        },
+        "severity": {
+            "critical": "Muhimu sana",
+            "warning": "Tahadhari",
+            "positive": "Chanya",
+            "info": "Taarifa"
+        },
+        "signals": {
+            "title": "Ishara",
+            "filter": "Chuja kwa uzito",
+            "empty": "Hakuna ishara kwa sasa.",
+            "simulate-sale": "Iga mauzo",
+            "underperformance": {
+                "title": "{{symbol}} iko nyuma ya kielezo chake",
+                "description": "Tofauti ya {{excess_12m}} kwa miezi 12 na {{excess_6m}} kwa miezi 6 dhidi ya {{benchmark}}."
+            },
+            "overweight": {
+                "title": "{{symbol}} ina uzito mkubwa mno",
+                "description": "Nafasi hii ni {{weight}} ya jalada (kikomo: {{threshold}})."
+            },
+            "deep_drawdown": {
+                "title": "{{symbol}} imeshuka sana",
+                "description": "Imeshuka {{drawdown}} kutoka kilele chake (kikomo: {{threshold}})."
+            },
+            "duplicate": {
+                "title": "{{symbol_a}} na {{symbol_b}} zinarudiana",
+                "description": "Uhusiano wa {{correlation}}: nafasi hizi zinaenda karibu sawa kabisa."
+            },
+            "outperformance": {
+                "title": "{{symbol}} inashinda kielezo chake",
+                "description": "Tofauti ya {{excess_12m}} kwa miezi 12 dhidi ya {{benchmark}}."
+            },
+            "trim_candidate": {
+                "title": "{{symbol}}: unaweza kufikiria kuchukua faida",
+                "description": "Faida isiyotambuliwa ya {{gain}} kwa uzito wa {{weight}}."
+            },
+            "idle_cash": {
+                "title": "Pesa zisizowekezwa",
+                "description": "{{ratio}} ya jalada ni pesa taslimu zisizowekezwa."
+            },
+            "target_drift": {
+                "title": "Mkengeuko kutoka mgawanyo lengwa: {{key}}",
+                "description": "Uzito halisi {{actual}} kwa lengo la {{target}} (mkengeuko {{drift}})."
+            },
+            "stale_price": {
+                "title": "Bei ya {{symbol}} imepitwa na wakati",
+                "description": "Bei ya mwisho inayojulikana ni ya siku {{days}} zilizopita: viashiria vinaweza kupotoshwa."
+            }
+        },
+        "simulate": {
+            "title": "Iga mauzo ya {{symbol}}",
+            "account": "Akaunti",
+            "account-placeholder": "Chagua akaunti",
+            "quantity": "Kiasi",
+            "quantity-all": "Nafasi yote",
+            "run": "Iga",
+            "error": "Uigaji umeshindwa.",
+            "proceeds": "Mapato ya mauzo",
+            "fees": "Ada zinazokadiriwa",
+            "cost-basis": "Gharama ya ununuzi",
+            "realized-pnl": "Faida/hasara",
+            "tax": "Kodi",
+            "taxable-gain": "Faida inayotozwa kodi",
+            "income-tax": "Kodi ya mapato",
+            "social-charges": "Michango ya kijamii",
+            "tax-total": "Jumla ya kodi",
+            "net-proceeds": "Kiasi halisi baada ya kodi",
+            "new-weight": "Uzito mpya",
+            "disclaimer": "Makadirio ya kuonyesha tu, bila kuzingatia hali yako binafsi ya kodi."
+        },
+        "tax": {
+            "regime": {
+                "pfu": "Kodi ya kiwango kimoja (PFU)",
+                "pea": "PEA (< miaka 5)",
+                "pea_closed_5y": "PEA (≥ miaka 5)",
+                "assurance_vie": "Bima ya maisha (< miaka 8)",
+                "assurance_vie_8y": "Bima ya maisha (≥ miaka 8)",
+                "per": "PER",
+                "none": "Haitozwi kodi"
+            },
+            "pea_under_5y": "Kutoa kutoka PEA ya chini ya miaka 5: mpango unafungwa na faida inatozwa kodi ya kiwango kimoja.",
+            "pea_over_5y": "PEA ya zaidi ya miaka 5: faida haitozwi kodi ya mapato, michango ya kijamii pekee inatumika.",
+            "pfu": "Akaunti ya dhamana: faida inatozwa kodi ya kiwango kimoja ya 30 % (12.8 % kodi + 17.2 % michango ya kijamii).",
+            "loss_offset": "Hasara inaweza kupunguzwa dhidi ya faida za mwaka huo na miaka 10 inayofuata.",
+            "av_under_8y": "Bima ya maisha ya chini ya miaka 8: faida za utoaji zinatozwa kodi ya kiwango kimoja.",
+            "av_over_8y": "Bima ya maisha ya zaidi ya miaka 8: punguzo la kila mwaka la 4 600 € (9 200 € kwa wanandoa) kwenye faida.",
+            "per_locked": "PER: akiba imefungwa hadi kustaafu isipokuwa katika hali za kutoa mapema.",
+            "crypto": "Mali za kidijitali: faida inatozwa kodi ya kiwango kimoja inapobadilishwa kuwa sarafu halali.",
+            "estimate": "Makadirio kulingana na mafungu yanayoshikiliwa na viwango vya sasa.",
+            "opened_at_unknown": "Tarehe ya kufunguliwa kwa akaunti haijulikani: kodi imekadiriwa kwa kanuni isiyofaa zaidi."
+        },
+        "rebalance": {
+            "extra-cash": "Mchango wa ziada",
+            "allow-sales": "Ruhusu mauzo",
+            "run": "Kokotoa",
+            "hint": "Pesa taslimu na mchango hutumika kwanza; mauzo hupendelea akaunti yenye kodi ndogo zaidi na mafungu yenye hasara.",
+            "error": "Ukokotoaji wa kusawazisha upya umeshindwa.",
+            "moves": "Miamala inayopendekezwa",
+            "no-moves": "Hakuna muamala unaohitajika.",
+            "total-tax": "Kodi inayokadiriwa",
+            "total-fees": "Ada zinazokadiriwa",
+            "action": "Muamala",
+            "actions": {
+                "buy": "Nunua",
+                "sell": "Uza"
+            },
+            "quantity": "Kiasi",
+            "amount": "Kiasi cha pesa",
+            "tax": "Kodi inayokadiriwa",
+            "reason": "Sababu",
+            "drift": "Mkengeuko kutoka lengo kabla / baada",
+            "dimension": "Mgawanyo",
+            "before": "Kabla",
+            "after": "Baada",
+            "drift-before": "Mkengeuko kabla",
+            "drift-after": "Mkengeuko baada",
+            "underweight": "Uzito chini ya lengo",
+            "overweight": "Uzito juu ya lengo",
+            "use_cash": "Kuwekeza pesa taslimu zilizopo",
+            "tax_harvest": "Kuuza fungu lenye hasara (uboreshaji wa kodi)",
+            "cheapest_wrapper": "Kuuza katika akaunti yenye kodi ndogo zaidi",
+            "eligibility": "Mali hii haistahili kwa akaunti hii"
+        },
+        "settings": {
+            "title": "Vikomo vya ishara",
+            "underperf_threshold": "Utendaji duni dhidi ya kielezo",
+            "overweight_threshold": "Uzito wa juu wa nafasi",
+            "drawdown_threshold": "Kushuka kutoka kilele",
+            "outperf_threshold": "Utendaji bora dhidi ya kielezo",
+            "idle_cash_threshold": "Pesa zisizowekezwa",
+            "duplicate_correlation": "Uhusiano wa marudio",
+            "notify_critical": "Nijulishe ishara muhimu sana",
+            "saved": "Mipangilio imehifadhiwa.",
+            "save-error": "Imeshindwa kuhifadhi mipangilio."
+        },
+        "targets": {
+            "title": "Mgawanyo lengwa",
+            "add": "Ongeza lengo",
+            "empty": "Hakuna lengo lililowekwa.",
+            "dimension": "Kipimo",
+            "key": "Thamani",
+            "target": "Lengo",
+            "key-placeholder": {
+                "asset_type": "mf. stock",
+                "country": "mf. FR",
+                "currency": "mf. EUR",
+                "asset": "Mali"
+            },
+            "sum-error": "Jumla ya malengo ya kipimo kimoja haiwezi kuzidi 100 %.",
+            "saved": "Mgawanyo lengwa umehifadhiwa.",
+            "save-error": "Imeshindwa kuhifadhi mgawanyo lengwa."
+        },
+        "benchmarks": {
+            "title": "Kielezo cha marejeleo kwa kila mali",
+            "current": "Kielezo cha sasa",
+            "override": "Badilisha kwa",
+            "default": "Chaguo-msingi",
+            "saved": "Kielezo cha marejeleo kimesasishwa.",
+            "save-error": "Imeshindwa kusasisha kielezo."
+        },
+        "errors": {
+            "position-not-found": "Hakuna nafasi ya mali hii katika akaunti iliyochaguliwa.",
+            "account-invalid": "Akaunti si sahihi.",
+            "asset-invalid": "Mali si sahihi.",
+            "invalid-quantity": "Kiasi si sahihi: lazima kiwe chanya na kisizidi kiasi kinachoshikiliwa.",
+            "price-unavailable": "Hakuna bei ya karibuni ya mali hii: uigaji hauwezekani.",
+            "targets-invalid": "Malengo si sahihi: kila moja liwe kati ya 0 na 100 % na jumla yao kwa kila kipimo isizidi 100 %.",
+            "body-invalid": "Ombi si sahihi."
+        },
+        "score": {
+            "label": "Alama",
+            "dialog-title": "Alama ya {{symbol}}",
+            "open": "Eleza alama ya {{symbol}}",
+            "click-hint": "Bofya kwa maelezo zaidi.",
+            "not-computable": "Alama haiwezi kukokotolewa: historia ya bei haitoshi.",
+            "raw-value": "thamani:",
+            "no-breakdown": "Maelezo ya alama bado hayapatikani.",
+            "reasons": "Ishara zinazohusiana",
+            "how": {
+                "title": "Jinsi alama inavyofanya kazi",
+                "description": "Alama (0-100) ni jumla ya vigezo 5: utendaji dhidi ya kielezo (pointi 35), faida iliyorekebishwa kwa hatari (20), mwelekeo (15), kushuka kutoka kilele (15) na mkusanyiko (15).",
+                "buckets": "Ongeza? kuanzia {{reinforce}} (kamwe ikiwa na uzito mkubwa), Shikilia kuanzia {{hold}}, Fuatilia kuanzia {{watch}}, Kagua upya chini ya hapo."
+            },
+            "unknown": {
+                "title": "Kipengele kingine",
+                "description": "Kipengele cha ziada kilichokokotolewa na uchambuzi."
+            },
+            "relative_performance": {
+                "title": "Utendaji dhidi ya kielezo",
+                "description": "Faida ya ziada juu ya kielezo: −25 % inatoa pointi 0, +25 % inatoa 35. Bila kielezo, TWR kutoka −30 % hadi +30 %."
+            },
+            "risk_adjusted": {
+                "title": "Faida iliyorekebishwa kwa hatari",
+                "description": "Uwiano wa Sharpe (faida kwa kila kipimo cha kubadilika-badilika): −1 inatoa pointi 0, 1 inatoa 20; isipokokotoleka inatoa 10 za kati."
+            },
+            "concentration": {
+                "title": "Mkusanyiko",
+                "description": "Uzito wa nafasi: pointi 15 hadi nusu ya kikomo cha uzito mkubwa, 0 kwa mara mbili ya kikomo."
+            },
+            "trend": {
+                "title": "Mwelekeo",
+                "description": "Faida katika robo ya mwisho ya kipindi (siku 91 zaidi): −10 % inatoa pointi 0, +10 % inatoa 15."
+            },
+            "drawdown": {
+                "title": "Kushuka kutoka kilele",
+                "description": "Umbali kutoka bei ya juu zaidi: pointi 15 kileleni, 0 kwenye kikomo cha kushuka katika mipangilio yako."
+            },
+            "neutral": "haiwezi kukokotolewa: pointi za kati"
+        },
+        "rules": {
+            "underperformance": "Utendaji duni dhidi ya kielezo",
+            "overweight": "Nafasi yenye uzito mkubwa",
+            "deep_drawdown": "Anguko kubwa",
+            "duplicate": "Marudio ya nafasi nyingine",
+            "outperformance": "Utendaji bora dhidi ya kielezo",
+            "trim_candidate": "Kuchukua faida kunaweza kufikiriwa",
+            "idle_cash": "Pesa zisizowekezwa",
+            "target_drift": "Mkengeuko kutoka mgawanyo lengwa",
+            "stale_price": "Bei iliyopitwa na wakati"
+        },
+        "hints": {
+            "kpi": {
+                "market-value": "Thamani ya sasa ya nafasi zinazochambuliwa, kwa sarafu yako ya msingi.",
+                "twr": "Faida iliyopimwa kwa muda: utendaji wa uwekezaji wako, bila kujali ulipoweka au kutoa pesa.",
+                "xirr": "Faida ya mwaka inayozingatia muda na kiasi cha amana na utoaji wako: faida yako binafsi.",
+                "volatility": "Kiwango cha mabadiliko ya thamani (kwa mwaka). Kadiri kilivyo juu, safari ina misukosuko zaidi; 15 % ni kawaida kwa jalada la hisa lililotawanywa.",
+                "max-drawdown": "Anguko kubwa zaidi kutoka kilele hadi chini katika kipindi: hasara mbaya zaidi ambayo ungepitia.",
+                "sharpe": "Faida kwa kila kipimo cha hatari. Juu ya 1 ni nzuri; chini ya 0 ina maana hatari iliyochukuliwa haikulipwa.",
+                "cash": "Pesa zisizowekezwa katika akaunti zinazochambuliwa.",
+                "idle-cash": "Sehemu ya jalada iliyo pesa taslimu. Sehemu kubwa hupunguza faida ya muda mrefu."
+            },
+            "concentration": {
+                "top1": "Uzito wa nafasi yako kubwa zaidi. Juu ya 15-20 %, nafasi moja inaweza kusogeza jalada lote kwa nguvu.",
+                "top5": "Uzito wa jumla wa nafasi zako 5 kubwa. Kadiri ulivyo juu, ndivyo unavyotegemea nafasi chache.",
+                "hhi": "Kielezo cha Herfindahl: jumla ya miraba ya uzito, kutoka karibu 0 (imetawanyika sana) hadi 1 (nafasi moja). Chini ya 0.10 ni utawanyiko mzuri.",
+                "effective": "Nafasi halisi {{n}}: jalada lako linafanya kazi kama nafasi {{rounded}} zenye uzito sawa. Kadiri lilivyo juu, ndivyo utawanyiko ulivyo bora."
+            }
+        }
     }
 }

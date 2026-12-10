@@ -1248,6 +1248,14 @@
             "alert-consent-expiring": {
                 "title": "Bank consent expiring",
                 "body": "The bank consent of {{account_name}} expires on {{expires_at}}."
+            },
+            "analysis-signal-critical": {
+                "title": "Critical analysis signal",
+                "body": "A new critical signal was detected in your portfolio analysis."
+            },
+            "analysis-signal-critical-asset": {
+                "title": "Critical signal on {{symbol}}",
+                "body": "A new critical signal was detected for {{symbol}}. Open the analysis to see the figures."
             }
         },
         "empty-unread": "No unread notifications."
@@ -1840,5 +1848,341 @@
     "help": {
         "twr": "TWR (time-weighted return): the performance of your investments alone, without the effect of deposits and withdrawals. It compares with an index or a fund. E.g. +10 % means 100 invested at the start of the period are now worth 110.",
         "xirr": "XIRR (annualized return): your personal yearly return, taking into account when and how much you put in and took out. It is the equivalent yearly interest rate of your real path."
+    },
+    "analysis": {
+        "nav": "Analysis",
+        "title": "Portfolio analysis",
+        "subtitle": "Performance, risk and allocation indicators, with the figures that explain them.",
+        "disclaimer": "These are indicators computed from your data, not investment advice. Do your own research before making any decision.",
+        "error": "Unable to load the analysis.",
+        "scope": {
+            "label": "Analysed accounts",
+            "all": "All accounts"
+        },
+        "tabs": {
+            "overview": "Overview",
+            "positions": "Positions",
+            "risk": "Risk / return",
+            "signals": "Signals",
+            "rebalance": "Rebalancing",
+            "settings": "Settings"
+        },
+        "periods": {
+            "1M": "1M",
+            "3M": "3M",
+            "6M": "6M",
+            "YTD": "YTD",
+            "1Y": "1Y",
+            "ALL": "All"
+        },
+        "dimensions": {
+            "asset_type": "Asset class",
+            "country": "Country",
+            "currency": "Currency",
+            "account_type": "Account type",
+            "asset": "Asset"
+        },
+        "kpi": {
+            "market-value": "Market value",
+            "twr": "Performance (TWR)",
+            "xirr": "Annualised return (XIRR)",
+            "volatility": "Volatility",
+            "max-drawdown": "Max drawdown",
+            "sharpe": "Sharpe ratio",
+            "cash": "Cash",
+            "idle-cash": "Idle cash"
+        },
+        "concentration": {
+            "title": "Concentration",
+            "top1": "Top position",
+            "top5": "Top 5 positions",
+            "hhi": "HHI index",
+            "effective": "Effective positions",
+            "hint": "The higher the HHI (and the lower the effective positions), the more concentrated the portfolio."
+        },
+        "allocation": {
+            "title": "Actual vs target allocation",
+            "empty": "No allocation data.",
+            "legend": "Bar: actual weight; line: target.",
+            "edit-targets": "Edit targets"
+        },
+        "duplicates": {
+            "title": "Potential duplicates",
+            "empty": "No duplicate detected.",
+            "pair": "Pair",
+            "correlation": "Correlation",
+            "hint": "Positions that move almost identically: holding both adds little diversification.",
+            "explain": "These 2 lines move together at {{correlation}}: little diversification benefit.",
+            "line_a": "Asset 1",
+            "line_b": "Asset 2",
+            "combined_weight": "Combined weight",
+            "read_me": "A correlation close to 100 % means both lines almost always rise and fall together. Holding both is like betting twice on the same thing: you may consider merging them (fees, wrapper) or replacing one with a different exposure.",
+            "current_weight": "Current weight: {{weight}}"
+        },
+        "buckets": {
+            "reinforce": "Reinforce?",
+            "hold": "Hold",
+            "watch": "Watch",
+            "review": "Review",
+            "none": "n/a"
+        },
+        "positions": {
+            "title": "Positions",
+            "empty": "No position to analyse.",
+            "asset": "Asset",
+            "score": "Score",
+            "bucket": "Indicator",
+            "weight": "Weight",
+            "value": "Value",
+            "twr": "TWR",
+            "excess": "Excess vs index",
+            "vs": "vs {{benchmark}}",
+            "volatility": "Volatility",
+            "max-drawdown": "Max drawdown",
+            "sharpe": "Sharpe",
+            "beta": "Beta",
+            "trend": "Trend"
+        },
+        "risk": {
+            "title": "Risk / return",
+            "hint": "Horizontal axis: volatility; vertical axis: performance (TWR); bubble size: weight in the portfolio."
+        },
+        "severity": {
+            "critical": "Critical",
+            "warning": "Warning",
+            "positive": "Positive",
+            "info": "Info"
+        },
+        "signals": {
+            "title": "Signals",
+            "filter": "Filter by severity",
+            "empty": "No signal for now.",
+            "simulate-sale": "Simulate the sale",
+            "underperformance": {
+                "title": "{{symbol}} underperforms its index",
+                "description": "Gap of {{excess_12m}} over 12 months and {{excess_6m}} over 6 months vs {{benchmark}}."
+            },
+            "overweight": {
+                "title": "{{symbol}} is overweight",
+                "description": "The position is {{weight}} of the portfolio (threshold: {{threshold}})."
+            },
+            "deep_drawdown": {
+                "title": "{{symbol}} in deep drawdown",
+                "description": "Down {{drawdown}} from its high (threshold: {{threshold}})."
+            },
+            "duplicate": {
+                "title": "{{symbol_a}} and {{symbol_b}} overlap",
+                "description": "Correlation of {{correlation}}: these positions move almost identically."
+            },
+            "outperformance": {
+                "title": "{{symbol}} outperforms its index",
+                "description": "Gap of {{excess_12m}} over 12 months vs {{benchmark}}."
+            },
+            "trim_candidate": {
+                "title": "{{symbol}}: profit taking could be considered",
+                "description": "Unrealised gain of {{gain}} for a weight of {{weight}}."
+            },
+            "idle_cash": {
+                "title": "Idle cash",
+                "description": "{{ratio}} of the portfolio is uninvested cash."
+            },
+            "target_drift": {
+                "title": "Drift from target allocation: {{key}}",
+                "description": "Actual weight {{actual}} for a target of {{target}} (drift {{drift}})."
+            },
+            "stale_price": {
+                "title": "{{symbol}} price is stale",
+                "description": "Last known price {{days}} days ago: indicators may be off."
+            }
+        },
+        "simulate": {
+            "title": "Simulate the sale of {{symbol}}",
+            "account": "Account",
+            "account-placeholder": "Choose an account",
+            "quantity": "Quantity",
+            "quantity-all": "Whole position",
+            "run": "Simulate",
+            "error": "The simulation failed.",
+            "proceeds": "Proceeds",
+            "fees": "Estimated fees",
+            "cost-basis": "Cost basis",
+            "realized-pnl": "Realised gain/loss",
+            "tax": "Tax",
+            "taxable-gain": "Taxable gain",
+            "income-tax": "Income tax",
+            "social-charges": "Social charges",
+            "tax-total": "Total tax",
+            "net-proceeds": "Net after tax",
+            "new-weight": "New weight",
+            "disclaimer": "Indicative estimate, regardless of your personal tax situation."
+        },
+        "tax": {
+            "regime": {
+                "pfu": "Flat tax (PFU)",
+                "pea": "PEA (< 5 years)",
+                "pea_closed_5y": "PEA (≥ 5 years)",
+                "assurance_vie": "Life insurance (< 8 years)",
+                "assurance_vie_8y": "Life insurance (≥ 8 years)",
+                "per": "PER",
+                "none": "Not taxable"
+            },
+            "pea_under_5y": "Withdrawal from a PEA under 5 years: the plan is closed and the gain is subject to the flat tax.",
+            "pea_over_5y": "PEA over 5 years: gain exempt from income tax, only social charges apply.",
+            "pfu": "Securities account: gain subject to the 30% flat tax (12.8% income tax + 17.2% social charges).",
+            "loss_offset": "A loss can be offset against gains of the year and of the following 10 years.",
+            "av_under_8y": "Life insurance under 8 years: gains on withdrawals subject to the flat tax.",
+            "av_over_8y": "Life insurance over 8 years: annual allowance of €4,600 (€9,200 for a couple) on gains.",
+            "per_locked": "PER: savings locked until retirement except for early release cases.",
+            "crypto": "Digital assets: gain taxed at the flat tax when converted into legal tender.",
+            "estimate": "Estimate based on the lots held and current tax rates.",
+            "opened_at_unknown": "The opening date of the wrapper is unknown: the tax is estimated with the least favourable rule."
+        },
+        "rebalance": {
+            "extra-cash": "Extra contribution",
+            "allow-sales": "Allow sales",
+            "run": "Compute",
+            "hint": "Cash and the contribution are used first; sales favour the least taxed wrapper and lots at a loss.",
+            "error": "The rebalancing computation failed.",
+            "moves": "Proposed moves",
+            "no-moves": "No move needed.",
+            "total-tax": "Estimated tax",
+            "total-fees": "Estimated fees",
+            "action": "Operation",
+            "actions": {
+                "buy": "Buy",
+                "sell": "Sell"
+            },
+            "quantity": "Quantity",
+            "amount": "Amount",
+            "tax": "Estimated tax",
+            "reason": "Reason",
+            "drift": "Drift from target before / after",
+            "dimension": "Allocation",
+            "before": "Before",
+            "after": "After",
+            "drift-before": "Drift before",
+            "drift-after": "Drift after",
+            "underweight": "Underweight vs target",
+            "overweight": "Overweight vs target",
+            "use_cash": "Investing available cash",
+            "tax_harvest": "Selling a lot at a loss (tax optimisation)",
+            "cheapest_wrapper": "Selling in the least taxed wrapper",
+            "eligibility": "Asset not eligible for this wrapper"
+        },
+        "settings": {
+            "title": "Signal thresholds",
+            "underperf_threshold": "Underperformance vs index",
+            "overweight_threshold": "Maximum position weight",
+            "drawdown_threshold": "Drawdown from high",
+            "outperf_threshold": "Outperformance vs index",
+            "idle_cash_threshold": "Idle cash",
+            "duplicate_correlation": "Duplicate correlation",
+            "notify_critical": "Notify me of critical signals",
+            "saved": "Settings saved.",
+            "save-error": "Unable to save the settings."
+        },
+        "targets": {
+            "title": "Target allocation",
+            "add": "Add a target",
+            "empty": "No target defined.",
+            "dimension": "Dimension",
+            "key": "Value",
+            "target": "Target",
+            "key-placeholder": {
+                "asset_type": "e.g. stock",
+                "country": "e.g. FR",
+                "currency": "e.g. EUR",
+                "asset": "Asset"
+            },
+            "sum-error": "The targets of a dimension cannot sum above 100%.",
+            "saved": "Target allocation saved.",
+            "save-error": "Unable to save the target allocation."
+        },
+        "benchmarks": {
+            "title": "Benchmark per asset",
+            "current": "Current index",
+            "override": "Replace with",
+            "default": "Default",
+            "saved": "Benchmark updated.",
+            "save-error": "Unable to update the benchmark."
+        },
+        "errors": {
+            "position-not-found": "No position for this asset in the selected account.",
+            "account-invalid": "Invalid account.",
+            "asset-invalid": "Invalid asset.",
+            "invalid-quantity": "Invalid quantity: it must be positive and at most the quantity held.",
+            "price-unavailable": "No recent price for this asset: the simulation is not possible.",
+            "targets-invalid": "Invalid targets: each must be between 0 and 100 % and their sum per dimension at most 100 %.",
+            "body-invalid": "Invalid request."
+        },
+        "score": {
+            "label": "Score",
+            "dialog-title": "Score of {{symbol}}",
+            "open": "Explain the score of {{symbol}}",
+            "click-hint": "Click for the details.",
+            "not-computable": "Score not computable: not enough price history yet.",
+            "raw-value": "value:",
+            "no-breakdown": "The details of the score are not available yet.",
+            "reasons": "Linked signals",
+            "how": {
+                "title": "How the score works",
+                "description": "The score (0-100) is the sum of 5 criteria: performance vs the benchmark (35 points), risk-adjusted return (20), trend (15), drawdown (15) and concentration (15).",
+                "buckets": "Reinforce? from {{reinforce}} (never when overweight), Hold from {{hold}}, Watch from {{watch}}, Review below."
+            },
+            "unknown": {
+                "title": "Other factor",
+                "description": "Additional factor computed by the analysis."
+            },
+            "relative_performance": {
+                "title": "Performance vs benchmark",
+                "description": "Excess return over the benchmark: −25 % gives 0 points, +25 % gives 35. Without a benchmark, the TWR from −30 % to +30 %."
+            },
+            "risk_adjusted": {
+                "title": "Risk-adjusted return",
+                "description": "Sharpe ratio (return per unit of volatility): −1 gives 0 points, 1 gives 20; not computable gives a neutral 10."
+            },
+            "concentration": {
+                "title": "Concentration",
+                "description": "Weight of the position: 15 points up to half the overweight threshold, 0 at twice the threshold."
+            },
+            "trend": {
+                "title": "Trend",
+                "description": "Return over the last quarter of the period (at most 91 days): −10 % gives 0 points, +10 % gives 15."
+            },
+            "drawdown": {
+                "title": "Drawdown",
+                "description": "Distance from the highest price: 15 points at the high, 0 at the drawdown threshold of your settings."
+            },
+            "neutral": "not computable: neutral points"
+        },
+        "rules": {
+            "underperformance": "Underperformance vs the index",
+            "overweight": "Overweight position",
+            "deep_drawdown": "Deep drawdown",
+            "duplicate": "Duplicate of another position",
+            "outperformance": "Outperformance vs the index",
+            "trim_candidate": "Profit taking could be considered",
+            "idle_cash": "Idle cash",
+            "target_drift": "Drift from the target allocation",
+            "stale_price": "Stale price"
+        },
+        "hints": {
+            "kpi": {
+                "market-value": "Current value of the analysed positions, in your base currency.",
+                "twr": "Time-weighted return: the performance of your investments, regardless of when you deposited or withdrew money.",
+                "xirr": "Annualised return that accounts for the timing and size of your deposits and withdrawals: your personal return.",
+                "volatility": "How much the value swings (annualised). Higher means a bumpier ride; 15 % is typical of a diversified equity portfolio.",
+                "max-drawdown": "The largest fall from a peak to a trough over the period. It shows the worst loss you would have lived through.",
+                "sharpe": "Return earned per unit of risk. Above 1 is good, below 0 means you were not paid for the risk taken.",
+                "cash": "Uninvested money held in the analysed accounts.",
+                "idle-cash": "Share of the portfolio held as cash. A high share weighs on long-term returns."
+            },
+            "concentration": {
+                "top1": "Weight of your largest position. Above 15-20 %, a single line can strongly move the whole portfolio.",
+                "top5": "Combined weight of your 5 largest positions. The higher, the more you depend on a few lines.",
+                "hhi": "Herfindahl index: sum of the squared weights, from close to 0 (very spread) to 1 (a single line). Below 0.10 is well diversified.",
+                "effective": "{{n}} effective positions: your portfolio behaves like {{rounded}} equally weighted lines. The higher, the better the diversification."
+            }
+        }
     }
 }

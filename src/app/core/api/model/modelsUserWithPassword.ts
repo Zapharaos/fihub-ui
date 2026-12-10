@@ -22,6 +22,10 @@ export interface ModelsUserWithPassword {
     analysis_currency?: string;
     avatar_updated_at?: string;
     created_at?: string;
+    /**
+     * DateFormat is the date display format (see DateFormats)
+     */
+    date_format?: string;
     email?: string;
     first_name?: string;
     has_avatar?: boolean;

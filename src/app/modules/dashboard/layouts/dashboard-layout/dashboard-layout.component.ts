@@ -34,6 +34,7 @@ export class DashboardLayoutComponent {
         id: 'analysis',
         label: 'nav.group.analysis',
         items: [
+          {label: 'analysis.nav', route: '/dashboard/analysis', icon: 'pi-chart-line'},
           {label: 'tax.title', route: '/dashboard/tax', icon: 'pi-percentage'},
         ],
       },

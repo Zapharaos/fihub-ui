@@ -1,0 +1,82 @@
+<div class="flex flex-col gap-4">
+  <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-wrap items-end gap-4">
+    <div class="flex flex-col gap-1">
+      <label for="rebalance-cash" class="text-sm font-medium">{{ 'analysis.rebalance.extra-cash' | translate }}</label>
+      <p-inputnumber inputId="rebalance-cash" [(ngModel)]="extraCash" [min]="0" [maxFractionDigits]="2" />
+    </div>
+    <div class="flex items-center gap-2 pb-2">
+      <p-toggleswitch inputId="rebalance-sales" [(ngModel)]="allowSales" />
+      <label for="rebalance-sales" class="text-sm">{{ 'analysis.rebalance.allow-sales' | translate }}</label>
+    </div>
+    <p-button icon="pi pi-sliders-h" [label]="'analysis.rebalance.run' | translate" [loading]="loading()" (click)="run()" />
+  </section>
+  <p class="text-xs text-surface-500 m-0">{{ 'analysis.rebalance.hint' | translate }}</p>
+
+  @if (failed()) {
+    <p-message severity="error">{{ 'analysis.rebalance.error' | translate }}</p-message>
+  }
+
+  @if (result(); as r) {
+    <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-semibold m-0">{{ 'analysis.rebalance.moves' | translate }}</h2>
+        <span class="text-sm text-surface-500">
+          {{ 'analysis.rebalance.total-tax' | translate }} <span class="font-medium">{{ str(r.total_tax_estimate) | money }}</span> ·
+          {{ 'analysis.rebalance.total-fees' | translate }} <span class="font-medium">{{ str(r.total_fees_estimate) | money }}</span>
+        </span>
+      </div>
+      @if (!r.moves.length) {
+        <p class="text-sm text-surface-500 m-0">{{ 'analysis.rebalance.no-moves' | translate }}</p>
+      } @else {
+        <p-table [value]="r.moves" [scrollable]="true" styleClass="data-table" [tableStyle]="{'min-width': '48rem'}">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>{{ 'analysis.rebalance.action' | translate }}</th>
+              <th>{{ 'analysis.positions.asset' | translate }}</th>
+              <th class="num">{{ 'analysis.rebalance.quantity' | translate }}</th>
+              <th class="num">{{ 'analysis.rebalance.amount' | translate }}</th>
+              <th class="num">{{ 'analysis.rebalance.tax' | translate }}</th>
+              <th>{{ 'analysis.rebalance.reason' | translate }}</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-m>
+            <tr>
+              <td><p-tag [severity]="m.action === 'buy' ? 'success' : 'warn'" [value]="'analysis.rebalance.actions.' + m.action | translate" /></td>
+              <td><span class="font-medium">{{ m.symbol }}</span><span class="cell-sub">{{ accountName(m.account_id) }}</span></td>
+              <td class="num">{{ str(m.quantity) | decimalAmount }}</td>
+              <td class="num">{{ str(m.amount) | money }}</td>
+              <td class="num">{{ str(m.tax_estimate) | money }}</td>
+              <td class="text-sm">{{ m.reason_key | translate }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      }
+    </section>
+
+    <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-3">
+      <h2 class="text-sm font-semibold m-0">{{ 'analysis.rebalance.drift' | translate }}</h2>
+      <p-table [value]="rows()" [scrollable]="true" styleClass="data-table" [tableStyle]="{'min-width': '40rem'}">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>{{ 'analysis.rebalance.dimension' | translate }}</th>
+            <th class="num">{{ 'analysis.targets.target' | translate }}</th>
+            <th class="num">{{ 'analysis.rebalance.before' | translate }}</th>
+            <th class="num">{{ 'analysis.rebalance.after' | translate }}</th>
+            <th class="num">{{ 'analysis.rebalance.drift-before' | translate }}</th>
+            <th class="num">{{ 'analysis.rebalance.drift-after' | translate }}</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-d>
+          <tr>
+            <td><span class="font-medium">{{ d.label }}</span><span class="cell-sub">{{ 'analysis.dimensions.' + d.dimension | translate }}</span></td>
+            <td class="num">{{ d.target | pct: 'ratio' }}</td>
+            <td class="num">{{ d.before | pct: 'ratio' }}</td>
+            <td class="num">{{ d.after | pct: 'ratio' }}</td>
+            <td class="num">{{ d.driftBefore | pct: 'ratio' }}</td>
+            <td class="num font-medium">{{ d.driftAfter | pct: 'ratio' }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </section>
+  }
+</div>

@@ -317,6 +317,14 @@
             "unknown": {
                 "title": "알림",
                 "body": "계정에 새로운 활동이 있습니다."
+            },
+            "analysis-signal-critical": {
+                "title": "분석의 심각한 신호",
+                "body": "포트폴리오 분석에서 새로운 심각한 신호가 감지되었습니다."
+            },
+            "analysis-signal-critical-asset": {
+                "title": "{{symbol}}의 심각한 신호",
+                "body": "{{symbol}}에 대한 새로운 심각한 신호가 감지되었습니다. 분석을 열어 수치를 확인하세요."
             }
         },
         "empty-unread": "No unread notifications."
@@ -431,5 +439,341 @@
     },
     "charts": {
         "week-of": "Week of"
+    },
+    "analysis": {
+        "nav": "분석",
+        "title": "포트폴리오 분석",
+        "subtitle": "수익률, 위험, 자산 배분 지표와 이를 설명하는 수치입니다.",
+        "disclaimer": "이 내용은 귀하의 데이터로 계산한 지표이며 투자 조언이 아닙니다. 결정을 내리기 전에 직접 조사하세요.",
+        "error": "분석을 불러올 수 없습니다.",
+        "scope": {
+            "label": "분석 대상 계좌",
+            "all": "모든 계좌"
+        },
+        "tabs": {
+            "overview": "개요",
+            "positions": "보유 종목",
+            "risk": "위험 / 수익",
+            "signals": "신호",
+            "rebalance": "리밸런싱",
+            "settings": "설정"
+        },
+        "periods": {
+            "1M": "1개월",
+            "3M": "3개월",
+            "6M": "6개월",
+            "YTD": "연초 대비",
+            "1Y": "1년",
+            "ALL": "전체"
+        },
+        "dimensions": {
+            "asset_type": "자산 유형",
+            "country": "국가",
+            "currency": "통화",
+            "account_type": "계좌 유형",
+            "asset": "자산"
+        },
+        "kpi": {
+            "market-value": "시장 가치",
+            "twr": "수익률 (TWR)",
+            "xirr": "연환산 수익률 (XIRR)",
+            "volatility": "변동성",
+            "max-drawdown": "최대 낙폭",
+            "sharpe": "샤프 지수",
+            "cash": "현금",
+            "idle-cash": "유휴 현금"
+        },
+        "concentration": {
+            "title": "집중도",
+            "top1": "최대 보유 종목",
+            "top5": "상위 5개 종목",
+            "hhi": "HHI 지수",
+            "effective": "실효 종목 수",
+            "hint": "HHI가 높을수록(실효 종목 수가 적을수록) 포트폴리오가 더 집중되어 있습니다."
+        },
+        "allocation": {
+            "title": "실제 배분 대 목표 배분",
+            "empty": "배분 데이터가 없습니다.",
+            "legend": "막대: 실제 비중, 선: 목표.",
+            "edit-targets": "목표 수정"
+        },
+        "duplicates": {
+            "title": "중복 가능 종목",
+            "empty": "중복이 감지되지 않았습니다.",
+            "pair": "쌍",
+            "correlation": "상관관계",
+            "hint": "거의 동일하게 움직이는 종목: 둘 다 보유해도 분산 효과가 거의 없습니다.",
+            "explain": "이 2개 종목은 {{correlation}}로 함께 움직입니다: 분산 효과가 거의 없습니다.",
+            "line_a": "자산 1",
+            "line_b": "자산 2",
+            "combined_weight": "합산 비중",
+            "read_me": "상관관계가 100%에 가까우면 두 종목이 거의 항상 함께 오르내린다는 뜻입니다. 둘 다 보유하는 것은 같은 대상에 두 번 베팅하는 것과 같습니다. 통합(수수료, 계좌)하거나 하나를 다른 노출로 바꾸는 것을 고려해 보세요.",
+            "current_weight": "현재 비중: {{weight}}"
+        },
+        "buckets": {
+            "reinforce": "추가 매수?",
+            "hold": "보유",
+            "watch": "관찰",
+            "review": "재검토",
+            "none": "해당 없음"
+        },
+        "positions": {
+            "title": "보유 종목",
+            "empty": "분석할 보유 종목이 없습니다.",
+            "asset": "자산",
+            "score": "점수",
+            "bucket": "지표",
+            "weight": "비중",
+            "value": "가치",
+            "twr": "TWR",
+            "excess": "지수 대비 초과",
+            "vs": "{{benchmark}} 대비",
+            "volatility": "변동성",
+            "max-drawdown": "최대 낙폭",
+            "sharpe": "샤프",
+            "beta": "베타",
+            "trend": "추세"
+        },
+        "risk": {
+            "title": "위험 / 수익",
+            "hint": "가로축: 변동성, 세로축: 수익률(TWR), 버블 크기: 포트폴리오 내 비중."
+        },
+        "severity": {
+            "critical": "심각",
+            "warning": "주의",
+            "positive": "긍정",
+            "info": "정보"
+        },
+        "signals": {
+            "title": "신호",
+            "filter": "심각도로 필터",
+            "empty": "아직 신호가 없습니다.",
+            "simulate-sale": "매도 시뮬레이션",
+            "underperformance": {
+                "title": "{{symbol}}이(가) 지수보다 부진합니다",
+                "description": "{{benchmark}} 대비 12개월 {{excess_12m}}, 6개월 {{excess_6m}} 차이."
+            },
+            "overweight": {
+                "title": "{{symbol}}의 비중이 너무 큽니다",
+                "description": "이 종목은 포트폴리오의 {{weight}}를 차지합니다(기준: {{threshold}})."
+            },
+            "deep_drawdown": {
+                "title": "{{symbol}} 큰 폭 하락",
+                "description": "고점 대비 {{drawdown}} 하락(기준: {{threshold}})."
+            },
+            "duplicate": {
+                "title": "{{symbol_a}}와(과) {{symbol_b}}이(가) 중복됩니다",
+                "description": "상관관계 {{correlation}}: 두 종목이 거의 동일하게 움직입니다."
+            },
+            "outperformance": {
+                "title": "{{symbol}}이(가) 지수를 앞섭니다",
+                "description": "{{benchmark}} 대비 12개월 {{excess_12m}} 차이."
+            },
+            "trim_candidate": {
+                "title": "{{symbol}}: 차익 실현을 고려할 수 있습니다",
+                "description": "비중 {{weight}}에 미실현 이익 {{gain}}."
+            },
+            "idle_cash": {
+                "title": "유휴 현금",
+                "description": "포트폴리오의 {{ratio}}가 투자되지 않은 현금입니다."
+            },
+            "target_drift": {
+                "title": "목표 배분과의 괴리: {{key}}",
+                "description": "목표 {{target}} 대비 실제 비중 {{actual}}(괴리 {{drift}})."
+            },
+            "stale_price": {
+                "title": "{{symbol}} 가격이 오래되었습니다",
+                "description": "마지막 가격이 {{days}}일 전입니다: 지표가 왜곡될 수 있습니다."
+            }
+        },
+        "simulate": {
+            "title": "{{symbol}} 매도 시뮬레이션",
+            "account": "계좌",
+            "account-placeholder": "계좌 선택",
+            "quantity": "수량",
+            "quantity-all": "전체 보유분",
+            "run": "시뮬레이션",
+            "error": "시뮬레이션에 실패했습니다.",
+            "proceeds": "매도 대금",
+            "fees": "예상 수수료",
+            "cost-basis": "취득 원가",
+            "realized-pnl": "실현 손익",
+            "tax": "세금",
+            "taxable-gain": "과세 대상 이익",
+            "income-tax": "소득세",
+            "social-charges": "사회 분담금",
+            "tax-total": "세금 합계",
+            "net-proceeds": "세후 순액",
+            "new-weight": "새 비중",
+            "disclaimer": "개인 세무 상황을 고려하지 않은 참고용 추정치입니다."
+        },
+        "tax": {
+            "regime": {
+                "pfu": "단일세 (PFU)",
+                "pea": "PEA (5년 미만)",
+                "pea_closed_5y": "PEA (5년 이상)",
+                "assurance_vie": "생명보험 (8년 미만)",
+                "assurance_vie_8y": "생명보험 (8년 이상)",
+                "per": "PER",
+                "none": "비과세"
+            },
+            "pea_under_5y": "5년 미만 PEA에서 인출: 계좌가 해지되며 이익에 단일세가 부과됩니다.",
+            "pea_over_5y": "5년 이상 PEA: 이익은 소득세가 면제되고 사회 분담금만 적용됩니다.",
+            "pfu": "증권 계좌: 이익에 30% 단일세(소득세 12.8% + 사회 분담금 17.2%)가 부과됩니다.",
+            "loss_offset": "손실은 해당 연도와 이후 10년간의 이익과 상계할 수 있습니다.",
+            "av_under_8y": "8년 미만 생명보험: 해지 이익에 단일세가 부과됩니다.",
+            "av_over_8y": "8년 이상 생명보험: 이익에 대해 연 4,600 €(부부 9,200 €) 공제.",
+            "per_locked": "PER: 조기 인출 사유를 제외하고 은퇴 시까지 자금이 묶여 있습니다.",
+            "crypto": "디지털 자산: 법정 통화로 전환 시 이익에 단일세가 부과됩니다.",
+            "estimate": "보유 로트와 현행 세율을 기준으로 한 추정치입니다.",
+            "opened_at_unknown": "계좌 개설일을 알 수 없어 가장 불리한 규칙으로 세금을 추정했습니다."
+        },
+        "rebalance": {
+            "extra-cash": "추가 투자금",
+            "allow-sales": "매도 허용",
+            "run": "계산",
+            "hint": "현금과 추가 투자금을 먼저 사용하며, 매도 시 세금이 가장 적은 계좌와 손실 로트를 우선합니다.",
+            "error": "리밸런싱 계산에 실패했습니다.",
+            "moves": "제안된 거래",
+            "no-moves": "필요한 거래가 없습니다.",
+            "total-tax": "예상 세금",
+            "total-fees": "예상 수수료",
+            "action": "거래",
+            "actions": {
+                "buy": "매수",
+                "sell": "매도"
+            },
+            "quantity": "수량",
+            "amount": "금액",
+            "tax": "예상 세금",
+            "reason": "사유",
+            "drift": "조정 전 / 후 목표와의 괴리",
+            "dimension": "배분",
+            "before": "조정 전",
+            "after": "조정 후",
+            "drift-before": "조정 전 괴리",
+            "drift-after": "조정 후 괴리",
+            "underweight": "목표 대비 비중 부족",
+            "overweight": "목표 대비 비중 과다",
+            "use_cash": "가용 현금 투자",
+            "tax_harvest": "손실 로트 매도(절세)",
+            "cheapest_wrapper": "세금이 가장 적은 계좌에서 매도",
+            "eligibility": "이 계좌에 편입할 수 없는 자산"
+        },
+        "settings": {
+            "title": "신호 기준값",
+            "underperf_threshold": "지수 대비 부진",
+            "overweight_threshold": "종목 최대 비중",
+            "drawdown_threshold": "고점 대비 하락",
+            "outperf_threshold": "지수 대비 초과 성과",
+            "idle_cash_threshold": "유휴 현금",
+            "duplicate_correlation": "중복 상관관계",
+            "notify_critical": "심각한 신호 알림 받기",
+            "saved": "설정이 저장되었습니다.",
+            "save-error": "설정을 저장할 수 없습니다."
+        },
+        "targets": {
+            "title": "목표 배분",
+            "add": "목표 추가",
+            "empty": "정의된 목표가 없습니다.",
+            "dimension": "기준",
+            "key": "값",
+            "target": "목표",
+            "key-placeholder": {
+                "asset_type": "예: stock",
+                "country": "예: FR",
+                "currency": "예: EUR",
+                "asset": "자산"
+            },
+            "sum-error": "같은 기준의 목표 합계는 100%를 넘을 수 없습니다.",
+            "saved": "목표 배분이 저장되었습니다.",
+            "save-error": "목표 배분을 저장할 수 없습니다."
+        },
+        "benchmarks": {
+            "title": "자산별 벤치마크",
+            "current": "현재 지수",
+            "override": "다음으로 변경",
+            "default": "기본값",
+            "saved": "벤치마크가 업데이트되었습니다.",
+            "save-error": "지수를 업데이트할 수 없습니다."
+        },
+        "errors": {
+            "position-not-found": "선택한 계좌에 이 자산의 보유분이 없습니다.",
+            "account-invalid": "잘못된 계좌입니다.",
+            "asset-invalid": "잘못된 자산입니다.",
+            "invalid-quantity": "잘못된 수량: 양수여야 하며 보유 수량을 넘을 수 없습니다.",
+            "price-unavailable": "이 자산의 최근 가격이 없어 시뮬레이션할 수 없습니다.",
+            "targets-invalid": "잘못된 목표: 각 목표는 0~100%이고 기준별 합계는 100% 이하여야 합니다.",
+            "body-invalid": "잘못된 요청입니다."
+        },
+        "score": {
+            "label": "점수",
+            "dialog-title": "{{symbol}} 점수",
+            "open": "{{symbol}} 점수 설명",
+            "click-hint": "클릭하여 자세히 보기.",
+            "not-computable": "점수를 계산할 수 없습니다: 가격 이력이 부족합니다.",
+            "raw-value": "값:",
+            "no-breakdown": "점수 세부 정보를 아직 사용할 수 없습니다.",
+            "reasons": "관련 신호",
+            "how": {
+                "title": "점수 산정 방식",
+                "description": "점수(0-100)는 5가지 기준의 합입니다: 지수 대비 성과(35점), 위험 조정 수익률(20), 추세(15), 고점 대비 하락(15), 집중도(15).",
+                "buckets": "{{reinforce}}점 이상 추가 매수?(비중 과다 시 제외), {{hold}}점 이상 보유, {{watch}}점 이상 관찰, 그 미만은 재검토."
+            },
+            "unknown": {
+                "title": "기타 요인",
+                "description": "분석에서 계산한 추가 요인입니다."
+            },
+            "relative_performance": {
+                "title": "지수 대비 성과",
+                "description": "지수 대비 초과 수익률: −25%는 0점, +25%는 35점. 지수가 없으면 TWR −30%~+30% 기준."
+            },
+            "risk_adjusted": {
+                "title": "위험 조정 수익률",
+                "description": "샤프 지수(변동성 한 단위당 수익률): −1은 0점, 1은 20점, 계산 불가 시 중립 10점."
+            },
+            "concentration": {
+                "title": "집중도",
+                "description": "종목 비중: 과다 비중 기준의 절반까지 15점, 기준의 두 배에서 0점."
+            },
+            "trend": {
+                "title": "추세",
+                "description": "기간 마지막 4분의 1(최대 91일) 수익률: −10%는 0점, +10%는 15점."
+            },
+            "drawdown": {
+                "title": "고점 대비 하락",
+                "description": "최고가와의 거리: 고점에서 15점, 설정한 하락 기준에서 0점."
+            },
+            "neutral": "계산 불가: 중립 점수"
+        },
+        "rules": {
+            "underperformance": "지수 대비 부진",
+            "overweight": "비중 과다 종목",
+            "deep_drawdown": "큰 폭 하락",
+            "duplicate": "다른 종목과 중복",
+            "outperformance": "지수 대비 초과 성과",
+            "trim_candidate": "차익 실현 고려 가능",
+            "idle_cash": "유휴 현금",
+            "target_drift": "목표 배분과의 괴리",
+            "stale_price": "오래된 가격"
+        },
+        "hints": {
+            "kpi": {
+                "market-value": "분석 대상 종목의 현재 가치(기준 통화).",
+                "twr": "시간 가중 수익률: 입출금 시점과 무관한 투자 자체의 성과입니다.",
+                "xirr": "입출금 시점과 금액을 반영한 연환산 수익률: 개인 수익률입니다.",
+                "volatility": "가치 변동 폭(연환산). 높을수록 등락이 크며, 분산된 주식 포트폴리오는 보통 15% 수준입니다.",
+                "max-drawdown": "기간 중 고점에서 저점까지의 최대 하락: 겪었을 최악의 손실입니다.",
+                "sharpe": "위험 한 단위당 수익률. 1 이상이면 양호하고, 0 미만이면 감수한 위험에 대한 보상이 없었습니다.",
+                "cash": "분석 대상 계좌에 있는 투자되지 않은 돈.",
+                "idle-cash": "포트폴리오 중 현금 비중. 비중이 높으면 장기 수익률이 낮아집니다."
+            },
+            "concentration": {
+                "top1": "최대 보유 종목의 비중. 15-20%를 넘으면 한 종목이 전체 포트폴리오를 크게 움직일 수 있습니다.",
+                "top5": "상위 5개 종목의 합산 비중. 높을수록 소수 종목에 의존합니다.",
+                "hhi": "허핀달 지수: 비중 제곱의 합으로, 0에 가까우면 매우 분산, 1이면 단일 종목입니다. 0.10 미만이면 잘 분산되어 있습니다.",
+                "effective": "실효 종목 {{n}}개: 포트폴리오가 동일 비중 {{rounded}}개 종목처럼 움직입니다. 높을수록 분산이 잘 되어 있습니다."
+            }
+        }
     }
 }

@@ -1,0 +1,98 @@
+@if (loading()) {
+  <p class="text-sm text-surface-500 m-0"><i class="pi pi-spin pi-spinner"></i></p>
+} @else {
+<div class="flex flex-col gap-6">
+  <!-- Thresholds -->
+  <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-4">
+    <h2 class="text-sm font-semibold m-0">{{ 'analysis.settings.title' | translate }}</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      @for (f of thresholdFields; track f) {
+        <div class="flex flex-col gap-1">
+          <label [for]="'th-' + f" class="text-sm font-medium">{{ 'analysis.settings.' + f | translate }}</label>
+          <p-inputnumber [inputId]="'th-' + f" [(ngModel)]="percents[f]" [min]="0" [max]="100" [maxFractionDigits]="2" suffix=" %" />
+        </div>
+      }
+      <div class="flex flex-col gap-1">
+        <label for="th-duplicate" class="text-sm font-medium">{{ 'analysis.settings.duplicate_correlation' | translate }}</label>
+        <p-inputnumber inputId="th-duplicate" [(ngModel)]="duplicateCorrelation" [min]="0" [max]="1" [minFractionDigits]="2" [maxFractionDigits]="2" [step]="0.01" />
+      </div>
+      <div class="flex items-center gap-2 pt-6">
+        <p-toggleswitch inputId="th-notify" [(ngModel)]="notifyCritical" />
+        <label for="th-notify" class="text-sm">{{ 'analysis.settings.notify_critical' | translate }}</label>
+      </div>
+    </div>
+    <div><p-button icon="pi pi-check" [label]="'actions.save' | translate" [loading]="savingSettings()" (click)="saveSettings()" /></div>
+  </section>
+
+  <!-- Allocation targets -->
+  <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-sm font-semibold m-0">{{ 'analysis.targets.title' | translate }}</h2>
+      <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-plus" [label]="'analysis.targets.add' | translate" (click)="addTarget()" />
+    </div>
+    @if (targets().length === 0) {
+      <p class="text-sm text-surface-500 m-0">{{ 'analysis.targets.empty' | translate }}</p>
+    }
+    @for (t of targets(); track $index; let i = $index) {
+      <div class="grid grid-cols-1 sm:grid-cols-[12rem_1fr_9rem_auto] items-center gap-2">
+        <p-select [options]="dimensionOptions" optionValue="value" [ngModel]="t.dimension" (ngModelChange)="updateTarget(i, {dimension: $event, key: ''})"
+                  appendTo="body" [ariaLabel]="'analysis.targets.dimension' | translate">
+          <ng-template #selectedItem let-o>{{ o?.label | translate }}</ng-template>
+          <ng-template #item let-o>{{ o.label | translate }}</ng-template>
+        </p-select>
+        @if (t.dimension === 'asset') {
+          <p-select [options]="assetOptions()" optionValue="value" optionLabel="label" [filter]="true" appendTo="body" [ngModel]="t.key"
+                    (ngModelChange)="updateTarget(i, {key: $event ?? ''})" [ariaLabel]="'analysis.targets.key' | translate" />
+        } @else {
+          <input pInputText [ngModel]="t.key" (ngModelChange)="updateTarget(i, {key: $event})" [attr.aria-label]="'analysis.targets.key' | translate"
+                 [placeholder]="'analysis.targets.key-placeholder.' + t.dimension | translate" />
+        }
+        <p-inputnumber [ngModel]="t.percent" (ngModelChange)="updateTarget(i, {percent: $event})" [min]="0" [max]="100" [maxFractionDigits]="2" suffix=" %"
+                       [ariaLabel]="'analysis.targets.target' | translate" />
+        <p-button icon="pi pi-trash" severity="danger" [text]="true" [ariaLabel]="'actions.delete' | translate" (click)="removeTarget(i)" />
+      </div>
+    }
+    @if (dimensionsInUse().length) {
+      <ul class="flex flex-wrap gap-3 m-0 p-0 list-none text-sm">
+        @for (d of dimensionsInUse(); track d) {
+          <li [class]="invalidDimensions().includes(d) ? 'text-red-600 dark:text-red-400 font-medium' : 'text-surface-500'">
+            {{ 'analysis.dimensions.' + d | translate }} : {{ sumOf(d) | pct: 'ratio' }}
+          </li>
+        }
+      </ul>
+    }
+    @if (invalidDimensions().length) {
+      <p-message severity="error">{{ 'analysis.targets.sum-error' | translate }}</p-message>
+    }
+    <div><p-button icon="pi pi-check" [label]="'actions.save' | translate" [loading]="savingTargets()"
+                   [disabled]="invalidDimensions().length > 0 || hasIncompleteRows()" (click)="saveTargets()" /></div>
+  </section>
+
+  <!-- Benchmarks -->
+  <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-4">
+    <h2 class="text-sm font-semibold m-0">{{ 'analysis.benchmarks.title' | translate }}</h2>
+    @if (positions().length === 0) {
+      <p class="text-sm text-surface-500 m-0">{{ 'analysis.positions.empty' | translate }}</p>
+    } @else {
+      <p-table [value]="positions()" styleClass="data-table">
+        <ng-template pTemplate="header">
+          <tr><th>{{ 'analysis.positions.asset' | translate }}</th><th>{{ 'analysis.benchmarks.current' | translate }}</th><th>{{ 'analysis.benchmarks.override' | translate }}</th></tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-p>
+          <tr>
+            <td><span class="font-medium">{{ p.symbol }}</span><span class="cell-sub">{{ p.name }}</span></td>
+            <td class="text-sm">{{ p.benchmark?.name ?? '—' }}</td>
+            <td>
+              <p-select [options]="benchmarkOptions()" optionValue="value" appendTo="body" size="small" [ngModel]="overrides()[p.asset_id] ?? null"
+                        (ngModelChange)="setBenchmark(p.asset_id, $event)" [ariaLabel]="'analysis.benchmarks.override' | translate">
+                <ng-template #selectedItem let-o>{{ o?.label | translate }}</ng-template>
+                <ng-template #item let-o>{{ o.label | translate }}</ng-template>
+              </p-select>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    }
+  </section>
+</div>
+}
