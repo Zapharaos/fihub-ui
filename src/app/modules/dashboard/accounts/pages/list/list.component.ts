@@ -34,7 +34,9 @@ import {ModelsAccount, SyncService} from "@core/api";
 import {syncErrorKey, syncStatusSeverity} from "../../sync.utils";
 import {UtcDatePipe} from "@shared/pipes/utc-date.pipe";
 import {AccountGroup, accountTypeLabel, groupAccountsByBroker} from "@shared/utils/accounts";
-
+
+import {AllocationDonutComponent} from "@modules/dashboard/pages/overview/allocation-donut.component";
+import {Allocation, allocationFrom, allocationTotal} from "@modules/dashboard/pages/overview/chart-utils";
 /** Error code of a DELETE on an account that still has transactions. */
 export const ACCOUNT_NOT_EMPTY = 'account-not-empty';
 /** Grouping key of an account (its broker). */
@@ -42,9 +44,12 @@ const brokerKey = (a: AccountWithImage) => a.broker?.id ?? '';
 /** Polling interval of a running sync. */
 export const SYNC_POLL_INTERVAL_MS = 3000;
 
+/** localStorage key of the collapsed brokers of the accounts page. */
+const COLLAPSED_KEY = 'accounts.collapsedBrokers';
+
 @Component({
   selector: 'app-accounts-list',
-  imports: [
+  imports: [AllocationDonutComponent, 
     DashboardContentLayoutComponent,
     TranslatePipe,
     FormsModule,
@@ -156,9 +161,59 @@ export class ListComponent implements OnInit, OnDestroy {
   /** Brokers with several visible accounts (they get a group header row). */
   private groupedBrokers = new Set<string>();
 
-  /** True when the account belongs to a broker shown as a group (2+ visible accounts). */
+  /** True when the account belongs to a broker with several visible accounts. */
   isGrouped(account: AccountWithImage): boolean {
     return this.groupedBrokers.has(brokerKey(account));
+  }
+
+  protected readonly allocationTotal = allocationTotal;
+
+  /** Market value by visible account (doughnut). */
+  accountAllocation(): Allocation[] {
+    return allocationFrom(this.groups.flatMap(g => g.items).map(a => ({
+      id: a.id ?? '', label: a.broker?.name && a.broker.name !== a.name ? `${a.name} · ${a.broker.name}` : (a.name ?? ''),
+      value: this.summaries.get(a.id ?? '')?.market_value,
+    })));
+  }
+
+  /** Market value by account type (doughnut). */
+  typeAllocation(): Allocation[] {
+    const byType = new Map<string, number>();
+    for (const a of this.groups.flatMap(g => g.items)) {
+      const v = parseFloat(this.summaries.get(a.id ?? '')?.market_value ?? '') || 0;
+      byType.set(a.type ?? '', (byType.get(a.type ?? '') ?? 0) + v);
+    }
+    return allocationFrom([...byType].map(([type, value]) => ({
+      id: type, label: this.translateService.instant(accountTypeLabel(type)), value,
+    })));
+  }
+
+  /** Brokers whose accounts are collapsed (kept between visits). */
+  private collapsed = new Set<string>(JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? '[]') as string[]);
+
+  isCollapsed(account: AccountWithImage): boolean {
+    return this.collapsed.has(brokerKey(account));
+  }
+
+  toggleBroker(account: AccountWithImage): void {
+    const key = brokerKey(account);
+    if (!this.collapsed.delete(key)) {
+      this.collapsed.add(key);
+    }
+    localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...this.collapsed]));
+  }
+
+  /** Totals of the visible accounts of the broker of an account (group header row). */
+  brokerTotals(account: AccountWithImage) {
+    const key = brokerKey(account);
+    const items = this.groups.flatMap(g => g.items).filter(a => brokerKey(a) === key);
+    const sum = (k: keyof ModelsPortfolioSummary) => items.reduce((acc, a) => acc + (parseFloat(this.summaries.get(a.id ?? '')?.[k] as string ?? '') || 0), 0);
+    return {
+      count: items.length,
+      value: String(sum('market_value')),
+      unrealized: String(sum('unrealized_pnl')),
+      transactions: items.reduce((acc, a) => acc + (a.transactions_count ?? 0), 0),
+    };
   }
 
   /**
@@ -168,7 +223,8 @@ export class ListComponent implements OnInit, OnDestroy {
   secondaryText(account: AccountWithImage): string {
     const fallback = account.external_ref || account.currency || '';
     const broker = account.broker?.name?.trim() ?? '';
-    if (this.isGrouped(account) || !broker || broker.toLowerCase() === (account.name ?? '').trim().toLowerCase()) {
+    // the broker is always shown in the group header row now
+    if (this.isGrouped(account) || !broker || broker.toLowerCase() === (account.name ?? '').trim().toLowerCase() || fallback) {
       return fallback;
     }
     return broker;

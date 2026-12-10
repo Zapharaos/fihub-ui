@@ -111,7 +111,7 @@ export class TransactionExportDialogComponent {
     this.exporting.set(true);
     this.transactionsService.exportTransactions(
       a.format, a.preset, a.columns, a.delimiter, a.decimalSeparator, a.header, a.accountId, a.brokerId, a.assetId, a.type, a.source,
-      a.currency, a.minAmount, a.maxAmount, a.syncRunId, a.importId, a.from, a.to, a.search, a.lang, a.sort,
+      a.currency, a.minAmount, a.maxAmount, a.minQuantity, a.maxQuantity, a.syncRunId, a.importId, a.from, a.to, a.search, a.lang, a.sort,
       'response', false, {httpHeaderAccept: EXPORT_MIME_TYPES[a.format] as never},
     ).pipe(finalize(() => this.exporting.set(false))).subscribe({
       next: (response: HttpResponse<Blob>) => {

@@ -23,10 +23,11 @@ import {Button} from "primeng/button";
 import {InputText} from "primeng/inputtext";
 import {Textarea} from "primeng/textarea";
 import {ActivatedRoute, Router} from "@angular/router";
+import {NavigationService} from "@shared/services/navigation.service";
 import {TransactionStore} from "@modules/dashboard/transactions/stores/transaction.service";
 import {handleErrors, ResponseError} from "@shared/utils/errors";
-import {toUtcMidnightIso, utcIsoToLocalDate} from "@shared/utils/date";
-import {normalizeDecimal} from "@shared/utils/decimal";
+import {formatTime, timeToDate, toUtcIso, utcIsoToLocalDate, utcIsoToTime} from "@shared/utils/date";
+import {divideDecimals, normalizeDecimal} from "@shared/utils/decimal";
 import {COMMON_CURRENCIES, DEFAULT_CURRENCY, normalizeCurrency} from "@shared/utils/currency";
 import {decimalValidator, currencyValidator} from "@shared/validators/decimal";
 import {TRANSACTION_TYPES, transactionTypeLabel} from "@shared/utils/transaction-types";
@@ -75,6 +76,7 @@ export class FormLayoutComponent implements OnInit {
     private transactionsService: TransactionsService,
     private transactionStore: TransactionStore,
     private brokerImageService: BrokerImageService,
+    private navigation: NavigationService,
   ) {
 
     // Retrieve transaction ID
@@ -93,6 +95,7 @@ export class FormLayoutComponent implements OnInit {
     this.formService.init(this.fb.group({
       account: [null as string | null, Validators.required],
       date: [null, Validators.required],
+      time: [null as Date | null],
       transaction_type: [null, Validators.required],
       asset: [null, Validators.required],
       quantity: ['', [Validators.required, decimalValidator()]],
@@ -179,6 +182,7 @@ export class FormLayoutComponent implements OnInit {
       account: accountId,
       // The API date is midnight UTC of the day: show that same day in the date picker
       date: utcIsoToLocalDate(transaction?.date),
+      time: timeToDate(utcIsoToTime(transaction?.date)),
       transaction_type: transaction?.transaction_type ?? null,
       asset: transaction?.asset ?? null,
       quantity: transaction?.quantity ?? '',
@@ -191,6 +195,17 @@ export class FormLayoutComponent implements OnInit {
     });
   }
 
+  /** Unit price computed live from the total amount and the quantity (null until both are valid). */
+  get computedUnitPrice(): string | null {
+    const value = this.formService.getFormValue();
+    return divideDecimals(value?.price, value?.quantity);
+  }
+
+  /** Currency shown next to the computed unit price. */
+  get unitPriceCurrency(): string {
+    return normalizeCurrency(this.formService.getFormValue()?.currency) ?? '';
+  }
+
   /** Builds the API input from the form values (decimals stay strings). */
   buildInput(): ModelsTransactionInput {
     const value = this.formService.getFormValue();
@@ -200,7 +215,7 @@ export class FormLayoutComponent implements OnInit {
     return {
       account_id: value.account ?? undefined,
       asset_id: value.asset?.id,
-      date: toUtcMidnightIso(value.date),
+      date: toUtcIso(value.date, formatTime(value.time)),
       transaction_type: value.transaction_type as ModelsTransactionType,
       quantity: normalizeDecimal(value.quantity) ?? undefined,
       price: normalizeDecimal(value.price) ?? undefined,
@@ -212,7 +227,8 @@ export class FormLayoutComponent implements OnInit {
     };
   }
 
-  submit() {
+  /** @param keepForm create only: stay on the form with the same values (to add several transactions) */
+  submit(keepForm = false) {
     // Skip if form invalid
     if (this.formService.isInvalid()) {
       return;
@@ -222,7 +238,7 @@ export class FormLayoutComponent implements OnInit {
 
     // Call API
     if(!this.transaction) {
-      this.createTransaction(transaction);
+      this.createTransaction(transaction, keepForm);
     } else {
       this.updateTransaction(transaction);
     }
@@ -230,14 +246,21 @@ export class FormLayoutComponent implements OnInit {
 
   // Transaction
 
-  createTransaction(transaction: ModelsTransactionInput) {
+  createTransaction(transaction: ModelsTransactionInput, keepForm = false) {
     this.loading = true;
     this.transactionsService.createTransaction(transaction).pipe(finalize(() => {
       this.loading = false;
     })).subscribe({
       next: () => {
-        this.formService.rollbackToDefault();
-        this.notificationService.showToastSuccess('transactions.messages.add-success');
+        if (keepForm) {
+          // Same values kept: the user only changes what differs for the next transaction
+          this.notificationService.showToastSuccess('transactions.messages.add-success');
+          return;
+        }
+        // Back to where the user came from (list, account...), without stacking the form in the history
+        this.navigation.back('/dashboard/transactions').then(() => {
+          this.notificationService.showToastSuccess('transactions.messages.add-success');
+        });
       },
       error: (error) => {
         handleErrors(error, this.notificationService, this.handleErrors400.bind(this));
@@ -255,7 +278,8 @@ export class FormLayoutComponent implements OnInit {
           this.transactionStore.clearTransaction();
 
           // Success : navigate back to the transaction details page
-          this.router.navigate(['/dashboard/transactions', this.transaction?.id]).then(() => {
+          const id = this.transaction?.id;
+          this.navigation.back(['/dashboard/transactions', id]).then(() => {
             this.notificationService.showToastSuccess('transactions.messages.update-success');
           });
         },

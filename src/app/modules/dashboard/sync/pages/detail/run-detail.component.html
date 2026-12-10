@@ -1,5 +1,5 @@
 <div class="flex flex-col gap-6">
-  <a routerLink="/dashboard/sync" class="text-sm text-surface-500 hover:text-primary-500 inline-flex items-center gap-1 w-fit no-underline">
+  <a [appBackLink]="'/dashboard/sync'" class="text-sm text-surface-500 hover:text-primary-500 inline-flex items-center gap-1 w-fit no-underline">
     <i class="pi pi-arrow-left text-xs"></i> {{ 'sync.title' | translate }}
   </a>
 
@@ -121,7 +121,7 @@
                   <span class="font-medium text-sm">{{ t.asset?.symbol }}</span>
                 </div>
               </td>
-              <td><p-tag [value]="typeLabel(t.transaction_type) | translate" [severity]="typeSeverity(t.transaction_type)" styleClass="!text-[11px]" /></td>
+              <td><app-transaction-type [type]="t.transaction_type" /></td>
               <td class="num text-sm">{{ t.quantity | decimalAmount }}</td>
               <td class="num text-sm">{{ t.price | decimalAmount: t.currency }}</td>
             </tr>

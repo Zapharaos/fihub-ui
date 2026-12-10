@@ -166,6 +166,8 @@ export interface LinePath {
   color: string;
   dashed: boolean;
   path: string;
+  /** Y of each point (null: no value), for the hover markers. */
+  ys: (number | null)[];
 }
 
 export interface LineChart {
@@ -200,7 +202,8 @@ export function buildLineChart(dates: string[], lines: LineInput[], g: ChartGeom
         pen = 'L';
         return segment;
       }).filter(s => s).join(' ');
-      return {key: l.key, label: l.label, color: l.color ?? SERIES_COLORS[li % SERIES_COLORS.length], dashed: !!l.dashed, path};
+      const ys = l.values.map(v => v === null || !isFinite(v) ? null : y(v));
+      return {key: l.key, label: l.label, color: l.color ?? SERIES_COLORS[li % SERIES_COLORS.length], dashed: !!l.dashed, path, ys};
     }),
     ticks: scale.ticks.map(value => ({value, y: y(value)})),
     labels: dateLabels(dates, x),

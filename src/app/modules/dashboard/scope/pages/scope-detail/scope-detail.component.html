@@ -1,5 +1,5 @@
 <div class="flex flex-col gap-6">
-  <a [routerLink]="kind === 'account' ? '/dashboard/accounts' : '/dashboard/brokers'"
+  <a [appBackLink]="kind === 'account' ? '/dashboard/accounts' : '/dashboard/brokers'"
      class="text-sm text-surface-500 hover:text-primary-500 inline-flex items-center gap-1 w-fit no-underline">
     <i class="pi pi-arrow-left text-xs"></i> {{ (kind === 'account' ? 'accounts.title' : 'brokers.title') | translate }}
   </a>
@@ -75,9 +75,9 @@
           <span class="kpi-hint">{{ 'scope.kpi.fees' | translate: {amount: (s.fees | money: currency())} }}</span>
         </div>
         <div class="kpi-tile">
-          <span class="kpi-label">{{ 'scope.kpi.returns' | translate }}</span>
+          <span class="kpi-label">{{ 'scope.kpi.returns' | translate }}<app-info-hint text="help.twr" /></span>
           <span class="kpi-value" [class]="signClass(s.twr)">{{ s.twr | pct: 'ratio' }}</span>
-          <span class="kpi-hint">XIRR <span [class]="signClass(s.xirr)">{{ s.xirr | pct: 'ratio' }}</span></span>
+          <span class="kpi-hint">XIRR <span [class]="signClass(s.xirr)">{{ s.xirr | pct: 'ratio' }}</span><app-info-hint text="help.xirr" /></span>
         </div>
       </div>
     } @else {
@@ -121,7 +121,7 @@
         @if (valueDates().length < 2) {
           <div class="h-48 flex items-center justify-center text-sm text-surface-500">{{ chartLoading() ? '' : ('dashboard.value.empty' | translate) }}</div>
         } @else if (chartType === 'stacked') {
-          <app-stacked-area-chart [series]="stackSeries()" [locale]="locale" [currency]="currency()" [granularity]="usedGranularity()" [ariaLabel]="'scope.chart.title-value' | translate" />
+          <app-stacked-area-chart [otherLabel]="'dashboard.allocation.other' | translate" [series]="stackSeries()" [locale]="locale" [currency]="currency()" [granularity]="usedGranularity()" [ariaLabel]="'scope.chart.title-value' | translate" />
         } @else {
           <app-line-chart [dates]="valueDates()" [lines]="valueLines()" [area]="chartType === 'area'" [locale]="locale" [currency]="currency()" [granularity]="usedGranularity()"
                           [ariaLabel]="'scope.chart.title-value' | translate" />
@@ -183,7 +183,7 @@
                       <app-entity-avatar [src]="p.logo_url" [name]="p.symbol || p.name" size="sm" />
                       <div class="flex flex-col min-w-0">
                         <span class="font-medium text-sm">{{ p.symbol }}</span>
-                        <span class="cell-sub truncate max-w-[16rem]">{{ p.name }}</span>
+                        <span class="cell-sub truncate max-w-[16rem]">{{ p.name | assetName: p.asset_id }}</span>
                       </div>
                     </div>
                   </td>
@@ -229,7 +229,7 @@
                       <span class="font-medium text-sm">{{ t.asset?.symbol }}</span>
                     </div>
                   </td>
-                  <td><p-tag [value]="typeLabel(t.transaction_type) | translate" [severity]="typeSeverity(t.transaction_type)" styleClass="!text-[11px]" /></td>
+                  <td><app-transaction-type [type]="t.transaction_type" /></td>
                   <td class="num">{{ t.quantity | decimalAmount }}</td>
                   <td class="num">{{ t.price | decimalAmount: t.currency }}</td>
                   @if (kind === 'broker') { <td class="text-sm">{{ t.account?.name }}</td> }

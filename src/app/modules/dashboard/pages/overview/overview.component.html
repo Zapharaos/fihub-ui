@@ -13,7 +13,7 @@
             <i class="pi pi-spin pi-spinner text-[10px]" aria-hidden="true"></i>{{ 'dashboard.status.pending' | translate }}
           } @else if (st.as_of) {
             <i class="pi pi-check-circle text-[10px] text-green-600 dark:text-green-400" aria-hidden="true"></i>
-            {{ 'dashboard.status.as-of' | translate: {date: (st.as_of | utcDate)} }}
+            {{ 'dashboard.status.as-of' | translate: {date: st.computed_at ? (st.computed_at | localDate) : (st.as_of | utcDate)} }}
           } @else {
             {{ 'dashboard.status.none' | translate }}
           }
@@ -66,7 +66,7 @@
           <span class="text-xs text-surface-500">{{ 'dashboard.kpi.income-fees' | translate: {income: (pos.totals?.income | money: currency()), fees: (pos.totals?.fees | money: currency())} }}</span>
         </div>
         <div class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-1">
-          <span class="text-xs text-surface-500">{{ 'dashboard.kpi.twr' | translate }}</span>
+          <span class="text-xs text-surface-500">{{ 'dashboard.kpi.twr' | translate }}<app-info-hint text="help.twr" /></span>
           <span class="text-2xl font-semibold" [class]="signClass(performance()?.twr)">
             {{ performance()?.twr | pct: 'ratio' }}
           </span>
@@ -95,7 +95,7 @@
         @if (seriesInput().length === 0 || (seriesInput()[0].points.length) === 0) {
           <p class="text-sm text-surface-500 m-0">{{ 'dashboard.value.empty' | translate }}</p>
         } @else {
-          <app-stacked-area-chart [series]="seriesInput()" [locale]="locale" [currency]="currency()" [granularity]="granularity()" [ariaLabel]="'dashboard.value.title' | translate" />
+          <app-stacked-area-chart [otherLabel]="'dashboard.allocation.other' | translate" [series]="seriesInput()" [locale]="locale" [currency]="currency()" [granularity]="granularity()" [ariaLabel]="'dashboard.value.title' | translate" />
         }
       </section>
 
@@ -127,11 +127,11 @@
       @if (performance(); as perf) {
         <dl class="grid grid-cols-2 md:grid-cols-5 gap-3 m-0">
           <div class="flex flex-col gap-0.5">
-            <dt class="text-xs text-surface-500">{{ 'dashboard.performance.twr' | translate }}</dt>
+            <dt class="text-xs text-surface-500"><span class="whitespace-nowrap">{{ 'dashboard.performance.twr' | translate }}</span><app-info-hint text="help.twr" /></dt>
             <dd class="m-0 font-semibold" [class]="signClass(perf.twr)">{{ perf.twr | pct: 'ratio' }}</dd>
           </div>
           <div class="flex flex-col gap-0.5">
-            <dt class="text-xs text-surface-500">{{ 'dashboard.performance.xirr' | translate }}</dt>
+            <dt class="text-xs text-surface-500"><span class="whitespace-nowrap">{{ 'dashboard.performance.xirr' | translate }}</span><app-info-hint text="help.xirr" /></dt>
             <dd class="m-0 font-semibold" [class]="signClass(perf.xirr)">{{ perf.xirr | pct: 'ratio' }}</dd>
           </div>
           <div class="flex flex-col gap-0.5">
@@ -191,8 +191,8 @@
                 <td>
                   <a [routerLink]="['/dashboard/assets', p.asset_id]" class="no-underline text-inherit hover:text-primary-500">
                     <span class="font-medium">{{ p.symbol }}</span>
-                    @if (p.name && p.name !== p.symbol) {
-                      <span class="cell-sub truncate max-w-[16rem]">{{ p.name }}</span>
+                    @if ((p.name | assetName: p.asset_id) !== p.symbol) {
+                      <span class="cell-sub truncate max-w-[16rem]">{{ p.name | assetName: p.asset_id }}</span>
                     }
                   </a>
                   @if (!p.priced) {
@@ -232,8 +232,13 @@
                   <ul class="m-0 p-0 list-none flex flex-col divide-y divide-surface-100 dark:divide-surface-800/60">
                     @for (c of list.items; track c.asset_id) {
                       <li class="flex items-center justify-between gap-2 py-1.5 text-sm">
-                        <a [routerLink]="['/dashboard/assets', c.asset_id]" [title]="c.symbol"
-                           class="no-underline text-inherit hover:text-primary-500 font-medium min-w-[3.5rem] shrink-0 truncate">{{ c.symbol }}</a>
+                        <a [routerLink]="['/dashboard/assets', c.asset_id]" [title]="c.name | assetName: c.asset_id"
+                           class="no-underline text-inherit hover:text-primary-500 min-w-0 flex flex-col">
+                          <span class="font-medium truncate">{{ c.symbol }}</span>
+                          @if ((c.name | assetName: c.asset_id); as name) {
+                            @if (name !== c.symbol) { <span class="text-xs text-surface-500 truncate">{{ name }}</span> }
+                          }
+                        </a>
                         <span class="text-right min-w-0 flex flex-wrap justify-end gap-x-1" [class]="signClass(c.gain)">
                           {{ c.gain | money: currency() }}
                           @if (c.gain_percent) { <span class="text-xs">({{ c.gain_percent | pct }})</span> }
@@ -284,7 +289,7 @@
                   <span class="text-sm truncate">{{ t.asset?.symbol }}@if (t.broker?.name) { · {{ t.broker?.name }} }</span>
                   <span class="text-xs text-surface-500">{{ t.date | utcDate }}</span>
                 </span>
-                <p-tag [value]="typeLabel(t.transaction_type) | translate" [severity]="typeSeverity(t.transaction_type)" />
+                <app-transaction-type [type]="t.transaction_type" />
               </a>
             </li>
           }

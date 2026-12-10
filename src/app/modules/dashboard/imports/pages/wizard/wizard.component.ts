@@ -61,13 +61,14 @@ import {
   validateImportFile,
 } from "@modules/dashboard/imports/utils/import-wizard";
 
+import {TransactionTypeComponent} from "@shared/components/transaction-type/transaction-type.component";
 /** Error codes of the preview / commit endpoints that bring the user back to a given step. */
 const PRESET_NOT_DETECTED = ['preset-not-detected'];
 const PREVIEW_EXPIRED = ['import-not-found'];
 
 @Component({
   selector: 'app-import-wizard',
-  imports: [
+  imports: [TransactionTypeComponent, 
     DashboardContentLayoutComponent,
     FormsModule,
     RouterLink,

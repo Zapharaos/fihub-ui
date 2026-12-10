@@ -21,7 +21,12 @@
 
       <div class="flex flex-col gap-2">
         <label for="date" class="font-medium">{{'transactions.form.label.date' | translate}}</label>
-        <p-datePicker formControlName="date" inputId="date" [showIcon]="true" [maxDate]="today" fluid />
+        <div class="flex gap-2">
+          <p-datePicker formControlName="date" inputId="date" [showIcon]="true" [maxDate]="today" class="flex-1" fluid />
+          <p-datePicker formControlName="time" inputId="time" [timeOnly]="true" hourFormat="24" [showIcon]="true"
+            iconDisplay="input" [showClear]="true" class="w-40" fluid
+            [placeholder]="'transactions.form.label.time' | translate" [ariaLabel]="'transactions.form.label.time' | translate" />
+        </div>
         <small class="text-light">{{'transactions.form.hint.date-utc' | translate}}</small>
         @if (formService.hasSpecifiedErrors('date', ['required'], ['submit-invalid'])) {
           <p-message severity="error" variant="simple" size="small">{{'transactions.form.error.date-invalid' | translate}}</p-message>
@@ -83,7 +88,11 @@
       <div class="flex flex-col gap-2">
         <label for="price_unit" class="font-medium">{{'transactions.form.label.price-unit' | translate}}</label>
         <input pInputText formControlName="price_unit" id="price_unit" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" />
-        <small class="text-light">{{'transactions.form.hint.price-unit' | translate}}</small>
+        @if (computedUnitPrice; as unitPrice) {
+          <small class="text-light">{{'transactions.form.hint.price-unit-computed' | translate: {price: unitPrice, currency: unitPriceCurrency} }}</small>
+        } @else {
+          <small class="text-light">{{'transactions.form.hint.price-unit' | translate}}</small>
+        }
         @if (formService.hasSpecifiedErrors('price_unit', ['decimal'], [])) {
           <p-message severity="error" variant="simple" size="small">{{'error.decimal' | translate}}</p-message>
         }
@@ -130,12 +139,27 @@
   </div>
 
   <!--  Submit  -->
-  <p-button [disabled]="formService.isSubmitDisabled()"
-    [loading]="loading"
-    icon="pi pi-check"
-    label="{{submitLabel | translate}}"
-    type="submit"
-    class="w-fit"
-    />
+  <div class="flex flex-wrap gap-3">
+    <p-button [disabled]="formService.isSubmitDisabled()"
+      [loading]="loading"
+      icon="pi pi-check"
+      label="{{submitLabel | translate}}"
+      type="submit"
+      class="w-fit"
+      />
+    @if (isCreateForm) {
+      <!-- Adds the transaction and keeps the values, to enter similar transactions quickly -->
+      <p-button [disabled]="formService.isSubmitDisabled()"
+        [loading]="loading"
+        [outlined]="true"
+        severity="secondary"
+        icon="pi pi-plus"
+        label="{{'transactions.form.label.submit-add-continue' | translate}}"
+        type="button"
+        (click)="submit(true)"
+        class="w-fit"
+        />
+    }
+  </div>
 
 </form>

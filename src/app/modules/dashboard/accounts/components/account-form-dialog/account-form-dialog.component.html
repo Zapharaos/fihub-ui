@@ -77,8 +77,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div class="flex flex-col gap-2">
         <label for="account-opened-at" class="font-medium">{{ 'accounts.form.label.opened-at' | translate }}</label>
-        <p-datePicker formControlName="opened_at" inputId="account-opened-at" [showIcon]="true" [showClear]="true" [maxDate]="today"
-                      dateFormat="yy-mm-dd" appendTo="body" fluid />
+        <p-datePicker formControlName="opened_at" inputId="account-opened-at" [showIcon]="true" [showClear]="true" [maxDate]="today" appendTo="body" fluid />
         <small class="text-light">{{ 'accounts.form.hint.opened-at' | translate }}</small>
         @if (form.get('opened_at')?.hasError('invalid')) {
           <p-message severity="error" variant="simple" size="small">{{ 'accounts.form.error.opened-at-invalid' | translate }}</p-message>
@@ -108,7 +107,8 @@
 
   <ng-template #footer>
     <p-button severity="secondary" [outlined]="true" label="{{ 'actions.cancel' | translate }}" (click)="close()" />
-    <p-button type="submit" form="account-form" icon="pi pi-check" [loading]="saving"
+    <!-- p-button does not forward the `form` attribute to its inner <button>, so submit explicitly -->
+    <p-button icon="pi pi-check" [loading]="saving" (click)="submit()"
       label="{{ (isEdit ? 'actions.save' : 'actions.create') | translate }}" />
   </ng-template>
 </p-dialog>

@@ -1,10 +1,11 @@
+import {utcIsoToTime} from "@shared/utils/date";
+import {BackLinkDirective} from "@shared/directives/back-link.directive";
 import {Component, OnInit, signal} from '@angular/core';
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {finalize, switchMap, map} from "rxjs";
 import {TranslatePipe} from "@ngx-translate/core";
 import {Button} from "primeng/button";
 import {Skeleton} from "primeng/skeleton";
-import {Tag} from "primeng/tag";
 import {Tooltip} from "primeng/tooltip";
 import {ModelsTransactionDetail, ModelsTransactionEffect, TransactionsService} from "@core/api";
 import {TransactionStore} from "@modules/dashboard/transactions/stores/transaction.service";
@@ -22,16 +23,23 @@ import {EntityAvatarComponent} from "@shared/components/entity-avatar/entity-ava
 import {SyncStatusTagComponent} from "@modules/dashboard/sync/components/sync-status-tag.component";
 import {SOURCE_ICONS} from "../list/list.component";
 
+import {AssetNamePipe} from "@shared/pipes/asset-name.pipe";
+import {TransactionTypeComponent} from "@shared/components/transaction-type/transaction-type.component";
 /** Transaction detail: header, details, account / broker, origin (import / sync run), effect on the position, metadata. */
 @Component({
   selector: 'app-transaction',
-  imports: [
-    RouterLink, TranslatePipe, Button, Skeleton, Tag, Tooltip, UtcDatePipe, DecimalAmountPipe, MoneyPipe,
+  imports: [TransactionTypeComponent, AssetNamePipe, BackLinkDirective, 
+    RouterLink, TranslatePipe, Button, Skeleton, Tooltip, UtcDatePipe, DecimalAmountPipe, MoneyPipe,
     EntityAvatarComponent, SyncStatusTagComponent,
   ],
   templateUrl: './transaction.component.html',
 })
 export class TransactionComponent implements OnInit {
+
+  /** Whether a transaction date has a time (not midnight). */
+  protected hasTime(date: string | null | undefined): boolean {
+    return !!utcIsoToTime(date);
+  }
 
   protected readonly displayDigits = DISPLAY_SIGNIFICANT_DIGITS;
   protected readonly transactionTypeLabel = transactionTypeLabel;
@@ -125,7 +133,8 @@ export class TransactionComponent implements OnInit {
         this.transactionsService.deleteTransaction(this.id).pipe(finalize(() => this.deleting.set(false))).subscribe({
           next: () => {
             this.transactionStore.transaction = undefined;
-            this.router.navigate(['/dashboard/transactions']).then(() => {
+            // Replace the page of the deleted transaction, so that "back" does not return to it
+            this.router.navigate(['/dashboard/transactions'], {replaceUrl: true}).then(() => {
               this.notificationService.showToastSuccess('transactions.messages.delete-success');
             });
           },

@@ -242,8 +242,7 @@
                       <td>{{ row.transaction?.date | utcDate }}</td>
                       <td>
                         @if (row.transaction?.transaction_type) {
-                          <p-tag [value]="transactionTypeLabel(row.transaction.transaction_type) | translate"
-                            [severity]="transactionTypeSeverity(row.transaction.transaction_type)" />
+                          <app-transaction-type [type]="row.transaction.transaction_type" />
                         }
                       </td>
                       <td class="font-medium">{{ row.transaction?.asset_symbol }}</td>

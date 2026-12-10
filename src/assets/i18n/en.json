@@ -443,6 +443,10 @@
             "count": "{{brokers}} broker(s), {{accounts}} account(s)",
             "brokers": "Brokers",
             "manage-accounts": "Manage the accounts"
+        },
+        "charts": {
+            "by-broker": "Breakdown by broker",
+            "pnl-by-broker": "Unrealized gains by broker"
         }
     },
     "dashboard": {
@@ -679,6 +683,17 @@
                 "title": "Expiring bank consent",
                 "description": "When the access to a bank account is about to expire."
             }
+        },
+        "date-format": {
+            "title": "Date format",
+            "description": "How dates are displayed and entered on this device.",
+            "options": {
+                "auto": "Follow language",
+                "dmy": "Day/Month/Year",
+                "mdy": "Month/Day/Year",
+                "ymd": "ISO (Year-Month-Day)",
+                "long": "Long"
+            }
         }
     },
     "transactions": {
@@ -706,12 +721,14 @@
                 "fee": "Fee",
                 "broker": "Select a broker",
                 "submit-add": "Add transaction",
+                "submit-add-continue": "Add and continue",
                 "submit-update": "Edit the transaction",
                 "price-unit": "Unit price",
                 "currency": "Currency",
                 "fee-currency": "Fee currency",
                 "notes": "Notes",
-                "account": "Select an account"
+                "account": "Select an account",
+                "time": "Time (optional)"
             },
             "error": {
                 "broker-required": "Please select a broker.",
@@ -721,14 +738,16 @@
                 "asset-required": "Please select an asset.",
                 "date-invalid": "Please select a valid date.",
                 "account-required": "Please select an account.",
-                "account-invalid": "The account is invalid."
+                "account-invalid": "The account is invalid.",
+                "time-invalid": "Invalid time (HH:mm)."
             },
             "hint": {
-                "date-utc": "The day is saved as is, regardless of your time zone.",
+                "date-utc": "The day and time are saved as entered, whatever your time zone. The time is optional.",
                 "price": "Total amount of the operation.",
                 "price-unit": "Optional: computed from the total and the quantity if empty.",
                 "fee-currency": "Same as the currency",
-                "no-account": "No account: create one from the Accounts page."
+                "no-account": "No account: create one from the Accounts page.",
+                "price-unit-computed": "Computed: {{price}} {{currency}} per unit."
             }
         },
         "messages": {
@@ -809,7 +828,10 @@
             "TRANSFER_IN": "Transfer in",
             "TRANSFER_OUT": "Transfer out",
             "STAKING_REWARD": "Staking reward",
-            "SPLIT": "Split"
+            "SPLIT": "Split",
+            "SAVEBACK": "Saveback",
+            "ROUND_UP": "Round-up",
+            "SAVINGS_PLAN": "Savings plan"
         },
         "sources": {
             "manual": "Manual",
@@ -853,7 +875,9 @@
             "clear-all": "Clear all",
             "amount-chip": "{{min}} – {{max}}",
             "sync-run": "Synchronization",
-            "import": "File import"
+            "import": "File import",
+            "quantity": "Quantity",
+            "quantity-chip": "Qty {{min}} – {{max}}"
         },
         "export": {
             "button": "Export",
@@ -946,6 +970,22 @@
         },
         "actions": {
             "filter-asset": "Only this asset"
+        },
+        "types-short": {
+            "BUY": "Buy",
+            "SELL": "Sell",
+            "DEPOSIT": "Deposit",
+            "WITHDRAWAL": "Withdrawal",
+            "DIVIDEND": "Dividend",
+            "INTEREST": "Interest",
+            "FEE": "Fee",
+            "TRANSFER_IN": "Transfer in",
+            "TRANSFER_OUT": "Transfer out",
+            "STAKING_REWARD": "Staking",
+            "SPLIT": "Split",
+            "SAVEBACK": "Saveback",
+            "ROUND_UP": "Round-up",
+            "SAVINGS_PLAN": "Plan"
         }
     },
     "home": {
@@ -1021,6 +1061,30 @@
         "country": {
             "label": "Country (ISO 3166-1, e.g. FR)",
             "hint": "Issuer country (stocks) or domicile (funds). Empty: no country."
+        },
+        "list": {
+            "title": "Assets",
+            "sub-title": "Every asset you hold, across all your accounts.",
+            "search": "Search an asset (symbol, name)",
+            "empty": "You don't hold any asset yet.",
+            "no-match": "No asset matches your search.",
+            "by-account": "Breakdown by account",
+            "summary": {
+                "count": "Assets held"
+            },
+            "charts": {
+                "by-asset": "Breakdown by asset",
+                "by-class": "Breakdown by asset class"
+            }
+        },
+        "alias": {
+            "label": "Custom name",
+            "placeholder": "e.g. PEA S&P 500",
+            "add": "Add a custom name",
+            "edit": "Rename",
+            "clear": "Remove the name",
+            "saved": "Custom name saved",
+            "cleared": "Custom name removed"
         }
     },
     "nav": {
@@ -1413,7 +1477,12 @@
             "sync-errors": "{{count}} in error",
             "sync-history": "Sync history"
         },
-        "search": "Search an account or a broker"
+        "search": "Search an account or a broker",
+        "no-broker": "No broker",
+        "charts": {
+            "by-account": "Breakdown by account",
+            "by-type": "Breakdown by account type"
+        }
     },
     "imports": {
         "title": "Imports",
@@ -1767,5 +1836,9 @@
     },
     "charts": {
         "week-of": "Week of"
+    },
+    "help": {
+        "twr": "TWR (time-weighted return): the performance of your investments alone, without the effect of deposits and withdrawals. It compares with an index or a fund. E.g. +10 % means 100 invested at the start of the period are now worth 110.",
+        "xirr": "XIRR (annualized return): your personal yearly return, taking into account when and how much you put in and took out. It is the equivalent yearly interest rate of your real path."
     }
 }

@@ -25,10 +25,12 @@ import {ConfirmService} from "@shared/services/confirm.service";
 import {BrokerImageService, UserBrokerWithImage} from "@shared/services/broker-image.service";
 import {handleErrors} from "@shared/utils/errors";
 import {Skeleton} from "primeng/skeleton";
-
+
+import {AllocationDonutComponent} from "@modules/dashboard/pages/overview/allocation-donut.component";
+import {Allocation, allocationFrom, allocationTotal} from "@modules/dashboard/pages/overview/chart-utils";
 @Component({
     selector: 'app-brokers-list',
-    imports: [
+    imports: [AllocationDonutComponent, 
     TranslatePipe,
     TableModule,
     InputTextModule,
@@ -94,6 +96,22 @@ export class ListComponent implements OnInit {
 
   summary(userBroker: UserBrokerWithImage): ModelsPortfolioSummary | undefined {
     return this.summaries.get(userBroker.broker.id ?? '');
+  }
+
+  protected readonly allocationTotal = allocationTotal;
+
+  /** Market value by broker (doughnut). */
+  brokerAllocation(): Allocation[] {
+    return allocationFrom((this.userBrokers ?? []).map(b => ({
+      id: b.broker.id ?? '', label: b.broker.name ?? '', image: null, value: this.summary(b)?.market_value,
+    })));
+  }
+
+  /** Share of the unrealized gains by broker (gains only). */
+  pnlAllocation(): Allocation[] {
+    return allocationFrom((this.userBrokers ?? []).map(b => ({
+      id: b.broker.id ?? '', label: b.broker.name ?? '', value: this.summary(b)?.unrealized_pnl,
+    })));
   }
 
   get totals() {

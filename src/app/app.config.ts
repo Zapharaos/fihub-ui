@@ -18,6 +18,10 @@ import {NotificationService} from "@shared/services/notification.service";
 import {DialogService} from "@shared/services/dialog.service";
 import {ConfirmService} from "@shared/services/confirm.service";
 import {FormService} from "@shared/services/form.service";
+import {patchDatePickerInput} from "@core/primeng/datepicker-input.patch";
+
+// Reliable manual date input in every date picker (see the patch)
+patchDatePickerInput();
 
 export const appConfig: ApplicationConfig = {
   providers: [

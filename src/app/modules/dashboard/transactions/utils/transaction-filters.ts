@@ -5,6 +5,27 @@ import {TRANSACTION_TYPES} from "@shared/utils/transaction-types";
 import {fromIsoDay, toIsoDay, toUtcEndOfDayIso, toUtcMidnightIso} from "@shared/utils/date";
 
 export const DEFAULT_PAGE_SIZE = 25;
+/** Storage key of the page size last chosen (kept across reloads). */
+export const PAGE_SIZE_KEY = 'transactions.pageSize';
+
+/** Page size used when the URL has none: the last one chosen, else the default. */
+export function preferredPageSize(): number {
+  try {
+    const stored = Number(localStorage.getItem(PAGE_SIZE_KEY));
+    return PAGE_SIZES.includes(stored) ? stored : DEFAULT_PAGE_SIZE;
+  } catch {
+    return DEFAULT_PAGE_SIZE;
+  }
+}
+
+/** Remembers the page size chosen. */
+export function savePageSize(size: number): void {
+  try {
+    localStorage.setItem(PAGE_SIZE_KEY, String(size));
+  } catch {
+    // storage unavailable: the choice only lasts for the session
+  }
+}
 export const PAGE_SIZES = [10, 25, 50, 100, 200];
 export const DEFAULT_SORT: TransactionSort = '-date';
 export const SORT_FIELDS = ['date', 'price', 'quantity', 'asset'] as const;
@@ -25,6 +46,8 @@ export interface TransactionFilters {
   currencies: string[];
   minAmount?: string;
   maxAmount?: string;
+  minQuantity?: string;
+  maxQuantity?: string;
   syncRunId?: string;
   importId?: string;
   from?: string;
@@ -83,7 +106,7 @@ export function queryParamsToFilters(params: Params): TransactionFilters {
   const filters = defaultFilters();
   filters.page = positiveInt(params['page']) ?? 1;
   const pageSize = positiveInt(params['page_size']);
-  filters.pageSize = pageSize && PAGE_SIZES.includes(pageSize) ? pageSize : DEFAULT_PAGE_SIZE;
+  filters.pageSize = pageSize && PAGE_SIZES.includes(pageSize) ? pageSize : preferredPageSize();
   filters.accountIds = multi(params['account_id']);
   filters.brokerIds = multi(params['broker_id']);
   filters.assetIds = multi(params['asset_id']);
@@ -92,6 +115,8 @@ export function queryParamsToFilters(params: Params): TransactionFilters {
   filters.currencies = multi(params['currency']).map(c => c.toUpperCase()).filter(c => /^[A-Z0-9]{2,10}$/.test(c));
   filters.minAmount = parseAmount(params['min_amount']);
   filters.maxAmount = parseAmount(params['max_amount']);
+  filters.minQuantity = parseAmount(params['min_quantity']);
+  filters.maxQuantity = parseAmount(params['max_quantity']);
   filters.syncRunId = single(params['sync_run_id']);
   filters.importId = single(params['import_id']);
   filters.from = day(params['from']);
@@ -106,7 +131,7 @@ export function queryParamsToFilters(params: Params): TransactionFilters {
 export function filtersToQueryParams(filters: TransactionFilters): Params {
   const params: Params = {};
   if (filters.page > 1) params['page'] = String(filters.page);
-  if (filters.pageSize !== DEFAULT_PAGE_SIZE) params['page_size'] = String(filters.pageSize);
+  if (filters.pageSize !== preferredPageSize()) params['page_size'] = String(filters.pageSize);
   if (filters.accountIds.length) params['account_id'] = [...filters.accountIds];
   if (filters.brokerIds.length) params['broker_id'] = [...filters.brokerIds];
   if (filters.assetIds.length) params['asset_id'] = [...filters.assetIds];
@@ -115,6 +140,8 @@ export function filtersToQueryParams(filters: TransactionFilters): Params {
   if (filters.currencies.length) params['currency'] = [...filters.currencies];
   if (filters.minAmount) params['min_amount'] = filters.minAmount;
   if (filters.maxAmount) params['max_amount'] = filters.maxAmount;
+  if (filters.minQuantity) params['min_quantity'] = filters.minQuantity;
+  if (filters.maxQuantity) params['max_quantity'] = filters.maxQuantity;
   if (filters.syncRunId) params['sync_run_id'] = filters.syncRunId;
   if (filters.importId) params['import_id'] = filters.importId;
   if (filters.from) params['from'] = filters.from;
@@ -141,6 +168,8 @@ export function filtersToQuery(filters: TransactionFilters, withPagination = tru
     currency: orUndefined(filters.currencies),
     minAmount: filters.minAmount,
     maxAmount: filters.maxAmount,
+    minQuantity: filters.minQuantity,
+    maxQuantity: filters.maxQuantity,
     syncRunId: filters.syncRunId,
     importId: filters.importId,
     from: from ? toUtcMidnightIso(from) : undefined,
@@ -155,6 +184,7 @@ export function activeFilterCount(filters: TransactionFilters): number {
   return filters.accountIds.length + filters.brokerIds.length + filters.assetIds.length + filters.types.length
     + filters.sources.length + filters.currencies.length
     + (filters.minAmount || filters.maxAmount ? 1 : 0)
+    + (filters.minQuantity || filters.maxQuantity ? 1 : 0)
     + (filters.from || filters.to ? 1 : 0)
     + (filters.syncRunId ? 1 : 0) + (filters.importId ? 1 : 0)
     + (filters.search ? 1 : 0);
@@ -179,6 +209,7 @@ export function filterChips(filters: TransactionFilters): FilterChip[] {
     (filters[key] as string[]).forEach(value => chips.push({key, value}));
   }
   if (filters.minAmount || filters.maxAmount) chips.push({key: 'minAmount'});
+  if (filters.minQuantity || filters.maxQuantity) chips.push({key: 'minQuantity'});
   if (filters.from || filters.to) chips.push({key: 'from'});
   if (filters.syncRunId) chips.push({key: 'syncRunId'});
   if (filters.importId) chips.push({key: 'importId'});
@@ -194,6 +225,11 @@ export function removeChip(filters: TransactionFilters, chip: FilterChip): Trans
     case 'maxAmount':
       next.minAmount = undefined;
       next.maxAmount = undefined;
+      break;
+    case 'minQuantity':
+    case 'maxQuantity':
+      next.minQuantity = undefined;
+      next.maxQuantity = undefined;
       break;
     case 'from':
     case 'to':

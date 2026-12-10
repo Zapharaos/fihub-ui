@@ -38,6 +38,8 @@ export interface TransactionQuery {
   source?: ModelsTransactionSource[];
   currency?: string[];
   minAmount?: string;
+  minQuantity?: string;
+  maxQuantity?: string;
   maxAmount?: string;
   syncRunId?: string;
   importId?: string;
@@ -227,7 +229,7 @@ export class BrokerImageService {
     // Fetch a page of transactions from the service
     return this.transactionService.getTransactions(
       query.page, query.pageSize, query.accountId, query.brokerId, query.assetId, query.type, query.source, query.currency,
-      query.minAmount, query.maxAmount, query.syncRunId, query.importId, query.from, query.to, query.search, query.sort
+      query.minAmount, query.maxAmount, query.minQuantity, query.maxQuantity, query.syncRunId, query.importId, query.from, query.to, query.search, query.sort
     ).pipe(
       switchMap((page: ModelsTransactionPage) => {
         const transactions = page.items ?? [];

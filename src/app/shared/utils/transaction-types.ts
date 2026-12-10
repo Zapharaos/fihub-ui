@@ -16,6 +16,8 @@ export function transactionTypeLabel(type: string | null | undefined): string {
 export function transactionTypeSeverity(type: string | null | undefined): TagSeverity {
   switch (type) {
     case 'BUY':
+    case 'ROUND_UP':
+    case 'SAVINGS_PLAN':
     case 'DEPOSIT':
     case 'TRANSFER_IN':
       return 'success';
@@ -26,6 +28,7 @@ export function transactionTypeSeverity(type: string | null | undefined): TagSev
     case 'DIVIDEND':
     case 'INTEREST':
     case 'STAKING_REWARD':
+    case 'SAVEBACK':
       return 'info';
     case 'FEE':
       return 'warn';

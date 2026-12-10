@@ -14,9 +14,11 @@ import {
   candidateToAssetInput
 } from "@shared/utils/asset-search";
 import {NotificationService} from "@shared/services/notification.service";
+import {AssetAliasService} from "@shared/services/asset-alias.service";
 import {handleErrors, ResponseError} from "@shared/utils/errors";
 import {AssetCreateDialogComponent} from "@shared/components/asset-create-dialog/asset-create-dialog.component";
 
+import {AssetNamePipe} from "@shared/pipes/asset-name.pipe";
 /**
  * Asset picker: autocomplete on `GET /asset?search=`, with an optional button to create a new asset.
  * With `providerSearch`, the search also queries the price providers (`GET /assets/search`): picking a provider
@@ -25,7 +27,7 @@ import {AssetCreateDialogComponent} from "@shared/components/asset-create-dialog
  */
 @Component({
   selector: 'app-asset-select',
-  imports: [FormsModule, TranslatePipe, AutoComplete, Button, AssetCreateDialogComponent, EntityAvatarComponent],
+  imports: [AssetNamePipe, FormsModule, TranslatePipe, AutoComplete, Button, AssetCreateDialogComponent, EntityAvatarComponent],
   templateUrl: './asset-select.component.html',
   providers: [{
     provide: NG_VALUE_ACCESSOR,
@@ -49,10 +51,23 @@ export class AssetSelectComponent implements ControlValueAccessor {
   dialogVisible = false;
   lastQuery = '';
 
+  /** Text of the field: "SYMBOL · Name" (the custom name of the user if any). */
+  readonly labelOf = (item: AssetOption | ModelsAsset | null | undefined): string => {
+    if (!item) {
+      return '';
+    }
+    const asset = 'asset' in item && item.asset ? item.asset : item as ModelsAsset;
+    const name = this.aliases.name(asset.id ?? (item as AssetOption).asset?.id, item.name);
+    return name && name !== item.symbol ? `${item.symbol} · ${name}` : (item.symbol ?? '');
+  };
+
   private onChange: (value: ModelsAsset | null) => void = () => undefined;
   private onTouched: () => void = () => undefined;
 
-  constructor(private assetService: AssetsService, private notificationService: NotificationService) {}
+  constructor(private assetService: AssetsService, private notificationService: NotificationService,
+              private aliases: AssetAliasService) {
+    this.aliases.load();
+  }
 
   search(event: AutoCompleteCompleteEvent) {
     this.lastQuery = event.query;
@@ -61,8 +76,8 @@ export class AssetSelectComponent implements ControlValueAccessor {
       return;
     }
     this.assetService.listAssets(event.query, undefined, 1, 20).subscribe({
-      next: (page: ModelsAssetPage) => this.suggestions = page.items ?? [],
-      error: () => this.suggestions = [],
+      next: (page: ModelsAssetPage) => this.suggestions = this.withAliasMatches(event.query, page.items ?? []),
+      error: () => this.suggestions = this.withAliasMatches(event.query, []),
     });
   }
 
@@ -73,9 +88,20 @@ export class AssetSelectComponent implements ControlValueAccessor {
       return;
     }
     this.assetService.searchAssets(q).subscribe({
-      next: (result: ModelsAssetSearchResult) => this.groups = buildAssetOptionGroups(result),
-      error: () => this.groups = [],
+      next: (result: ModelsAssetSearchResult) => this.groups = buildAssetOptionGroups(
+        {...result, assets: this.withAliasMatches(q, result.assets ?? [])}),
+      error: () => this.groups = buildAssetOptionGroups({assets: this.withAliasMatches(q, [])}),
     });
+  }
+
+  /** Puts first the assets whose custom name matches the query (the server only searches the real names). */
+  private withAliasMatches(query: string, assets: ModelsAsset[]): ModelsAsset[] {
+    const named = this.aliases.search(query);
+    if (!named.length) {
+      return assets;
+    }
+    const ids = new Set(named.map(a => a.id));
+    return [...named, ...assets.filter(a => !ids.has(a.id))];
   }
 
   /** Provider mode: a local asset is selected as is, a candidate is created first. */

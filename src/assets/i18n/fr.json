@@ -475,6 +475,30 @@
         "country": {
             "label": "Pays (ISO 3166-1, ex. FR)",
             "hint": "Pays de l’émetteur (actions) ou domicile (fonds). Vide : aucun pays."
+        },
+        "list": {
+            "title": "Actifs",
+            "sub-title": "Tous les actifs que vous détenez, sur l'ensemble de vos comptes.",
+            "search": "Rechercher un actif (symbole, nom)",
+            "empty": "Vous ne détenez aucun actif pour le moment.",
+            "no-match": "Aucun actif ne correspond à votre recherche.",
+            "by-account": "Détail par compte",
+            "summary": {
+                "count": "Actifs détenus"
+            },
+            "charts": {
+                "by-asset": "Répartition par actif",
+                "by-class": "Répartition par classe d'actif"
+            }
+        },
+        "alias": {
+            "label": "Nom personnalisé",
+            "placeholder": "ex. PEA S&P 500",
+            "add": "Donner un nom",
+            "edit": "Renommer",
+            "clear": "Retirer le nom",
+            "saved": "Nom personnalisé enregistré",
+            "cleared": "Nom personnalisé retiré"
         }
     },
     "brokers": {
@@ -518,6 +542,10 @@
             "count": "{{brokers}} courtier(s), {{accounts}} compte(s)",
             "brokers": "Courtiers",
             "manage-accounts": "Gérer les comptes"
+        },
+        "charts": {
+            "by-broker": "Répartition par courtier",
+            "pnl-by-broker": "Plus-values latentes par courtier"
         }
     },
     "dashboard": {
@@ -754,6 +782,17 @@
                 "title": "Consentement bancaire expirant",
                 "description": "Quand l'accès à un compte bancaire va expirer."
             }
+        },
+        "date-format": {
+            "title": "Format de date",
+            "description": "Comment les dates sont affichées et saisies sur cet appareil.",
+            "options": {
+                "auto": "Selon la langue",
+                "dmy": "Jour/Mois/Année",
+                "mdy": "Mois/Jour/Année",
+                "ymd": "ISO (Année-Mois-Jour)",
+                "long": "Long"
+            }
         }
     },
     "transactions": {
@@ -771,7 +810,10 @@
             "TRANSFER_IN": "Transfert entrant",
             "TRANSFER_OUT": "Transfert sortant",
             "STAKING_REWARD": "Récompense de staking",
-            "SPLIT": "Division"
+            "SPLIT": "Division",
+            "SAVEBACK": "Saveback",
+            "ROUND_UP": "Arrondi (round-up)",
+            "SAVINGS_PLAN": "Plan d'investissement"
         },
         "sources": {
             "manual": "Manuelle",
@@ -815,7 +857,9 @@
             "clear-all": "Tout effacer",
             "amount-chip": "{{min}} – {{max}}",
             "sync-run": "Synchronisation",
-            "import": "Import de fichier"
+            "import": "Import de fichier",
+            "quantity": "Quantité",
+            "quantity-chip": "Qté {{min}} – {{max}}"
         },
         "export": {
             "button": "Exporter",
@@ -908,15 +952,18 @@
                 "notes": "Notes",
                 "broker": "Sélectionnez un courtier",
                 "submit-add": "Ajouter la transaction",
+                "submit-add-continue": "Ajouter et continuer",
                 "submit-update": "Modifier la transaction",
-                "account": "Sélectionnez un compte"
+                "account": "Sélectionnez un compte",
+                "time": "Heure (facultative)"
             },
             "hint": {
-                "date-utc": "Le jour est enregistré tel quel, quel que soit votre fuseau horaire.",
+                "date-utc": "Le jour et l'heure sont enregistrés tels quels, quel que soit votre fuseau horaire. L'heure est facultative.",
                 "price": "Montant total de l'opération.",
                 "price-unit": "Facultatif : calculé à partir du total et de la quantité s'il est vide.",
                 "fee-currency": "Identique à la devise",
-                "no-account": "Aucun compte : créez-en un depuis la page Comptes."
+                "no-account": "Aucun compte : créez-en un depuis la page Comptes.",
+                "price-unit-computed": "Calculé : {{price}} {{currency}} par unité."
             },
             "error": {
                 "broker-required": "Veuillez sélectionner un courtier.",
@@ -926,7 +973,8 @@
                 "asset-required": "Veuillez sélectionner un actif.",
                 "date-invalid": "Veuillez sélectionner une date valide.",
                 "account-required": "Veuillez sélectionner un compte.",
-                "account-invalid": "Le compte est invalide."
+                "account-invalid": "Le compte est invalide.",
+                "time-invalid": "Heure invalide (HH:mm)."
             }
         },
         "messages": {
@@ -1021,6 +1069,22 @@
         },
         "actions": {
             "filter-asset": "Seulement cet actif"
+        },
+        "types-short": {
+            "BUY": "Achat",
+            "SELL": "Vente",
+            "DEPOSIT": "Dépôt",
+            "WITHDRAWAL": "Retrait",
+            "DIVIDEND": "Dividende",
+            "INTEREST": "Intérêts",
+            "FEE": "Frais",
+            "TRANSFER_IN": "Transfert in",
+            "TRANSFER_OUT": "Transfert out",
+            "STAKING_REWARD": "Staking",
+            "SPLIT": "Division",
+            "SAVEBACK": "Saveback",
+            "ROUND_UP": "Arrondi",
+            "SAVINGS_PLAN": "Plan"
         }
     },
     "nav": {
@@ -1413,7 +1477,12 @@
             "sync-errors": "{{count}} en erreur",
             "sync-history": "Historique des synchros"
         },
-        "search": "Rechercher un compte ou un courtier"
+        "search": "Rechercher un compte ou un courtier",
+        "no-broker": "Sans courtier",
+        "charts": {
+            "by-account": "Répartition par compte",
+            "by-type": "Répartition par type de compte"
+        }
     },
     "imports": {
         "title": "Imports",
@@ -1767,5 +1836,9 @@
     },
     "charts": {
         "week-of": "Semaine du"
+    },
+    "help": {
+        "twr": "TWR (rendement pondéré par le temps) : la performance de vos placements seuls, sans l'effet des dépôts et retraits. Elle permet de comparer avec un indice ou un fonds. Ex. : +10 % signifie que 100 € investis au début de la période en valent 110.",
+        "xirr": "XIRR (rendement annualisé) : votre rendement personnel par an, qui tient compte du moment et du montant de chaque versement et retrait. C'est le taux d'intérêt annuel équivalent à votre parcours réel."
     }
 }

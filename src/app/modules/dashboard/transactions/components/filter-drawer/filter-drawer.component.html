@@ -131,6 +131,19 @@
                [placeholder]="'transactions.filters.max' | translate" [attr.aria-label]="'transactions.filters.max' | translate" class="w-full font-mono" />
       </div>
     </section>
+
+    <!-- Quantity -->
+    <section class="flex flex-col gap-1.5">
+      <span class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'transactions.filters.quantity' | translate }}</span>
+      <div class="grid grid-cols-2 gap-3">
+        <input pInputText pSize="small" inputmode="decimal" [value]="filters().minQuantity ?? ''"
+               (change)="setAmount('minQuantity', $any($event.target).value)" (keydown.enter)="setAmount('minQuantity', $any($event.target).value)"
+               [placeholder]="'transactions.filters.min' | translate" [attr.aria-label]="'transactions.filters.min' | translate" class="w-full font-mono" />
+        <input pInputText pSize="small" inputmode="decimal" [value]="filters().maxQuantity ?? ''"
+               (change)="setAmount('maxQuantity', $any($event.target).value)" (keydown.enter)="setAmount('maxQuantity', $any($event.target).value)"
+               [placeholder]="'transactions.filters.max' | translate" [attr.aria-label]="'transactions.filters.max' | translate" class="w-full font-mono" />
+      </div>
+    </section>
   </div>
 
   <ng-template #footer>

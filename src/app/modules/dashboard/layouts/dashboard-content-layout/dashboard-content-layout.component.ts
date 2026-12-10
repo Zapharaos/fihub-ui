@@ -1,3 +1,4 @@
+import {BackLinkDirective} from "@shared/directives/back-link.directive";
 import {Component, Input, TemplateRef} from '@angular/core';
 import {FormsModule} from "@angular/forms";
 import { NgTemplateOutlet } from "@angular/common";
@@ -7,7 +8,7 @@ import {RouterLink} from "@angular/router";
 
 @Component({
     selector: 'app-dashboard-content-layout',
-    imports: [
+    imports: [BackLinkDirective, 
     FormsModule,
     TableModule,
     TranslatePipe,

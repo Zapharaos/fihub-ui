@@ -10,6 +10,9 @@ import {AuthService} from '@core/services/auth.service';
 import {LanguageSelectorComponent} from '@shared/components/language-selector/language-selector.component';
 import {ThemeSelectorComponent} from '@shared/components/theme-selector/theme-selector.component';
 import {PrivacyService} from '@shared/services/privacy.service';
+import {DateFormatService} from '@shared/services/date-format.service';
+import {DATE_FORMAT_PREFERENCES, DateFormatPreference, formatUtcDate} from '@shared/utils/date';
+import {TranslateService} from '@ngx-translate/core';
 import {NotificationService} from '@shared/services/notification.service';
 import {handleErrors, ResponseError} from '@shared/utils/errors';
 
@@ -57,6 +60,16 @@ export const ANALYSIS_CURRENCIES = [
           </div>
           <div class="w-full sm:w-48">
             <app-language-selector />
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-5 sm:p-6">
+          <div class="flex flex-col gap-0.5">
+            <label for="date-format" class="text-sm font-medium">{{ 'settings.date-format.title' | translate }}</label>
+            <span class="text-xs text-surface-500 dark:text-surface-400">{{ 'settings.date-format.description' | translate }}</span>
+          </div>
+          <div class="w-full sm:w-64">
+            <p-select inputId="date-format" size="small" appendTo="body" styleClass="w-full" [options]="dateFormats"
+                      optionLabel="label" optionValue="value" [ariaLabel]="dateFormatLabel(dateFormat.preference())" [ngModel]="dateFormat.preference()" (onChange)="onDateFormatChange($event.value)" />
           </div>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-5 sm:p-6">
@@ -115,6 +128,15 @@ export const ANALYSIS_CURRENCIES = [
 })
 export class SettingsComponent {
   protected readonly privacy = inject(PrivacyService);
+  protected readonly dateFormat = inject(DateFormatService);
+  private readonly translate = inject(TranslateService);
+  // `label` is a getter so it follows language changes (used for display and accessibility)
+  protected readonly dateFormats = DATE_FORMAT_PREFERENCES.map(value => {
+    const self = this;
+    return {value, get label() { return self.dateFormatLabel(value); }};
+  });
+  /** Example date shown next to each format. */
+  private readonly sampleDate = '2026-12-31T14:30:00Z';
   private readonly auth = inject(AuthService);
   private readonly userService = inject(UserService);
   private readonly toast = inject(NotificationService);
@@ -168,6 +190,20 @@ export class SettingsComponent {
           }
         });
       },
+    });
+  }
+
+  /** e.g. "Jour/Mois/Année — 31/12/2026". */
+  protected dateFormatLabel(format: DateFormatPreference): string {
+    const lang = this.translate.getCurrentLang() ?? 'en';
+    const sample = formatUtcDate(this.sampleDate, lang, {dateStyle: 'medium'}, format);
+    return `${this.translate.instant('settings.date-format.options.' + format)} — ${sample}`;
+  }
+
+  protected onDateFormatChange(format: DateFormatPreference): void {
+    this.dateFormat.set(format).subscribe({
+      next: () => this.toast.showToastSuccess('settings.saved'),
+      error: (error: Error) => handleErrors(error, this.toast),
     });
   }
 

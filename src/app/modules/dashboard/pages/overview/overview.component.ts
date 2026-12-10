@@ -50,7 +50,12 @@ import {
   signClass,
 } from '@shared/utils/portfolio';
 import {AllocationDonutComponent} from './allocation-donut.component';
-
+
+import {AssetNamePipe} from "@shared/pipes/asset-name.pipe";
+import {LocalDatePipe} from "@shared/pipes/local-date.pipe";
+import {AssetAliasService} from "@shared/services/asset-alias.service";
+import {InfoHintComponent} from "@shared/components/info-hint/info-hint.component";
+import {TransactionTypeComponent} from "@shared/components/transaction-type/transaction-type.component";
 type SeriesGroup = 'total' | 'account' | 'asset_class' | 'country' | 'currency';
 type AllocationGroup = 'asset' | 'account' | 'broker' | 'asset_class' | 'country' | 'currency';
 
@@ -63,7 +68,7 @@ export const ALLOCATION_GROUPS: AllocationGroup[] = ['asset_class', 'account', '
  */
 @Component({
   selector: 'app-overview',
-  imports: [EntityAvatarComponent, 
+  imports: [TransactionTypeComponent, InfoHintComponent, LocalDatePipe, AssetNamePipe, EntityAvatarComponent, 
     FormsModule, RouterLink, TranslatePipe, ButtonModule, SelectButton, TableModule, Tag, Tooltip, Menu, PercentValuePipe, PeriodSelectorComponent,
     ListSkeletonComponent, StatCardsSkeletonComponent, UtcDatePipe, DecimalAmountPipe, MoneyPipe, AllocationDonutComponent,
     StackedAreaChartComponent, LineChartComponent, BarChartComponent, AssetSelectComponent,
@@ -122,7 +127,12 @@ export class OverviewComponent implements OnInit {
     const group = this.allocation()?.group_by ?? this.allocationGroup;
     return (this.allocation()?.items ?? []).map(i => {
       const image = group === 'country' ? flagUrl(i.key, '20x15') : null;
-      const label = this.groupLabel(group, i.key, i.label);
+      let label = this.groupLabel(group, i.key, i.label);
+      // an asset: "SYMBOL · Name", with the custom name of the user if any
+      const alias = group === 'asset' ? this.aliases.alias(i.key) : undefined;
+      if (alias) {
+        label = `${(i.label ?? '').split(' · ')[0]} · ${alias}`;
+      }
       // the flag picture replaces the flag emoji of the label
       return {id: i.key, label: image ? label.replace(/^[\u{1F1E6}-\u{1F1FF}]{2}\s*/u, '') : label, weight: i.weight, value: i.value, image};
     });
@@ -173,7 +183,7 @@ export class OverviewComponent implements OnInit {
     this.loading.set(true);
     this.failed.set(false);
     forkJoin({
-      recent: this.transactionsService.getTransactions(1, 5, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, '-date'),
+      recent: this.transactionsService.getTransactions(1, 5, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, '-date'),
       status: this.portfolioService.getPortfolioStatus(),
       positions: this.portfolioService.getPortfolioPositions(),
       topFlop: this.portfolioService.getPortfolioTopFlop(undefined, undefined, this.period, undefined, undefined, 5).pipe(catchError(() => of(undefined))),
@@ -310,6 +320,8 @@ export class OverviewComponent implements OnInit {
   }
 
   /** Translated label of a group key (asset classes, countries, cash...). */
+  private readonly aliases = inject(AssetAliasService);
+
   private groupLabel(group: string, key?: string, label?: string): string {
     return portfolioGroupLabel(group, key, label, k => this.translateService.instant(k), this.locale);
   }

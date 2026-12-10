@@ -16,7 +16,7 @@
     (onClear)="onModelChange(null)"
     [delay]="350"
     [minQueryLength]="2"
-    optionLabel="symbol"
+    [optionLabel]="labelOf"
     dataKey="id"
     appendTo="body"
     [inputId]="inputId"
@@ -30,7 +30,7 @@
         <app-entity-avatar [src]="option.logo_url" [name]="option.symbol || option.name" size="sm" />
         <div class="flex flex-col min-w-0 flex-1">
           <span class="font-medium">{{ option.symbol }}</span>
-          <span class="text-sm text-light truncate">{{ option.name }}@if (option.isin) { · {{ option.isin }} }</span>
+          <span class="text-sm text-light truncate">{{ option.name | assetName: option.asset?.id }}@if (option.isin) { · {{ option.isin }} }</span>
         </div>
         <div class="flex flex-col items-end shrink-0 text-xs text-surface-500">
           <span>{{ option.exchange }}@if (option.exchange && option.currency) { · }{{ option.currency }}</span>
@@ -57,7 +57,7 @@
     [showClear]="true"
     (onClear)="onModelChange(null)"
     [delay]="250"
-    optionLabel="symbol"
+    [optionLabel]="labelOf"
     dataKey="id"
     appendTo="body"
     [inputId]="inputId"
@@ -68,7 +68,7 @@
         <app-entity-avatar [src]="asset.logo_url" [name]="asset.symbol || asset.name" size="sm" />
         <div class="flex flex-col min-w-0">
           <span class="font-medium">{{ asset.symbol }}</span>
-          <span class="text-sm text-light truncate">{{ asset.name }}@if (asset.isin) { · {{ asset.isin }} }</span>
+          <span class="text-sm text-light truncate">{{ asset.name | assetName: asset.id }}@if (asset.isin) { · {{ asset.isin }} }</span>
         </div>
       </div>
     </ng-template>
