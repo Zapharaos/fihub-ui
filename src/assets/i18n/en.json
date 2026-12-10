@@ -1847,7 +1847,13 @@
     },
     "help": {
         "twr": "TWR (time-weighted return): the performance of your investments alone, without the effect of deposits and withdrawals. It compares with an index or a fund. E.g. +10 % means 100 invested at the start of the period are now worth 110.",
-        "xirr": "XIRR (annualized return): your personal yearly return, taking into account when and how much you put in and took out. It is the equivalent yearly interest rate of your real path."
+        "xirr": "XIRR (annualized return): your personal yearly return, taking into account when and how much you put in and took out. It is the equivalent yearly interest rate of your real path.",
+        "title": "Help",
+        "toc": "Contents",
+        "previous": "Previous",
+        "next": "Next",
+        "loading": "Loading…",
+        "error": "Unable to load this help page."
     },
     "analysis": {
         "nav": "Analysis",

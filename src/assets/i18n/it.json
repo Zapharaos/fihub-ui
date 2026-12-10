@@ -775,5 +775,13 @@
                 "effective": "{{n}} posizioni effettive: il tuo portafoglio si comporta come {{rounded}} posizioni di peso uguale. Più è alto, migliore è la diversificazione."
             }
         }
+    },
+    "help": {
+        "title": "Aiuto",
+        "toc": "Indice",
+        "previous": "Precedente",
+        "next": "Successivo",
+        "loading": "Caricamento…",
+        "error": "Impossibile caricare questa pagina di aiuto."
     }
 }

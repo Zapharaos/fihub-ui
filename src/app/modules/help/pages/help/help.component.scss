@@ -1,0 +1,93 @@
+.help-toc {
+  @media (min-width: 1024px) {
+    position: sticky;
+    top: 1rem;
+    align-self: flex-start;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+}
+
+.help-toc-link {
+  display: block;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--p-border-radius-md, 6px);
+  color: var(--p-text-muted-color);
+  text-decoration: none;
+
+  &:hover {
+    background: var(--p-content-hover-background);
+    color: var(--p-text-color);
+  }
+
+  &.active {
+    background: var(--p-highlight-background);
+    color: var(--p-highlight-color);
+    font-weight: 600;
+  }
+}
+
+.help-pager {
+  border-top: 1px solid var(--p-content-border-color);
+}
+
+.help-pager-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--p-primary-color);
+  text-decoration: none;
+
+  small {
+    color: var(--p-text-muted-color);
+  }
+}
+
+:host ::ng-deep .markdown {
+  color: var(--p-text-color);
+  line-height: 1.65;
+
+  h1 { font-size: 1.75rem; font-weight: 700; margin: 0 0 1rem; }
+  h2 { font-size: 1.35rem; font-weight: 600; margin: 2rem 0 0.75rem; }
+  h3 { font-size: 1.1rem; font-weight: 600; margin: 1.5rem 0 0.5rem; }
+  p, ul, ol, table, blockquote, pre { margin: 0 0 1rem; }
+  ul, ol { padding-left: 1.5rem; }
+  ul { list-style: disc; }
+  ol { list-style: decimal; }
+  li { margin: 0.25rem 0; }
+  a { color: var(--p-primary-color); text-decoration: underline; }
+  code {
+    background: var(--p-content-hover-background);
+    border-radius: 4px;
+    padding: 0.1rem 0.35rem;
+    font-size: 0.9em;
+  }
+  pre {
+    background: var(--p-content-hover-background);
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    code { padding: 0; background: none; }
+  }
+  blockquote {
+    border-left: 4px solid var(--p-primary-color);
+    padding: 0.5rem 1rem;
+    background: var(--p-content-hover-background);
+    border-radius: 0 6px 6px 0;
+  }
+  table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+  }
+  th, td {
+    border: 1px solid var(--p-content-border-color);
+    padding: 0.4rem 0.75rem;
+    text-align: left;
+  }
+  th { background: var(--p-content-hover-background); font-weight: 600; }
+}

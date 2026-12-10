@@ -775,5 +775,13 @@
                 "effective": "{{n}} posiciones efectivas: su cartera se comporta como {{rounded}} posiciones de igual peso. Cuanto más alto, mejor la diversificación."
             }
         }
+    },
+    "help": {
+        "title": "Ayuda",
+        "toc": "Índice",
+        "previous": "Anterior",
+        "next": "Siguiente",
+        "loading": "Cargando…",
+        "error": "No se pudo cargar esta página de ayuda."
     }
 }

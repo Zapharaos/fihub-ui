@@ -775,5 +775,13 @@
                 "effective": "Nafasi halisi {{n}}: jalada lako linafanya kazi kama nafasi {{rounded}} zenye uzito sawa. Kadiri lilivyo juu, ndivyo utawanyiko ulivyo bora."
             }
         }
+    },
+    "help": {
+        "title": "Msaada",
+        "toc": "Yaliyomo",
+        "previous": "Iliyotangulia",
+        "next": "Inayofuata",
+        "loading": "Inapakia…",
+        "error": "Imeshindwa kupakia ukurasa huu wa msaada."
     }
 }

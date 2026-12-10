@@ -1847,7 +1847,13 @@
     },
     "help": {
         "twr": "TWR (rendement pondéré par le temps) : la performance de vos placements seuls, sans l'effet des dépôts et retraits. Elle permet de comparer avec un indice ou un fonds. Ex. : +10 % signifie que 100 € investis au début de la période en valent 110.",
-        "xirr": "XIRR (rendement annualisé) : votre rendement personnel par an, qui tient compte du moment et du montant de chaque versement et retrait. C'est le taux d'intérêt annuel équivalent à votre parcours réel."
+        "xirr": "XIRR (rendement annualisé) : votre rendement personnel par an, qui tient compte du moment et du montant de chaque versement et retrait. C'est le taux d'intérêt annuel équivalent à votre parcours réel.",
+        "title": "Aide",
+        "toc": "Sommaire",
+        "previous": "Précédent",
+        "next": "Suivant",
+        "loading": "Chargement…",
+        "error": "Impossible de charger cette page d'aide."
     },
     "analysis": {
         "nav": "Analyse",

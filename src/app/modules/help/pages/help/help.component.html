@@ -1,0 +1,41 @@
+<div class="help flex flex-col lg:flex-row gap-6">
+  <nav class="help-toc lg:w-64 shrink-0" [attr.aria-label]="'help.toc' | translate">
+    <div class="font-semibold mb-2 text-color">{{ 'help.toc' | translate }}</div>
+    <ul class="flex flex-col gap-1">
+      @for (chapter of chapters; track chapter.slug) {
+        <li>
+          <a class="help-toc-link" [routerLink]="[base, chapter.slug]" routerLinkActive="active"
+             [class.active]="chapter.slug === current().slug">{{ chapter.title }}</a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <article class="help-content flex-1 min-w-0">
+    @if (loading()) {
+      <div class="text-muted-color">{{ 'help.loading' | translate }}</div>
+    } @else if (error()) {
+      <div class="text-red-500">{{ 'help.error' | translate }}</div>
+    } @else {
+      <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+      <div class="markdown" [innerHTML]="html()" (click)="onContentClick($event)"></div>
+    }
+
+    <div class="help-pager flex justify-between gap-4 mt-8 pt-4">
+      @if (previous(); as prev) {
+        <a [routerLink]="[base, prev.slug]" class="help-pager-link">
+          <i class="pi pi-arrow-left"></i>
+          <span><small>{{ 'help.previous' | translate }}</small><br>{{ prev.title }}</span>
+        </a>
+      } @else {
+        <span></span>
+      }
+      @if (next(); as nxt) {
+        <a [routerLink]="[base, nxt.slug]" class="help-pager-link text-right">
+          <span><small>{{ 'help.next' | translate }}</small><br>{{ nxt.title }}</span>
+          <i class="pi pi-arrow-right"></i>
+        </a>
+      }
+    </div>
+  </article>
+</div>
