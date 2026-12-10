@@ -40,7 +40,7 @@
                 "glob": "*.md",
                 "input": "docs/user-guide",
                 "output": "assets/user-guide",
-                "ignore": ["14-developpement-local.md"]
+                "ignore": ["12-administration.md", "14-developpement-local.md"]
               }
             ],
             "allowedCommonJsDependencies": [

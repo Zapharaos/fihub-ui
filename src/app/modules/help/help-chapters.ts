@@ -6,7 +6,7 @@ export interface HelpChapter {
   title: string;
 }
 
-/** End-user chapters of docs/user-guide (local development chapter excluded). */
+/** End-user chapters of docs/user-guide (local development and administration chapters excluded). */
 export const HELP_CHAPTERS: HelpChapter[] = [
   {slug: 'sommaire', file: 'README.md', title: 'Sommaire'},
   {slug: 'premiers-pas', file: '01-premiers-pas.md', title: 'Premiers pas'},
@@ -20,7 +20,6 @@ export const HELP_CHAPTERS: HelpChapter[] = [
   {slug: 'analyse', file: '09-analyse.md', title: 'Analyse du portefeuille'},
   {slug: 'fiscalite', file: '10-fiscalite.md', title: 'Fiscalité'},
   {slug: 'profil-parametres-notifications', file: '11-profil-parametres-notifications.md', title: 'Profil, paramètres et notifications'},
-  {slug: 'administration', file: '12-administration.md', title: 'Administration'},
   {slug: 'faq-depannage', file: '13-faq-depannage.md', title: 'FAQ et dépannage'},
 ];
 

@@ -25,6 +25,8 @@ Nombre de transactions importées, exclues, doublons, erreurs et actifs créés,
 
 ## Historique des imports (`/dashboard/imports`)
 
+Cette page n'est plus dans le menu : on y arrive depuis l'assistant d'import (bouton retour / fin d'import).
+
 Liste de vos imports (date, compte, fichier, format). **Annuler l'import** supprime définitivement toutes les transactions créées par ce fichier : pratique pour corriger un mauvais import puis recommencer.
 
 ## Conseils

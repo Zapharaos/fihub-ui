@@ -11,7 +11,6 @@ Une fois connecté, le menu latéral (ou la barre de navigation basse sur mobile
 | | Actifs | `/dashboard/assets` |
 | | Courtiers | `/dashboard/brokers` |
 | | Transactions | `/dashboard/transactions` |
-| | Imports | `/dashboard/imports` |
 | Analyses | Analyse | `/dashboard/analysis` |
 | | Fiscalité | `/dashboard/tax` |
 | Synchronisation | Historique des synchros | `/dashboard/sync` |

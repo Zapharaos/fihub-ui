@@ -17,7 +17,6 @@ Ce guide décrit les fonctionnalités telles qu'elles existent dans l'interface 
 9. [Analyse du portefeuille](09-analyse.md)
 10. [Fiscalité](10-fiscalite.md)
 11. [Profil, paramètres et notifications](11-profil-parametres-notifications.md)
-12. [Administration](12-administration.md) (réservé aux comptes autorisés)
 13. [FAQ et dépannage](13-faq-depannage.md)
 14. [Lancer l'interface en local](14-developpement-local.md)
 
