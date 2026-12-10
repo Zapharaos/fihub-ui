@@ -52,6 +52,12 @@ export function toNotificationView(n: ModelsNotification): NotificationView {
       });
     case 'alert_consent_expiring':
       return view('pi-clock', 'warn', 'alert-consent-expiring', {account_name: str('account_name'), expires_at: str('expires_at')});
+    case 'analysis_signal_critical': {
+      const params = (data['params'] ?? {}) as Record<string, unknown>;
+      const symbol = typeof params['symbol'] === 'string' ? params['symbol'] : '';
+      return view('pi-exclamation-circle', 'warn', symbol ? 'analysis-signal-critical-asset' : 'analysis-signal-critical',
+        {symbol, rule: str('rule'), date: str('date')});
+    }
     default:
       return view('pi-bell', 'info', 'unknown', {});
   }

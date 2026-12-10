@@ -1248,6 +1248,14 @@
             "alert-consent-expiring": {
                 "title": "Consentement bancaire expirant",
                 "body": "Le consentement bancaire de {{account_name}} expire le {{expires_at}}."
+            },
+            "analysis-signal-critical": {
+                "title": "Signal critique de l'analyse",
+                "body": "Un nouveau signal critique a été détecté dans l'analyse de votre portefeuille."
+            },
+            "analysis-signal-critical-asset": {
+                "title": "Signal critique sur {{symbol}}",
+                "body": "Un nouveau signal critique a été détecté pour {{symbol}}. Ouvrez l'analyse pour voir les chiffres."
             }
         },
         "empty-unread": "Aucune notification non lue."
@@ -1840,5 +1848,341 @@
     "help": {
         "twr": "TWR (rendement pondéré par le temps) : la performance de vos placements seuls, sans l'effet des dépôts et retraits. Elle permet de comparer avec un indice ou un fonds. Ex. : +10 % signifie que 100 € investis au début de la période en valent 110.",
         "xirr": "XIRR (rendement annualisé) : votre rendement personnel par an, qui tient compte du moment et du montant de chaque versement et retrait. C'est le taux d'intérêt annuel équivalent à votre parcours réel."
+    },
+    "analysis": {
+        "nav": "Analyse",
+        "title": "Analyse du portefeuille",
+        "subtitle": "Indicateurs de performance, de risque et d'allocation, avec les chiffres qui les expliquent.",
+        "disclaimer": "Ces éléments sont des indicateurs calculés à partir de vos données, pas des conseils en investissement. Faites vos propres recherches avant toute décision.",
+        "error": "Impossible de charger l'analyse.",
+        "scope": {
+            "label": "Comptes analysés",
+            "all": "Tous les comptes"
+        },
+        "tabs": {
+            "overview": "Vue d'ensemble",
+            "positions": "Positions",
+            "risk": "Risque / rendement",
+            "signals": "Signaux",
+            "rebalance": "Rééquilibrage",
+            "settings": "Réglages"
+        },
+        "periods": {
+            "1M": "1M",
+            "3M": "3M",
+            "6M": "6M",
+            "YTD": "YTD",
+            "1Y": "1A",
+            "ALL": "Tout"
+        },
+        "dimensions": {
+            "asset_type": "Classe d'actifs",
+            "country": "Pays",
+            "currency": "Devise",
+            "account_type": "Type de compte",
+            "asset": "Actif"
+        },
+        "kpi": {
+            "market-value": "Valeur de marché",
+            "twr": "Performance (TWR)",
+            "xirr": "Rendement annualisé (XIRR)",
+            "volatility": "Volatilité",
+            "max-drawdown": "Perte max.",
+            "sharpe": "Ratio de Sharpe",
+            "cash": "Liquidités",
+            "idle-cash": "Liquidités dormantes"
+        },
+        "concentration": {
+            "title": "Concentration",
+            "top1": "1re ligne",
+            "top5": "5 premières lignes",
+            "hhi": "Indice HHI",
+            "effective": "Positions effectives",
+            "hint": "Plus l'indice HHI est élevé (et le nombre de positions effectives faible), plus le portefeuille est concentré."
+        },
+        "allocation": {
+            "title": "Allocation réelle vs cible",
+            "empty": "Aucune donnée d'allocation.",
+            "legend": "Barre : poids réel ; trait : cible.",
+            "edit-targets": "Modifier les cibles"
+        },
+        "duplicates": {
+            "title": "Doublons potentiels",
+            "empty": "Aucun doublon détecté.",
+            "pair": "Paire",
+            "correlation": "Corrélation",
+            "hint": "Lignes qui évoluent presque de la même façon : les détenir toutes les deux apporte peu de diversification.",
+            "explain": "Ces 2 lignes évoluent ensemble à {{correlation}} : peu d'intérêt en termes de diversification.",
+            "line_a": "Actif 1",
+            "line_b": "Actif 2",
+            "combined_weight": "Poids cumulé",
+            "read_me": "Une corrélation proche de 100 % signifie que les deux lignes montent et baissent presque toujours ensemble. Les garder toutes les deux revient à miser deux fois sur la même chose : vous pouvez envisager de les regrouper (frais, enveloppe) ou de remplacer l’une par une exposition différente.",
+            "current_weight": "Poids actuel : {{weight}}"
+        },
+        "buckets": {
+            "reinforce": "Renforcer ?",
+            "hold": "Conserver",
+            "watch": "Surveiller",
+            "review": "À revoir",
+            "none": "n/d"
+        },
+        "positions": {
+            "title": "Positions",
+            "empty": "Aucune position à analyser.",
+            "asset": "Actif",
+            "score": "Score",
+            "bucket": "Indicateur",
+            "weight": "Poids",
+            "value": "Valeur",
+            "twr": "TWR",
+            "excess": "Écart vs indice",
+            "vs": "vs {{benchmark}}",
+            "volatility": "Volatilité",
+            "max-drawdown": "Perte max.",
+            "sharpe": "Sharpe",
+            "beta": "Bêta",
+            "trend": "Tendance"
+        },
+        "risk": {
+            "title": "Risque / rendement",
+            "hint": "Axe horizontal : volatilité ; axe vertical : performance (TWR) ; taille de la bulle : poids dans le portefeuille."
+        },
+        "severity": {
+            "critical": "Critique",
+            "warning": "Attention",
+            "positive": "Positif",
+            "info": "Info"
+        },
+        "signals": {
+            "title": "Signaux",
+            "filter": "Filtrer par sévérité",
+            "empty": "Aucun signal pour le moment.",
+            "simulate-sale": "Simuler la vente",
+            "underperformance": {
+                "title": "{{symbol}} sous-performe son indice",
+                "description": "Écart de {{excess_12m}} sur 12 mois et {{excess_6m}} sur 6 mois par rapport à {{benchmark}}."
+            },
+            "overweight": {
+                "title": "{{symbol}} pèse trop lourd",
+                "description": "La ligne représente {{weight}} du portefeuille (seuil : {{threshold}})."
+            },
+            "deep_drawdown": {
+                "title": "{{symbol}} en forte baisse",
+                "description": "Recul de {{drawdown}} depuis son plus haut (seuil : {{threshold}})."
+            },
+            "duplicate": {
+                "title": "{{symbol_a}} et {{symbol_b}} font doublon",
+                "description": "Corrélation de {{correlation}} : ces lignes évoluent quasiment de la même façon."
+            },
+            "outperformance": {
+                "title": "{{symbol}} surperforme son indice",
+                "description": "Écart de {{excess_12m}} sur 12 mois par rapport à {{benchmark}}."
+            },
+            "trim_candidate": {
+                "title": "{{symbol}} : prise de bénéfices envisageable",
+                "description": "Plus-value latente de {{gain}} pour un poids de {{weight}}."
+            },
+            "idle_cash": {
+                "title": "Liquidités dormantes",
+                "description": "{{ratio}} du portefeuille est en liquidités non investies."
+            },
+            "target_drift": {
+                "title": "Écart à l'allocation cible : {{key}}",
+                "description": "Poids réel {{actual}} pour une cible de {{target}} (écart {{drift}})."
+            },
+            "stale_price": {
+                "title": "Cours de {{symbol}} non mis à jour",
+                "description": "Dernier cours connu il y a {{days}} jours : les indicateurs peuvent être faussés."
+            }
+        },
+        "simulate": {
+            "title": "Simuler la vente de {{symbol}}",
+            "account": "Compte",
+            "account-placeholder": "Choisir un compte",
+            "quantity": "Quantité",
+            "quantity-all": "Toute la position",
+            "run": "Simuler",
+            "error": "La simulation a échoué.",
+            "proceeds": "Produit de cession",
+            "fees": "Frais estimés",
+            "cost-basis": "Prix de revient",
+            "realized-pnl": "Plus/moins-value",
+            "tax": "Fiscalité",
+            "taxable-gain": "Gain imposable",
+            "income-tax": "Impôt sur le revenu",
+            "social-charges": "Prélèvements sociaux",
+            "tax-total": "Total impôts",
+            "net-proceeds": "Net après impôts",
+            "new-weight": "Nouveau poids",
+            "disclaimer": "Estimation indicative, hors situation fiscale personnelle."
+        },
+        "tax": {
+            "regime": {
+                "pfu": "Flat tax (PFU)",
+                "pea": "PEA (< 5 ans)",
+                "pea_closed_5y": "PEA (≥ 5 ans)",
+                "assurance_vie": "Assurance vie (< 8 ans)",
+                "assurance_vie_8y": "Assurance vie (≥ 8 ans)",
+                "per": "PER",
+                "none": "Non imposable"
+            },
+            "pea_under_5y": "Retrait d'un PEA de moins de 5 ans : clôture du plan et gain soumis au PFU.",
+            "pea_over_5y": "PEA de plus de 5 ans : gain exonéré d'impôt, seuls les prélèvements sociaux s'appliquent.",
+            "pfu": "Compte-titres : gain soumis au prélèvement forfaitaire unique de 30 % (12,8 % d'impôt + 17,2 % de prélèvements sociaux).",
+            "loss_offset": "Une moins-value est imputable sur les plus-values de l'année et des 10 années suivantes.",
+            "av_under_8y": "Assurance vie de moins de 8 ans : gains des rachats soumis au PFU.",
+            "av_over_8y": "Assurance vie de plus de 8 ans : abattement annuel de 4 600 € (9 200 € pour un couple) sur les gains.",
+            "per_locked": "PER : épargne bloquée jusqu'à la retraite sauf cas de déblocage anticipé.",
+            "crypto": "Actifs numériques : plus-value imposée au PFU lors de la conversion en monnaie ayant cours légal.",
+            "estimate": "Estimation sur la base des lots détenus et des barèmes en vigueur.",
+            "opened_at_unknown": "La date d'ouverture de l'enveloppe est inconnue : l'impôt est estimé avec la règle la moins favorable."
+        },
+        "rebalance": {
+            "extra-cash": "Apport supplémentaire",
+            "allow-sales": "Autoriser les ventes",
+            "run": "Calculer",
+            "hint": "Les liquidités et l'apport sont utilisés en priorité ; les ventes privilégient l'enveloppe la moins taxée et les lots en moins-value.",
+            "error": "Le calcul du rééquilibrage a échoué.",
+            "moves": "Mouvements proposés",
+            "no-moves": "Aucun mouvement nécessaire.",
+            "total-tax": "Impôts estimés",
+            "total-fees": "Frais estimés",
+            "action": "Opération",
+            "actions": {
+                "buy": "Achat",
+                "sell": "Vente"
+            },
+            "quantity": "Quantité",
+            "amount": "Montant",
+            "tax": "Impôt estimé",
+            "reason": "Motif",
+            "drift": "Écart à la cible avant / après",
+            "dimension": "Allocation",
+            "before": "Avant",
+            "after": "Après",
+            "drift-before": "Écart avant",
+            "drift-after": "Écart après",
+            "underweight": "Sous-pondéré par rapport à la cible",
+            "overweight": "Surpondéré par rapport à la cible",
+            "use_cash": "Investissement des liquidités disponibles",
+            "tax_harvest": "Vente d'un lot en moins-value (optimisation fiscale)",
+            "cheapest_wrapper": "Vente dans l'enveloppe la moins taxée",
+            "eligibility": "Actif non éligible à cette enveloppe"
+        },
+        "settings": {
+            "title": "Seuils des signaux",
+            "underperf_threshold": "Sous-performance vs indice",
+            "overweight_threshold": "Poids maximal d'une ligne",
+            "drawdown_threshold": "Baisse depuis le plus haut",
+            "outperf_threshold": "Surperformance vs indice",
+            "idle_cash_threshold": "Liquidités dormantes",
+            "duplicate_correlation": "Corrélation des doublons",
+            "notify_critical": "Me notifier des signaux critiques",
+            "saved": "Réglages enregistrés.",
+            "save-error": "Impossible d'enregistrer les réglages."
+        },
+        "targets": {
+            "title": "Allocation cible",
+            "add": "Ajouter une cible",
+            "empty": "Aucune cible définie.",
+            "dimension": "Dimension",
+            "key": "Valeur",
+            "target": "Cible",
+            "key-placeholder": {
+                "asset_type": "ex. stock",
+                "country": "ex. FR",
+                "currency": "ex. EUR",
+                "asset": "Actif"
+            },
+            "sum-error": "La somme des cibles d'une même dimension ne peut pas dépasser 100 %.",
+            "saved": "Allocation cible enregistrée.",
+            "save-error": "Impossible d'enregistrer l'allocation cible."
+        },
+        "benchmarks": {
+            "title": "Indice de référence par actif",
+            "current": "Indice actuel",
+            "override": "Remplacer par",
+            "default": "Par défaut",
+            "saved": "Indice de référence mis à jour.",
+            "save-error": "Impossible de mettre à jour l'indice."
+        },
+        "errors": {
+            "position-not-found": "Aucune position sur cet actif dans le compte choisi.",
+            "account-invalid": "Compte invalide.",
+            "asset-invalid": "Actif invalide.",
+            "invalid-quantity": "Quantité invalide : elle doit être positive et au plus égale à la quantité détenue.",
+            "price-unavailable": "Aucun cours récent pour cet actif : la simulation est impossible.",
+            "targets-invalid": "Cibles invalides : chacune doit être comprise entre 0 et 100 % et leur somme par dimension ne pas dépasser 100 %.",
+            "body-invalid": "Requête invalide."
+        },
+        "score": {
+            "label": "Score",
+            "dialog-title": "Score de {{symbol}}",
+            "open": "Expliquer le score de {{symbol}}",
+            "click-hint": "Cliquez pour le détail.",
+            "not-computable": "Score non calculable : historique de cours insuffisant.",
+            "raw-value": "valeur :",
+            "no-breakdown": "Le détail du score n'est pas encore disponible.",
+            "reasons": "Signaux liés",
+            "how": {
+                "title": "Comment fonctionne le score",
+                "description": "Le score (0-100) est la somme de 5 critères : performance vs l'indice (35 points), rendement ajusté du risque (20), tendance (15), baisse depuis le plus haut (15) et concentration (15).",
+                "buckets": "Renforcer ? à partir de {{reinforce}} (jamais en cas de surpondération), Conserver à partir de {{hold}}, Surveiller à partir de {{watch}}, À revoir en dessous."
+            },
+            "unknown": {
+                "title": "Autre facteur",
+                "description": "Facteur complémentaire calculé par l'analyse."
+            },
+            "relative_performance": {
+                "title": "Performance vs indice",
+                "description": "Surperformance par rapport à l'indice : −25 % donne 0 point, +25 % donne 35. Sans indice, le TWR de −30 % à +30 %."
+            },
+            "risk_adjusted": {
+                "title": "Rendement ajusté du risque",
+                "description": "Ratio de Sharpe (rendement par unité de volatilité) : −1 donne 0 point, 1 donne 20 ; non calculable donne 10 (neutre)."
+            },
+            "concentration": {
+                "title": "Concentration",
+                "description": "Poids de la ligne : 15 points jusqu'à la moitié du seuil de surpondération, 0 au double du seuil."
+            },
+            "trend": {
+                "title": "Tendance",
+                "description": "Performance sur le dernier quart de la période (91 jours au plus) : −10 % donne 0 point, +10 % donne 15."
+            },
+            "drawdown": {
+                "title": "Baisse depuis le plus haut",
+                "description": "Écart au plus haut : 15 points au plus haut, 0 au seuil de baisse de vos réglages."
+            },
+            "neutral": "non calculable : points neutres"
+        },
+        "rules": {
+            "underperformance": "Sous-performance vs l'indice",
+            "overweight": "Ligne surpondérée",
+            "deep_drawdown": "Forte baisse",
+            "duplicate": "Doublon d'une autre ligne",
+            "outperformance": "Surperformance vs l'indice",
+            "trim_candidate": "Prise de bénéfices envisageable",
+            "idle_cash": "Liquidités dormantes",
+            "target_drift": "Écart à l'allocation cible",
+            "stale_price": "Cours non mis à jour"
+        },
+        "hints": {
+            "kpi": {
+                "market-value": "Valeur actuelle des positions analysées, dans votre devise de référence.",
+                "twr": "Performance pondérée par le temps : la performance de vos placements, indépendamment du moment de vos versements et retraits.",
+                "xirr": "Rendement annualisé qui tient compte du moment et du montant de vos versements et retraits : votre rendement personnel.",
+                "volatility": "Amplitude des variations de valeur (annualisée). Plus elle est élevée, plus le parcours est agité ; 15 % est typique d'un portefeuille actions diversifié.",
+                "max-drawdown": "La plus forte baisse d'un sommet à un creux sur la période : la pire perte que vous auriez traversée.",
+                "sharpe": "Rendement obtenu par unité de risque. Au-dessus de 1 c'est bien ; en dessous de 0, le risque pris n'a pas été rémunéré.",
+                "cash": "Argent non investi détenu sur les comptes analysés.",
+                "idle-cash": "Part du portefeuille en liquidités. Une part élevée pèse sur le rendement à long terme."
+            },
+            "concentration": {
+                "top1": "Poids de votre plus grosse ligne. Au-delà de 15-20 %, une seule ligne peut faire fortement bouger tout le portefeuille.",
+                "top5": "Poids cumulé de vos 5 plus grosses lignes. Plus il est élevé, plus vous dépendez de quelques lignes.",
+                "hhi": "Indice de Herfindahl : somme des poids au carré, de presque 0 (très réparti) à 1 (une seule ligne). En dessous de 0,10, le portefeuille est bien diversifié.",
+                "effective": "{{n}} positions effectives : votre portefeuille se comporte comme {{rounded}} lignes de poids égal. Plus c'est élevé, meilleure est la diversification."
+            }
+        }
     }
 }

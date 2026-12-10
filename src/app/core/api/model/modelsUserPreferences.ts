@@ -13,10 +13,6 @@ export interface ModelsUserPreferences {
     alert_consent_expiring?: boolean;
     alert_missing_price?: boolean;
     /**
-     * DateFormat is the date display format: auto (follow the language), dmy, mdy, ymd or long
-     */
-    date_format?: string;
-    /**
      * AlertMoveThreshold is the daily move (percent, ]0, 100]) of a position or of the portfolio raising an alert
      */
     alert_move_threshold?: number;
@@ -26,6 +22,10 @@ export interface ModelsUserPreferences {
     alert_strong_move?: boolean;
     alert_sync_broken?: boolean;
     analysis_currency?: string;
+    /**
+     * DateFormat is the date display format: auto (follow the language), dmy, mdy, ymd or long
+     */
+    date_format?: string;
     hide_amounts?: boolean;
 }
 

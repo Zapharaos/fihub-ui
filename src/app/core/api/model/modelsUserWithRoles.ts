@@ -15,10 +15,6 @@ export interface ModelsUserWithRoles {
     alert_consent_expiring?: boolean;
     alert_missing_price?: boolean;
     /**
-     * DateFormat is the date display format: auto (follow the language), dmy, mdy, ymd or long
-     */
-    date_format?: string;
-    /**
      * Alert preferences (see UserPreferences)
      */
     alert_move_threshold?: number;
@@ -27,6 +23,10 @@ export interface ModelsUserWithRoles {
     analysis_currency?: string;
     avatar_updated_at?: string;
     created_at?: string;
+    /**
+     * DateFormat is the date display format (see DateFormats)
+     */
+    date_format?: string;
     email?: string;
     first_name?: string;
     has_avatar?: boolean;

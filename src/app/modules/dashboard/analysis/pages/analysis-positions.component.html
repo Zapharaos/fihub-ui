@@ -1,0 +1,66 @@
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="text-base font-semibold m-0">{{ 'analysis.positions.title' | translate }}</h2>
+    <p-selectbutton size="small" [options]="periods" optionValue="value" [allowEmpty]="false" [ngModel]="period()" (ngModelChange)="period.set($event)">
+      <ng-template #item let-o>{{ o.label | translate }}</ng-template>
+    </p-selectbutton>
+  </div>
+
+  @if (loading()) {
+    <app-list-skeleton [rows]="8" />
+  } @else if (failed()) {
+    <div class="rounded-xl border border-dashed border-surface-300 dark:border-surface-700 p-10 flex flex-col items-center gap-3 text-center text-sm text-surface-500">
+      {{ 'analysis.error' | translate }}
+      <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-replay" [label]="'actions.retry' | translate" (click)="retry()" />
+    </div>
+  } @else if (rows().length === 0) {
+    <p class="text-sm text-surface-500 m-0">{{ 'analysis.positions.empty' | translate }}</p>
+  } @else {
+    <div class="rounded-lg border border-surface-200 dark:border-surface-800 overflow-hidden">
+      <p-table [value]="rows()" sortField="score" [sortOrder]="-1" [scrollable]="true" styleClass="data-table !border-0 !rounded-none" [tableStyle]="{'min-width': '72rem'}">
+        <ng-template pTemplate="header">
+          <tr>
+            <th pSortableColumn="symbol">{{ 'analysis.positions.asset' | translate }} <p-sortIcon field="symbol" /></th>
+            <th pSortableColumn="score" class="num">{{ 'analysis.positions.score' | translate }} <p-sortIcon field="score" /></th>
+            <th>{{ 'analysis.positions.bucket' | translate }}</th>
+            <th pSortableColumn="weight" class="num">{{ 'analysis.positions.weight' | translate }} <p-sortIcon field="weight" /></th>
+            <th pSortableColumn="market_value" class="num">{{ 'analysis.positions.value' | translate }} <p-sortIcon field="market_value" /></th>
+            <th pSortableColumn="twr" class="num">{{ 'analysis.positions.twr' | translate }} <p-sortIcon field="twr" /></th>
+            <th pSortableColumn="excess_return" class="num">{{ 'analysis.positions.excess' | translate }} <p-sortIcon field="excess_return" /></th>
+            <th pSortableColumn="volatility" class="num">{{ 'analysis.positions.volatility' | translate }} <p-sortIcon field="volatility" /></th>
+            <th pSortableColumn="max_drawdown" class="num">{{ 'analysis.positions.max-drawdown' | translate }} <p-sortIcon field="max_drawdown" /></th>
+            <th pSortableColumn="sharpe" class="num">{{ 'analysis.positions.sharpe' | translate }} <p-sortIcon field="sharpe" /></th>
+            <th pSortableColumn="beta" class="num">{{ 'analysis.positions.beta' | translate }} <p-sortIcon field="beta" /></th>
+            <th>{{ 'analysis.positions.trend' | translate }}</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-p>
+          <tr>
+            <td class="max-w-56"><span class="font-medium block">{{ p.symbol }}</span><span class="cell-sub block truncate max-w-56" [title]="p.name">{{ p.name }}</span></td>
+            <td class="num">
+              <button type="button" class="font-semibold underline decoration-dotted underline-offset-4 cursor-pointer bg-transparent border-0 p-0 text-inherit"
+                      [pTooltip]="scoreSummary(p)" tooltipPosition="top" [tooltipOptions]="{tooltipStyleClass: 'max-w-xs whitespace-pre-line'}"
+                      [attr.aria-label]="'analysis.score.open' | translate: {symbol: p.symbol}" (click)="openScore(p)">{{ p.score ?? '—' }}</button>
+            </td>
+            <td><span class="cursor-pointer" [pTooltip]="scoreSummary(p)" tooltipPosition="top" [tooltipOptions]="{tooltipStyleClass: 'max-w-xs whitespace-pre-line'}"
+                      (click)="openScore(p)" (keydown.enter)="openScore(p)" tabindex="0" role="button"><app-bucket-badge [bucket]="p.bucket" /></span></td>
+            <td class="num">{{ p.weight | pct: 'ratio' }}</td>
+            <td class="num">{{ str(p.market_value) | money: data()?.base_currency }}</td>
+            <td class="num" [class]="signClass(str(p.twr))">{{ p.twr | pct: 'ratio' }}</td>
+            <td class="num" [class]="signClass(str(p.excess_return))">
+              {{ p.excess_return | pct: 'ratio' }}
+              @if (p.benchmark) { <span class="cell-sub">{{ 'analysis.positions.vs' | translate: {benchmark: p.benchmark.name || p.benchmark.symbol} }}</span> }
+            </td>
+            <td class="num">{{ p.volatility | pct: 'ratio' }}</td>
+            <td class="num">{{ p.max_drawdown | pct: 'ratio' }}</td>
+            <td class="num">{{ p.sharpe === null ? '—' : (p.sharpe | number: '1.2-2') }}</td>
+            <td class="num">{{ p.beta === null ? '—' : (p.beta | number: '1.2-2') }}</td>
+            <td><app-sparkline [values]="p.sparkline" /></td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  }
+</div>
+
+<app-score-dialog [(visible)]="scoreVisible" [position]="scorePosition()" />

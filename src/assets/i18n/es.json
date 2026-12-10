@@ -317,6 +317,14 @@
             "unknown": {
                 "title": "Notificación",
                 "body": "Nueva actividad en tu cuenta."
+            },
+            "analysis-signal-critical": {
+                "title": "Señal crítica del análisis",
+                "body": "Se ha detectado una nueva señal crítica en el análisis de su cartera."
+            },
+            "analysis-signal-critical-asset": {
+                "title": "Señal crítica en {{symbol}}",
+                "body": "Se ha detectado una nueva señal crítica para {{symbol}}. Abra el análisis para ver las cifras."
             }
         },
         "empty-unread": "No unread notifications."
@@ -431,5 +439,341 @@
     },
     "charts": {
         "week-of": "Week of"
+    },
+    "analysis": {
+        "nav": "Análisis",
+        "title": "Análisis de la cartera",
+        "subtitle": "Indicadores de rentabilidad, riesgo y asignación, con las cifras que los explican.",
+        "disclaimer": "Estos elementos son indicadores calculados a partir de sus datos, no asesoramiento de inversión. Investigue por su cuenta antes de tomar cualquier decisión.",
+        "error": "No se pudo cargar el análisis.",
+        "scope": {
+            "label": "Cuentas analizadas",
+            "all": "Todas las cuentas"
+        },
+        "tabs": {
+            "overview": "Resumen",
+            "positions": "Posiciones",
+            "risk": "Riesgo / rentabilidad",
+            "signals": "Señales",
+            "rebalance": "Reequilibrio",
+            "settings": "Ajustes"
+        },
+        "periods": {
+            "1M": "1M",
+            "3M": "3M",
+            "6M": "6M",
+            "YTD": "YTD",
+            "1Y": "1A",
+            "ALL": "Todo"
+        },
+        "dimensions": {
+            "asset_type": "Clase de activo",
+            "country": "País",
+            "currency": "Divisa",
+            "account_type": "Tipo de cuenta",
+            "asset": "Activo"
+        },
+        "kpi": {
+            "market-value": "Valor de mercado",
+            "twr": "Rentabilidad (TWR)",
+            "xirr": "Rentabilidad anualizada (XIRR)",
+            "volatility": "Volatilidad",
+            "max-drawdown": "Caída máxima",
+            "sharpe": "Ratio de Sharpe",
+            "cash": "Liquidez",
+            "idle-cash": "Liquidez ociosa"
+        },
+        "concentration": {
+            "title": "Concentración",
+            "top1": "Primera posición",
+            "top5": "5 primeras posiciones",
+            "hhi": "Índice HHI",
+            "effective": "Posiciones efectivas",
+            "hint": "Cuanto mayor es el HHI (y menor el número de posiciones efectivas), más concentrada está la cartera."
+        },
+        "allocation": {
+            "title": "Asignación real vs objetivo",
+            "empty": "No hay datos de asignación.",
+            "legend": "Barra: peso real; línea: objetivo.",
+            "edit-targets": "Editar objetivos"
+        },
+        "duplicates": {
+            "title": "Posibles duplicados",
+            "empty": "No se ha detectado ningún duplicado.",
+            "pair": "Par",
+            "correlation": "Correlación",
+            "hint": "Posiciones que evolucionan casi igual: mantener ambas aporta poca diversificación.",
+            "explain": "Estas 2 posiciones se mueven juntas al {{correlation}}: poco beneficio de diversificación.",
+            "line_a": "Activo 1",
+            "line_b": "Activo 2",
+            "combined_weight": "Peso combinado",
+            "read_me": "Una correlación cercana al 100 % significa que ambas líneas suben y bajan casi siempre juntas. Mantener las dos es apostar dos veces por lo mismo: puede plantearse agruparlas (comisiones, cuenta) o sustituir una por una exposición distinta.",
+            "current_weight": "Peso actual: {{weight}}"
+        },
+        "buckets": {
+            "reinforce": "¿Reforzar?",
+            "hold": "Mantener",
+            "watch": "Vigilar",
+            "review": "Revisar",
+            "none": "n/d"
+        },
+        "positions": {
+            "title": "Posiciones",
+            "empty": "No hay posiciones que analizar.",
+            "asset": "Activo",
+            "score": "Puntuación",
+            "bucket": "Indicador",
+            "weight": "Peso",
+            "value": "Valor",
+            "twr": "TWR",
+            "excess": "Diferencia vs índice",
+            "vs": "vs {{benchmark}}",
+            "volatility": "Volatilidad",
+            "max-drawdown": "Caída máx.",
+            "sharpe": "Sharpe",
+            "beta": "Beta",
+            "trend": "Tendencia"
+        },
+        "risk": {
+            "title": "Riesgo / rentabilidad",
+            "hint": "Eje horizontal: volatilidad; eje vertical: rentabilidad (TWR); tamaño de la burbuja: peso en la cartera."
+        },
+        "severity": {
+            "critical": "Crítica",
+            "warning": "Atención",
+            "positive": "Positiva",
+            "info": "Info"
+        },
+        "signals": {
+            "title": "Señales",
+            "filter": "Filtrar por gravedad",
+            "empty": "No hay señales por ahora.",
+            "simulate-sale": "Simular la venta",
+            "underperformance": {
+                "title": "{{symbol}} rinde menos que su índice",
+                "description": "Diferencia de {{excess_12m}} en 12 meses y de {{excess_6m}} en 6 meses respecto a {{benchmark}}."
+            },
+            "overweight": {
+                "title": "{{symbol}} tiene demasiado peso",
+                "description": "La posición representa el {{weight}} de la cartera (umbral: {{threshold}})."
+            },
+            "deep_drawdown": {
+                "title": "{{symbol}} en fuerte caída",
+                "description": "Caída de {{drawdown}} desde su máximo (umbral: {{threshold}})."
+            },
+            "duplicate": {
+                "title": "{{symbol_a}} y {{symbol_b}} se solapan",
+                "description": "Correlación de {{correlation}}: estas posiciones evolucionan casi igual."
+            },
+            "outperformance": {
+                "title": "{{symbol}} supera a su índice",
+                "description": "Diferencia de {{excess_12m}} en 12 meses respecto a {{benchmark}}."
+            },
+            "trim_candidate": {
+                "title": "{{symbol}}: podría considerarse una toma de beneficios",
+                "description": "Plusvalía latente de {{gain}} con un peso de {{weight}}."
+            },
+            "idle_cash": {
+                "title": "Liquidez ociosa",
+                "description": "El {{ratio}} de la cartera es liquidez no invertida."
+            },
+            "target_drift": {
+                "title": "Desviación de la asignación objetivo: {{key}}",
+                "description": "Peso real {{actual}} para un objetivo de {{target}} (desviación {{drift}})."
+            },
+            "stale_price": {
+                "title": "Precio de {{symbol}} desactualizado",
+                "description": "Último precio conocido hace {{days}} días: los indicadores pueden estar falseados."
+            }
+        },
+        "simulate": {
+            "title": "Simular la venta de {{symbol}}",
+            "account": "Cuenta",
+            "account-placeholder": "Elegir una cuenta",
+            "quantity": "Cantidad",
+            "quantity-all": "Toda la posición",
+            "run": "Simular",
+            "error": "La simulación ha fallado.",
+            "proceeds": "Importe de la venta",
+            "fees": "Comisiones estimadas",
+            "cost-basis": "Precio de coste",
+            "realized-pnl": "Plusvalía/minusvalía",
+            "tax": "Fiscalidad",
+            "taxable-gain": "Ganancia imponible",
+            "income-tax": "Impuesto sobre la renta",
+            "social-charges": "Cargas sociales",
+            "tax-total": "Total impuestos",
+            "net-proceeds": "Neto después de impuestos",
+            "new-weight": "Nuevo peso",
+            "disclaimer": "Estimación orientativa, sin tener en cuenta su situación fiscal personal."
+        },
+        "tax": {
+            "regime": {
+                "pfu": "Tipo único (PFU)",
+                "pea": "PEA (< 5 años)",
+                "pea_closed_5y": "PEA (≥ 5 años)",
+                "assurance_vie": "Seguro de vida (< 8 años)",
+                "assurance_vie_8y": "Seguro de vida (≥ 8 años)",
+                "per": "PER",
+                "none": "No imponible"
+            },
+            "pea_under_5y": "Retirada de un PEA de menos de 5 años: el plan se cierra y la ganancia tributa al tipo único.",
+            "pea_over_5y": "PEA de más de 5 años: ganancia exenta de impuesto sobre la renta, solo se aplican las cargas sociales.",
+            "pfu": "Cuenta de valores: ganancia sujeta al tipo único del 30 % (12,8 % de impuesto + 17,2 % de cargas sociales).",
+            "loss_offset": "Una minusvalía puede compensarse con las plusvalías del año y de los 10 años siguientes.",
+            "av_under_8y": "Seguro de vida de menos de 8 años: las ganancias de los rescates tributan al tipo único.",
+            "av_over_8y": "Seguro de vida de más de 8 años: reducción anual de 4 600 € (9 200 € para una pareja) sobre las ganancias.",
+            "per_locked": "PER: ahorro bloqueado hasta la jubilación salvo casos de rescate anticipado.",
+            "crypto": "Activos digitales: plusvalía gravada al tipo único al convertirse en moneda de curso legal.",
+            "estimate": "Estimación basada en los lotes mantenidos y en los tipos vigentes.",
+            "opened_at_unknown": "Se desconoce la fecha de apertura del producto: el impuesto se estima con la regla menos favorable."
+        },
+        "rebalance": {
+            "extra-cash": "Aportación adicional",
+            "allow-sales": "Permitir ventas",
+            "run": "Calcular",
+            "hint": "La liquidez y la aportación se usan primero; las ventas priorizan el producto con menor tributación y los lotes en pérdidas.",
+            "error": "El cálculo del reequilibrio ha fallado.",
+            "moves": "Movimientos propuestos",
+            "no-moves": "No se necesita ningún movimiento.",
+            "total-tax": "Impuestos estimados",
+            "total-fees": "Comisiones estimadas",
+            "action": "Operación",
+            "actions": {
+                "buy": "Compra",
+                "sell": "Venta"
+            },
+            "quantity": "Cantidad",
+            "amount": "Importe",
+            "tax": "Impuesto estimado",
+            "reason": "Motivo",
+            "drift": "Desviación del objetivo antes / después",
+            "dimension": "Asignación",
+            "before": "Antes",
+            "after": "Después",
+            "drift-before": "Desviación antes",
+            "drift-after": "Desviación después",
+            "underweight": "Infraponderado respecto al objetivo",
+            "overweight": "Sobreponderado respecto al objetivo",
+            "use_cash": "Inversión de la liquidez disponible",
+            "tax_harvest": "Venta de un lote en pérdidas (optimización fiscal)",
+            "cheapest_wrapper": "Venta en el producto con menor tributación",
+            "eligibility": "Activo no apto para este producto"
+        },
+        "settings": {
+            "title": "Umbrales de las señales",
+            "underperf_threshold": "Rendimiento inferior vs índice",
+            "overweight_threshold": "Peso máximo de una posición",
+            "drawdown_threshold": "Caída desde el máximo",
+            "outperf_threshold": "Rendimiento superior vs índice",
+            "idle_cash_threshold": "Liquidez ociosa",
+            "duplicate_correlation": "Correlación de duplicados",
+            "notify_critical": "Notificarme las señales críticas",
+            "saved": "Ajustes guardados.",
+            "save-error": "No se pudieron guardar los ajustes."
+        },
+        "targets": {
+            "title": "Asignación objetivo",
+            "add": "Añadir un objetivo",
+            "empty": "No hay objetivos definidos.",
+            "dimension": "Dimensión",
+            "key": "Valor",
+            "target": "Objetivo",
+            "key-placeholder": {
+                "asset_type": "p. ej. stock",
+                "country": "p. ej. FR",
+                "currency": "p. ej. EUR",
+                "asset": "Activo"
+            },
+            "sum-error": "La suma de los objetivos de una misma dimensión no puede superar el 100 %.",
+            "saved": "Asignación objetivo guardada.",
+            "save-error": "No se pudo guardar la asignación objetivo."
+        },
+        "benchmarks": {
+            "title": "Índice de referencia por activo",
+            "current": "Índice actual",
+            "override": "Sustituir por",
+            "default": "Por defecto",
+            "saved": "Índice de referencia actualizado.",
+            "save-error": "No se pudo actualizar el índice."
+        },
+        "errors": {
+            "position-not-found": "No hay ninguna posición en este activo en la cuenta elegida.",
+            "account-invalid": "Cuenta no válida.",
+            "asset-invalid": "Activo no válido.",
+            "invalid-quantity": "Cantidad no válida: debe ser positiva y como máximo igual a la cantidad mantenida.",
+            "price-unavailable": "No hay precio reciente para este activo: la simulación no es posible.",
+            "targets-invalid": "Objetivos no válidos: cada uno debe estar entre 0 y 100 % y su suma por dimensión no superar el 100 %.",
+            "body-invalid": "Solicitud no válida."
+        },
+        "score": {
+            "label": "Puntuación",
+            "dialog-title": "Puntuación de {{symbol}}",
+            "open": "Explicar la puntuación de {{symbol}}",
+            "click-hint": "Haga clic para ver el detalle.",
+            "not-computable": "Puntuación no calculable: historial de precios insuficiente.",
+            "raw-value": "valor:",
+            "no-breakdown": "El detalle de la puntuación aún no está disponible.",
+            "reasons": "Señales relacionadas",
+            "how": {
+                "title": "Cómo funciona la puntuación",
+                "description": "La puntuación (0-100) es la suma de 5 criterios: rentabilidad vs índice (35 puntos), rentabilidad ajustada al riesgo (20), tendencia (15), caída desde el máximo (15) y concentración (15).",
+                "buckets": "¿Reforzar? desde {{reinforce}} (nunca si está sobreponderado), Mantener desde {{hold}}, Vigilar desde {{watch}}, Revisar por debajo."
+            },
+            "unknown": {
+                "title": "Otro factor",
+                "description": "Factor adicional calculado por el análisis."
+            },
+            "relative_performance": {
+                "title": "Rentabilidad vs índice",
+                "description": "Rentabilidad superior al índice: −25 % da 0 puntos, +25 % da 35. Sin índice, el TWR de −30 % a +30 %."
+            },
+            "risk_adjusted": {
+                "title": "Rentabilidad ajustada al riesgo",
+                "description": "Ratio de Sharpe (rentabilidad por unidad de volatilidad): −1 da 0 puntos, 1 da 20; no calculable da 10 (neutro)."
+            },
+            "concentration": {
+                "title": "Concentración",
+                "description": "Peso de la posición: 15 puntos hasta la mitad del umbral de sobreponderación, 0 al doble del umbral."
+            },
+            "trend": {
+                "title": "Tendencia",
+                "description": "Rentabilidad en el último cuarto del periodo (91 días como máximo): −10 % da 0 puntos, +10 % da 15."
+            },
+            "drawdown": {
+                "title": "Caída desde el máximo",
+                "description": "Distancia al máximo: 15 puntos en el máximo, 0 en el umbral de caída de sus ajustes."
+            },
+            "neutral": "no calculable: puntos neutros"
+        },
+        "rules": {
+            "underperformance": "Rendimiento inferior al índice",
+            "overweight": "Posición sobreponderada",
+            "deep_drawdown": "Fuerte caída",
+            "duplicate": "Duplicado de otra posición",
+            "outperformance": "Rendimiento superior al índice",
+            "trim_candidate": "Posible toma de beneficios",
+            "idle_cash": "Liquidez ociosa",
+            "target_drift": "Desviación de la asignación objetivo",
+            "stale_price": "Precio desactualizado"
+        },
+        "hints": {
+            "kpi": {
+                "market-value": "Valor actual de las posiciones analizadas, en su divisa de referencia.",
+                "twr": "Rentabilidad ponderada por el tiempo: el rendimiento de sus inversiones, independientemente de cuándo aportó o retiró dinero.",
+                "xirr": "Rentabilidad anualizada que tiene en cuenta el momento y el importe de sus aportaciones y retiradas: su rentabilidad personal.",
+                "volatility": "Amplitud de las variaciones de valor (anualizada). Cuanto mayor, más agitado el recorrido; un 15 % es típico de una cartera de acciones diversificada.",
+                "max-drawdown": "La mayor caída de un máximo a un mínimo en el periodo: la peor pérdida que habría atravesado.",
+                "sharpe": "Rentabilidad obtenida por unidad de riesgo. Por encima de 1 es buena; por debajo de 0, el riesgo asumido no se ha remunerado.",
+                "cash": "Dinero no invertido en las cuentas analizadas.",
+                "idle-cash": "Parte de la cartera en liquidez. Una parte elevada lastra la rentabilidad a largo plazo."
+            },
+            "concentration": {
+                "top1": "Peso de su mayor posición. Por encima del 15-20 %, una sola posición puede mover mucho toda la cartera.",
+                "top5": "Peso conjunto de sus 5 mayores posiciones. Cuanto mayor, más depende de unas pocas posiciones.",
+                "hhi": "Índice de Herfindahl: suma de los pesos al cuadrado, de casi 0 (muy repartido) a 1 (una sola posición). Por debajo de 0,10 está bien diversificada.",
+                "effective": "{{n}} posiciones efectivas: su cartera se comporta como {{rounded}} posiciones de igual peso. Cuanto más alto, mejor la diversificación."
+            }
+        }
     }
 }

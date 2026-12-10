@@ -1,5 +1,7 @@
 export * from './accounts.service';
 import { AccountsService } from './accounts.service';
+export * from './analysis.service';
+import { AnalysisService } from './analysis.service';
 export * from './assets.service';
 import { AssetsService } from './assets.service';
 export * from './audit.service';
@@ -32,4 +34,4 @@ export * from './transactions.service';
 import { TransactionsService } from './transactions.service';
 export * from './user.service';
 import { UserService } from './user.service';
-export const APIS = [AccountsService, AssetsService, AuditService, AuthService, BrokerService, ImageService, ImportsService, MCPService, NotificationService, PermissionService, PortfolioService, RoleService, SecurityService, SessionService, SyncService, TransactionsService, UserService];
+export const APIS = [AccountsService, AnalysisService, AssetsService, AuditService, AuthService, BrokerService, ImageService, ImportsService, MCPService, NotificationService, PermissionService, PortfolioService, RoleService, SecurityService, SessionService, SyncService, TransactionsService, UserService];

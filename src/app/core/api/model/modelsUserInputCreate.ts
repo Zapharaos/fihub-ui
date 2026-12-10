@@ -24,6 +24,10 @@ export interface ModelsUserInputCreate {
     checkbox?: boolean;
     confirmation?: string;
     created_at?: string;
+    /**
+     * DateFormat is the date display format (see DateFormats)
+     */
+    date_format?: string;
     email?: string;
     first_name?: string;
     has_avatar?: boolean;

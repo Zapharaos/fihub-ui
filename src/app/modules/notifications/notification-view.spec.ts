@@ -43,4 +43,13 @@ describe('toNotificationView', () => {
     expect(toNotificationView({type: 'alert_consent_expiring', data: {account_name: 'B', expires_at: '2026-12-20'}}).bodyKey)
       .toBe('notifications.types.alert-consent-expiring.body');
   });
+
+  it('should map the critical analysis signals, with the asset when the signal has one', () => {
+    const asset = toNotificationView({type: 'analysis_signal_critical', data: {rule: 'deep_drawdown', params: {symbol: 'AIR.PA'}, date: '2026-12-10'}});
+    expect(asset.titleKey).toBe('notifications.types.analysis-signal-critical-asset.title');
+    expect(asset.params).toEqual({symbol: 'AIR.PA', rule: 'deep_drawdown', date: '2026-12-10'});
+    expect(asset.tone).toBe('warn');
+    expect(toNotificationView({type: 'analysis_signal_critical', data: {rule: 'idle_cash'}}).titleKey)
+      .toBe('notifications.types.analysis-signal-critical.title');
+  });
 });
