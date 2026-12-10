@@ -83,6 +83,8 @@ export interface ExportArgs {
   currency?: string[];
   minAmount?: string;
   maxAmount?: string;
+  minQuantity?: string;
+  maxQuantity?: string;
   syncRunId?: string;
   importId?: string;
   from?: string;
@@ -116,6 +118,8 @@ export function exportArgs(options: ExportOptions, filters: TransactionFilters, 
     currency: q?.currency,
     minAmount: q?.minAmount,
     maxAmount: q?.maxAmount,
+    minQuantity: q?.minQuantity,
+    maxQuantity: q?.maxQuantity,
     syncRunId: q?.syncRunId,
     importId: q?.importId,
     from: period.from,

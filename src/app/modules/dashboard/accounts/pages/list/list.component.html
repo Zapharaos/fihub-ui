@@ -54,6 +54,22 @@
       </div>
     </div>
 
+    <!-- Breakdown -->
+    @if (!summariesLoading) {
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <section class="section-card p-5 flex flex-col gap-4">
+        <h2 class="text-sm font-semibold m-0">{{ 'accounts.charts.by-account' | translate }}</h2>
+        @let accountAllocationItems = accountAllocation();
+        <app-allocation-donut [items]="accountAllocationItems" [total]="allocationTotal(accountAllocationItems)" [currency]="baseCurrency" />
+      </section>
+      <section class="section-card p-5 flex flex-col gap-4">
+        <h2 class="text-sm font-semibold m-0">{{ 'accounts.charts.by-type' | translate }}</h2>
+        @let typeAllocationItems = typeAllocation();
+        <app-allocation-donut [items]="typeAllocationItems" [total]="allocationTotal(typeAllocationItems)" [currency]="baseCurrency" />
+      </section>
+    </div>
+    }
+
     <!-- Toolbar -->
     <div class="flex items-center gap-3" role="search">
       <span class="relative flex-1 min-w-0">
@@ -85,17 +101,25 @@
           </tr>
         </ng-template>
         <ng-template #groupheader let-account>
-          <!-- Header rows only for brokers with several accounts: a single account carries its broker itself -->
-          @if (isGrouped(account)) {
-            <tr class="group-row">
-              <td colspan="7">
-                <a [routerLink]="['/dashboard/brokers', account.broker?.id]" class="inline-flex items-center gap-2 no-underline text-inherit hover:text-primary-500">
-                  <app-entity-avatar [src]="account.broker?.imageUrl" [name]="account.broker?.name" size="xs" />
-                  <span class="text-xs font-semibold text-surface-600 dark:text-surface-300">{{ account.broker?.name }}</span>
-                </a>
-              </td>
-            </tr>
-          }
+          <!-- One header row per broker (even with a single account): click to collapse / expand its accounts -->
+          @let g = brokerTotals(account);
+          <tr class="group-row cursor-pointer select-none" tabindex="0" (click)="toggleBroker(account)" (keydown.enter)="toggleBroker(account)"
+              [attr.aria-expanded]="!isCollapsed(account)">
+            <td>
+              <div class="flex items-center gap-2 min-w-0">
+                <i class="pi !text-[10px] text-surface-500" [class.pi-chevron-down]="!isCollapsed(account)" [class.pi-chevron-right]="isCollapsed(account)"></i>
+                <app-entity-avatar [src]="account.broker?.imageUrl" [name]="account.broker?.name" size="xs" />
+                <a [routerLink]="['/dashboard/brokers', account.broker?.id]" (click)="$event.stopPropagation()"
+                   class="text-xs font-semibold text-surface-600 dark:text-surface-300 no-underline hover:text-primary-500 truncate">{{ account.broker?.name || ('accounts.no-broker' | translate) }}</a>
+                <span class="text-[11px] text-surface-400">{{ 'accounts.summary.count' | translate: {count: g.count} }}</span>
+              </div>
+            </td>
+            <td></td>
+            <td class="num text-xs font-semibold">@if (!summariesLoading) { {{ g.value | money: baseCurrency }} }</td>
+            <td class="num text-xs" [class]="signClass(g.unrealized)">@if (!summariesLoading) { {{ g.unrealized | money: baseCurrency }} }</td>
+            <td class="num text-xs">{{ g.transactions }}</td>
+            <td colspan="2"></td>
+          </tr>
         </ng-template>
         <ng-template #emptymessage>
           <tr><td colspan="7" class="text-center text-sm text-surface-500 py-10">{{ 'search.no-results' | translate }}</td></tr>
@@ -103,6 +127,7 @@
         <ng-template #body let-account>
           @let s = sync(account);
           @let sum = summary(account);
+          @if (!isCollapsed(account)) {
           <tr class="cursor-pointer" [class.opacity-60]="account.archived" tabindex="0" (click)="open(account)" (keydown.enter)="open(account)">
             <td>
               <div class="flex items-center gap-3 min-w-0">
@@ -154,6 +179,7 @@
               </div>
             </td>
           </tr>
+          }
         </ng-template>
       </p-table>
     </div>

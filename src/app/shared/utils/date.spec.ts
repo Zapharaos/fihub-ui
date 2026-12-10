@@ -1,4 +1,4 @@
-import {formatChartDate, formatUtcDate, fromIsoDay, guessGranularity, spansYears, toIsoDay, toUtcEndOfDayIso, toUtcMidnightIso, utcIsoToLocalDate} from './date';
+import {datePickerPattern, localeDatePickerPattern, parseLooseDate, formatChartDate, formatUtcDate, fromIsoDay, guessGranularity, spansYears, toIsoDay, toUtcEndOfDayIso, toUtcMidnightIso, utcIsoToLocalDate, toUtcIso, utcIsoToTime, parseLooseTime, formatTime} from './date';
 
 describe('date utils', () => {
 
@@ -85,5 +85,77 @@ describe('chart dates', () => {
     expect(guessGranularity(['2026-01-31', '2026-02-28'])).toBe('month');
     expect(spansYears(['2025-01-01', '2026-01-01'])).toBe(true);
     expect(spansYears(['2026-01-01', '2026-03-01'])).toBe(false);
+  });
+});
+
+describe('formatUtcDate with a user date format', () => {
+  const iso = '2026-12-04T09:05:00Z';
+  it('formats full dates in the chosen order', () => {
+    expect(formatUtcDate(iso, 'en', {dateStyle: 'medium'}, 'dmy')).toBe('04/12/2026');
+    expect(formatUtcDate(iso, 'fr', {dateStyle: 'medium'}, 'mdy')).toBe('12/04/2026');
+    expect(formatUtcDate(iso, 'en', {dateStyle: 'medium'}, 'ymd')).toBe('2026-12-04');
+  });
+  it('keeps the time part', () => {
+    expect(formatUtcDate(iso, 'fr', {dateStyle: 'medium', timeStyle: 'short'}, 'ymd')).toBe('2026-12-04 09:05');
+  });
+  it('leaves partial dates and auto untouched', () => {
+    expect(formatUtcDate(iso, 'fr', {day: 'numeric'}, 'ymd')).toBe('4');
+    expect(formatUtcDate(iso, 'en', {dateStyle: 'medium'}, 'auto')).toBe('Dec 4, 2026');
+  });
+});
+
+describe('date picker input', () => {
+  it('derives the picker pattern from the language', () => {
+    expect(localeDatePickerPattern('fr')).toBe('dd/mm/yy');
+    expect(localeDatePickerPattern('en')).toBe('mm/dd/yy');
+    expect(localeDatePickerPattern('de')).toBe('dd.mm.yy');
+    expect(datePickerPattern('auto', 'fr')).toBe('dd/mm/yy');
+    expect(datePickerPattern('ymd', 'fr')).toBe('yy-mm-dd');
+  });
+
+  it('parses typed dates leniently in the pattern order', () => {
+    const day = (d: Date | null) => d && toIsoDay(d);
+    expect(day(parseLooseDate('25/11/2026', 'dd/mm/yy'))).toBe('2026-11-25');
+    expect(day(parseLooseDate('25-11-2026', 'dd/mm/yy'))).toBe('2026-11-25');
+    expect(day(parseLooseDate('25.11.26', 'dd/mm/yy'))).toBe('2026-11-25');
+    expect(day(parseLooseDate('5/1/2026', 'dd/mm/yy'))).toBe('2026-01-05');
+    expect(day(parseLooseDate('25112026', 'dd/mm/yy'))).toBe('2026-11-25');
+    expect(day(parseLooseDate('11/25/2026', 'mm/dd/yy'))).toBe('2026-11-25');
+    expect(day(parseLooseDate('2026.11.25', 'yy-mm-dd'))).toBe('2026-11-25');
+  });
+
+  it('rejects impossible dates', () => {
+    expect(parseLooseDate('31/02/2026', 'dd/mm/yy')).toBeNull();
+    expect(parseLooseDate('25/13/2026', 'dd/mm/yy')).toBeNull();
+    expect(parseLooseDate('25/11', 'dd/mm/yy')).toBeNull();
+    expect(parseLooseDate('', 'dd/mm/yy')).toBeNull();
+  });
+});
+
+describe('toUtcIso / utcIsoToTime', () => {
+  it('keeps the typed time as the UTC wall clock', () => {
+    expect(toUtcIso(new Date(2025, 2, 4), '14:30')).toBe('2025-03-04T14:30:00Z');
+    expect(toUtcIso(new Date(2025, 2, 4), '')).toBe('2025-03-04T00:00:00Z');
+    expect(toUtcIso(new Date(2025, 2, 4), null)).toBe('2025-03-04T00:00:00Z');
+  });
+
+  it('reads the time back, empty at midnight', () => {
+    expect(utcIsoToTime('2025-03-04T14:30:00Z')).toBe('14:30');
+    expect(utcIsoToTime('2025-03-04T00:00:00Z')).toBe('');
+    expect(utcIsoToTime(undefined)).toBe('');
+  });
+});
+
+describe('parseLooseTime / formatTime', () => {
+  it('accepts the usual typed forms', () => {
+    for (const [text, expected] of [['14:30', '14:30'], ['1430', '14:30'], ['14h30', '14:30'], ['9', '09:00'], ['9.5', '09:05'], ['930', '09:30']]) {
+      expect(formatTime(parseLooseTime(text))).toBe(expected);
+    }
+  });
+
+  it('rejects invalid times', () => {
+    expect(parseLooseTime('25:00')).toBeNull();
+    expect(parseLooseTime('12:75')).toBeNull();
+    expect(parseLooseTime('abc')).toBeNull();
   });
 });

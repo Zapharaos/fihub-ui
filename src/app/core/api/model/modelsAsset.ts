@@ -16,6 +16,10 @@ export interface ModelsAsset {
      * Country is the ISO 3166-1 alpha-2 country of the issuer (stocks) or the domicile (funds, set by an administrator); null for the crypto-assets and when unknown
      */
     country?: string;
+    /**
+     * Custom name given by the current user (alias endpoints only)
+     */
+    alias?: string;
     created_at?: string;
     /**
      * Exchange is the place of quotation (e.g. EPA, NMS)

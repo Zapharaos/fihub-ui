@@ -42,7 +42,7 @@ export interface Allocation {
 const round = (v: number) => Math.round(v * 100) / 100;
 
 /** Builds the slices of a doughnut (circumference 100), merging the smallest ones into "other". */
-export function buildDonutSlices(items: Allocation[], otherLabel: string): DonutSlice[] {
+export function buildDonutSlices(items: Allocation[], otherLabel: string, maxSlices = MAX_SLICES): DonutSlice[] {
   const parsed = items
     .map(i => ({
       id: i.id ?? i.label ?? '', label: i.label ?? '', weight: Math.max(parseFloat(i.weight ?? '0') || 0, 0),
@@ -51,8 +51,10 @@ export function buildDonutSlices(items: Allocation[], otherLabel: string): Donut
     .filter(i => i.weight > 0)
     .sort((a, b) => b.weight - a.weight);
 
-  const kept = parsed.slice(0, MAX_SLICES);
-  const rest = parsed.slice(MAX_SLICES);
+  // a single small remainder is shown as is rather than as "Others"
+  const limit = parsed.length === maxSlices + 1 ? maxSlices + 1 : maxSlices;
+  const kept = parsed.slice(0, limit);
+  const rest = parsed.slice(limit);
   const slices = kept.map(i => ({...i, other: false}));
   if (rest.length > 0) {
     const hasValue = rest.some(i => i.value !== undefined);
@@ -160,3 +162,26 @@ export function buildSeriesChart(series: ModelsTransactionStatsPoint[], g: Serie
     points: series.map((p, i) => ({month: p.month ?? '', x: x(i), costBasisY: y(num(p.cost_basis)), netInvestedY: y(num(p.cumulative_net_invested))})),
   };
 }
+
+/**
+ * Allocation items (weights in %) from labelled amounts: the positive amounts only, largest first.
+ * Amounts are numbers or decimal strings.
+ */
+export function allocationFrom(entries: {id: string; label: string; value: number | string | undefined; image?: string | null}[]): Allocation[] {
+  const items = entries
+    .map(e => ({...e, amount: typeof e.value === 'number' ? e.value : parseFloat(e.value ?? '')}))
+    .filter(e => isFinite(e.amount) && e.amount > 0);
+  const total = items.reduce((acc, e) => acc + e.amount, 0);
+  if (total <= 0) {
+    return [];
+  }
+  return items
+    .sort((a, b) => b.amount - a.amount)
+    .map(e => ({id: e.id, label: e.label, value: String(e.amount), weight: String((e.amount / total) * 100), image: e.image ?? null}));
+}
+
+/** Sum of the allocation values, as a decimal string (center of a doughnut). */
+export function allocationTotal(items: Allocation[]): string {
+  return String(items.reduce((acc, i) => acc + (parseFloat(i.value ?? '') || 0), 0));
+}
+

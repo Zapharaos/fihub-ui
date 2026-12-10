@@ -108,3 +108,29 @@ export function formatDecimal(value: string | null | undefined, locale: string, 
 function formatPlain(exact: number, locale: string, scale: number): string {
   return new Intl.NumberFormat(locale, {minimumFractionDigits: 0, maximumFractionDigits: Math.max(scale, 0)}).format(exact);
 }
+
+/**
+ * Divides two decimal strings for display (e.g. a unit price from a total and a quantity), rounded to `scale`
+ * decimals without trailing zeros. Returns null when an operand is invalid or the divisor is zero.
+ */
+export function divideDecimals(dividend: unknown, divisor: unknown, scale = 8): string | null {
+  const a = normalizeDecimal(dividend);
+  const b = normalizeDecimal(divisor);
+  if (a === null || b === null || !isDecimalPositive(b)) {
+    return null;
+  }
+  const toBig = (v: string) => {
+    const [i, f = ''] = v.split('.');
+    return {n: BigInt(i + f), s: f.length};
+  };
+  const x = toBig(a), y = toBig(b);
+  // a / b = (x.n / 10^x.s) / (y.n / 10^y.s), scaled by 10^scale with half-up rounding
+  const num = x.n * 10n ** BigInt(y.s + scale) * 2n;
+  const den = y.n * 10n ** BigInt(x.s);
+  const q = (num / den + 1n) / 2n;
+  const str = q.toString().padStart(scale + 1, '0');
+  const int = str.slice(0, str.length - scale);
+  const frac = str.slice(str.length - scale).replace(/0+$/, '');
+  return frac ? `${int}.${frac}` : int;
+}
+

@@ -1,3 +1,4 @@
+import {BackLinkDirective} from "@shared/directives/back-link.directive";
 import {Component, computed, DestroyRef, inject, OnInit, signal} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormsModule} from '@angular/forms';
@@ -53,13 +54,16 @@ import {
   ChartType,
   resolveGranularity
 } from '../../utils/scope-chart';
-
+
+import {AssetNamePipe} from "@shared/pipes/asset-name.pipe";
+import {InfoHintComponent} from "@shared/components/info-hint/info-hint.component";
+import {TransactionTypeComponent} from "@shared/components/transaction-type/transaction-type.component";
 export type ScopeKind = 'account' | 'broker';
 
 /** Detail of an account or a broker: KPIs, value / performance chart, positions, recent transactions, sync (accounts). */
 @Component({
   selector: 'app-scope-detail',
-  imports: [
+  imports: [TransactionTypeComponent, InfoHintComponent, AssetNamePipe, BackLinkDirective, 
     FormsModule, RouterLink, TranslatePipe, Button, SelectButton, Skeleton, PercentValuePipe, PeriodSelectorComponent, Tag, TableModule,
     Tabs, TabList, Tab, TabPanels, TabPanel, MoneyPipe, DecimalAmountPipe, UtcDatePipe, LineChartComponent, StackedAreaChartComponent,
     EntityAvatarComponent, SyncRunsTableComponent, SyncStatusTagComponent,
@@ -286,7 +290,7 @@ export class ScopeDetailComponent implements OnInit {
   private loadTransactions(): void {
     this.transactionsLoading.set(true);
     this.transactionsService.getTransactions(1, 10, this.accountIds, this.brokerIds, undefined, undefined, undefined, undefined,
-      undefined, undefined, undefined, undefined, undefined, undefined, undefined, '-date').subscribe({
+      undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, '-date').subscribe({
       next: page => {
         this.transactions.set(page.items ?? []);
         this.transactionsTotal.set(page.total ?? 0);

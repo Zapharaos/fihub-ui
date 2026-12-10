@@ -1,4 +1,4 @@
-import {decimalScale, formatDecimal, isDecimal, isDecimalPositive, normalizeDecimal} from './decimal';
+import {decimalScale, formatDecimal, isDecimal, isDecimalPositive, normalizeDecimal, divideDecimals} from './decimal';
 
 // Intl uses (narrow) no-break spaces: normalize them to compare
 const NBSP = new RegExp(`[${String.fromCharCode(0xA0)}${String.fromCharCode(0x202F)}]`, 'g');
@@ -94,5 +94,20 @@ describe('display scale', () => {
     expect(displayScale('123456789.12', 8)).toBe(0);
     expect(formatDecimal('0.8636363636363636', 'en', undefined, 8)).toBe('0.86363636');
     expect(formatDecimal('0.8636363636363636', 'en')).toBe('0.8636363636363636');
+  });
+});
+
+describe('divideDecimals', () => {
+  it('divides decimal strings exactly, rounded half-up', () => {
+    expect(divideDecimals('1000', '3')).toBe('333.33333333');
+    expect(divideDecimals('500,50', '5')).toBe('100.1');
+    expect(divideDecimals('2', '3', 2)).toBe('0.67');
+    expect(divideDecimals('0.0003', '0.0001')).toBe('3');
+  });
+
+  it('returns null on invalid or zero divisor', () => {
+    expect(divideDecimals('10', '0')).toBeNull();
+    expect(divideDecimals('', '2')).toBeNull();
+    expect(divideDecimals('abc', '2')).toBeNull();
   });
 });

@@ -30,6 +30,7 @@ describe('Transactions FormLayoutComponent', () => {
     return new FormLayoutComponent(
       route as never, router as never, {showToastSuccess: jest.fn(), showToastError: jest.fn()} as never,
       fb, formService, transactionsService as never, transactionStore as never, brokerImageService as never,
+      {back: jest.fn().mockResolvedValue(true)} as never,
     );
   };
 

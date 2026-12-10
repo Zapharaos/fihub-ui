@@ -107,7 +107,7 @@ export class TransactionFilterDrawerComponent implements OnInit {
     this.set(key, value ? toIsoDay(value) : undefined);
   }
 
-  protected setAmount(key: 'minAmount' | 'maxAmount', value: string): void {
+  protected setAmount(key: 'minAmount' | 'maxAmount' | 'minQuantity' | 'maxQuantity', value: string): void {
     const amount = parseAmount(value);
     if (amount !== this.filters()[key]) {
       this.set(key, amount);

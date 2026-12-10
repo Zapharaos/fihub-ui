@@ -35,6 +35,22 @@
     </div>
   </div>
 
+  <!-- Breakdown -->
+  @if (!summariesLoading) {
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <section class="section-card p-5 flex flex-col gap-4">
+        <h2 class="text-sm font-semibold m-0">{{ 'brokers.charts.by-broker' | translate }}</h2>
+        @let brokerAllocationItems = brokerAllocation();
+        <app-allocation-donut [items]="brokerAllocationItems" [total]="allocationTotal(brokerAllocationItems)" [currency]="baseCurrency" />
+      </section>
+      <section class="section-card p-5 flex flex-col gap-4">
+        <h2 class="text-sm font-semibold m-0">{{ 'brokers.charts.pnl-by-broker' | translate }}</h2>
+        @let pnlAllocationItems = pnlAllocation();
+        <app-allocation-donut [items]="pnlAllocationItems" [total]="allocationTotal(pnlAllocationItems)" [currency]="baseCurrency" />
+      </section>
+    </div>
+  }
+
   <!-- Toolbar: the search grows, nothing wraps under it -->
   <div class="flex items-center gap-2" role="search">
     <span class="relative flex-1 min-w-0">

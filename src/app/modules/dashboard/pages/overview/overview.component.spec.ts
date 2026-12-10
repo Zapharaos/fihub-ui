@@ -22,8 +22,8 @@ describe('OverviewComponent', () => {
     (component as unknown as { load: () => void }).load();
 
     const args = transactionsService.getTransactions.mock.calls[0];
-    expect(args[14]).toBeUndefined(); // search
-    expect(args[15]).toBe('-date'); // sort
+    expect(args[16]).toBeUndefined(); // search
+    expect(args[17]).toBe('-date'); // sort
   });
 
   it('should switch the allocation group from the menu and show country flags', () => {

@@ -1,10 +1,10 @@
+import {BackLinkDirective} from "@shared/directives/back-link.directive";
 import {Component, inject, OnInit, signal} from '@angular/core';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {finalize} from 'rxjs';
 import {TranslatePipe} from '@ngx-translate/core';
 import {Button} from 'primeng/button';
 import {Skeleton} from 'primeng/skeleton';
-import {Tag} from 'primeng/tag';
 import {TableModule} from 'primeng/table';
 import {ModelsSyncRunDetail, ModelsTransaction, SyncService} from '@core/api';
 import {NotificationService} from '@shared/services/notification.service';
@@ -17,10 +17,11 @@ import {syncErrorKey} from '@modules/dashboard/accounts/sync.utils';
 import {SyncStatusTagComponent} from '../../components/sync-status-tag.component';
 import {formatDuration} from '../../utils/sync-runs';
 
+import {TransactionTypeComponent} from "@shared/components/transaction-type/transaction-type.component";
 /** Detail of a sync run: timings, counters, error, created transactions. */
 @Component({
   selector: 'app-sync-run-detail',
-  imports: [RouterLink, TranslatePipe, Button, Skeleton, Tag, TableModule, UtcDatePipe, DecimalAmountPipe, EntityAvatarComponent, SyncStatusTagComponent],
+  imports: [TransactionTypeComponent, BackLinkDirective, RouterLink, TranslatePipe, Button, Skeleton, TableModule, UtcDatePipe, DecimalAmountPipe, EntityAvatarComponent, SyncStatusTagComponent],
   templateUrl: './run-detail.component.html',
 })
 export class SyncRunDetailComponent implements OnInit {

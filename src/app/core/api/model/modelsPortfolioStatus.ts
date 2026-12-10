@@ -16,6 +16,10 @@ export interface ModelsPortfolioStatus {
     as_of?: string;
     base_currency?: string;
     /**
+     * ComputedAt is when the snapshots were last computed (RFC 3339, empty when none yet)
+     */
+    computed_at?: string;
+    /**
      * Pending is true while a recomputation is queued
      */
     pending?: boolean;

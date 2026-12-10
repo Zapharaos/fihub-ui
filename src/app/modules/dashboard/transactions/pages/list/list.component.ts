@@ -1,3 +1,4 @@
+import {utcIsoToTime} from "@shared/utils/date";
 import {Component, DestroyRef, OnInit} from '@angular/core';
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {FormsModule} from "@angular/forms";
@@ -10,7 +11,6 @@ import {Button} from "primeng/button";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {MenuItem, PrimeTemplate} from "primeng/api";
 import {TableLazyLoadEvent, TableModule} from "primeng/table";
-import {Tag} from "primeng/tag";
 import {InputTextModule} from "primeng/inputtext";
 import {Skeleton} from "primeng/skeleton";
 import {Tooltip} from "primeng/tooltip";
@@ -47,23 +47,25 @@ import {
   sameFilters,
   sortToTableSort,
   tableSortToSort,
-  TransactionFilters
-} from "@modules/dashboard/transactions/utils/transaction-filters";
+  TransactionFilters, savePageSize} from "@modules/dashboard/transactions/utils/transaction-filters";
 import {TransactionFilterDrawerComponent} from "../../components/filter-drawer/filter-drawer.component";
 import {TransactionExportDialogComponent} from "../../components/export-dialog/export-dialog.component";
 
+import {AssetNamePipe} from "@shared/pipes/asset-name.pipe";
+import {TransactionTypeComponent} from "@shared/components/transaction-type/transaction-type.component";
 /** Icons of the transaction sources. */
 export const SOURCE_ICONS: Record<string, string> = {manual: 'pi-pencil', csv: 'pi-file', api: 'pi-sync'};
 
+const SCROLL_KEY = 'transactions.listScroll';
+
 @Component({
   selector: 'app-transactions-list',
-  imports: [
+  imports: [TransactionTypeComponent, AssetNamePipe, 
     DashboardContentLayoutComponent,
     TranslatePipe,
     PrimeTemplate,
     TableModule,
     Button,
-    Tag,
     InputTextModule,
     FormsModule,
     RouterLink,
@@ -158,6 +160,7 @@ export class ListComponent implements OnInit {
       this.menus.clear();
       page.items.forEach(t => t.asset?.id && this.knownAssets.set(t.asset.id, t.asset));
       this.loading = false;
+      this.restoreScroll();
     });
   }
 
@@ -252,6 +255,9 @@ export class ListComponent implements OnInit {
       case 'minAmount':
       case 'maxAmount':
         return t('transactions.filters.amount-chip', {min: this.filters.minAmount ?? '0', max: this.filters.maxAmount ?? '∞'});
+      case 'minQuantity':
+      case 'maxQuantity':
+        return t('transactions.filters.quantity-chip', {min: this.filters.minQuantity ?? '0', max: this.filters.maxQuantity ?? '∞'});
       case 'from':
       case 'to':
         return `${this.filters.from ?? '…'} → ${this.filters.to ?? '…'}`;
@@ -298,11 +304,48 @@ export class ListComponent implements OnInit {
     const changes = {page, pageSize, sort};
     // Changing the page size or the sort goes back to the first page
     const resetPage = pageSize !== this.filters.pageSize || sort !== this.filters.sort;
+    if (pageSize !== this.filters.pageSize) {
+      savePageSize(pageSize);
+    }
     this.applyFilters(changes, resetPage);
   }
 
-  open(transaction: TransactionWithImage) {
+  /** "HH:mm" of a transaction date, '' when no time was given (midnight). */
+  protected readonly timeOf = utcIsoToTime;
+
+  /** Scroll position saved when a transaction is opened, restored when coming back to the same list. */
+  private saveScroll() {
+    sessionStorage.setItem(SCROLL_KEY, JSON.stringify({url: this.router.url, y: window.scrollY}));
+  }
+
+  private restoreScroll() {
+    const saved = sessionStorage.getItem(SCROLL_KEY);
+    if (!saved) {
+      return;
+    }
+    sessionStorage.removeItem(SCROLL_KEY);
+    const {url, y} = JSON.parse(saved) as {url: string; y: number};
+    if (url === this.router.url && y > 0) {
+      // after the rows are rendered
+      setTimeout(() => window.scrollTo({top: y}));
+    }
+  }
+
+  /** Opens a transaction; Ctrl / Cmd / Shift + click or a middle click opens it in a new tab. */
+  open(transaction: TransactionWithImage, event?: Event) {
+    const mouse = event instanceof MouseEvent ? event : undefined;
+    if (mouse && (mouse.ctrlKey || mouse.metaKey || mouse.shiftKey || mouse.button === 1)) {
+      mouse.preventDefault();
+      const url = this.router.serializeUrl(this.router.createUrlTree(['/dashboard/transactions', transaction.id]));
+      window.open(url, '_blank', 'noopener');
+      return;
+    }
+    if (mouse && mouse.button !== 0) {
+      return;
+    }
+    event?.preventDefault();
     this.transactionStore.transaction = transaction;
+    this.saveScroll();
     this.router.navigate(['/dashboard/transactions', transaction.id]);
   }
 

@@ -9,7 +9,7 @@
  */
 
 
-export type ModelsTransactionType = 'BUY' | 'SELL' | 'DEPOSIT' | 'WITHDRAWAL' | 'DIVIDEND' | 'INTEREST' | 'FEE' | 'TRANSFER_IN' | 'TRANSFER_OUT' | 'STAKING_REWARD' | 'SPLIT';
+export type ModelsTransactionType = 'BUY' | 'SELL' | 'DEPOSIT' | 'WITHDRAWAL' | 'DIVIDEND' | 'INTEREST' | 'FEE' | 'TRANSFER_IN' | 'TRANSFER_OUT' | 'STAKING_REWARD' | 'SPLIT' | 'SAVEBACK' | 'ROUND_UP' | 'SAVINGS_PLAN';
 
 export const ModelsTransactionType = {
     BUY: 'BUY' as ModelsTransactionType,
@@ -22,6 +22,9 @@ export const ModelsTransactionType = {
     TransferIn: 'TRANSFER_IN' as ModelsTransactionType,
     TransferOut: 'TRANSFER_OUT' as ModelsTransactionType,
     StakingReward: 'STAKING_REWARD' as ModelsTransactionType,
-    SPLIT: 'SPLIT' as ModelsTransactionType
+    SPLIT: 'SPLIT' as ModelsTransactionType,
+    SAVEBACK: 'SAVEBACK' as ModelsTransactionType,
+    RoundUp: 'ROUND_UP' as ModelsTransactionType,
+    SavingsPlan: 'SAVINGS_PLAN' as ModelsTransactionType
 };
 

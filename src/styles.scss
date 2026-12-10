@@ -422,6 +422,16 @@ html.dark .p-datatable {
     padding-right: 0.75rem !important;
     text-align: right;
   }
+  /* the actions stay visible at the right edge when a wide table scrolls horizontally */
+  td.col-actions {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    background: var(--p-datatable-row-background, var(--p-content-background));
+  }
+  .p-datatable-tbody > tr:hover > td.col-actions {
+    background: var(--p-datatable-row-hover-background, var(--p-content-background));
+  }
 
   /* group header rows (accounts by broker): light, compact */
   .p-datatable-tbody > tr.group-row > td {

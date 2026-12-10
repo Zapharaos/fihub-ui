@@ -24,6 +24,7 @@ export class DashboardLayoutComponent {
         label: 'nav.group.wealth',
         items: [
           {label: 'accounts.title', route: '/dashboard/accounts', icon: 'pi-wallet'},
+          {label: 'assets.list.title', route: '/dashboard/assets', icon: 'pi-chart-pie'},
           {label: 'brokers.title', route: '/dashboard/brokers', icon: 'pi-building'},
           {label: 'transactions.title', route: '/dashboard/transactions', icon: 'pi-arrow-right-arrow-left'},
           {label: 'imports.title', route: '/dashboard/imports', icon: 'pi-upload'},

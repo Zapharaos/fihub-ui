@@ -271,6 +271,8 @@ export class TransactionsService {
      * @param currency currencies (repeatable or comma separated)
      * @param minAmount min amount (price, decimal, inclusive)
      * @param maxAmount max amount (price, decimal, inclusive)
+     * @param minQuantity min quantity (decimal, inclusive)
+     * @param maxQuantity max quantity (decimal, inclusive)
      * @param syncRunId only the transactions created by this synchronization run
      * @param importId only the transactions created by this file import
      * @param from min date (RFC3339, inclusive)
@@ -281,10 +283,10 @@ export class TransactionsService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public exportTransactions(format: 'csv' | 'xlsx' | 'json', preset?: 'full' | 'compact' | 'tax', columns?: Array<string>, delimiter?: string, decimalSeparator?: string, header?: boolean, accountId?: Array<string>, brokerId?: Array<string>, assetId?: Array<string>, type?: Array<string>, source?: Array<string>, currency?: Array<string>, minAmount?: string, maxAmount?: string, syncRunId?: string, importId?: string, from?: string, to?: string, search?: string, lang?: string, sort?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'text/csv' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Blob>;
-    public exportTransactions(format: 'csv' | 'xlsx' | 'json', preset?: 'full' | 'compact' | 'tax', columns?: Array<string>, delimiter?: string, decimalSeparator?: string, header?: boolean, accountId?: Array<string>, brokerId?: Array<string>, assetId?: Array<string>, type?: Array<string>, source?: Array<string>, currency?: Array<string>, minAmount?: string, maxAmount?: string, syncRunId?: string, importId?: string, from?: string, to?: string, search?: string, lang?: string, sort?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'text/csv' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Blob>>;
-    public exportTransactions(format: 'csv' | 'xlsx' | 'json', preset?: 'full' | 'compact' | 'tax', columns?: Array<string>, delimiter?: string, decimalSeparator?: string, header?: boolean, accountId?: Array<string>, brokerId?: Array<string>, assetId?: Array<string>, type?: Array<string>, source?: Array<string>, currency?: Array<string>, minAmount?: string, maxAmount?: string, syncRunId?: string, importId?: string, from?: string, to?: string, search?: string, lang?: string, sort?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'text/csv' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Blob>>;
-    public exportTransactions(format: 'csv' | 'xlsx' | 'json', preset?: 'full' | 'compact' | 'tax', columns?: Array<string>, delimiter?: string, decimalSeparator?: string, header?: boolean, accountId?: Array<string>, brokerId?: Array<string>, assetId?: Array<string>, type?: Array<string>, source?: Array<string>, currency?: Array<string>, minAmount?: string, maxAmount?: string, syncRunId?: string, importId?: string, from?: string, to?: string, search?: string, lang?: string, sort?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'text/csv' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public exportTransactions(format: 'csv' | 'xlsx' | 'json', preset?: 'full' | 'compact' | 'tax', columns?: Array<string>, delimiter?: string, decimalSeparator?: string, header?: boolean, accountId?: Array<string>, brokerId?: Array<string>, assetId?: Array<string>, type?: Array<string>, source?: Array<string>, currency?: Array<string>, minAmount?: string, maxAmount?: string, minQuantity?: string, maxQuantity?: string, syncRunId?: string, importId?: string, from?: string, to?: string, search?: string, lang?: string, sort?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'text/csv' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Blob>;
+    public exportTransactions(format: 'csv' | 'xlsx' | 'json', preset?: 'full' | 'compact' | 'tax', columns?: Array<string>, delimiter?: string, decimalSeparator?: string, header?: boolean, accountId?: Array<string>, brokerId?: Array<string>, assetId?: Array<string>, type?: Array<string>, source?: Array<string>, currency?: Array<string>, minAmount?: string, maxAmount?: string, minQuantity?: string, maxQuantity?: string, syncRunId?: string, importId?: string, from?: string, to?: string, search?: string, lang?: string, sort?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'text/csv' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Blob>>;
+    public exportTransactions(format: 'csv' | 'xlsx' | 'json', preset?: 'full' | 'compact' | 'tax', columns?: Array<string>, delimiter?: string, decimalSeparator?: string, header?: boolean, accountId?: Array<string>, brokerId?: Array<string>, assetId?: Array<string>, type?: Array<string>, source?: Array<string>, currency?: Array<string>, minAmount?: string, maxAmount?: string, minQuantity?: string, maxQuantity?: string, syncRunId?: string, importId?: string, from?: string, to?: string, search?: string, lang?: string, sort?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'text/csv' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Blob>>;
+    public exportTransactions(format: 'csv' | 'xlsx' | 'json', preset?: 'full' | 'compact' | 'tax', columns?: Array<string>, delimiter?: string, decimalSeparator?: string, header?: boolean, accountId?: Array<string>, brokerId?: Array<string>, assetId?: Array<string>, type?: Array<string>, source?: Array<string>, currency?: Array<string>, minAmount?: string, maxAmount?: string, minQuantity?: string, maxQuantity?: string, syncRunId?: string, importId?: string, from?: string, to?: string, search?: string, lang?: string, sort?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'text/csv' | 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' | 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (format === null || format === undefined) {
             throw new Error('Required parameter format was null or undefined when calling exportTransactions.');
         }
@@ -359,6 +361,14 @@ export class TransactionsService {
         if (maxAmount !== undefined && maxAmount !== null) {
           localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
             <any>maxAmount, 'max_amount');
+        }
+        if (minQuantity !== undefined && minQuantity !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>minQuantity, 'min_quantity');
+        }
+        if (maxQuantity !== undefined && maxQuantity !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>maxQuantity, 'max_quantity');
         }
         if (syncRunId !== undefined && syncRunId !== null) {
           localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
@@ -695,6 +705,8 @@ export class TransactionsService {
      * @param currency currencies (repeatable or comma separated)
      * @param minAmount min amount (price, decimal, inclusive)
      * @param maxAmount max amount (price, decimal, inclusive)
+     * @param minQuantity min quantity (decimal, inclusive)
+     * @param maxQuantity max quantity (decimal, inclusive)
      * @param syncRunId only the transactions created by this synchronization run
      * @param importId only the transactions created by this file import
      * @param from min date (RFC3339, inclusive)
@@ -704,10 +716,10 @@ export class TransactionsService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getTransactions(page?: number, pageSize?: number, accountId?: Array<string>, brokerId?: Array<string>, assetId?: Array<string>, type?: Array<string>, source?: Array<string>, currency?: Array<string>, minAmount?: string, maxAmount?: string, syncRunId?: string, importId?: string, from?: string, to?: string, search?: string, sort?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ModelsTransactionPage>;
-    public getTransactions(page?: number, pageSize?: number, accountId?: Array<string>, brokerId?: Array<string>, assetId?: Array<string>, type?: Array<string>, source?: Array<string>, currency?: Array<string>, minAmount?: string, maxAmount?: string, syncRunId?: string, importId?: string, from?: string, to?: string, search?: string, sort?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ModelsTransactionPage>>;
-    public getTransactions(page?: number, pageSize?: number, accountId?: Array<string>, brokerId?: Array<string>, assetId?: Array<string>, type?: Array<string>, source?: Array<string>, currency?: Array<string>, minAmount?: string, maxAmount?: string, syncRunId?: string, importId?: string, from?: string, to?: string, search?: string, sort?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ModelsTransactionPage>>;
-    public getTransactions(page?: number, pageSize?: number, accountId?: Array<string>, brokerId?: Array<string>, assetId?: Array<string>, type?: Array<string>, source?: Array<string>, currency?: Array<string>, minAmount?: string, maxAmount?: string, syncRunId?: string, importId?: string, from?: string, to?: string, search?: string, sort?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public getTransactions(page?: number, pageSize?: number, accountId?: Array<string>, brokerId?: Array<string>, assetId?: Array<string>, type?: Array<string>, source?: Array<string>, currency?: Array<string>, minAmount?: string, maxAmount?: string, minQuantity?: string, maxQuantity?: string, syncRunId?: string, importId?: string, from?: string, to?: string, search?: string, sort?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ModelsTransactionPage>;
+    public getTransactions(page?: number, pageSize?: number, accountId?: Array<string>, brokerId?: Array<string>, assetId?: Array<string>, type?: Array<string>, source?: Array<string>, currency?: Array<string>, minAmount?: string, maxAmount?: string, minQuantity?: string, maxQuantity?: string, syncRunId?: string, importId?: string, from?: string, to?: string, search?: string, sort?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ModelsTransactionPage>>;
+    public getTransactions(page?: number, pageSize?: number, accountId?: Array<string>, brokerId?: Array<string>, assetId?: Array<string>, type?: Array<string>, source?: Array<string>, currency?: Array<string>, minAmount?: string, maxAmount?: string, minQuantity?: string, maxQuantity?: string, syncRunId?: string, importId?: string, from?: string, to?: string, search?: string, sort?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ModelsTransactionPage>>;
+    public getTransactions(page?: number, pageSize?: number, accountId?: Array<string>, brokerId?: Array<string>, assetId?: Array<string>, type?: Array<string>, source?: Array<string>, currency?: Array<string>, minAmount?: string, maxAmount?: string, minQuantity?: string, maxQuantity?: string, syncRunId?: string, importId?: string, from?: string, to?: string, search?: string, sort?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
 
         let localVarQueryParameters = new HttpParams({encoder: this.encoder});
         if (page !== undefined && page !== null) {
@@ -761,6 +773,14 @@ export class TransactionsService {
         if (maxAmount !== undefined && maxAmount !== null) {
           localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
             <any>maxAmount, 'max_amount');
+        }
+        if (minQuantity !== undefined && minQuantity !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>minQuantity, 'min_quantity');
+        }
+        if (maxQuantity !== undefined && maxQuantity !== null) {
+          localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+            <any>maxQuantity, 'max_quantity');
         }
         if (syncRunId !== undefined && syncRunId !== null) {
           localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,

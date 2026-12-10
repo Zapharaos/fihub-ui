@@ -86,7 +86,7 @@
     </div>
   }
 
-  <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-hidden bg-surface-0 dark:bg-surface-900/30">
+  <div class="rounded-xl border border-surface-200 dark:border-surface-800 overflow-x-auto bg-surface-0 dark:bg-surface-900/30">
   <p-table
     styleClass="data-table !border-0 !rounded-none"
     [tableStyle]="{ 'min-width': '64rem' }"
@@ -152,21 +152,25 @@
     </ng-template>
 
     <ng-template pTemplate="body" let-transaction>
-      <tr class="cursor-pointer" (click)="open(transaction)" (keydown.enter)="open(transaction)" tabindex="0">
-        <td class="whitespace-nowrap text-surface-600 dark:text-surface-300">{{ transaction.date | utcDate }}</td>
+      <tr class="cursor-pointer" (click)="open(transaction, $event)" (auxclick)="open(transaction, $event)" (keydown.enter)="open(transaction, $event)" tabindex="0">
+        <td class="whitespace-nowrap text-surface-600 dark:text-surface-300">
+          {{ transaction.date | utcDate }}
+          @if (timeOf(transaction.date); as time) { <span class="cell-sub">{{ time }}</span> }
+        </td>
         <td>
           <div class="flex items-center gap-3 min-w-0">
             <app-entity-avatar [src]="transaction.asset?.logo_url" [name]="transaction.asset?.symbol || transaction.asset?.name" size="md" />
             <div class="flex flex-col min-w-0">
-              <span class="font-medium truncate">{{ transaction.asset?.symbol || '—' }}</span>
-              <span class="cell-sub truncate max-w-[16rem]">{{ transaction.asset?.name }}</span>
+              <!-- A real link: right click / middle click / Ctrl+click open the transaction in a new tab -->
+              <a class="font-medium truncate text-inherit no-underline hover:underline" [routerLink]="['/dashboard/transactions', transaction.id]"
+                 (click)="$event.stopPropagation(); open(transaction, $event)" (auxclick)="$event.stopPropagation()">{{ transaction.asset?.symbol || '—' }}</a>
+              <span class="cell-sub truncate max-w-[16rem]">{{ transaction.asset?.name | assetName: transaction.asset?.id }}</span>
             </div>
           </div>
         </td>
         <td>
           <div class="flex items-center gap-1.5">
-            <p-tag [value]="transactionTypeLabel(transaction.transaction_type) | translate"
-                   [severity]="transactionTypeSeverity(transaction.transaction_type)" styleClass="!text-[11px]" />
+            <app-transaction-type [type]="transaction.transaction_type" />
             @if (transaction.source && transaction.source !== 'manual') {
               <i class="pi {{ sourceIcons[transaction.source] }} !text-[11px] text-surface-400"
                  [pTooltip]="('transactions.sources.' + transaction.source) | translate" tooltipPosition="top"></i>

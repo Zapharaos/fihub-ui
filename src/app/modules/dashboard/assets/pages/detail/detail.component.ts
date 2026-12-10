@@ -1,3 +1,4 @@
+import {BackLinkDirective} from "@shared/directives/back-link.directive";
 import {Component, computed, inject, OnInit, signal} from '@angular/core';
 import {AuthService} from '@core/services/auth.service';
 import {EntityAvatarComponent} from '@shared/components/entity-avatar/entity-avatar.component';
@@ -29,13 +30,25 @@ import {handleErrors, ResponseError} from '@shared/utils/errors';
 import {LineInput, num} from '@shared/utils/portfolio-charts';
 import {PortfolioPeriod, periodStartDay, signClass} from '@shared/utils/portfolio';
 import {decimalValidator} from '@shared/validators/decimal';
+
+import {AssetAliasService} from "@shared/services/asset-alias.service";
+const PRICE_PERIODS: PortfolioPeriod[] = ['1M', '3M', 'YTD', '1Y', '3Y', 'ALL'];
 
-const PRICE_PERIODS: PortfolioPeriod[] = ['1M', '3M', 'YTD', '1Y', '3Y'];
+/** Start of the price history of a period. "ALL" asks for the whole history the API serves (30 years). */
+function priceStartDay(period: PortfolioPeriod): string | undefined {
+  if (period !== 'ALL') {
+    return periodStartDay(period);
+  }
+  const start = new Date();
+  start.setFullYear(start.getFullYear() - 30);
+  start.setDate(start.getDate() + 2);
+  return toIsoDay(start);
+}
 
 /** Asset detail: price history, position, manual closes (manual price source) and provider refresh. */
 @Component({
   selector: 'app-asset-detail',
-  imports: [
+  imports: [BackLinkDirective, 
     FormsModule, ReactiveFormsModule, RouterLink, TranslatePipe, Button, DatePicker, InputText, Message, SelectButton, TableModule, Tag,
     LineChartComponent, ListSkeletonComponent, DecimalAmountPipe, MoneyPipe, UtcDatePipe, EntityAvatarComponent,
   ],
@@ -80,6 +93,13 @@ export class AssetDetailComponent implements OnInit {
   protected countryCode = '';
   protected readonly isLogoUrl = isLogoUrl;
 
+  /** Custom name of the asset for the user (alias). */
+  protected readonly aliases = inject(AssetAliasService);
+  protected readonly aliasEditing = signal(false);
+  protected readonly aliasSaving = signal(false);
+  protected aliasDraft = '';
+  protected readonly aliasMaxLength = 100;
+
   constructor(
     fb: FormBuilder,
     private route: ActivatedRoute,
@@ -111,7 +131,7 @@ export class AssetDetailComponent implements OnInit {
     this.failed.set(false);
     forkJoin({
       asset: this.assetsService.getAsset(this.id),
-      prices: this.assetsService.getAssetPrices(this.id, periodStartDay(this.period)).pipe(catchError(() => of([] as ModelsAssetPrice[]))),
+      prices: this.assetsService.getAssetPrices(this.id, priceStartDay(this.period)).pipe(catchError(() => of([] as ModelsAssetPrice[]))),
       position: this.portfolioService.getPortfolioAssetPosition(this.id).pipe(catchError(() => of(undefined))),
     }).subscribe({
       next: r => {
@@ -137,7 +157,7 @@ export class AssetDetailComponent implements OnInit {
 
   private loadPrices(): void {
     this.pricesLoading.set(true);
-    this.assetsService.getAssetPrices(this.id, periodStartDay(this.period)).pipe(finalize(() => this.pricesLoading.set(false))).subscribe({
+    this.assetsService.getAssetPrices(this.id, priceStartDay(this.period)).pipe(finalize(() => this.pricesLoading.set(false))).subscribe({
       next: prices => this.prices.set(prices ?? []),
       error: () => this.prices.set([]),
     });
@@ -219,6 +239,27 @@ export class AssetDetailComponent implements OnInit {
         this.asset.set({...asset, ...updated, logo_url: updated.logo_url ?? (url || undefined), country: updated.country ?? (country || undefined)});
         this.logoEditing.set(false);
         this.notificationService.showToastSuccess(clear ? 'assets.logo.cleared' : 'assets.logo.saved');
+      },
+      error: (error: ResponseError) => handleErrors(error, this.notificationService),
+    });
+  }
+
+  protected editAlias(): void {
+    this.aliasDraft = this.aliases.alias(this.asset()?.id) ?? '';
+    this.aliasEditing.set(true);
+  }
+
+  /** Saves the custom name (empty: removed). */
+  protected saveAlias(clear = false): void {
+    const asset = this.asset();
+    if (!asset) {
+      return;
+    }
+    this.aliasSaving.set(true);
+    this.aliases.set(asset, clear ? '' : this.aliasDraft).pipe(finalize(() => this.aliasSaving.set(false))).subscribe({
+      next: response => {
+        this.aliasEditing.set(false);
+        this.notificationService.showToastSuccess(response.alias ? 'assets.alias.saved' : 'assets.alias.cleared');
       },
       error: (error: ResponseError) => handleErrors(error, this.notificationService),
     });

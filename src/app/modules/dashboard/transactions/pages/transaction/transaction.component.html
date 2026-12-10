@@ -1,5 +1,5 @@
 <div class="flex flex-col gap-6">
-  <a routerLink="/dashboard/transactions" class="text-sm text-surface-500 hover:text-primary-500 inline-flex items-center gap-1 w-fit no-underline">
+  <a [appBackLink]="'/dashboard/transactions'" class="text-sm text-surface-500 hover:text-primary-500 inline-flex items-center gap-1 w-fit no-underline">
     <i class="pi pi-arrow-left text-xs"></i> {{ 'transactions.transaction.back' | translate }}
   </a>
 
@@ -24,7 +24,7 @@
       <app-entity-avatar [src]="t.asset?.logo_url" [name]="t.asset?.symbol || t.asset?.name" size="xl" shape="rounded" />
       <div class="flex flex-col gap-1.5 min-w-0 flex-1">
         <div class="flex flex-wrap items-center gap-2">
-          <p-tag [value]="transactionTypeLabel(t.transaction_type) | translate" [severity]="transactionTypeSeverity(t.transaction_type)" />
+          <app-transaction-type [type]="t.transaction_type" />
           @if (t.source) {
             <span class="inline-flex items-center gap-1 text-xs text-surface-500">
               <i class="pi {{ sourceIcons[t.source] }} !text-[10px]"></i>{{ 'transactions.sources.' + t.source | translate }}
@@ -35,11 +35,13 @@
           @if (t.asset?.id) {
             <a [routerLink]="['/dashboard/assets', t.asset?.id]" class="no-underline text-inherit hover:text-primary-500">{{ t.asset?.symbol }}</a>
           } @else { {{ t.asset?.symbol || '—' }} }
-          @if (t.asset?.name && t.asset?.name !== t.asset?.symbol) {
-            <span class="text-base font-normal text-surface-500 ml-1">{{ t.asset?.name }}</span>
+          @if ((t.asset?.name | assetName: t.asset?.id); as assetName) {
+            @if (assetName !== t.asset?.symbol) {
+              <span class="text-base font-normal text-surface-500 ml-1">{{ assetName }}</span>
+            }
           }
         </h1>
-        <span class="text-sm text-surface-500">{{ t.date | utcDate: {dateStyle: 'full'} }}</span>
+        <span class="text-sm text-surface-500">{{ t.date | utcDate: (hasTime(t.date) ? {dateStyle: 'full', timeStyle: 'short'} : {dateStyle: 'full'}) }}</span>
       </div>
       <div class="flex flex-col items-end gap-2 ml-auto">
         <span class="text-2xl font-semibold amount">{{ t.price | decimalAmount: t.currency }}</span>
@@ -63,7 +65,7 @@
             <div class="detail-item"><dt>{{ 'transactions.transaction.overview.price' | translate }}</dt><dd class="amount font-semibold">{{ t.price | decimalAmount: t.currency }}</dd></div>
             <div class="detail-item"><dt>{{ 'transactions.transaction.overview.fee' | translate }}</dt><dd class="amount">{{ t.fee | decimalAmount: (t.fee_currency || t.currency) }}</dd></div>
             <div class="detail-item"><dt>{{ 'transactions.transaction.overview.currency' | translate }}</dt><dd>{{ t.currency }}</dd></div>
-            <div class="detail-item"><dt>{{ 'transactions.transaction.overview.date' | translate }}</dt><dd>{{ t.date | utcDate: {dateStyle: 'medium', timeStyle: 'short'} }}</dd></div>
+            <div class="detail-item"><dt>{{ 'transactions.transaction.overview.date' | translate }}</dt><dd>{{ t.date | utcDate: (hasTime(t.date) ? {dateStyle: 'medium', timeStyle: 'short'} : {dateStyle: 'medium'}) }}</dd></div>
             @if (t.asset?.isin) {
               <div class="detail-item"><dt>ISIN</dt><dd class="font-mono text-sm">{{ t.asset?.isin }}</dd></div>
             }

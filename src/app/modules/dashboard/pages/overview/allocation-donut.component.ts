@@ -2,7 +2,7 @@ import {ChangeDetectionStrategy, Component, computed, input} from '@angular/core
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {MoneyPipe} from '@shared/pipes/money.pipe';
 import {formatDecimal} from '@shared/utils/decimal';
-import {Allocation, buildDonutSlices} from './chart-utils';
+import {Allocation, buildDonutSlices, MAX_SLICES} from './chart-utils';
 
 /**
  * Allocation doughnut (no external chart library): a compact ring with the total in its center and,
@@ -58,6 +58,8 @@ import {Allocation, buildDonutSlices} from './chart-utils';
 export class AllocationDonutComponent {
   readonly items = input.required<Allocation[]>();
   readonly total = input<string>('0');
+  /** Items shown before the smallest are merged into "Others". */
+  readonly maxSlices = input(MAX_SLICES);
   readonly currency = input<string | undefined>();
 
   constructor(private translateService: TranslateService) {}
@@ -70,5 +72,5 @@ export class AllocationDonutComponent {
     return value.toFixed(2);
   }
 
-  protected readonly slices = computed(() => buildDonutSlices(this.items(), this.translateService.instant('dashboard.allocation.other')));
+  protected readonly slices = computed(() => buildDonutSlices(this.items(), this.translateService.instant('dashboard.allocation.other'), this.maxSlices()));
 }

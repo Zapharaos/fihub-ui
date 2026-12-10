@@ -1,0 +1,138 @@
+<app-dashboard-content-layout
+  title="assets.list.title"
+  subTitle="assets.list.sub-title"
+  [actionsTemplate]="actionsTemplate"
+  [contentTemplate]="contentTemplate"
+></app-dashboard-content-layout>
+
+<ng-template #actionsTemplate>
+  <p-button [routerLink]="'/dashboard/transactions/add'" icon="pi pi-plus" [label]="'transactions.add-button' | translate" />
+</ng-template>
+
+<ng-template #contentTemplate>
+  <!-- Summary strip -->
+  <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
+    <div class="kpi-tile">
+      <span class="kpi-label">{{ 'assets.list.summary.count' | translate }}</span>
+      <span class="kpi-value">{{ data()?.positions?.length ?? 0 }}</span>
+    </div>
+    <div class="kpi-tile">
+      <span class="kpi-label">{{ 'dashboard.positions.market-value' | translate }}</span>
+      <span class="kpi-value">{{ totals()?.market_value | money: currency() }}</span>
+    </div>
+    <div class="kpi-tile">
+      <span class="kpi-label">{{ 'dashboard.positions.cost-basis' | translate }}</span>
+      <span class="kpi-value">{{ totals()?.cost_basis | money: currency() }}</span>
+    </div>
+    <div class="kpi-tile">
+      <span class="kpi-label">{{ 'dashboard.positions.unrealized-pnl' | translate }}</span>
+      <span class="kpi-value" [class]="signClass(totals()?.unrealized_pnl)">{{ totals()?.unrealized_pnl | money: currency() }}</span>
+      @if (unrealizedPercent(); as pct) { <span class="kpi-hint" [class]="signClass(pct)">{{ pct | pct }}</span> }
+    </div>
+    <div class="kpi-tile">
+      <span class="kpi-label">{{ 'dashboard.kpi.realized-pnl' | translate }}</span>
+      <span class="kpi-value" [class]="signClass(totals()?.realized_pnl)">{{ totals()?.realized_pnl | money: currency() }}</span>
+    </div>
+    <div class="kpi-tile">
+      <span class="kpi-label">{{ 'scope.kpi.income' | translate }}</span>
+      <span class="kpi-value text-green-600 dark:text-green-400">{{ totals()?.income | money: currency() }}</span>
+      <span class="kpi-hint">{{ 'scope.kpi.fees' | translate: {amount: (totals()?.fees | money: currency())} }}</span>
+    </div>
+  </div>
+
+  <!-- Breakdown -->
+  @if (!loading() && positions().length) {
+    <div class="mt-4"></div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <section class="section-card p-5 flex flex-col gap-4">
+        <h2 class="text-sm font-semibold m-0">{{ 'assets.list.charts.by-asset' | translate }}</h2>
+        @let assetAllocationItems = assetAllocation();
+        <app-allocation-donut [maxSlices]="5" [items]="assetAllocationItems" [total]="allocationTotal(assetAllocationItems)" [currency]="currency()" />
+      </section>
+      <section class="section-card p-5 flex flex-col gap-4">
+        <h2 class="text-sm font-semibold m-0">{{ 'assets.list.charts.by-class' | translate }}</h2>
+        @let classAllocationItems = classAllocation();
+        <app-allocation-donut [items]="classAllocationItems" [total]="allocationTotal(classAllocationItems)" [currency]="currency()" />
+      </section>
+    </div>
+  }
+
+  <p-iconfield class="block mt-4 mb-3">
+    <p-inputicon styleClass="pi pi-search" />
+    <input pInputText type="text" class="w-full" [ngModel]="search()" (ngModelChange)="search.set($event)"
+           [placeholder]="'assets.list.search' | translate" [attr.aria-label]="'assets.list.search' | translate" />
+  </p-iconfield>
+
+  @if (loading()) {
+    <app-list-skeleton />
+  } @else if (positions().length === 0) {
+    <p class="text-sm text-surface-500 m-0 p-4">{{ (search() ? 'assets.list.no-match' : 'assets.list.empty') | translate }}</p>
+  } @else {
+    <p-table [value]="positions()" dataKey="asset_id" [expandedRowKeys]="expandedRows" [rowHover]="true" [scrollable]="true"
+             styleClass="data-table" [tableStyle]="{'min-width': '44rem'}">
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="w-10"></th>
+          <th>{{ 'dashboard.positions.asset' | translate }}</th>
+          <th class="num">{{ 'dashboard.positions.quantity' | translate }}</th>
+          <th class="num">{{ 'dashboard.positions.price' | translate }}<span class="cell-sub font-normal">{{ 'dashboard.positions.average-cost' | translate }}</span></th>
+          <th class="num">{{ 'dashboard.positions.market-value' | translate }}</th>
+          <th class="num">{{ 'dashboard.positions.unrealized-pnl' | translate }}</th>
+          <th class="num hidden xl:table-cell">{{ 'dashboard.positions.realized-pnl' | translate }}<span class="cell-sub font-normal">{{ 'dashboard.positions.fees' | translate }}</span></th>
+          <th class="num">{{ 'dashboard.positions.weight' | translate }}</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-p let-expanded="expanded">
+        <tr>
+          <td>
+            @if ((p.accounts?.length ?? 0) > 0) {
+              <p-button type="button" [text]="true" [rounded]="true" size="small" (click)="toggle(p)"
+                        [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+                        [ariaLabel]="'assets.list.by-account' | translate" />
+            }
+          </td>
+          <td>
+            <a [routerLink]="['/dashboard/assets', p.asset_id]" class="no-underline text-inherit hover:text-primary-500">
+              <span class="font-medium">{{ p.symbol }}</span>
+              @if ((p.name | assetName: p.asset_id) !== p.symbol) {
+                <span class="cell-sub truncate max-w-[14rem]">{{ p.name | assetName: p.asset_id }}</span>
+              }
+            </a>
+            @if (!p.priced) {
+              <i class="pi pi-exclamation-triangle text-amber-500 text-xs ml-1" [pTooltip]="'dashboard.positions.unpriced' | translate"></i>
+            }
+          </td>
+          <td class="num">{{ p.quantity | decimalAmount }}</td>
+          <td class="num">
+            {{ p.price | decimalAmount: p.price_currency }}
+            <span class="cell-sub">{{ p.average_cost | decimalAmount: p.currency }}</span>
+          </td>
+          <td class="num font-medium">{{ p.market_value | money: currency() }}</td>
+          <td class="num" [class]="signClass(p.unrealized_pnl)">
+            {{ p.unrealized_pnl | money: currency() }}
+            @if (p.unrealized_pnl_percent) { <span class="cell-sub">{{ p.unrealized_pnl_percent | pct }}</span> }
+          </td>
+          <td class="num hidden xl:table-cell">
+            <span [class]="signClass(p.realized_pnl)">{{ p.realized_pnl | money: currency() }}</span>
+            <span class="cell-sub">{{ p.fees | money: currency() }}</span>
+          </td>
+          <td class="num text-surface-500">{{ p.weight | pct: 'percent' : 1 }}</td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="expandedrow" let-p>
+        @for (a of p.accounts; track a.account_id) {
+          <tr class="bg-surface-50 dark:bg-surface-900/40">
+            <td></td>
+            <td class="text-sm text-surface-500"><i class="pi pi-wallet text-xs mr-2"></i>{{ a.account_name }}</td>
+            <td class="num text-sm">{{ a.quantity | decimalAmount }}</td>
+            <td class="num text-sm"><span class="cell-sub">{{ a.average_cost | decimalAmount: p.currency }}</span></td>
+            <td class="num text-sm">{{ a.market_value | money: currency() }}</td>
+            <td></td>
+            <td class="hidden xl:table-cell"></td>
+            <td></td>
+          </tr>
+        }
+      </ng-template>
+    </p-table>
+  }
+</ng-template>
