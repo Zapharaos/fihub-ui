@@ -152,10 +152,10 @@ type BankEnvironment = 'sandbox' | 'production';
               [modal]="true" [style]="{width: '28rem'}">
       <div class="flex flex-col gap-3 text-sm">
         <p class="m-0">{{ 'bank.delete.message' | translate: {name: deleting()?.aspsp_name} }}</p>
-        <label class="flex items-center gap-2">
-          <p-checkbox [binary]="true" [(ngModel)]="archiveAccounts" />
-          {{ 'bank.delete.archive' | translate }}
-        </label>
+        <div class="flex items-center gap-2">
+          <p-checkbox [binary]="true" [(ngModel)]="archiveAccounts" inputId="bank-delete-archive" />
+          <label for="bank-delete-archive">{{ 'bank.delete.archive' | translate }}</label>
+        </div>
       </div>
       <ng-template #footer>
         <p-button severity="secondary" [text]="true" [label]="'actions.cancel' | translate" (onClick)="deleting.set(null)" />

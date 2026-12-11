@@ -109,7 +109,7 @@
               @if (t.source === 'api') {
                 <div class="sm:col-span-2 text-xs text-surface-500 flex items-center gap-2">
                   <span>{{ 'transactions.transaction.bank.type-hint' | translate }}</span>
-                  <a class="text-primary-500 cursor-pointer hover:underline" (click)="routeToUpdate()">{{ 'transactions.transaction.bank.change-type' | translate }}</a>
+                  <button type="button" class="text-primary-500 cursor-pointer hover:underline bg-transparent border-0 p-0" (click)="routeToUpdate()">{{ 'transactions.transaction.bank.change-type' | translate }}</button>
                 </div>
               }
             </dl>
