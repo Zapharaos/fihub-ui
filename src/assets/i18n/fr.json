@@ -721,8 +721,13 @@
         },
         "bank": {
             "title": "Flux bancaires",
-            "soon": "Bientôt",
-            "body": "Les revenus et dépenses de vos comptes bancaires s'afficheront ici."
+            "body": "Virements internes exclus ; intérêts comptés en revenus, frais en dépenses.",
+            "no-account": "Aucun compte bancaire connecté : reliez votre banque pour suivre vos revenus et dépenses.",
+            "link": "Connecter une banque",
+            "income": "Revenus",
+            "expenses": "Dépenses",
+            "net": "Solde net",
+            "empty": "Aucun mouvement sur les 12 derniers mois."
         }
     },
     "settings": {
@@ -1042,6 +1047,18 @@
                 "title": "Métadonnées",
                 "created": "Créée le",
                 "updated": "Modifiée le"
+            },
+            "bank": {
+                "title": "Détails bancaires",
+                "counterparty": "Contrepartie",
+                "iban": "IBAN de la contrepartie",
+                "code": "Code d'opération",
+                "mcc": "Code commerçant (MCC)",
+                "remittance": "Libellé brut",
+                "transfer": "Virement interne",
+                "open-pair": "Voir l'autre côté du virement",
+                "type-hint": "Le type est classé automatiquement (intérêts, frais, virements internes).",
+                "change-type": "Changer le type"
             }
         },
         "import": {
@@ -1085,6 +1102,12 @@
             "SAVEBACK": "Saveback",
             "ROUND_UP": "Arrondi",
             "SAVINGS_PLAN": "Plan"
+        },
+        "type-source": {
+            "auto": "Classé automatiquement",
+            "manual": "Type modifié",
+            "auto-hint": "Type déduit du code bancaire et du libellé ; il peut être recalculé à chaque synchronisation.",
+            "manual-hint": "Type choisi par vous : il n'est jamais modifié par la synchronisation."
         }
     },
     "nav": {
@@ -1107,7 +1130,8 @@
             "account": "Compte",
             "security": "Sécurité",
             "sessions": "Sessions",
-            "mcp": "MCP"
+            "mcp": "MCP",
+            "bank": "Banques"
         },
         "account": {
             "picture": {
@@ -1256,6 +1280,14 @@
             "analysis-signal-critical-asset": {
                 "title": "Signal critique sur {{symbol}}",
                 "body": "Un nouveau signal critique a été détecté pour {{symbol}}. Ouvrez l'analyse pour voir les chiffres."
+            },
+            "bank-consent-expiring": {
+                "title": "Consentement bancaire bientôt expiré",
+                "body": "Le consentement de {{bankName}} expire dans {{daysLeft}} jour(s). Reconnectez la banque pour continuer la synchronisation."
+            },
+            "bank-consent-expired": {
+                "title": "Consentement bancaire expiré",
+                "body": "Le consentement de {{bankName}} a expiré. Reconnectez la banque pour reprendre la synchronisation."
             }
         },
         "empty-unread": "Aucune notification non lue."
@@ -1419,7 +1451,7 @@
                 "binance": "Binance",
                 "bitcoin": "Bitcoin",
                 "ethereum": "Ethereum",
-                "bank": "Banque"
+                "enablebanking": "Enable Banking"
             },
             "status": {
                 "queued": "En attente",
@@ -1430,7 +1462,8 @@
             },
             "trigger": {
                 "manual": "Manuelle",
-                "schedule": "Automatique"
+                "schedule": "Automatique",
+                "initial": "Initiale (connexion)"
             },
             "runs": {
                 "date": "Date",
@@ -1490,6 +1523,18 @@
         "charts": {
             "by-account": "Répartition par compte",
             "by-type": "Répartition par type de compte"
+        },
+        "bank-sync": {
+            "menu": "Connexion bancaire",
+            "description": "Ce compte est synchronisé via sa connexion bancaire (Enable Banking) : transactions et solde sont importés automatiquement. Les paramètres de synchronisation par clés API ne s’appliquent pas.",
+            "bank": "Banque",
+            "status": "Statut",
+            "consent": "Consentement valable jusqu’au",
+            "last-sync": "Dernière synchronisation",
+            "renew-hint": "Le consentement bancaire doit être renouvelé : ouvrez les connexions bancaires pour le renouveler.",
+            "manage": "Gérer la connexion",
+            "not-found": "La connexion bancaire de ce compte est introuvable (supprimée ?). Reconnectez la banque depuis les connexions bancaires.",
+            "history": "Historique des synchronisations"
         }
     },
     "imports": {
@@ -1867,7 +1912,8 @@
             "analyse": "Analyse du portefeuille",
             "fiscalite": "Fiscalité",
             "profil-parametres-notifications": "Profil, paramètres et notifications",
-            "faq-depannage": "FAQ et dépannage"
+            "faq-depannage": "FAQ et dépannage",
+            "connexions-bancaires": "Connexions bancaires (Enable Banking)"
         }
     },
     "analysis": {
@@ -2205,5 +2251,98 @@
                 "effective": "{{n}} positions effectives : votre portefeuille se comporte comme {{rounded}} lignes de poids égal. Plus c'est élevé, meilleure est la diversification."
             }
         }
+    },
+    "bank": {
+        "title": "Connexions bancaires",
+        "sub-title": "Importez automatiquement vos comptes et transactions bancaires avec Enable Banking (DSP2), via votre propre application.",
+        "guide-link": "Lire le guide pas à pas",
+        "settings-entry": "Connectez vos banques avec votre propre application Enable Banking (BYOK).",
+        "manage": "Gérer les connexions bancaires",
+        "copy": "Copier",
+        "copied": "URL de redirection copiée.",
+        "steps": {
+            "1": "Créez un compte et une application sur le Control Panel Enable Banking :",
+            "2": "Choisissez Sandbox (banques de test) ou Production, laissez Enable Banking générer la paire de clés et téléchargez la clé privée (.pem).",
+            "3": "Enregistrez cette URL de redirection dans l'application :",
+            "4": "Saisissez l'application ID et déposez le fichier .pem ci-dessous."
+        },
+        "environment": {
+            "sandbox": "Sandbox",
+            "production": "Production"
+        },
+        "credentials": {
+            "title": "Identifiants Enable Banking",
+            "description": "Apportez votre propre clé : fihub utilise votre application Enable Banking pour accéder à vos banques.",
+            "application-id": "Application ID",
+            "private-key": "Clé privée (.pem)",
+            "environment": "Environnement",
+            "key-loaded": "Clé chargée : {{name}}",
+            "key-security": "Le fichier est lu dans votre navigateur. La clé est stockée chiffrée et ne sera plus jamais affichée.",
+            "configured": "Configuré : application {{application_id}} ({{environment}}), clé {{hint}}.",
+            "saved": "Identifiants Enable Banking enregistrés.",
+            "removed": "Identifiants Enable Banking supprimés.",
+            "remove": "Supprimer les identifiants"
+        },
+        "connections": {
+            "title": "Banques connectées",
+            "description": "Banques liées via Enable Banking, synchronisées automatiquement.",
+            "add": "Ajouter une banque",
+            "empty": "Aucune banque connectée pour le moment.",
+            "accounts": "{{count}} compte(s)",
+            "last-sync": "dernière synchro",
+            "expires-in": "Expire dans {{days}} j",
+            "expired": "Consentement expiré",
+            "no-expiry": "Pas de date d'expiration",
+            "renew": "Renouveler",
+            "sync": "Synchroniser",
+            "synced": "Synchronisation terminée : {{imported}} importée(s), {{duplicates}} doublon(s)."
+        },
+        "status": {
+            "pending": "En attente",
+            "active": "Active",
+            "expiring": "Expire bientôt",
+            "expired": "Expirée",
+            "revoked": "Révoquée",
+            "error": "Erreur"
+        },
+        "wizard": {
+            "title": "Ajouter une banque",
+            "country": "Pays",
+            "bank": "Banque",
+            "search": "Rechercher une banque…",
+            "beta": "Bêta",
+            "empty": "Aucune banque trouvée.",
+            "redirect-notice": "Vous allez être redirigé vers votre banque pour autoriser un accès en lecture seule."
+        },
+        "delete": {
+            "title": "Supprimer la connexion",
+            "message": "Supprimer la connexion à {{name}} ? L'accès est révoqué ; les transactions importées sont conservées.",
+            "archive": "Archiver les comptes de cette connexion",
+            "success": "Connexion à {{name}} supprimée."
+        },
+        "banner": {
+            "expiring-one": "Le consentement bancaire de {{name}} expire dans {{days}} jour(s).",
+            "expired-one": "Le consentement bancaire de {{name}} a expiré : la synchronisation est arrêtée.",
+            "many": "{{count}} connexions bancaires doivent être renouvelées.",
+            "reconnect": "Reconnecter",
+            "manage": "Gérer"
+        },
+        "return": {
+            "connected": "Banque connectée. Vos comptes sont en cours d’import.",
+            "error": "Échec de la connexion bancaire"
+        },
+        "errors": {
+            "bank-credentials-invalid": "Enable Banking a refusé l'application ID ou la clé privée.",
+            "bank-credentials-missing": "Saisissez d'abord vos identifiants Enable Banking.",
+            "bank-private-key-invalid": "Le fichier n'est pas une clé privée PEM valide.",
+            "bank-environment-invalid": "Environnement invalide (sandbox ou production).",
+            "bank-session-expired": "Le consentement bancaire a expiré. Renouvelez la connexion.",
+            "bank-state-invalid": "L'autorisation bancaire a expiré ou a déjà été utilisée. Recommencez.",
+            "bank-country-invalid": "Pays non pris en charge.",
+            "bank-aspsp-invalid": "Banque inconnue.",
+            "provider-unavailable": "Enable Banking est momentanément indisponible. Réessayez plus tard.",
+            "unknown": "Une erreur est survenue avec la connexion bancaire."
+        },
+        "connect-button": "Connecter une banque"
     }
 }

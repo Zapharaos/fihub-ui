@@ -14,6 +14,7 @@ export const HELP_CHAPTERS: HelpChapter[] = [
   {slug: 'navigation', file: '02-navigation.md', titleKey: 'help.chapters.navigation'},
   {slug: 'tableau-de-bord', file: '03-tableau-de-bord.md', titleKey: 'help.chapters.tableau-de-bord'},
   {slug: 'comptes-et-courtiers', file: '04-comptes-et-courtiers.md', titleKey: 'help.chapters.comptes-et-courtiers'},
+  {slug: 'connexions-bancaires', file: '04b-connexions-bancaires.md', titleKey: 'help.chapters.connexions-bancaires'},
   {slug: 'transactions', file: '05-transactions.md', titleKey: 'help.chapters.transactions'},
   {slug: 'imports', file: '06-imports.md', titleKey: 'help.chapters.imports'},
   {slug: 'synchronisation', file: '07-synchronisation.md', titleKey: 'help.chapters.synchronisation'},

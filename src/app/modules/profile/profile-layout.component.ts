@@ -32,5 +32,6 @@ export class ProfileLayoutComponent {
     {path: 'security', label: 'profile.tabs.security'},
     {path: 'sessions', label: 'profile.tabs.sessions'},
     {path: 'mcp', label: 'profile.tabs.mcp'},
+    {path: 'bank', label: 'profile.tabs.bank'},
   ];
 }

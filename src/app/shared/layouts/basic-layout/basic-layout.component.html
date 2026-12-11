@@ -125,6 +125,9 @@
 
     <div class="content-wrapper w-full max-w-6xl mx-auto px-4 sm:px-10 py-6 md:py-10 flex-grow"
          [class.pb-24]="nav" [class.md:pb-10]="nav">
+      @if (nav && authService.currentUser) {
+        <app-bank-consent-banner />
+      }
       <router-outlet></router-outlet>
     </div>
 

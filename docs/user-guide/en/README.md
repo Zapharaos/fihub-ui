@@ -10,6 +10,7 @@ This guide describes the features as they exist in the web interface (`fihub-ui`
 2. [Finding your way around the app](02-navigation.md) (menu, quick search, hiding amounts)
 3. [Dashboard](03-tableau-de-bord.md)
 4. [Accounts and brokers](04-comptes-et-courtiers.md)
+4a. [Bank connections (Enable Banking)](04b-connexions-bancaires.md)
 5. [Transactions](05-transactions.md) (entry, filters, export)
 6. [CSV / XLSX file imports](06-imports.md)
 7. [Automatic synchronization](07-synchronisation.md)

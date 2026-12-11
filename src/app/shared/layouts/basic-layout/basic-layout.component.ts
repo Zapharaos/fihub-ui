@@ -12,6 +12,7 @@ import {ThemeSelectorComponent} from "@shared/components/theme-selector/theme-se
 import {UserAvatarComponent} from "@shared/components/user-avatar/user-avatar.component";
 import {InboxService} from "@shared/services/inbox.service";
 import {AuthService} from "@core/services/auth.service";
+import {BankConsentBannerComponent} from "@shared/components/bank-consent-banner/bank-consent-banner.component";
 
 /** Shared Tailwind classes so every nav link has the same look and active state. */
 const NAV_LINK_CLASS =
@@ -33,6 +34,7 @@ const NAV_LINK_ACTIVE_CLASS =
     LanguageSelectorComponent,
     ThemeSelectorComponent,
     UserAvatarComponent,
+    BankConsentBannerComponent,
   ],
   templateUrl: './basic-layout.component.html',
   styleUrl: './basic-layout.component.scss'

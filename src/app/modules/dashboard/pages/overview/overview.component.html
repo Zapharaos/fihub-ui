@@ -296,14 +296,34 @@
         </ul>
       </section>
 
-      <!-- Bank flows (phase 4) -->
-      <section class="rounded-xl border border-dashed border-surface-300 dark:border-surface-700 p-5 flex flex-col gap-2">
+      <!-- Bank cash flow -->
+      <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-5 flex flex-col gap-3" data-testid="bank-cash-flow">
         <div class="flex items-center gap-2">
           <i class="pi pi-building-columns text-surface-400" aria-hidden="true"></i>
           <h2 class="text-sm font-semibold m-0">{{ 'dashboard.bank.title' | translate }}</h2>
-          <p-tag severity="secondary" [value]="'dashboard.bank.soon' | translate" />
         </div>
-        <p class="text-sm text-surface-500 m-0">{{ 'dashboard.bank.body' | translate }}</p>
+        @if (!cashFlow() || cashFlow()!.account_count === 0) {
+          <p class="text-sm text-surface-500 m-0">{{ 'dashboard.bank.no-account' | translate }}</p>
+          <a routerLink="/profile/bank" class="text-sm text-primary-500 no-underline hover:underline self-start">{{ 'dashboard.bank.link' | translate }}</a>
+        } @else {
+          @if (cashFlow()!.totals; as totals) {
+            <dl class="grid grid-cols-3 gap-2 m-0 text-sm">
+              <div class="flex flex-col"><dt class="text-xs text-surface-500">{{ 'dashboard.bank.income' | translate }}</dt>
+                <dd class="m-0 font-medium text-green-600 dark:text-green-400">{{ totals.income | money: cashFlow()!.currency }}</dd></div>
+              <div class="flex flex-col"><dt class="text-xs text-surface-500">{{ 'dashboard.bank.expenses' | translate }}</dt>
+                <dd class="m-0 font-medium text-red-600 dark:text-red-400">{{ totals.expenses | money: cashFlow()!.currency }}</dd></div>
+              <div class="flex flex-col"><dt class="text-xs text-surface-500">{{ 'dashboard.bank.net' | translate }}</dt>
+                <dd class="m-0 font-medium" [class]="signClass(totals.net)">{{ totals.net | money: cashFlow()!.currency }}</dd></div>
+            </dl>
+          }
+          @if (cashFlowEmpty()) {
+            <p class="text-sm text-surface-500 m-0">{{ 'dashboard.bank.empty' | translate }}</p>
+          } @else {
+            <app-line-chart [dates]="cashFlowDates()" [lines]="cashFlowLines()" [includeZero]="true" [locale]="locale"
+                            [currency]="cashFlow()!.currency" granularity="month" [ariaLabel]="'dashboard.bank.title' | translate" />
+          }
+          <p class="text-xs text-surface-500 m-0">{{ 'dashboard.bank.body' | translate }}</p>
+        }
       </section>
     </div>
 

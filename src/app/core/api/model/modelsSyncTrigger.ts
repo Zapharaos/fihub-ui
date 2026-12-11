@@ -9,10 +9,11 @@
  */
 
 
-export type ModelsSyncTrigger = 'manual' | 'schedule';
+export type ModelsSyncTrigger = 'manual' | 'schedule' | 'initial';
 
 export const ModelsSyncTrigger = {
     SyncTriggerManual: 'manual' as ModelsSyncTrigger,
-    SyncTriggerSchedule: 'schedule' as ModelsSyncTrigger
+    SyncTriggerSchedule: 'schedule' as ModelsSyncTrigger,
+    SyncTriggerInitial: 'initial' as ModelsSyncTrigger
 };
 

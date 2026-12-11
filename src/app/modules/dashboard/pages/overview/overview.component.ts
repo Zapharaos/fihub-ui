@@ -7,7 +7,6 @@ import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ButtonModule} from 'primeng/button';
 import {SelectButton} from 'primeng/selectbutton';
 import {TableModule} from 'primeng/table';
-import {Tag} from 'primeng/tag';
 import {Tooltip} from 'primeng/tooltip';
 import {Menu} from 'primeng/menu';
 import {flagUrl} from '@shared/utils/country';
@@ -15,6 +14,7 @@ import {MenuItem} from 'primeng/api';
 import {catchError, forkJoin, of, Subscription, switchMap, takeWhile, timer} from 'rxjs';
 import {
   ModelsAsset,
+  ModelsCashFlow,
   ModelsPortfolioAllocation,
   ModelsPortfolioIncome,
   ModelsPortfolioPerformance,
@@ -50,7 +50,8 @@ import {
   signClass,
 } from '@shared/utils/portfolio';
 import {AllocationDonutComponent} from './allocation-donut.component';
-
+
+
 import {AssetNamePipe} from "@shared/pipes/asset-name.pipe";
 import {LocalDatePipe} from "@shared/pipes/local-date.pipe";
 import {AssetAliasService} from "@shared/services/asset-alias.service";
@@ -69,7 +70,7 @@ export const ALLOCATION_GROUPS: AllocationGroup[] = ['asset_class', 'account', '
 @Component({
   selector: 'app-overview',
   imports: [TransactionTypeComponent, InfoHintComponent, LocalDatePipe, AssetNamePipe, EntityAvatarComponent, 
-    FormsModule, RouterLink, TranslatePipe, ButtonModule, SelectButton, TableModule, Tag, Tooltip, Menu, PercentValuePipe, PeriodSelectorComponent,
+    FormsModule, RouterLink, TranslatePipe, ButtonModule, SelectButton, TableModule, Tooltip, Menu, PercentValuePipe, PeriodSelectorComponent,
     ListSkeletonComponent, StatCardsSkeletonComponent, UtcDatePipe, DecimalAmountPipe, MoneyPipe, AllocationDonutComponent,
     StackedAreaChartComponent, LineChartComponent, BarChartComponent, AssetSelectComponent,
   ],
@@ -96,6 +97,8 @@ export class OverviewComponent implements OnInit {
   protected readonly performance = signal<ModelsPortfolioPerformance | undefined>(undefined);
   protected readonly topFlop = signal<ModelsPortfolioTopFlop | undefined>(undefined);
   protected readonly income = signal<ModelsPortfolioIncome | undefined>(undefined);
+  /** Monthly cash flow of the bank accounts (undefined: not loaded or failed). */
+  protected readonly cashFlow = signal<ModelsCashFlow | undefined>(undefined);
 
   protected readonly seriesLoading = signal(false);
   protected readonly allocationLoading = signal(false);
@@ -156,6 +159,20 @@ export class OverviewComponent implements OnInit {
     label: m.month ?? '', parts: [num(m.dividends), num(m.interest), num(m.staking)],
   })));
 
+  protected readonly cashFlowDates = computed(() => (this.cashFlow()?.months ?? []).map(m => `${m.month}-01`));
+  protected readonly cashFlowLines = computed<LineInput[]>(() => {
+    const months = this.cashFlow()?.months ?? [];
+    const t = (key: string) => this.translateService.instant(key);
+    return [
+      {key: 'income', label: t('dashboard.bank.income'), color: 'var(--p-green-500, #22c55e)', values: months.map(m => num(m.income))},
+      {key: 'expenses', label: t('dashboard.bank.expenses'), color: 'var(--p-red-500, #ef4444)', values: months.map(m => num(m.expenses))},
+      {key: 'net', label: t('dashboard.bank.net'), dashed: true, values: months.map(m => num(m.net))},
+    ];
+  });
+  /** No income nor expense over the period. */
+  protected readonly cashFlowEmpty = computed(() =>
+    (this.cashFlow()?.months ?? []).every(m => num(m.income) === 0 && num(m.expenses) === 0));
+
   protected readonly shortcuts = [
     {route: '/dashboard/transactions/add', icon: 'pi-plus', title: 'dashboard.shortcuts.add-transaction.title', description: 'dashboard.shortcuts.add-transaction.description'},
     {route: '/dashboard/tax', icon: 'pi-percentage', title: 'tax.title', description: 'dashboard.shortcuts.tax.description'},
@@ -188,6 +205,7 @@ export class OverviewComponent implements OnInit {
       positions: this.portfolioService.getPortfolioPositions(),
       topFlop: this.portfolioService.getPortfolioTopFlop(undefined, undefined, this.period, undefined, undefined, 5).pipe(catchError(() => of(undefined))),
       income: this.portfolioService.getPortfolioIncome(undefined, undefined, monthsAgoStartDay(11)).pipe(catchError(() => of(undefined))),
+      cashFlow: this.transactionsService.getCashFlow(monthsAgoStartDay(11)).pipe(catchError(() => of(undefined))),
     }).subscribe({
       next: r => {
         this.total.set(r.recent.total ?? 0);
@@ -196,6 +214,7 @@ export class OverviewComponent implements OnInit {
         this.positions.set(r.positions);
         this.topFlop.set(r.topFlop);
         this.income.set(r.income);
+        this.cashFlow.set(r.cashFlow);
         this.loading.set(false);
         this.loadSeries();
         this.loadAllocation();

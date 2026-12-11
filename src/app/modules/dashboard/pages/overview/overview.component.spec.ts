@@ -4,7 +4,10 @@ import {OverviewComponent} from './overview.component';
 
 describe('OverviewComponent', () => {
   it('should request the recent transactions sorted by date (sort, not search)', () => {
-    const transactionsService = {getTransactions: jest.fn().mockReturnValue(of({items: [], total: 0}))};
+    const transactionsService = {
+      getTransactions: jest.fn().mockReturnValue(of({items: [], total: 0})),
+      getCashFlow: jest.fn().mockReturnValue(of({account_count: 0})),
+    };
     const empty = of({});
     const portfolioService = {
       getPortfolioStatus: jest.fn().mockReturnValue(of({pending: false})),
@@ -52,5 +55,40 @@ describe('OverviewComponent', () => {
     expect(items[0].label).not.toMatch(/^\p{Regional_Indicator}/u);
     expect(items[0].value).toBe('60');
     expect(items[1].image).toBeNull();
+  });
+
+  it('should load the bank cash flow and build its lines', () => {
+    const cashFlow = {account_count: 1, currency: 'EUR', months: [
+      {month: '2026-01', income: '2000', expenses: '300', net: '1700'},
+      {month: '2026-02', income: '0', expenses: '0', net: '0'},
+    ]};
+    const transactionsService = {
+      getTransactions: jest.fn().mockReturnValue(of({items: [], total: 0})),
+      getCashFlow: jest.fn().mockReturnValue(of(cashFlow)),
+    };
+    const empty = of({});
+    const portfolioService = {
+      getPortfolioStatus: jest.fn().mockReturnValue(of({pending: false})),
+      getPortfolioPositions: jest.fn().mockReturnValue(empty),
+      getPortfolioTopFlop: jest.fn().mockReturnValue(empty),
+      getPortfolioIncome: jest.fn().mockReturnValue(empty),
+      getPortfolioSeries: jest.fn().mockReturnValue(empty),
+      getPortfolioAllocation: jest.fn().mockReturnValue(empty),
+      getPortfolioPerformance: jest.fn().mockReturnValue(empty),
+    };
+    const translateService = {instant: jest.fn((k: string) => k), getCurrentLang: () => 'en', onLangChange: of()};
+    const component = TestBed.runInInjectionContext(() =>
+      new OverviewComponent({} as never, transactionsService as never, portfolioService as never, translateService as never));
+    const c = component as unknown as {
+      load: () => void; cashFlowDates: () => string[]; cashFlowEmpty: () => boolean;
+      cashFlowLines: () => {key: string; values: number[]}[];
+    };
+    c.load();
+
+    expect(transactionsService.getCashFlow).toHaveBeenCalledTimes(1);
+    expect(c.cashFlowDates()).toEqual(['2026-01-01', '2026-02-01']);
+    expect(c.cashFlowLines().map(l => l.key)).toEqual(['income', 'expenses', 'net']);
+    expect(c.cashFlowLines()[1].values).toEqual([300, 0]);
+    expect(c.cashFlowEmpty()).toBe(false);
   });
 });

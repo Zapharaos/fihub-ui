@@ -10,6 +10,7 @@ Ce guide décrit les fonctionnalités telles qu'elles existent dans l'interface 
 2. [Se repérer dans l'application](02-navigation.md) (menu, recherche rapide, masquage des montants)
 3. [Tableau de bord](03-tableau-de-bord.md)
 4. [Comptes et courtiers](04-comptes-et-courtiers.md)
+4 bis. [Connexions bancaires (Enable Banking)](04b-connexions-bancaires.md)
 5. [Transactions](05-transactions.md) (saisie, filtres, export)
 6. [Imports de fichiers CSV / XLSX](06-imports.md)
 7. [Synchronisation automatique](07-synchronisation.md)

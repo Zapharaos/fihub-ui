@@ -25,6 +25,12 @@
       <div class="flex flex-col gap-1.5 min-w-0 flex-1">
         <div class="flex flex-wrap items-center gap-2">
           <app-transaction-type [type]="t.transaction_type" />
+          @if (t.source === 'api' && t.type_source) {
+            <span class="inline-flex items-center gap-1 text-xs text-surface-500" data-testid="type-source"
+                  [pTooltip]="'transactions.type-source.' + t.type_source + '-hint' | translate">
+              <i class="pi {{ t.type_source === 'manual' ? 'pi-user-edit' : 'pi-sparkles' }} !text-[10px]"></i>{{ 'transactions.type-source.' + t.type_source | translate }}
+            </span>
+          }
           @if (t.source) {
             <span class="inline-flex items-center gap-1 text-xs text-surface-500">
               <i class="pi {{ sourceIcons[t.source] }} !text-[10px]"></i>{{ 'transactions.sources.' + t.source | translate }}
@@ -74,6 +80,41 @@
             }
           </dl>
         </section>
+
+        <!-- Bank details -->
+        @if (t.counterparty_name || t.counterparty_iban || t.bank_tx_code || t.remittance_info || t.paired_transaction_id) {
+          <section class="section-card" data-testid="bank-details">
+            <h2 class="section-title px-5 pt-4 pb-3 border-b border-surface-200 dark:border-surface-800">{{ 'transactions.transaction.bank.title' | translate }}</h2>
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 p-5 m-0">
+              @if (t.counterparty_name) {
+                <div class="detail-item"><dt>{{ 'transactions.transaction.bank.counterparty' | translate }}</dt><dd>{{ t.counterparty_name }}</dd></div>
+              }
+              @if (t.counterparty_iban) {
+                <div class="detail-item"><dt>{{ 'transactions.transaction.bank.iban' | translate }}</dt><dd class="font-mono text-sm break-all">{{ t.counterparty_iban }}</dd></div>
+              }
+              @if (t.bank_tx_code || t.bank_tx_description) {
+                <div class="detail-item"><dt>{{ 'transactions.transaction.bank.code' | translate }}</dt>
+                  <dd class="text-sm"><span class="font-mono">{{ t.bank_tx_code }}</span>@if (t.bank_tx_description) { <span class="text-surface-500"> {{ t.bank_tx_description }}</span> }</dd></div>
+              }
+              @if (t.merchant_category_code) {
+                <div class="detail-item"><dt>{{ 'transactions.transaction.bank.mcc' | translate }}</dt><dd class="font-mono text-sm">{{ t.merchant_category_code }}</dd></div>
+              }
+              @if (t.remittance_info) {
+                <div class="detail-item sm:col-span-2"><dt>{{ 'transactions.transaction.bank.remittance' | translate }}</dt><dd class="text-sm break-words">{{ t.remittance_info }}</dd></div>
+              }
+              @if (t.paired_transaction_id) {
+                <div class="detail-item sm:col-span-2"><dt>{{ 'transactions.transaction.bank.transfer' | translate }}</dt>
+                  <dd><a [routerLink]="['/dashboard/transactions', t.paired_transaction_id]" class="text-sm no-underline text-primary-600 dark:text-primary-400 hover:underline">{{ 'transactions.transaction.bank.open-pair' | translate }}</a></dd></div>
+              }
+              @if (t.source === 'api') {
+                <div class="sm:col-span-2 text-xs text-surface-500 flex items-center gap-2">
+                  <span>{{ 'transactions.transaction.bank.type-hint' | translate }}</span>
+                  <a class="text-primary-500 cursor-pointer hover:underline" (click)="routeToUpdate()">{{ 'transactions.transaction.bank.change-type' | translate }}</a>
+                </div>
+              }
+            </dl>
+          </section>
+        }
 
         <!-- Effect on the position -->
         <section class="section-card">

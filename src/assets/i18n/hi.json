@@ -100,6 +100,16 @@
             "country": "Country",
             "more": "More",
             "no-country": "Crypto / no country"
+        },
+        "bank": {
+            "title": "Bank cash flow",
+            "body": "Internal transfers excluded; interest counted as income, fees as expenses.",
+            "no-account": "No bank account linked: connect your bank to track your income and expenses.",
+            "link": "Connect a bank",
+            "income": "Income",
+            "expenses": "Expenses",
+            "net": "Net",
+            "empty": "No movement over the last 12 months."
         }
     },
     "admin": {
@@ -196,7 +206,8 @@
             "account": "खाता",
             "security": "सुरक्षा",
             "sessions": "सत्र",
-            "mcp": "MCP"
+            "mcp": "MCP",
+            "bank": "Banks"
         },
         "account": {
             "picture": {
@@ -325,6 +336,14 @@
             "analysis-signal-critical-asset": {
                 "title": "{{symbol}} पर गंभीर संकेत",
                 "body": "{{symbol}} के लिए एक नया गंभीर संकेत मिला है। आंकड़े देखने के लिए विश्लेषण खोलें।"
+            },
+            "bank-consent-expiring": {
+                "title": "Bank consent expiring",
+                "body": "The consent of {{bankName}} expires in {{daysLeft}} day(s). Reconnect to keep synchronizing."
+            },
+            "bank-consent-expired": {
+                "title": "Bank consent expired",
+                "body": "The consent of {{bankName}} has expired. Reconnect the bank to resume synchronization."
             }
         },
         "empty-unread": "No unread notifications."
@@ -398,6 +417,26 @@
                 "quantity-invalid": "Invalid quantity",
                 "currency-invalid": "Invalid currency",
                 "create-failed": "The transaction could not be created"
+            }
+        },
+        "type-source": {
+            "auto": "Auto-classified",
+            "manual": "Type edited",
+            "auto-hint": "Type inferred from the bank code and the label; it may be recomputed at each synchronization.",
+            "manual-hint": "Type chosen by you: the synchronization never changes it."
+        },
+        "transaction": {
+            "bank": {
+                "title": "Bank details",
+                "counterparty": "Counterparty",
+                "iban": "Counterparty IBAN",
+                "code": "Bank transaction code",
+                "mcc": "Merchant category code (MCC)",
+                "remittance": "Raw remittance information",
+                "transfer": "Internal transfer",
+                "open-pair": "Open the other leg of the transfer",
+                "type-hint": "The type is classified automatically (interest, fees, internal transfers).",
+                "change-type": "Change the type"
             }
         }
     },
@@ -796,7 +835,115 @@
             "analyse": "पोर्टफोलियो विश्लेषण",
             "fiscalite": "कर",
             "profil-parametres-notifications": "प्रोफ़ाइल, सेटिंग्स और सूचनाएँ",
-            "faq-depannage": "FAQ और समस्या निवारण"
+            "faq-depannage": "FAQ और समस्या निवारण",
+            "connexions-bancaires": "Bank connections (Enable Banking)"
+        }
+    },
+    "bank": {
+        "title": "Bank connections",
+        "sub-title": "Import your bank accounts and transactions automatically with Enable Banking (PSD2), using your own application.",
+        "guide-link": "Read the step-by-step guide",
+        "settings-entry": "Connect your banks with your own Enable Banking application (BYOK).",
+        "manage": "Manage bank connections",
+        "copy": "Copy",
+        "copied": "Redirect URL copied.",
+        "steps": {
+            "1": "Create an account and an application on the Enable Banking Control Panel:",
+            "2": "Choose Sandbox (test banks) or Production, let Enable Banking generate the key pair and download the private key (.pem).",
+            "3": "Register this redirect URL in the application:",
+            "4": "Enter the application ID and upload the .pem file below."
+        },
+        "environment": {
+            "sandbox": "Sandbox",
+            "production": "Production"
+        },
+        "credentials": {
+            "title": "Enable Banking credentials",
+            "description": "Bring your own key: fihub uses your Enable Banking application to access your banks.",
+            "application-id": "Application ID",
+            "private-key": "Private key (.pem)",
+            "environment": "Environment",
+            "key-loaded": "Key loaded: {{name}}",
+            "key-security": "The file is read in your browser. The key is stored encrypted and never displayed again.",
+            "configured": "Configured: application {{application_id}} ({{environment}}), key {{hint}}.",
+            "saved": "Enable Banking credentials saved.",
+            "removed": "Enable Banking credentials removed.",
+            "remove": "Remove the credentials"
+        },
+        "connections": {
+            "title": "Connected banks",
+            "description": "Banks linked with Enable Banking, synchronized automatically.",
+            "add": "Add a bank",
+            "empty": "No bank connected yet.",
+            "accounts": "{{count}} account(s)",
+            "last-sync": "last sync",
+            "expires-in": "Expires in {{days}} d",
+            "expired": "Consent expired",
+            "no-expiry": "No expiry date",
+            "renew": "Renew",
+            "sync": "Sync",
+            "synced": "Synchronization done: {{imported}} imported, {{duplicates}} duplicate(s)."
+        },
+        "status": {
+            "pending": "Pending",
+            "active": "Active",
+            "expiring": "Expiring",
+            "expired": "Expired",
+            "revoked": "Revoked",
+            "error": "Error"
+        },
+        "wizard": {
+            "title": "Add a bank",
+            "country": "Country",
+            "bank": "Bank",
+            "search": "Search a bank…",
+            "beta": "Beta",
+            "empty": "No bank found.",
+            "redirect-notice": "You will be redirected to your bank to grant read-only access."
+        },
+        "delete": {
+            "title": "Delete the connection",
+            "message": "Delete the connection to {{name}}? Access is revoked; imported transactions are kept.",
+            "archive": "Archive the accounts of this connection",
+            "success": "Connection to {{name}} deleted."
+        },
+        "banner": {
+            "expiring-one": "The bank consent of {{name}} expires in {{days}} day(s).",
+            "expired-one": "The bank consent of {{name}} has expired: synchronization is stopped.",
+            "many": "{{count}} bank connections need to be renewed.",
+            "reconnect": "Reconnect",
+            "manage": "Manage"
+        },
+        "return": {
+            "connected": "Bank connected. Your accounts are being imported.",
+            "error": "Bank connection failed"
+        },
+        "errors": {
+            "bank-credentials-invalid": "Enable Banking rejected the application ID or the private key.",
+            "bank-credentials-missing": "Enter your Enable Banking credentials first.",
+            "bank-private-key-invalid": "The file is not a valid PEM private key.",
+            "bank-environment-invalid": "Invalid environment (sandbox or production).",
+            "bank-session-expired": "The bank consent has expired. Renew the connection.",
+            "bank-state-invalid": "The bank authorization expired or was already used. Please start again.",
+            "bank-country-invalid": "Unsupported country.",
+            "bank-aspsp-invalid": "Unknown bank.",
+            "provider-unavailable": "Enable Banking is temporarily unavailable. Try again later.",
+            "unknown": "An error occurred with the bank connection."
+        },
+        "connect-button": "Connect a bank"
+    },
+    "accounts": {
+        "bank-sync": {
+            "menu": "Bank connection",
+            "description": "This account is synchronized through its bank connection (Enable Banking): transactions and balance are imported automatically. API-key sync settings do not apply.",
+            "bank": "Bank",
+            "status": "Status",
+            "consent": "Consent valid until",
+            "last-sync": "Last synchronization",
+            "renew-hint": "The bank consent must be renewed: open the bank connections to renew it.",
+            "manage": "Manage connection",
+            "not-found": "The bank connection of this account cannot be found (deleted?). Reconnect the bank from the bank connections.",
+            "history": "Synchronization history"
         }
     }
 }

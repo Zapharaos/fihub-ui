@@ -5,6 +5,8 @@ describe('sync utils', () => {
     expect(syncErrorKey('key-not-read-only')).toBe('accounts.sync.errors.key-not-read-only');
     expect(syncErrorKey('weird')).toBe('accounts.sync.errors.unknown');
     expect(syncErrorKey(null)).toBe('accounts.sync.errors.unknown');
+    expect(syncErrorKey('bank-session-expired')).toBe('bank.errors.bank-session-expired');
+    expect(syncErrorKey('bank-provider-unavailable')).toBe('bank.errors.provider-unavailable');
   });
 
   it('should validate wallet address formats', () => {
