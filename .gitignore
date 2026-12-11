@@ -42,3 +42,9 @@ testem.log
 Thumbs.db
 
 TEST_CREDENTIALS.local.md
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.local.md
