@@ -41,6 +41,11 @@
                 "input": "docs/user-guide",
                 "output": "assets/user-guide",
                 "ignore": ["12-administration.md", "14-developpement-local.md"]
+              },
+              {
+                "glob": "*.md",
+                "input": "docs/user-guide/en",
+                "output": "assets/user-guide/en"
               }
             ],
             "allowedCommonJsDependencies": [

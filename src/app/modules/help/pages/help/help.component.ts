@@ -1,11 +1,12 @@
 import {Component, computed, inject, PLATFORM_ID, signal} from '@angular/core';
 import {isPlatformBrowser} from '@angular/common';
 import {HttpClient} from '@angular/common/http';
+import {Subscription} from 'rxjs';
 import {ActivatedRoute, Router, RouterLink, RouterLinkActive} from '@angular/router';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {TranslatePipe} from '@ngx-translate/core';
+import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {Marked} from 'marked';
-import {HELP_BASE_ROUTE, HELP_CHAPTERS, rewriteHelpLink} from '../../help-chapters';
+import {HELP_BASE_ROUTE, HELP_CHAPTERS, helpAssetUrl, rewriteHelpLink} from '../../help-chapters';
 
 @Component({
   selector: 'app-help',
@@ -16,6 +17,7 @@ import {HELP_BASE_ROUTE, HELP_CHAPTERS, rewriteHelpLink} from '../../help-chapte
 export class HelpComponent {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
+  private readonly translate = inject(TranslateService);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly marked = new Marked({
     gfm: true,
@@ -36,6 +38,7 @@ export class HelpComponent {
   protected readonly html = signal('');
   protected readonly loading = signal(true);
   protected readonly error = signal(false);
+  private request?: Subscription;
 
   constructor() {
     inject(ActivatedRoute).paramMap.pipe(takeUntilDestroyed()).subscribe(params => {
@@ -48,6 +51,8 @@ export class HelpComponent {
       this.slug.set(chapter?.slug ?? this.chapters[0].slug);
       this.load();
     });
+    // Reload the current page in the newly selected language.
+    this.translate.onLangChange.pipe(takeUntilDestroyed()).subscribe(() => this.load());
   }
 
   private load(): void {
@@ -56,7 +61,9 @@ export class HelpComponent {
     }
     this.loading.set(true);
     this.error.set(false);
-    this.http.get(`/assets/user-guide/${this.current().file}`, {responseType: 'text'}).subscribe({
+    // Cancel any in-flight request so a slower, stale response never overwrites the current page.
+    this.request?.unsubscribe();
+    this.request = this.http.get(helpAssetUrl(this.current().file, this.translate.getCurrentLang()), {responseType: 'text'}).subscribe({
       next: md => {
         // A missing asset falls back to the SPA's index.html: never render the app inside itself.
         if (/^\s*<!doctype html|^\s*<html/i.test(md)) {

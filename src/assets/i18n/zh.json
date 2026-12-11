@@ -782,6 +782,21 @@
         "previous": "上一页",
         "next": "下一页",
         "loading": "加载中…",
-        "error": "无法加载此帮助页面。"
+        "error": "无法加载此帮助页面。",
+        "chapters": {
+            "sommaire": "目录",
+            "premiers-pas": "入门",
+            "navigation": "熟悉应用",
+            "tableau-de-bord": "仪表盘",
+            "comptes-et-courtiers": "账户和经纪商",
+            "transactions": "交易",
+            "imports": "文件导入",
+            "synchronisation": "同步",
+            "actifs": "资产",
+            "analyse": "投资组合分析",
+            "fiscalite": "税务",
+            "profil-parametres-notifications": "个人资料、设置和通知",
+            "faq-depannage": "常见问题与故障排除"
+        }
     }
 }

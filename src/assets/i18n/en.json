@@ -1853,7 +1853,22 @@
         "previous": "Previous",
         "next": "Next",
         "loading": "Loading…",
-        "error": "Unable to load this help page."
+        "error": "Unable to load this help page.",
+        "chapters": {
+            "sommaire": "Contents",
+            "premiers-pas": "Getting started",
+            "navigation": "Finding your way around",
+            "tableau-de-bord": "Dashboard",
+            "comptes-et-courtiers": "Accounts and brokers",
+            "transactions": "Transactions",
+            "imports": "File imports",
+            "synchronisation": "Synchronization",
+            "actifs": "Assets",
+            "analyse": "Portfolio analysis",
+            "fiscalite": "Tax",
+            "profil-parametres-notifications": "Profile, settings and notifications",
+            "faq-depannage": "FAQ and troubleshooting"
+        }
     },
     "analysis": {
         "nav": "Analysis",

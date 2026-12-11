@@ -782,6 +782,21 @@
         "previous": "Iliyotangulia",
         "next": "Inayofuata",
         "loading": "Inapakia…",
-        "error": "Imeshindwa kupakia ukurasa huu wa msaada."
+        "error": "Imeshindwa kupakia ukurasa huu wa msaada.",
+        "chapters": {
+            "sommaire": "Yaliyomo",
+            "premiers-pas": "Hatua za kwanza",
+            "navigation": "Kuzunguka kwenye programu",
+            "tableau-de-bord": "Dashibodi",
+            "comptes-et-courtiers": "Akaunti na madalali",
+            "transactions": "Miamala",
+            "imports": "Kuingiza faili",
+            "synchronisation": "Usawazishaji",
+            "actifs": "Mali",
+            "analyse": "Uchambuzi wa jalada",
+            "fiscalite": "Kodi",
+            "profil-parametres-notifications": "Wasifu, mipangilio na arifa",
+            "faq-depannage": "Maswali ya kawaida na utatuzi"
+        }
     }
 }

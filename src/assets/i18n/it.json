@@ -782,6 +782,21 @@
         "previous": "Precedente",
         "next": "Successivo",
         "loading": "Caricamento…",
-        "error": "Impossibile caricare questa pagina di aiuto."
+        "error": "Impossibile caricare questa pagina di aiuto.",
+        "chapters": {
+            "sommaire": "Sommario",
+            "premiers-pas": "Primi passi",
+            "navigation": "Orientarsi nell'applicazione",
+            "tableau-de-bord": "Dashboard",
+            "comptes-et-courtiers": "Conti e broker",
+            "transactions": "Transazioni",
+            "imports": "Importazione di file",
+            "synchronisation": "Sincronizzazione",
+            "actifs": "Asset",
+            "analyse": "Analisi del portafoglio",
+            "fiscalite": "Fiscalità",
+            "profil-parametres-notifications": "Profilo, impostazioni e notifiche",
+            "faq-depannage": "FAQ e risoluzione dei problemi"
+        }
     }
 }

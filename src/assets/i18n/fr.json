@@ -1853,7 +1853,22 @@
         "previous": "Précédent",
         "next": "Suivant",
         "loading": "Chargement…",
-        "error": "Impossible de charger cette page d'aide."
+        "error": "Impossible de charger cette page d'aide.",
+        "chapters": {
+            "sommaire": "Sommaire",
+            "premiers-pas": "Premiers pas",
+            "navigation": "Se repérer dans l'application",
+            "tableau-de-bord": "Tableau de bord",
+            "comptes-et-courtiers": "Comptes et courtiers",
+            "transactions": "Transactions",
+            "imports": "Imports de fichiers",
+            "synchronisation": "Synchronisation",
+            "actifs": "Actifs",
+            "analyse": "Analyse du portefeuille",
+            "fiscalite": "Fiscalité",
+            "profil-parametres-notifications": "Profil, paramètres et notifications",
+            "faq-depannage": "FAQ et dépannage"
+        }
     },
     "analysis": {
         "nav": "Analyse",

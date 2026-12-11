@@ -782,6 +782,21 @@
         "previous": "السابق",
         "next": "التالي",
         "loading": "جارٍ التحميل…",
-        "error": "تعذر تحميل صفحة المساعدة هذه."
+        "error": "تعذر تحميل صفحة المساعدة هذه.",
+        "chapters": {
+            "sommaire": "الفهرس",
+            "premiers-pas": "الخطوات الأولى",
+            "navigation": "التنقل في التطبيق",
+            "tableau-de-bord": "لوحة التحكم",
+            "comptes-et-courtiers": "الحسابات والوسطاء",
+            "transactions": "المعاملات",
+            "imports": "استيراد الملفات",
+            "synchronisation": "المزامنة",
+            "actifs": "الأصول",
+            "analyse": "تحليل المحفظة",
+            "fiscalite": "الضرائب",
+            "profil-parametres-notifications": "الملف الشخصي والإعدادات والإشعارات",
+            "faq-depannage": "الأسئلة الشائعة واستكشاف الأخطاء"
+        }
     }
 }

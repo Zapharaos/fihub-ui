@@ -5,7 +5,7 @@
       @for (chapter of chapters; track chapter.slug) {
         <li>
           <a class="help-toc-link" [routerLink]="[base, chapter.slug]" routerLinkActive="active"
-             [class.active]="chapter.slug === current().slug">{{ chapter.title }}</a>
+             [class.active]="chapter.slug === current().slug">{{ chapter.titleKey | translate }}</a>
         </li>
       }
     </ul>
@@ -25,14 +25,14 @@
       @if (previous(); as prev) {
         <a [routerLink]="[base, prev.slug]" class="help-pager-link">
           <i class="pi pi-arrow-left"></i>
-          <span><small>{{ 'help.previous' | translate }}</small><br>{{ prev.title }}</span>
+          <span><small>{{ 'help.previous' | translate }}</small><br>{{ prev.titleKey | translate }}</span>
         </a>
       } @else {
         <span></span>
       }
       @if (next(); as nxt) {
         <a [routerLink]="[base, nxt.slug]" class="help-pager-link text-right">
-          <span><small>{{ 'help.next' | translate }}</small><br>{{ nxt.title }}</span>
+          <span><small>{{ 'help.next' | translate }}</small><br>{{ nxt.titleKey | translate }}</span>
           <i class="pi pi-arrow-right"></i>
         </a>
       }

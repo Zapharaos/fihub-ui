@@ -782,6 +782,21 @@
         "previous": "Назад",
         "next": "Далее",
         "loading": "Загрузка…",
-        "error": "Не удалось загрузить эту страницу справки."
+        "error": "Не удалось загрузить эту страницу справки.",
+        "chapters": {
+            "sommaire": "Содержание",
+            "premiers-pas": "Первые шаги",
+            "navigation": "Навигация по приложению",
+            "tableau-de-bord": "Панель",
+            "comptes-et-courtiers": "Счета и брокеры",
+            "transactions": "Транзакции",
+            "imports": "Импорт файлов",
+            "synchronisation": "Синхронизация",
+            "actifs": "Активы",
+            "analyse": "Анализ портфеля",
+            "fiscalite": "Налоги",
+            "profil-parametres-notifications": "Профиль, настройки и уведомления",
+            "faq-depannage": "FAQ и устранение неполадок"
+        }
     }
 }

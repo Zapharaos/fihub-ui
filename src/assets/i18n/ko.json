@@ -782,6 +782,21 @@
         "previous": "이전",
         "next": "다음",
         "loading": "로드 중…",
-        "error": "이 도움말 페이지를 불러올 수 없습니다."
+        "error": "이 도움말 페이지를 불러올 수 없습니다.",
+        "chapters": {
+            "sommaire": "목차",
+            "premiers-pas": "시작하기",
+            "navigation": "앱 둘러보기",
+            "tableau-de-bord": "대시보드",
+            "comptes-et-courtiers": "계좌 및 브로커",
+            "transactions": "거래",
+            "imports": "파일 가져오기",
+            "synchronisation": "동기화",
+            "actifs": "자산",
+            "analyse": "포트폴리오 분석",
+            "fiscalite": "세금",
+            "profil-parametres-notifications": "프로필, 설정 및 알림",
+            "faq-depannage": "FAQ 및 문제 해결"
+        }
     }
 }

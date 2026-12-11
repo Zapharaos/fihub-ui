@@ -782,6 +782,21 @@
         "previous": "Anterior",
         "next": "Siguiente",
         "loading": "Cargando…",
-        "error": "No se pudo cargar esta página de ayuda."
+        "error": "No se pudo cargar esta página de ayuda.",
+        "chapters": {
+            "sommaire": "Índice",
+            "premiers-pas": "Primeros pasos",
+            "navigation": "Orientarse en la aplicación",
+            "tableau-de-bord": "Panel",
+            "comptes-et-courtiers": "Cuentas y brókeres",
+            "transactions": "Transacciones",
+            "imports": "Importación de archivos",
+            "synchronisation": "Sincronización",
+            "actifs": "Activos",
+            "analyse": "Análisis de la cartera",
+            "fiscalite": "Fiscalidad",
+            "profil-parametres-notifications": "Perfil, ajustes y notificaciones",
+            "faq-depannage": "Preguntas frecuentes y solución de problemas"
+        }
     }
 }
