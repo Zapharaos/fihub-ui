@@ -775,5 +775,28 @@
                 "effective": "{{n}} प्रभावी पोज़िशन: आपका पोर्टफोलियो {{rounded}} समान भार वाली पोज़िशन जैसा व्यवहार करता है। जितना अधिक, उतनी बेहतर विविधता।"
             }
         }
+    },
+    "help": {
+        "title": "सहायता",
+        "toc": "विषय-सूची",
+        "previous": "पिछला",
+        "next": "अगला",
+        "loading": "लोड हो रहा है…",
+        "error": "यह सहायता पृष्ठ लोड नहीं हो सका।",
+        "chapters": {
+            "sommaire": "विषय-सूची",
+            "premiers-pas": "शुरुआत करें",
+            "navigation": "ऐप में नेविगेट करना",
+            "tableau-de-bord": "डैशबोर्ड",
+            "comptes-et-courtiers": "खाते और ब्रोकर",
+            "transactions": "लेन-देन",
+            "imports": "फ़ाइल आयात",
+            "synchronisation": "सिंक्रनाइज़ेशन",
+            "actifs": "एसेट",
+            "analyse": "पोर्टफोलियो विश्लेषण",
+            "fiscalite": "कर",
+            "profil-parametres-notifications": "प्रोफ़ाइल, सेटिंग्स और सूचनाएँ",
+            "faq-depannage": "FAQ और समस्या निवारण"
+        }
     }
 }

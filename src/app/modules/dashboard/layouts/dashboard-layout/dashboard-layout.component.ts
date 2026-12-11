@@ -27,7 +27,6 @@ export class DashboardLayoutComponent {
           {label: 'assets.list.title', route: '/dashboard/assets', icon: 'pi-chart-pie'},
           {label: 'brokers.title', route: '/dashboard/brokers', icon: 'pi-building'},
           {label: 'transactions.title', route: '/dashboard/transactions', icon: 'pi-arrow-right-arrow-left'},
-          {label: 'imports.title', route: '/dashboard/imports', icon: 'pi-upload'},
         ],
       },
       {
@@ -50,6 +49,7 @@ export class DashboardLayoutComponent {
       {label: 'notifications.title', route: '/notifications', icon: 'pi-bell', badge: 'notifications'},
       {label: 'nav.group.administration', route: '/dashboard/admin', icon: 'pi-shield', permission: 'front.admin.overview'},
       {label: 'settings.title', route: '/settings', icon: 'pi-cog'},
+      {label: 'help.title', route: '/aide', icon: 'pi-question-circle'},
     ],
   };
 }
