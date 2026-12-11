@@ -89,7 +89,7 @@ export class HelpComponent {
     if (!href || event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) {
       return;
     }
-    if (href.startsWith(this.base)) {
+    if (href.startsWith('/') && !href.startsWith('//')) {
       event.preventDefault();
       void this.router.navigateByUrl(href);
     }

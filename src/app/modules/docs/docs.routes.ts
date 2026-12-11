@@ -12,4 +12,9 @@ export const routes: Routes = [
     path: 'privacy',
     component: PrivacyComponent,
   },
+  {
+    path: 'docs/bank',
+    redirectTo: '/aide/connexions-bancaires',
+    pathMatch: 'full',
+  },
 ];

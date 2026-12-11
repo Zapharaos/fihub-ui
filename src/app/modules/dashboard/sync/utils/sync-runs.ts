@@ -4,8 +4,9 @@ import {fromIsoDay, toUtcEndOfDayIso, toUtcMidnightIso} from '@shared/utils/date
 import {SYNC_ERROR_CODES} from '@modules/dashboard/accounts/sync.utils';
 
 export const SYNC_STATUSES: ModelsSyncRunStatus[] = ['success', 'error', 'running', 'queued'];
-export const SYNC_TRIGGERS: ModelsSyncTrigger[] = ['manual', 'schedule'];
-export const SYNC_PROVIDERS = ['binance', 'bitcoin', 'ethereum', 'bank'];
+export const SYNC_TRIGGERS: ModelsSyncTrigger[] = ['manual', 'schedule', 'initial'];
+/** Providers of the runs: the API-key / address connectors, and the bank connections (Enable Banking). */
+export const SYNC_PROVIDERS = ['binance', 'bitcoin', 'ethereum', 'enablebanking'];
 export const SYNC_RUNS_PAGE_SIZE = 25;
 export const SYNC_RUNS_PAGE_SIZES = [10, 25, 50, 100, 200];
 

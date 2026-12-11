@@ -78,7 +78,7 @@ export type SyncRunRow = ModelsSyncRun & Partial<Pick<ModelsAdminSyncRun, 'error
               </div>
             </td>
             <td class="text-sm text-surface-600 dark:text-surface-300">
-              <i class="pi {{ run.trigger === 'schedule' ? 'pi-clock' : 'pi-user' }} !text-[11px] mr-1 text-surface-400"></i>{{ 'accounts.sync.trigger.' + run.trigger | translate }}
+              <i class="pi {{ run.trigger === 'schedule' ? 'pi-clock' : run.trigger === 'initial' ? 'pi-link' : 'pi-user' }} !text-[11px] mr-1 text-surface-400"></i>{{ 'accounts.sync.trigger.' + run.trigger | translate }}
             </td>
             <td class="num text-sm" [class.font-semibold]="run.imported > 0">{{ run.imported ?? 0 }}</td>
             <td class="num text-sm text-surface-500">{{ run.duplicates ?? 0 }}</td>

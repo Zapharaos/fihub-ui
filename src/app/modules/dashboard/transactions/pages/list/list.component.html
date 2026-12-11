@@ -164,7 +164,11 @@
               <!-- A real link: right click / middle click / Ctrl+click open the transaction in a new tab -->
               <a class="font-medium truncate text-inherit no-underline hover:underline" [routerLink]="['/dashboard/transactions', transaction.id]"
                  (click)="$event.stopPropagation(); open(transaction, $event)" (auxclick)="$event.stopPropagation()">{{ transaction.asset?.symbol || '—' }}</a>
-              <span class="cell-sub truncate max-w-[16rem]">{{ transaction.asset?.name | assetName: transaction.asset?.id }}</span>
+              @if (transaction.counterparty_name) {
+                <span class="cell-sub truncate max-w-[16rem]" [title]="transaction.counterparty_iban ?? ''">{{ transaction.counterparty_name }}</span>
+              } @else {
+                <span class="cell-sub truncate max-w-[16rem]">{{ transaction.asset?.name | assetName: transaction.asset?.id }}</span>
+              }
             </div>
           </div>
         </td>
@@ -174,6 +178,10 @@
             @if (transaction.source && transaction.source !== 'manual') {
               <i class="pi {{ sourceIcons[transaction.source] }} !text-[11px] text-surface-400"
                  [pTooltip]="('transactions.sources.' + transaction.source) | translate" tooltipPosition="top"></i>
+            }
+            @if (transaction.source === 'api' && transaction.type_source === 'manual') {
+              <i class="pi pi-user-edit !text-[11px] text-surface-400" data-testid="type-manual"
+                 [pTooltip]="'transactions.type-source.manual-hint' | translate" tooltipPosition="top"></i>
             }
           </div>
         </td>

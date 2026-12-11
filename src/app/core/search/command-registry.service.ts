@@ -74,6 +74,7 @@ export class CommandRegistryService {
       nav('sessions', 'settings', 'pi pi-desktop', 'profile.tabs.sessions', '/profile/sessions'),
       nav('mcp', 'settings', 'pi pi-key', 'profile.tabs.mcp', '/profile/mcp', 'mcp api token'),
       nav('settings', 'settings', 'pi pi-cog', 'settings.title', '/settings'),
+      nav('bank', 'settings', 'pi pi-building-columns', 'bank.title', '/profile/bank', 'bank banque enable banking'),
 
       // Actions
       {

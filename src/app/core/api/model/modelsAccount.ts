@@ -14,6 +14,10 @@ import { ModelsBroker } from './modelsBroker';
 export interface ModelsAccount { 
     archived?: boolean;
     auto_sync?: boolean;
+    /**
+     * BankConnectionID is the bank connection the account is synchronized through (bank accounts linked via Enable Banking)
+     */
+    bank_connection_id?: string;
     broker?: ModelsBroker;
     broker_id?: string;
     created_at?: string;

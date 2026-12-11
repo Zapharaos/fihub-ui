@@ -1,4 +1,5 @@
 import {ModelsSyncRunStatus} from '@core/api';
+import {BANK_ERROR_CODES} from '@shared/utils/bank';
 
 /** Error codes of the sync API (contract phase 2), each has a `accounts.sync.errors.<code>` translation. */
 export const SYNC_ERROR_CODES = [
@@ -7,8 +8,15 @@ export const SYNC_ERROR_CODES = [
     'network', 'rate-limited', 'provider-error', 'unknown',
 ] as const;
 
-/** Translation key of a sync error code (unknown codes fall back to a generic message). */
+/** Translation key of a sync error code (unknown codes fall back to a generic message); the runs of the bank
+ *  connections carry the bank error codes. */
 export function syncErrorKey(code: string | null | undefined): string {
+    if (code && BANK_ERROR_CODES.includes(code)) {
+        return `bank.errors.${code}`;
+    }
+    if (code === 'bank-provider-unavailable') {
+        return 'bank.errors.provider-unavailable';
+    }
     return (SYNC_ERROR_CODES as readonly string[]).includes(code ?? '')
         ? `accounts.sync.errors.${code}` : 'accounts.sync.errors.unknown';
 }

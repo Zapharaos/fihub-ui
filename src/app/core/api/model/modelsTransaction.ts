@@ -19,8 +19,15 @@ export interface ModelsTransaction {
     account_id?: string;
     asset?: ModelsAsset;
     asset_id?: string;
+    bank_tx_code?: string;
+    bank_tx_description?: string;
     broker?: ModelsBroker;
     broker_id?: string;
+    counterparty_iban?: string;
+    /**
+     * Bank details (bank transactions only)
+     */
+    counterparty_name?: string;
     created_at?: string;
     currency?: string;
     date?: string;
@@ -36,16 +43,26 @@ export interface ModelsTransaction {
      * ImportID is the file import which created the transaction (null otherwise)
      */
     import_id?: string;
+    merchant_category_code?: string;
     notes?: string;
+    /**
+     * PairedTransactionID is the other leg of an internal transfer between two accounts of the user
+     */
+    paired_transaction_id?: string;
     price?: string;
     price_unit?: string;
     quantity?: string;
+    remittance_info?: string;
     source?: ModelsTransactionSource;
     /**
      * SyncRunID is the synchronization run which created the transaction (null otherwise)
      */
     sync_run_id?: string;
     transaction_type?: ModelsTransactionType;
+    /**
+     * TypeSource is \"auto\" (type computed by the bank classification) or \"manual\" (type chosen by the user)
+     */
+    type_source?: string;
     updated_at?: string;
     user_id?: string;
 }

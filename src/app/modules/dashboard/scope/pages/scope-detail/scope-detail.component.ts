@@ -26,7 +26,7 @@ import {
   SyncService,
   TransactionsService,
 } from '@core/api';
-import {BrokerImageService, BrokerWithImage} from '@shared/services/broker-image.service';
+import {AccountWithImage, BrokerImageService, BrokerWithImage} from '@shared/services/broker-image.service';
 import {NotificationService} from '@shared/services/notification.service';
 import {handleErrors} from '@shared/utils/errors';
 import {MoneyPipe} from '@shared/pipes/money.pipe';
@@ -54,10 +54,12 @@ import {
   ChartType,
   resolveGranularity
 } from '../../utils/scope-chart';
-
+
+
 import {AssetNamePipe} from "@shared/pipes/asset-name.pipe";
 import {InfoHintComponent} from "@shared/components/info-hint/info-hint.component";
 import {TransactionTypeComponent} from "@shared/components/transaction-type/transaction-type.component";
+import {AccountActionsComponent} from "@modules/dashboard/accounts/components/account-actions/account-actions.component";
 export type ScopeKind = 'account' | 'broker';
 
 /** Detail of an account or a broker: KPIs, value / performance chart, positions, recent transactions, sync (accounts). */
@@ -66,7 +68,7 @@ export type ScopeKind = 'account' | 'broker';
   imports: [TransactionTypeComponent, InfoHintComponent, AssetNamePipe, BackLinkDirective, 
     FormsModule, RouterLink, TranslatePipe, Button, SelectButton, Skeleton, PercentValuePipe, PeriodSelectorComponent, Tag, TableModule,
     Tabs, TabList, Tab, TabPanels, TabPanel, MoneyPipe, DecimalAmountPipe, UtcDatePipe, LineChartComponent, StackedAreaChartComponent,
-    EntityAvatarComponent, SyncRunsTableComponent, SyncStatusTagComponent,
+    EntityAvatarComponent, SyncRunsTableComponent, SyncStatusTagComponent, AccountActionsComponent,
   ],
   templateUrl: './scope-detail.component.html',
 })
@@ -137,7 +139,14 @@ export class ScopeDetailComponent implements OnInit {
   protected readonly title = computed(() => this.kind === 'account'
     ? this.account()?.name ?? this.summary()?.name ?? ''
     : this.broker()?.name ?? this.summary()?.name ?? '');
-  protected readonly hasSync = computed(() => this.kind === 'account' && !!this.account()?.sync_provider);
+  /** The account with its broker image (actions and edit dialog). */
+  protected readonly accountWithImage = computed(() => {
+    const account = this.account();
+    return account ? {...account, broker: this.broker() ?? account.broker} as AccountWithImage : null;
+  });
+  /** Synchronized account: API-key / address provider, or bank connection (Enable Banking). */
+  protected readonly hasSync = computed(() => this.kind === 'account' && (!!this.account()?.sync_provider || !!this.account()?.bank_connection_id));
+  protected readonly syncProvider = computed(() => this.account()?.sync_provider || (this.account()?.bank_connection_id ? 'enablebanking' : ''));
 
   protected readonly valueDates = computed(() => (this.series()?.series?.[0]?.points ?? []).map(p => p.date ?? ''));
   protected readonly valueLines = computed<LineInput[]>(() => {
@@ -328,6 +337,11 @@ export class ScopeDetailComponent implements OnInit {
     this.runsPage = event.page;
     this.runsPageSize = event.pageSize;
     this.loadRuns();
+  }
+
+  /** The account was deleted from the header menu: back to the list. */
+  protected onAccountDeleted(): void {
+    this.router.navigate(['/dashboard/accounts']);
   }
 
   protected openRun(run: ModelsSyncRun): void {

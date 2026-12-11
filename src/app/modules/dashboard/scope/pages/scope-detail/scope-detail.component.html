@@ -48,6 +48,9 @@
                     routerLink="/dashboard/imports/new" [queryParams]="{account_id: id}" styleClass="max-sm:!hidden" />
         }
         <p-button size="small" icon="pi pi-list" [label]="'scope.see-transactions' | translate" routerLink="/dashboard/transactions" [queryParams]="transactionsQuery()" />
+        @if (kind === 'account' && account()) {
+          <app-account-actions mode="header" [account]="accountWithImage()" (changed)="load()" (deleted)="onAccountDeleted()" />
+        }
       </div>
     </header>
 
@@ -286,8 +289,8 @@
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div class="rounded-lg bg-surface-50 dark:bg-surface-800/40 p-3 flex flex-col gap-1">
                   <span class="kpi-label">{{ 'scope.sync.provider' | translate }}</span>
-                  <span class="text-sm font-medium">{{ 'accounts.sync.providers.' + account()?.sync_provider | translate }}</span>
-                  <span class="kpi-hint">{{ (syncSettings()?.auto_sync ? 'scope.sync.auto-on' : 'scope.sync.auto-off') | translate }}</span>
+                  <span class="text-sm font-medium">{{ 'accounts.sync.providers.' + syncProvider() | translate }}</span>
+                  <span class="kpi-hint">{{ ((syncSettings()?.auto_sync || account()?.bank_connection_id) ? 'scope.sync.auto-on' : 'scope.sync.auto-off') | translate }}</span>
                 </div>
                 <div class="rounded-lg bg-surface-50 dark:bg-surface-800/40 p-3 flex flex-col gap-1">
                   <span class="kpi-label">{{ 'scope.sync.last-run' | translate }}</span>

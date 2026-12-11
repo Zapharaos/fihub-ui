@@ -8,6 +8,8 @@
 <ng-template #actionsTemplate>
   <p-button [routerLink]="'/dashboard/imports/new'" severity="secondary" [outlined]="true"
     label="{{ 'imports.new-button' | translate }}" icon="pi pi-upload" styleClass="max-sm:!hidden" />
+  <p-button [routerLink]="bankRoute" severity="secondary" [outlined]="true"
+    label="{{ 'bank.connect-button' | translate }}" icon="pi pi-building-columns" styleClass="max-sm:!hidden" />
   <p-button (click)="openCreate()" [disabled]="loading" label="{{ 'accounts.add-button' | translate }}" icon="pi pi-plus" />
 </ng-template>
 
@@ -153,7 +155,18 @@
               <a [routerLink]="'/dashboard/transactions'" [queryParams]="{account_id: account.id}" class="text-inherit hover:text-primary-500">{{ account.transactions_count ?? 0 }}</a>
             </td>
             <td>
-              @if (s.sync_provider) {
+              @if (connection(account); as c) {
+                <div class="flex flex-col gap-0.5">
+                  <span class="flex items-center gap-1.5">
+                    @if (isSyncing(account)) { <app-sync-status-tag status="running" /> }
+                    @else { <p-tag [severity]="bankStatusSeverity(c.status)" [value]="'bank.status.' + c.status | translate" styleClass="!text-[11px]" /> }
+                  </span>
+                  <small class="cell-sub !mt-0">
+                    {{ c.aspsp_name }} ·
+                    @if (c.last_synced_at) { {{ c.last_synced_at | utcDate: {dateStyle: 'short', timeStyle: 'short'} }} } @else { {{ 'accounts.sync.never' | translate }} }
+                  </small>
+                </div>
+              } @else if (s.sync_provider) {
                 <div class="flex flex-col gap-0.5">
                   <span class="flex items-center gap-1.5">
                     <app-sync-status-tag [status]="isSyncing(account) ? 'running' : (s.last_sync_status ?? 'never')" />
@@ -169,14 +182,8 @@
               }
             </td>
             <td class="col-actions" (click)="$event.stopPropagation()">
-              <div class="flex items-center justify-end gap-1">
-                @if (s.sync_provider) {
-                  <p-button icon="pi pi-refresh" severity="secondary" [text]="true" [rounded]="true" size="small"
-                    (click)="runSync(account)" [disabled]="isSyncing(account) || account.archived" [loading]="isSyncing(account)"
-                    [ariaLabel]="'accounts.sync.run' | translate" [pTooltip]="'accounts.sync.run' | translate" tooltipPosition="top" />
-                }
-                <app-row-menu [items]="rowMenu(account)" />
-              </div>
+              <app-account-actions [account]="account" [brokers]="brokers" (changed)="onSaved(); loadConnections()"
+                                   (deleted)="onSaved()" (syncingChange)="onSyncingChange(account, $event)" />
             </td>
           </tr>
           }
@@ -190,10 +197,4 @@
     [account]="editedAccount"
     [brokers]="brokers"
     (saved)="onSaved()" />
-
-  <app-account-sync-dialog
-    [(visible)]="syncDialogVisible"
-    [account]="syncAccount"
-    (saved)="onSaved()"
-    (editCredentials)="onEditCredentials()" />
 </ng-template>

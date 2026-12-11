@@ -52,6 +52,10 @@ export function toNotificationView(n: ModelsNotification): NotificationView {
       });
     case 'alert_consent_expiring':
       return view('pi-clock', 'warn', 'alert-consent-expiring', {account_name: str('account_name'), expires_at: str('expires_at')});
+    case 'bank_consent_expiring':
+      return view('pi-clock', 'warn', 'bank-consent-expiring', {bankName: str('bankName'), daysLeft: str('daysLeft'), validUntil: str('validUntil')});
+    case 'bank_consent_expired':
+      return view('pi-exclamation-circle', 'warn', 'bank-consent-expired', {bankName: str('bankName'), validUntil: str('validUntil')});
     case 'analysis_signal_critical': {
       const params = (data['params'] ?? {}) as Record<string, unknown>;
       const symbol = typeof params['symbol'] === 'string' ? params['symbol'] : '';

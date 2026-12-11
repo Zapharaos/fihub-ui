@@ -32,6 +32,16 @@ describe('toNotificationView', () => {
     expect(v.icon).toBe('pi-bell');
   });
 
+  it('maps the bank consent reminders', () => {
+    const expiring = toNotificationView({type: 'bank_consent_expiring', data: {connectionId: 'c1', bankName: 'BNP', validUntil: '2026-12-31', daysLeft: 7, threshold: 7}} as never);
+    expect(expiring.titleKey).toBe('notifications.types.bank-consent-expiring.title');
+    expect(expiring.params).toEqual({bankName: 'BNP', daysLeft: '7', validUntil: '2026-12-31'});
+    expect(expiring.tone).toBe('warn');
+    const expired = toNotificationView({type: 'bank_consent_expired', data: {connectionId: 'c1', bankName: 'BNP', validUntil: '2026-12-31'}} as never);
+    expect(expired.bodyKey).toBe('notifications.types.bank-consent-expired.body');
+    expect(expired.params).toEqual({bankName: 'BNP', validUntil: '2026-12-31'});
+  });
+
   it('maps the alerts', () => {
     const move = toNotificationView({type: 'alert_strong_move', data: {target: 'asset', change_percent: '-7.5', threshold: 5, symbol: 'CW8', name: 'MSCI World', date: '2026-12-08'}});
     expect(move.titleKey).toBe('notifications.types.alert-strong-move-asset.title');

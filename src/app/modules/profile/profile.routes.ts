@@ -15,6 +15,7 @@ export const routes: Routes = [
       {path: 'security', component: PasswordComponent},
       {path: 'sessions', component: SessionsComponent},
       {path: 'mcp', component: McpComponent},
+      {path: 'bank', loadComponent: () => import('@modules/profile/pages/bank.component').then(m => m.BankSettingsComponent)},
     ],
   },
 ];
