@@ -9,7 +9,7 @@ import { routes } from './app.routes';
 import {ConfirmationService, MessageService} from "primeng/api";
 import {ApiModule, BASE_PATH} from "@core/api";
 import {isPlatformBrowser} from "@angular/common";
-import {environment} from "../environments/environment";
+import {apiUrl} from "@core/config/api-url";
 import {AuthService} from "@core/services/auth.service";
 import {authInterceptor} from "@core/interceptors/auth.interceptor";
 import {providePrimeNG} from "primeng/config";
@@ -46,7 +46,7 @@ export const appConfig: ApplicationConfig = {
       loader: provideTranslateHttpLoader({prefix: './assets/i18n/', suffix: '.json'}),
     }),
     importProvidersFrom(ApiModule),
-    {provide: BASE_PATH, useValue: environment.apiUrl},
+    {provide: BASE_PATH, useFactory: apiUrl},
     // Browser only: check the cookie session in the background (guards share the same request)
     provideAppInitializer(() => {
       if (isPlatformBrowser(inject(PLATFORM_ID))) {

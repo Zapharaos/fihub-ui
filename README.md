@@ -29,3 +29,16 @@ Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To u
 ## Further help
 
 To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+
+## Self-hosting: API URL
+
+The Docker image contains no URL. The API URL is read when the container starts:
+
+| `API_URL` | Behaviour |
+|---|---|
+| empty (default) | The UI calls the API on its own origin (`https://your-domain/api/...`). Your reverse proxy routes `/api` to the backend. |
+| `https://api.example.com` | The API has its own domain. Also allow the UI origin in the backend CORS (`FIHUB_CORS_ALLOWED_ORIGIN`). |
+
+With `API_PROXY_TARGET=http://<backend>:8080`, the SSR server forwards `/api` to the backend itself: one port serves the whole app, no reverse proxy rule needed.
+
+The SSR server serves this value to the browser in `/config.js`. An invalid value stops the container at startup with an explicit error.

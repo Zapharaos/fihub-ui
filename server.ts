@@ -4,6 +4,7 @@ import express from 'express';
 import helmet from 'helmet';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
+import { request as httpRequest } from 'node:http';
 import bootstrap from './src/main.server';
 import { environment } from './src/environments/environment';
 
@@ -25,14 +26,61 @@ export function app(): express.Express {
 
   const commonEngine = new CommonEngine({ allowedHosts });
 
+  // API URL, read at startup (empty = same origin as the UI, the reverse proxy routes /api to the backend)
+  const apiUrl = (process.env['API_URL'] || environment.apiUrl || '').trim().replace(/\/+$/, '');
   let apiOrigin: string | undefined;
   try {
-    apiOrigin = new URL(environment.apiUrl).origin;
+    apiOrigin = apiUrl ? new URL(apiUrl).origin : undefined;
   } catch {
-    apiOrigin = undefined;
+    console.error(`Invalid API_URL "${apiUrl}": expected an absolute URL such as https://api.example.com`);
+    process.exit(1);
   }
 
   server.disable('x-powered-by');
+
+  // Optional built-in proxy: forwards /api to the backend, so that a single port serves the whole app
+  // (API_PROXY_TARGET, e.g. http://fihub:8080). Without it, a reverse proxy must route /api to the backend.
+  const apiProxyTarget = (process.env['API_PROXY_TARGET'] || '').trim();
+  if (apiProxyTarget) {
+    let target: URL;
+    try {
+      target = new URL(apiProxyTarget);
+      if (target.protocol !== 'http:') throw new Error('http only');
+    } catch {
+      console.error(`Invalid API_PROXY_TARGET "${apiProxyTarget}": expected an http URL such as http://fihub:8080`);
+      process.exit(1);
+    }
+    server.use('/api', (req, res) => {
+      // Append the peer address, like any proxy (the backend counts trusted proxies from the right)
+      const forwardedFor = req.headers['x-forwarded-for'];
+      const peer = req.socket.remoteAddress ?? '';
+      const headers = {
+        ...req.headers,
+        'x-forwarded-for': forwardedFor ? `${forwardedFor}, ${peer}` : peer,
+        'x-forwarded-proto': req.headers['x-forwarded-proto'] ?? req.protocol,
+        'x-forwarded-host': req.headers['x-forwarded-host'] ?? req.headers.host,
+      };
+      const upstream = httpRequest({
+        hostname: target.hostname,
+        port: target.port || 80,
+        method: req.method,
+        path: req.originalUrl,
+        headers,
+      }, (response) => {
+        res.writeHead(response.statusCode ?? 502, response.headers);
+        response.pipe(res);
+      });
+      upstream.on('error', (err) => {
+        console.error(`API proxy error: ${err.message}`);
+        if (res.headersSent) {
+          res.destroy();
+        } else {
+          res.status(502).end();
+        }
+      });
+      req.pipe(upstream);
+    });
+  }
   server.set('view engine', 'html');
   server.set('views', browserDistFolder);
 
@@ -61,6 +109,12 @@ export function app(): express.Express {
     // Allow cross-origin images coming from the API
     crossOriginEmbedderPolicy: false,
   }));
+
+  // Runtime configuration of the browser app (see src/app/core/config/api-url.ts), never cached
+  const runtimeConfig = `window.__FIHUB_CONFIG__ = ${JSON.stringify({apiUrl: apiOrigin ? apiUrl : ''})};\n`;
+  server.get('/config.js', (_req, res) => {
+    res.type('application/javascript').set('Cache-Control', 'no-store').send(runtimeConfig);
+  });
 
   // Serve static files from /browser
   server.use(express.static(browserDistFolder, {
