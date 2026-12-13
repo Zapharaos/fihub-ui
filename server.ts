@@ -95,9 +95,9 @@ export function app(): express.Express {
         formAction: ["'self'"],
         scriptSrc: ["'self'"],
         // PrimeNG themes and Angular inject inline styles
-        styleSrc: ["'self'", "'unsafe-inline'"],
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
         imgSrc: ["'self'", 'data:', 'blob:', ...(apiOrigin ? [apiOrigin] : [])],
-        fontSrc: ["'self'", 'data:'],
+        fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com'],
         connectSrc: ["'self'", ...(apiOrigin ? [apiOrigin] : [])],
         ...(isProduction ? { upgradeInsecureRequests: [] } : {}),
       },
@@ -136,6 +136,8 @@ export function app(): express.Express {
 
     commonEngine
       .render({
+        // No critical CSS inlining: it loads the stylesheet through an onload handler, blocked by the CSP
+        inlineCriticalCss: false,
         bootstrap,
         documentFilePath: indexHtml,
         url: `${protocol}://${host}${originalUrl}`,
