@@ -1,5 +1,5 @@
 import {ModelsBankConnection} from '@core/api';
-import {environment} from '../../../environments/environment';
+import {apiUrl as runtimeApiUrl} from '@core/config/api-url';
 
 /** Countries offered by the add-bank wizard (ISO 3166-1 alpha-2), Enable Banking coverage. */
 export const BANK_COUNTRIES = [
@@ -18,7 +18,7 @@ export const BANK_SETTINGS_ROUTE = '/profile/bank';
 export const BANK_GUIDE_ROUTE = '/aide/connexions-bancaires';
 
 /** Redirect URL to register in the Enable Banking application (backend BANK_REDIRECT_URL). */
-export function bankRedirectUrl(apiUrl: string = environment.apiUrl): string {
+export function bankRedirectUrl(apiUrl: string = runtimeApiUrl()): string {
   return `${apiUrl.replace(/\/+$/, '')}/api/v1/bank/callback`;
 }
 

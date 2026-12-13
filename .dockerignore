@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+.angular
+.git
+.github
+.env
+*.local.md
+docs
