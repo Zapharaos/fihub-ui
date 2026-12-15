@@ -320,7 +320,7 @@
                     "changed": "이메일 주소가 변경되었습니다."
                 },
                 "change-address": "다른 주소 사용",
-                "start-over": "다시 시작"
+                "have-code": "{{email}}(으)로 받은 코드가 이미 있습니다"
             }
         },
         "two-factor": {
@@ -1051,6 +1051,9 @@
                 "email-unchanged": "이미 사용 중인 이메일 주소입니다.",
                 "email-change-expired": "코드가 만료되었거나 잘못된 코드를 너무 많이 입력했습니다. 다시 시작하세요."
             }
+        },
+        "otp-flow": {
+            "start-over": "다시 시작"
         }
     }
 }

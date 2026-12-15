@@ -403,7 +403,8 @@
                     "submit": "Change",
                     "send-code": "Send me a code by email"
                 }
-            }
+            },
+            "start-over": "Start over"
         },
         "two-factor": {
             "title": "Two-factor authentication",
@@ -1267,7 +1268,7 @@
                     "changed": "Your email address has been changed."
                 },
                 "change-address": "Use another address",
-                "start-over": "Start over"
+                "have-code": "I already have the code sent to {{email}}"
             }
         },
         "two-factor": {

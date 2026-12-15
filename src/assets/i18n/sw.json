@@ -320,7 +320,7 @@
                     "changed": "Anwani yako ya barua pepe imebadilishwa."
                 },
                 "change-address": "Tumia anwani nyingine",
-                "start-over": "Anza upya"
+                "have-code": "Tayari nina msimbo uliotumwa kwa {{email}}"
             }
         },
         "two-factor": {
@@ -1051,6 +1051,9 @@
                 "email-unchanged": "Hii tayari ni anwani yako ya barua pepe.",
                 "email-change-expired": "Msimbo umeisha muda au misimbo mingi isiyo sahihi imewekwa. Tafadhali anza upya."
             }
+        },
+        "otp-flow": {
+            "start-over": "Anza upya"
         }
     }
 }

@@ -320,7 +320,7 @@
                     "changed": "Tu dirección de correo ha cambiado."
                 },
                 "change-address": "Usar otra dirección",
-                "start-over": "Empezar de nuevo"
+                "have-code": "Ya tengo el código enviado a {{email}}"
             }
         },
         "two-factor": {
@@ -1051,6 +1051,9 @@
                 "email-unchanged": "Ya es tu dirección de correo.",
                 "email-change-expired": "El código ha caducado o se introdujeron demasiados códigos incorrectos. Vuelve a empezar."
             }
+        },
+        "otp-flow": {
+            "start-over": "Empezar de nuevo"
         }
     }
 }

@@ -320,7 +320,7 @@
                     "changed": "Il tuo indirizzo e-mail è stato modificato."
                 },
                 "change-address": "Usa un altro indirizzo",
-                "start-over": "Ricomincia"
+                "have-code": "Ho già il codice inviato a {{email}}"
             }
         },
         "two-factor": {
@@ -1051,6 +1051,9 @@
                 "email-unchanged": "È già il tuo indirizzo e-mail.",
                 "email-change-expired": "Il codice è scaduto o sono stati inseriti troppi codici errati. Ricomincia."
             }
+        },
+        "otp-flow": {
+            "start-over": "Ricomincia"
         }
     }
 }

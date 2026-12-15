@@ -5,4 +5,8 @@
 >
   <!-- Extra content of the page (e.g. links of a step) -->
   <ng-content/>
+  @if (currentIndex() > 0) {
+    <!-- Never stuck on a step: back to the first one (the pending request simply expires on the server) -->
+    <p-button [link]="true" size="small" (onClick)="restart()" [label]="'auth.otp-flow.start-over' | translate"/>
+  }
 </app-auth-form>

@@ -72,17 +72,16 @@ export enum EmailChangeStep {
         <p class="text-sm text-surface-500 dark:text-surface-400 text-center max-w-[24rem] m-0">
           {{ 'profile.security.email.current' | translate: {email: currentEmail()} }}
         </p>
+        @if (newEmail()) {
+          <!-- Came back from step 3: the code already sent stays valid -->
+          <p-button [link]="true" size="small" (onClick)="backToCode()" [label]="'profile.security.email.have-code' | translate: {email: newEmail()}"/>
+        }
       } @else if (step() === Step.Confirm) {
         <div class="flex flex-col items-center gap-1 max-w-[24rem]">
           <p class="text-sm text-surface-500 dark:text-surface-400 text-center m-0">
             {{ 'profile.security.email.code-sent' | translate: {email: newEmail()} }}
           </p>
-          <!-- Not stuck here: type another address (sends a new code) or start over -->
-          <div class="flex items-center justify-center">
-            <p-button [link]="true" (onClick)="changeAddress()" [label]="'profile.security.email.change-address' | translate"/>
-            <span class="font-black">⸱</span>
-            <p-button [link]="true" (onClick)="startOver()" [label]="'profile.security.email.start-over' | translate"/>
-          </div>
+          <p-button [link]="true" size="small" (onClick)="changeAddress()" [label]="'profile.security.email.change-address' | translate"/>
         </div>
       }
     </ng-template>
@@ -192,6 +191,12 @@ export class ChangeEmailComponent implements OnInit {
   protected changeAddress(): void {
     const steps = this.method() === 'totp' ? this.totpSteps : this.emailSteps;
     this.authFlow?.goToStep(steps.length - 2);
+  }
+
+  /** Step 2 -> step 3 when a code was already sent to the new address */
+  protected backToCode(): void {
+    const steps = this.method() === 'totp' ? this.totpSteps : this.emailSteps;
+    this.authFlow?.goToStep(steps.length - 1);
   }
 
   /** Back to the identity check, dropping the pending change */

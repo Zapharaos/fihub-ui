@@ -94,6 +94,12 @@ export class PasswordComponent implements OnInit {
     });
   }
 
+  /** Flow restarted: back to the authenticator code mode */
+  protected onRestarted(): void {
+    this.useRecoveryCode.set(false);
+    this.steps[this.twoFactorStepIndex].formConfig = this.totpConfig;
+  }
+
   /** Second factor step: authenticator code, or a recovery code for a user who lost their phone */
   protected toggleRecoveryCode(): void {
     this.useRecoveryCode.update(v => !v);
@@ -169,8 +175,6 @@ export class PasswordComponent implements OnInit {
     } catch (error: unknown) {
       if ((error as ResponseError).status === 401) {
         // Pending request expired (15 minutes or too many wrong codes): start again
-        this.useRecoveryCode.set(false);
-        this.steps[this.twoFactorStepIndex].formConfig = this.totpConfig;
         this.authFlow.restart();
         this.notificationService.showToastWarn('auth.two-factor.messages.reset-expired');
         throw new AuthFlowHandledError();

@@ -76,6 +76,8 @@ describe('ChangeEmailComponent', () => {
     component.authFlow = flow as unknown as AuthFlowComponent;
     component['changeAddress']();
     expect(flow.goToStep).toHaveBeenCalledWith(1);
+    component['backToCode']();
+    expect(flow.goToStep).toHaveBeenCalledWith(2);
     component['startOver']();
     expect(flow.restart).toHaveBeenCalled();
   });

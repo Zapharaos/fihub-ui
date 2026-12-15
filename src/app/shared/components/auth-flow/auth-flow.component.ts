@@ -1,4 +1,6 @@
-import {AfterViewInit, Component, Input, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, EventEmitter, Input, OnInit, Output, signal, ViewChild} from '@angular/core';
+import {Button} from 'primeng/button';
+import {TranslatePipe} from '@ngx-translate/core';
 import {AuthFormComponent, AuthFormFieldConfig} from "@shared/components/auth-form/auth-form.component";
 import {FormGroup} from "@angular/forms";
 import {AuthOtpStore, AuthRequestKey} from "@shared/stores/auth-otp.service";
@@ -21,7 +23,9 @@ export class AuthFlowHandledError extends Error {}
 @Component({
   selector: 'app-auth-flow',
   imports: [
-    AuthFormComponent
+    AuthFormComponent,
+    Button,
+    TranslatePipe,
   ],
   templateUrl: './auth-flow.component.html',
   styleUrl: './auth-flow.component.scss'
@@ -31,6 +35,10 @@ export class AuthFlowComponent implements OnInit, AfterViewInit {
   @Input() title?: string | undefined;
   @Input() steps: AuthFlowStep[] = [];
   @Input() authRequestKey!: AuthRequestKey;
+  /** Emitted when the user (or a step) restarts the flow, so that the page can reset its own state */
+  @Output() restarted = new EventEmitter<void>();
+  /** Index of the displayed step: past the first one, a "start over" link is shown so that no step is a dead end */
+  readonly currentIndex = signal(0);
   currentStepFormConfig: AuthFormFieldConfig = {};
   readyForNextStep = true;
 
@@ -146,6 +154,7 @@ export class AuthFlowComponent implements OnInit, AfterViewInit {
   restart() {
     this.readyForNextStep = true;
     this.authOtpStore.set(this.authRequestKey, {currentStepIndex: 0});
+    this.restarted.emit();
   }
 
   /** Back to an earlier step, keeping the request data (e.g. to type another address) */
@@ -162,6 +171,7 @@ export class AuthFlowComponent implements OnInit, AfterViewInit {
   }
 
   private applyStep(index: number) {
+    this.currentIndex.set(index);
     const nextStepFormConfig = this.steps[index]?.formConfig;
     setTimeout(() => {
       this.authFormComponent.setConfig(nextStepFormConfig);
