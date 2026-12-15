@@ -246,7 +246,8 @@
                   label="{{'auth.links.register' | translate}}"
                   />
               }
-              @if (fieldConfig.hasPasswordLink) {
+              <!-- Separator only between two links -->
+              @if (fieldConfig.hasPasswordLink && (fieldConfig.hasLoginLink || fieldConfig.hasRegisterLink)) {
                 <span class="font-black">⸱</span>
               }
               @if (fieldConfig.hasPasswordLink) {

@@ -31,7 +31,7 @@ export class LoginComponent implements OnInit {
     hasEmail: true,
     hasPassword: true,
     submitLabel: "auth.login.submit",
-    hasRegisterLink: true,
+    hasRegisterLink: false, // shown once the API confirms that signups are open
     hasPasswordLink: true,
   };
 
