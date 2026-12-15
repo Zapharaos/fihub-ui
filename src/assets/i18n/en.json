@@ -345,7 +345,9 @@
                 "password-feedback": "Password length must be from 8 to 64 characters.",
                 "confirmation": "Password confirmation does not match.",
                 "agreement": "You must agree to the terms and conditions.",
-                "verification": "Verification code is invalid."
+                "verification": "Verification code is invalid.",
+                "email-unchanged": "This is already your email address.",
+                "email-change-expired": "The code expired or too many wrong codes were entered. Please start again."
             }
         },
         "links": {
@@ -417,8 +419,10 @@
                 "code-invalid": "Invalid code. Please try again."
             },
             "messages": {
-                "challenge-expired": "Your verification expired. Please log in again."
-            }
+                "challenge-expired": "Your verification expired. Please log in again.",
+                "reset-expired": "The verification expired. Please start again."
+            },
+            "reset-description": "Your account has two-factor authentication: enter the 6-digit code from your authenticator app."
         }
     },
     "brokers": {
@@ -1171,7 +1175,8 @@
                 "title": "Personal information",
                 "first-name": "First name",
                 "last-name": "Last name",
-                "description": "This information is visible on your account."
+                "description": "This information is visible on your account.",
+                "change-email": "Change it in Security"
             },
             "session": {
                 "title": "Current session",
@@ -1244,6 +1249,22 @@
             "recovery": {
                 "title": "Recovery codes",
                 "action": "Regenerate"
+            },
+            "email": {
+                "title": "Email address",
+                "page-title": "Change your email address",
+                "page-description": "Confirm it's you, then enter the new address: it will receive a code to confirm it.",
+                "steps": {
+                    "address": "New address",
+                    "confirm": "Confirmation"
+                },
+                "current": "Current address: {{email}}",
+                "code-sent": "Enter the code sent to {{email}}.",
+                "send-code": "Send a code",
+                "submit": "Change the email",
+                "messages": {
+                    "changed": "Your email address has been changed."
+                }
             }
         },
         "two-factor": {
@@ -1376,6 +1397,10 @@
             "two-factor-recovery-used": {
                 "title": "Recovery code used",
                 "body": "A recovery code was used to log in to your account. Generate new codes if you are running low."
+            },
+            "email-changed": {
+                "title": "Email address changed",
+                "body": "The email address of your account was changed from {{old_email}} to {{new_email}}. If this was not you, change your password and contact support immediately."
             }
         },
         "empty-unread": "No unread notifications."

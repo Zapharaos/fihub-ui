@@ -1,22 +1,50 @@
-import {Component} from '@angular/core';
+import {Component, DestroyRef, inject, OnInit, signal, ViewChild} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {TranslatePipe} from '@ngx-translate/core';
+import {Button} from 'primeng/button';
+import {AuthFormFieldConfig} from "@shared/components/auth-form/auth-form.component";
+import {ResponseError} from "@shared/utils/errors";
 import {Router} from "@angular/router";
 import {AuthService} from "@core/api";
 import {NotificationService} from "@shared/services/notification.service";
 import {FormGroup} from "@angular/forms";
 import {AuthOtpStore, AuthRequestKey} from "@shared/stores/auth-otp.service";
 import {LanguageService} from "@shared/services/language.service";
-import {AuthFlowComponent, AuthFlowStep} from "@shared/components/auth-flow/auth-flow.component";
+import {AuthFlowComponent, AuthFlowHandledError, AuthFlowStep} from "@shared/components/auth-flow/auth-flow.component";
 import {firstValueFrom} from "rxjs";
+import {HttpContext} from "@angular/common/http";
+import {SKIP_AUTH_REDIRECT} from "@core/services/auth.service";
 
 @Component({
   selector: 'app-password',
   imports: [
-    AuthFlowComponent
+    AuthFlowComponent,
+    Button,
+    TranslatePipe,
   ],
   templateUrl: './password.component.html',
   styleUrl: './password.component.scss'
 })
-export class PasswordComponent {
+export class PasswordComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
+
+  @ViewChild(AuthFlowComponent) authFlow!: AuthFlowComponent;
+
+  /** Index of the second factor step (two-factor authentication enabled only) */
+  protected readonly twoFactorStepIndex = 2;
+  protected readonly currentStep = signal(0);
+  protected readonly useRecoveryCode = signal(false);
+
+  private readonly totpConfig: AuthFormFieldConfig = {
+    hasOtp: true,
+    autoSubmitOtp: true,
+    otpLabel: "auth.two-factor.code-label",
+    submitLabel: "auth.two-factor.submit",
+  };
+  private readonly recoveryConfig: AuthFormFieldConfig = {
+    hasRecoveryCode: true,
+    submitLabel: "auth.two-factor.submit",
+  };
 
   protected readonly authRequestKey: AuthRequestKey = AuthRequestKey.ResetPassword;
   steps: AuthFlowStep[] = [
@@ -36,6 +64,12 @@ export class PasswordComponent {
       onSubmit: (form: FormGroup) => this.verify(form),
     },
     {
+      // The email code alone is not enough when two-factor authentication is enabled
+      formConfig: this.totpConfig,
+      onSubmit: (form: FormGroup) => this.verifyTwoFactor(form),
+      skip: () => !this.authOtpStore.get(this.authRequestKey)?.twoFactorRequired,
+    },
+    {
       formConfig: {
         hasPasswordFeedback: true,
         hasConfirmation: true,
@@ -52,6 +86,19 @@ export class PasswordComponent {
     private authOtpStore: AuthOtpStore,
     private languageService: LanguageService,
   ) {
+  }
+
+  ngOnInit(): void {
+    this.authOtpStore.getAsObservable(this.authRequestKey)?.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((request) => {
+      this.currentStep.set(request?.currentStepIndex ?? 0);
+    });
+  }
+
+  /** Second factor step: authenticator code, or a recovery code for a user who lost their phone */
+  protected toggleRecoveryCode(): void {
+    this.useRecoveryCode.update(v => !v);
+    this.steps[this.twoFactorStepIndex].formConfig = this.useRecoveryCode() ? this.recoveryConfig : this.totpConfig;
+    this.authFlow.refreshStep();
   }
 
   async forgot(userForm: FormGroup): Promise<void> {
@@ -91,12 +138,45 @@ export class PasswordComponent {
       )
     );
 
-    // Success : store request data
+    // Success : store request data (pending until the second factor when two-factor authentication is enabled)
     this.authOtpStore.set(this.authRequestKey, {
       ...this.authOtpStore.get(this.authRequestKey)!,
       requestID: request.request_id,
       expiresAt: request.expires_at,
+      twoFactorRequired: request.two_factor_required ?? false,
     });
+  }
+
+  async verifyTwoFactor(userForm: FormGroup): Promise<void> {
+    const pending = this.authOtpStore.get(this.authRequestKey);
+    const code = String((this.useRecoveryCode() ? userForm.value.recovery_code : userForm.value.otp) ?? '').trim();
+
+    try {
+      const request = await firstValueFrom(
+        this.authService.verifyPasswordResetTwoFactor({
+          user_id: pending?.identifier,
+          request_id: pending?.requestID,
+          code,
+        }, 'body', false, {context: new HttpContext().set(SKIP_AUTH_REDIRECT, true)})
+      );
+      // The final request allowing the reset
+      this.authOtpStore.set(this.authRequestKey, {
+        ...pending,
+        requestID: request.request_id,
+        expiresAt: request.expires_at,
+        twoFactorRequired: false,
+      });
+    } catch (error: unknown) {
+      if ((error as ResponseError).status === 401) {
+        // Pending request expired (15 minutes or too many wrong codes): start again
+        this.useRecoveryCode.set(false);
+        this.steps[this.twoFactorStepIndex].formConfig = this.totpConfig;
+        this.authFlow.restart();
+        this.notificationService.showToastWarn('auth.two-factor.messages.reset-expired');
+        throw new AuthFlowHandledError();
+      }
+      throw error;
+    }
   }
 
   async reset(userForm: FormGroup): Promise<void> {

@@ -13,6 +13,7 @@ export const routes: Routes = [
       {path: 'account', component: AccountComponent},
       {path: 'security', loadComponent: () => import('@modules/profile/pages/security/security.component').then(m => m.SecurityComponent)},
       {path: 'security/password', loadComponent: () => import('@modules/profile/pages/security/change-password.component').then(m => m.ChangePasswordComponent)},
+      {path: 'security/email', loadComponent: () => import('@modules/profile/pages/security/change-email.component').then(m => m.ChangeEmailComponent)},
       {path: 'security/two-factor', loadComponent: () => import('@modules/profile/pages/security/two-factor-setup.component').then(m => m.TwoFactorSetupComponent)},
       {path: 'sessions', component: SessionsComponent},
       {path: 'mcp', component: McpComponent},

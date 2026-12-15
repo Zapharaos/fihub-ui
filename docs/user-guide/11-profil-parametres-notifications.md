@@ -4,13 +4,13 @@
 
 ### Compte
 - **Photo de profil** : importer, remplacer ou supprimer (JPEG, PNG, WebP ou GIF, 5 Mo max).
-- **Informations personnelles** : prénom et nom.
+- **Informations personnelles** : prénom et nom. L'e-mail y est affiché mais se modifie depuis **Sécurité**.
 - **Session actuelle**.
 - **Zone de danger** : **Supprimer le compte** efface définitivement le compte et toutes ses données.
 
 ### Sécurité
 
-Une ligne par réglage : mot de passe, authentification à deux facteurs et, une fois celle-ci activée, codes de récupération. Le changement de mot de passe et l'activation de l'authentification à deux facteurs s'ouvrent sur leur propre page, en étapes.
+Une ligne par réglage : adresse e-mail, mot de passe, authentification à deux facteurs et, une fois celle-ci activée, codes de récupération. Le changement d'e-mail ou de mot de passe et l'activation de l'authentification à deux facteurs s'ouvrent sur leur propre page, en étapes.
 
 #### Authentification à deux facteurs
 Protégez votre compte avec un code issu d'une application d'authentification (Google Authenticator, Microsoft Authenticator, Aegis, 1Password...) en plus du mot de passe. Elle est facultative.
@@ -26,6 +26,12 @@ Une fois activée, la connexion demande le code de l'application après le mot d
 - **Désactiver** (code de l'application ou code de récupération requis).
 
 Si vous perdez à la fois votre téléphone et vos codes de récupération, contactez l'administrateur de votre instance Fihub.
+
+#### Adresse e-mail
+**Modifier** ouvre une page en trois étapes :
+1. **Vérification** : si l'authentification à deux facteurs est activée, saisissez le code de votre application d'authentification. Sinon, cliquez sur **M'envoyer un code par e-mail** (envoyé à votre adresse actuelle) et saisissez-le.
+2. **Nouvelle adresse** : saisissez-la puis **Envoyer un code** : un code est envoyé à la nouvelle adresse.
+3. **Confirmation** : saisissez ce code. L'e-mail est modifié et une notification **Adresse e-mail modifiée** est créée.
 
 #### Mot de passe
 **Modifier** ouvre une page en deux étapes :

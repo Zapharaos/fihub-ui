@@ -228,7 +228,8 @@
                 "title": "Личные данные",
                 "first-name": "Имя",
                 "last-name": "Фамилия",
-                "description": "This information is visible on your account."
+                "description": "This information is visible on your account.",
+                "change-email": "Изменить в разделе «Безопасность»"
             },
             "session": {
                 "title": "Текущий сеанс",
@@ -301,6 +302,22 @@
             "recovery": {
                 "title": "Коды восстановления",
                 "action": "Создать заново"
+            },
+            "email": {
+                "title": "Электронная почта",
+                "page-title": "Смена адреса электронной почты",
+                "page-description": "Подтвердите личность, затем введите новый адрес: на него придёт код подтверждения.",
+                "steps": {
+                    "address": "Новый адрес",
+                    "confirm": "Подтверждение"
+                },
+                "current": "Текущий адрес: {{email}}",
+                "code-sent": "Введите код, отправленный на {{email}}.",
+                "send-code": "Отправить код",
+                "submit": "Сменить адрес",
+                "messages": {
+                    "changed": "Адрес электронной почты изменён."
+                }
             }
         },
         "two-factor": {
@@ -413,6 +430,10 @@
             "two-factor-recovery-used": {
                 "title": "Использован резервный код",
                 "body": "Для входа в аккаунт был использован резервный код. Создайте новые коды, если их осталось мало."
+            },
+            "email-changed": {
+                "title": "Адрес электронной почты изменён",
+                "body": "Адрес вашего аккаунта изменён с {{old_email}} на {{new_email}}. Если это были не вы, смените пароль и срочно свяжитесь с поддержкой."
             }
         },
         "empty-unread": "No unread notifications."
@@ -1013,6 +1034,20 @@
             "manage": "Manage connection",
             "not-found": "The bank connection of this account cannot be found (deleted?). Reconnect the bank from the bank connections.",
             "history": "Synchronization history"
+        }
+    },
+    "auth": {
+        "two-factor": {
+            "reset-description": "На вашем аккаунте включена двухфакторная аутентификация: введите 6-значный код из приложения.",
+            "messages": {
+                "reset-expired": "Срок проверки истёк. Начните заново."
+            }
+        },
+        "form": {
+            "error": {
+                "email-unchanged": "Это уже ваш адрес электронной почты.",
+                "email-change-expired": "Код истёк или введено слишком много неверных кодов. Начните заново."
+            }
         }
     }
 }

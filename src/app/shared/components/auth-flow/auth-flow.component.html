@@ -2,4 +2,7 @@
   [title]="title"
   [fieldConfig]="currentStepFormConfig"
   (formSubmit)="submit($event)"
-></app-auth-form>
+>
+  <!-- Extra content of the page (e.g. links of a step) -->
+  <ng-content/>
+</app-auth-form>

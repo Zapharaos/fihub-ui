@@ -10,6 +10,7 @@ import {Message} from 'primeng/message';
 import {Skeleton} from 'primeng/skeleton';
 import {ModelsTwoFactorStatus, TwoFactorService} from '@core/api';
 import {NotificationService} from '@shared/services/notification.service';
+import {AuthService} from '@core/services/auth.service';
 import {UtcDatePipe} from '@shared/pipes/utc-date.pipe';
 import {handleErrors, ResponseError} from '@shared/utils/errors';
 import {RecoveryCodesComponent} from '@modules/profile/components/two-factor/recovery-codes.component';
@@ -22,8 +23,8 @@ export const LOW_RECOVERY_CODES = 3;
 export type TwoFactorCodeAction = 'disable' | 'regenerate';
 
 /**
- * Security tab: one row per setting (password, two-factor authentication, recovery codes).
- * Changing the password and enabling two-factor authentication open their own page;
+ * Security tab: one row per setting (email, password, two-factor authentication, recovery codes).
+ * Changing the email or the password and enabling two-factor authentication open their own page;
  * disabling and regenerating the recovery codes only ask for a code, in a dialog.
  */
 @Component({
@@ -33,6 +34,16 @@ export type TwoFactorCodeAction = 'disable' | 'regenerate';
   template: `
     <section class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40
                     divide-y divide-surface-200 dark:divide-surface-800">
+
+      <!-- Email -->
+      <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-6">
+        <span [class]="rowIcon"><i class="pi pi-envelope"></i></span>
+        <div class="flex flex-col gap-0.5 flex-1 min-w-0">
+          <h2 class="text-sm font-semibold m-0">{{ 'profile.security.email.title' | translate }}</h2>
+          <p class="text-xs text-surface-500 dark:text-surface-400 m-0 truncate">{{ email }}</p>
+        </div>
+        <p-button size="small" severity="secondary" routerLink="email" [label]="'profile.security.password.action' | translate"/>
+      </div>
 
       <!-- Password -->
       <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-6">
@@ -143,6 +154,7 @@ export type TwoFactorCodeAction = 'disable' | 'regenerate';
 export class SecurityComponent implements OnInit {
   private readonly api = inject(TwoFactorService);
   private readonly toast = inject(NotificationService);
+  protected readonly email = inject(AuthService).currentUser?.email ?? '';
 
   protected readonly dateTime: Intl.DateTimeFormatOptions = {dateStyle: 'medium', timeStyle: 'short'};
   protected readonly isCompleteCode = isCompleteCode;

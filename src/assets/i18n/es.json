@@ -228,7 +228,8 @@
                 "title": "Información personal",
                 "first-name": "Nombre",
                 "last-name": "Apellidos",
-                "description": "This information is visible on your account."
+                "description": "This information is visible on your account.",
+                "change-email": "Cambiarla en Seguridad"
             },
             "session": {
                 "title": "Sesión actual",
@@ -301,6 +302,22 @@
             "recovery": {
                 "title": "Códigos de recuperación",
                 "action": "Regenerar"
+            },
+            "email": {
+                "title": "Correo electrónico",
+                "page-title": "Cambiar tu correo electrónico",
+                "page-description": "Confirma tu identidad y escribe la nueva dirección: recibirá un código para confirmarla.",
+                "steps": {
+                    "address": "Nueva dirección",
+                    "confirm": "Confirmación"
+                },
+                "current": "Dirección actual: {{email}}",
+                "code-sent": "Introduce el código enviado a {{email}}.",
+                "send-code": "Enviar un código",
+                "submit": "Cambiar el correo",
+                "messages": {
+                    "changed": "Tu dirección de correo ha cambiado."
+                }
             }
         },
         "two-factor": {
@@ -413,6 +430,10 @@
             "two-factor-recovery-used": {
                 "title": "Código de recuperación usado",
                 "body": "Se usó un código de recuperación para iniciar sesión en tu cuenta. Genera nuevos códigos si te quedan pocos."
+            },
+            "email-changed": {
+                "title": "Correo electrónico cambiado",
+                "body": "El correo de tu cuenta ha pasado de {{old_email}} a {{new_email}}. Si no fuiste tú, cambia tu contraseña y contacta con soporte de inmediato."
             }
         },
         "empty-unread": "No unread notifications."
@@ -1013,6 +1034,20 @@
             "manage": "Manage connection",
             "not-found": "The bank connection of this account cannot be found (deleted?). Reconnect the bank from the bank connections.",
             "history": "Synchronization history"
+        }
+    },
+    "auth": {
+        "two-factor": {
+            "reset-description": "Tu cuenta tiene la autenticación en dos pasos: introduce el código de 6 dígitos de tu aplicación de autenticación.",
+            "messages": {
+                "reset-expired": "La verificación ha caducado. Vuelve a empezar."
+            }
+        },
+        "form": {
+            "error": {
+                "email-unchanged": "Ya es tu dirección de correo.",
+                "email-change-expired": "El código ha caducado o se introdujeron demasiados códigos incorrectos. Vuelve a empezar."
+            }
         }
     }
 }

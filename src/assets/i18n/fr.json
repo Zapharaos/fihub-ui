@@ -349,7 +349,9 @@
                 "password-feedback": "Le mot de passe doit contenir entre 8 et 64 caractères.",
                 "confirmation": "La confirmation ne correspond pas au mot de passe.",
                 "agreement": "Vous devez accepter les conditions d'utilisation.",
-                "verification": "Le code de vérification est invalide."
+                "verification": "Le code de vérification est invalide.",
+                "email-unchanged": "C'est déjà votre adresse e-mail.",
+                "email-change-expired": "Le code a expiré ou trop de codes erronés ont été saisis. Veuillez recommencer."
             }
         },
         "links": {
@@ -421,8 +423,10 @@
                 "code-invalid": "Code invalide. Veuillez réessayer."
             },
             "messages": {
-                "challenge-expired": "Votre vérification a expiré. Veuillez vous reconnecter."
-            }
+                "challenge-expired": "Votre vérification a expiré. Veuillez vous reconnecter.",
+                "reset-expired": "La vérification a expiré. Veuillez recommencer."
+            },
+            "reset-description": "Votre compte est protégé par l'authentification à deux facteurs : saisissez le code à 6 chiffres de votre application d'authentification."
         }
     },
     "assets": {
@@ -1171,7 +1175,8 @@
                 "title": "Informations personnelles",
                 "first-name": "Prénom",
                 "last-name": "Nom",
-                "description": "Ces informations sont visibles sur votre compte."
+                "description": "Ces informations sont visibles sur votre compte.",
+                "change-email": "La modifier dans Sécurité"
             },
             "session": {
                 "title": "Session actuelle",
@@ -1244,6 +1249,22 @@
             "recovery": {
                 "title": "Codes de récupération",
                 "action": "Régénérer"
+            },
+            "email": {
+                "title": "Adresse e-mail",
+                "page-title": "Changer votre adresse e-mail",
+                "page-description": "Confirmez votre identité, puis saisissez la nouvelle adresse : elle recevra un code pour la confirmer.",
+                "steps": {
+                    "address": "Nouvelle adresse",
+                    "confirm": "Confirmation"
+                },
+                "current": "Adresse actuelle : {{email}}",
+                "code-sent": "Saisissez le code envoyé à {{email}}.",
+                "send-code": "Envoyer un code",
+                "submit": "Changer l'e-mail",
+                "messages": {
+                    "changed": "Votre adresse e-mail a été modifiée."
+                }
             }
         },
         "two-factor": {
@@ -1376,6 +1397,10 @@
             "two-factor-recovery-used": {
                 "title": "Code de récupération utilisé",
                 "body": "Un code de récupération a été utilisé pour vous connecter. Générez de nouveaux codes s'il vous en reste peu."
+            },
+            "email-changed": {
+                "title": "Adresse e-mail modifiée",
+                "body": "L'adresse e-mail de votre compte est passée de {{old_email}} à {{new_email}}. Si ce n'est pas vous, changez votre mot de passe et contactez le support immédiatement."
             }
         },
         "empty-unread": "Aucune notification non lue."

@@ -228,7 +228,8 @@
                 "title": "Taarifa binafsi",
                 "first-name": "Jina la kwanza",
                 "last-name": "Jina la ukoo",
-                "description": "This information is visible on your account."
+                "description": "This information is visible on your account.",
+                "change-email": "Ibadilishe kwenye Usalama"
             },
             "session": {
                 "title": "Kipindi cha sasa",
@@ -301,6 +302,22 @@
             "recovery": {
                 "title": "Misimbo ya urejeshaji",
                 "action": "Tengeneza upya"
+            },
+            "email": {
+                "title": "Anwani ya barua pepe",
+                "page-title": "Badilisha anwani yako ya barua pepe",
+                "page-description": "Thibitisha utambulisho wako, kisha weka anwani mpya: itapokea msimbo wa kuithibitisha.",
+                "steps": {
+                    "address": "Anwani mpya",
+                    "confirm": "Uthibitisho"
+                },
+                "current": "Anwani ya sasa: {{email}}",
+                "code-sent": "Weka msimbo uliotumwa kwa {{email}}.",
+                "send-code": "Tuma msimbo",
+                "submit": "Badilisha barua pepe",
+                "messages": {
+                    "changed": "Anwani yako ya barua pepe imebadilishwa."
+                }
             }
         },
         "two-factor": {
@@ -413,6 +430,10 @@
             "two-factor-recovery-used": {
                 "title": "Msimbo wa urejeshaji umetumika",
                 "body": "Msimbo wa urejeshaji umetumika kuingia kwenye akaunti yako. Tengeneza mipya ikiwa imebaki michache."
+            },
+            "email-changed": {
+                "title": "Barua pepe imebadilishwa",
+                "body": "Barua pepe ya akaunti yako imebadilishwa kutoka {{old_email}} hadi {{new_email}}. Kama si wewe, badilisha nenosiri na wasiliana na msaada mara moja."
             }
         },
         "empty-unread": "No unread notifications."
@@ -1013,6 +1034,20 @@
             "manage": "Manage connection",
             "not-found": "The bank connection of this account cannot be found (deleted?). Reconnect the bank from the bank connections.",
             "history": "Synchronization history"
+        }
+    },
+    "auth": {
+        "two-factor": {
+            "reset-description": "Akaunti yako ina uthibitishaji wa hatua mbili: weka msimbo wa tarakimu 6 kutoka kwenye programu yako ya uthibitishaji.",
+            "messages": {
+                "reset-expired": "Uthibitisho umeisha muda. Tafadhali anza upya."
+            }
+        },
+        "form": {
+            "error": {
+                "email-unchanged": "Hii tayari ni anwani yako ya barua pepe.",
+                "email-change-expired": "Msimbo umeisha muda au misimbo mingi isiyo sahihi imewekwa. Tafadhali anza upya."
+            }
         }
     }
 }

@@ -9,7 +9,14 @@ import {ResponseError} from "@shared/utils/errors";
 export interface AuthFlowStep {
   formConfig: AuthFormFieldConfig;
   onSubmit: (form: FormGroup) => Promise<void>;
+  /** Optional step: skipped when this returns true at the time the previous step completes */
+  skip?: () => boolean;
 }
+
+/**
+ * Thrown by a step that already handled its failure (e.g. restarted the flow): no error is displayed.
+ */
+export class AuthFlowHandledError extends Error {}
 
 @Component({
   selector: 'app-auth-flow',
@@ -108,12 +115,16 @@ export class AuthFlowComponent implements OnInit, AfterViewInit {
       // Attempt to submit the form using the current step's onSubmit method
       await this.steps[index].onSubmit(form)
 
-      // Check if there is a next step and move to it
-      if (index + 1 < this.steps.length) {
+      // Check if there is a next step (skipping the optional ones not needed) and move to it
+      let next = index + 1;
+      while (next < this.steps.length && this.steps[next].skip?.()) {
+        next++;
+      }
+      if (next < this.steps.length) {
         this.readyForNextStep = true; // Allow the next step to be applied
         this.authOtpStore.set(this.authRequestKey, {
           ...this.authOtpStore.get(this.authRequestKey)!,
-          currentStepIndex: index + 1,
+          currentStepIndex: next,
         });
       }
       else {
@@ -121,12 +132,26 @@ export class AuthFlowComponent implements OnInit, AfterViewInit {
         this.authOtpStore.reset(this.authRequestKey);
       }
     } catch(error: unknown) {
-      // Handle any errors that occur during form submission
-      this.authFormComponent.handleError(error as ResponseError);
+      // Handle any errors that occur during form submission (unless the step already did)
+      if (!(error instanceof AuthFlowHandledError)) {
+        this.authFormComponent.handleError(error as ResponseError);
+      }
     } finally {
       // Reset loading state regardless of success or failure
       this.authFormComponent.setLoading(false);
     }
+  }
+
+  /** Back to the first step, e.g. when the request expired */
+  restart() {
+    this.readyForNextStep = true;
+    this.authOtpStore.set(this.authRequestKey, {currentStepIndex: 0});
+  }
+
+  /** Re-applies the configuration of the current step (after the step changed its formConfig) */
+  refreshStep() {
+    const index = this.authOtpStore.get(this.authRequestKey)?.currentStepIndex ?? 0;
+    this.applyStep(index);
   }
 
   private applyStep(index: number) {

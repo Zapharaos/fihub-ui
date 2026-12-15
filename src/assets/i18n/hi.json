@@ -228,7 +228,8 @@
                 "title": "व्यक्तिगत जानकारी",
                 "first-name": "पहला नाम",
                 "last-name": "उपनाम",
-                "description": "This information is visible on your account."
+                "description": "This information is visible on your account.",
+                "change-email": "सुरक्षा में बदलें"
             },
             "session": {
                 "title": "वर्तमान सत्र",
@@ -301,6 +302,22 @@
             "recovery": {
                 "title": "रिकवरी कोड",
                 "action": "फिर से बनाएँ"
+            },
+            "email": {
+                "title": "ईमेल पता",
+                "page-title": "अपना ईमेल पता बदलें",
+                "page-description": "अपनी पहचान सत्यापित करें, फिर नया पता डालें: उस पर पुष्टि कोड भेजा जाएगा।",
+                "steps": {
+                    "address": "नया पता",
+                    "confirm": "पुष्टि"
+                },
+                "current": "वर्तमान पता: {{email}}",
+                "code-sent": "{{email}} पर भेजा गया कोड डालें।",
+                "send-code": "कोड भेजें",
+                "submit": "ईमेल बदलें",
+                "messages": {
+                    "changed": "आपका ईमेल पता बदल दिया गया है।"
+                }
             }
         },
         "two-factor": {
@@ -413,6 +430,10 @@
             "two-factor-recovery-used": {
                 "title": "रिकवरी कोड उपयोग किया गया",
                 "body": "आपके खाते में लॉग इन करने के लिए एक रिकवरी कोड का उपयोग किया गया। कम कोड बचे हों तो नए बनाएँ।"
+            },
+            "email-changed": {
+                "title": "ईमेल पता बदला गया",
+                "body": "आपके खाते का ईमेल {{old_email}} से {{new_email}} में बदला गया। अगर यह आपने नहीं किया, तो तुरंत पासवर्ड बदलें और सहायता से संपर्क करें।"
             }
         },
         "empty-unread": "No unread notifications."
@@ -1013,6 +1034,20 @@
             "manage": "Manage connection",
             "not-found": "The bank connection of this account cannot be found (deleted?). Reconnect the bank from the bank connections.",
             "history": "Synchronization history"
+        }
+    },
+    "auth": {
+        "two-factor": {
+            "reset-description": "आपके खाते में दो-चरणीय प्रमाणीकरण चालू है: अपने ऑथेंटिकेटर ऐप का 6 अंकों का कोड डालें।",
+            "messages": {
+                "reset-expired": "सत्यापन की समय-सीमा समाप्त हो गई। फिर से शुरू करें।"
+            }
+        },
+        "form": {
+            "error": {
+                "email-unchanged": "यह पहले से आपका ईमेल पता है।",
+                "email-change-expired": "कोड की समय-सीमा समाप्त हो गई या बहुत अधिक गलत कोड डाले गए। फिर से शुरू करें।"
+            }
         }
     }
 }

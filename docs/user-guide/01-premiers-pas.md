@@ -27,7 +27,8 @@ La réinitialisation se fait par **code de vérification envoyé par e-mail** :
 
 1. Saisissez votre e-mail et cliquez sur **Envoyer la demande**.
 2. Recopiez le **code de vérification** reçu puis **Vérifier**.
-3. Choisissez un nouveau mot de passe et validez avec **Réinitialiser**.
+3. Si l'authentification à deux facteurs est activée sur le compte, saisissez le code de votre application d'authentification (ou choisissez **Utiliser un code de récupération**). Le code reçu par e-mail ne suffit pas : une personne ayant accès à votre boîte mail ne peut pas prendre le contrôle de votre compte.
+4. Choisissez un nouveau mot de passe et validez avec **Réinitialiser**.
 
 Si un code a déjà été envoyé, l'application vous l'indique. Si la demande a expiré, recommencez depuis l'étape 1.
 

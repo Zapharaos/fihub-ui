@@ -4,13 +4,13 @@
 
 ### Account
 - **Profile picture**: upload, replace or delete (JPEG, PNG, WebP or GIF, 5 MB max).
-- **Personal information**: first name and last name.
+- **Personal information**: first name and last name. The email is shown here but changes from **Security**.
 - **Current session**.
 - **Danger zone**: **Delete account** permanently erases the account and all its data.
 
 ### Security
 
-One row per setting: password, two-factor authentication and, once it is enabled, recovery codes. Changing the password and enabling two-factor authentication open their own page, in steps.
+One row per setting: email address, password, two-factor authentication and, once it is enabled, recovery codes. Changing the email or the password and enabling two-factor authentication open their own page, in steps.
 
 #### Two-factor authentication
 Protect your account with a code from an authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password...) in addition to your password. It is optional.
@@ -26,6 +26,12 @@ Once enabled, logging in asks for the code of the app after the password. If you
 - **Disable** (requires a code from the app or a recovery code).
 
 If you lose both your phone and your recovery codes, contact the administrator of your Fihub instance.
+
+#### Email address
+**Change** opens a page in three steps:
+1. **Verification**: with two-factor authentication enabled, enter the code of your authenticator app. Otherwise, click **Send me a code by email** (sent to your current address) and enter it.
+2. **New address**: enter it, then **Send a code**: a code is sent to the new address.
+3. **Confirmation**: enter that code. The email changes and a **Email address changed** notification is created.
 
 #### Password
 **Change** opens a page in two steps:

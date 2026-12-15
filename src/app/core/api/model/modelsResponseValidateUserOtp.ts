@@ -12,5 +12,9 @@
 export interface ModelsResponseValidateUserOtp { 
     expires_at?: string;
     request_id?: string;
+    /**
+     * TwoFactorRequired is set by the forgotten password when two-factor authentication is enabled: request_id must then be exchanged with an authenticator or recovery code (/auth/password/reset/otp/2fa)
+     */
+    two_factor_required?: boolean;
 }
 

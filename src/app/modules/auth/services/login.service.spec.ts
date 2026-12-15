@@ -38,7 +38,7 @@ describe('LoginService', () => {
 
   it('completes the login with the code', async () => {
     const user = await firstValueFrom(service.verifyTwoFactor('chal', '123456'));
-    expect(jwt['verifyTwoFactorLogin']).toHaveBeenCalledWith({challenge_token: 'chal', code: '123456'});
+    expect(jwt['verifyTwoFactorLogin']).toHaveBeenCalledWith({challenge_token: 'chal', code: '123456'}, 'body', false, expect.objectContaining({context: expect.anything()}));
     expect(user.email).toBe('jane@example.com');
   });
 });

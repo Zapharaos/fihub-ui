@@ -158,6 +158,16 @@ export class AuthFormComponent implements OnInit {
         this.formService.setFieldErrors('email', ['submit-used']);
         break;
 
+      // Email - Same as the current one (email change)
+      case 'email-unchanged':
+        this.messageError = this.translateService.instant('auth.form.error.email-unchanged');
+        break;
+
+      // Email change - Cancelled after too many wrong codes, or expired
+      case 'email-change-expired':
+        this.messageError = this.translateService.instant('auth.form.error.email-change-expired');
+        break;
+
       // Password - Default
       case 'password-required':
       case 'password-invalid':

@@ -38,6 +38,8 @@ export function toNotificationView(n: ModelsNotification): NotificationView {
       return view('pi-shield', 'warn', 'two-factor-disabled', {});
     case 'two_factor_recovery_used':
       return view('pi-key', 'warn', 'two-factor-recovery-used', {});
+    case 'email_changed':
+      return view('pi-envelope', 'warn', 'email-changed', {old_email: str('old_email'), new_email: str('new_email')});
     case 'sync_completed':
       return view('pi-sync', 'success', 'sync-completed', {account_name: str('account_name'), imported: str('imported')});
     case 'sync_failed':

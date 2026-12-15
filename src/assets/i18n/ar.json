@@ -228,7 +228,8 @@
                 "title": "المعلومات الشخصية",
                 "first-name": "الاسم الأول",
                 "last-name": "اسم العائلة",
-                "description": "This information is visible on your account."
+                "description": "This information is visible on your account.",
+                "change-email": "تغييره في الأمان"
             },
             "session": {
                 "title": "الجلسة الحالية",
@@ -301,6 +302,22 @@
             "recovery": {
                 "title": "رموز الاسترداد",
                 "action": "إعادة الإنشاء"
+            },
+            "email": {
+                "title": "البريد الإلكتروني",
+                "page-title": "تغيير بريدك الإلكتروني",
+                "page-description": "أكّد هويتك ثم أدخل العنوان الجديد: سيصله رمز لتأكيده.",
+                "steps": {
+                    "address": "العنوان الجديد",
+                    "confirm": "التأكيد"
+                },
+                "current": "العنوان الحالي: {{email}}",
+                "code-sent": "أدخل الرمز المُرسل إلى {{email}}.",
+                "send-code": "إرسال رمز",
+                "submit": "تغيير البريد",
+                "messages": {
+                    "changed": "تم تغيير بريدك الإلكتروني."
+                }
             }
         },
         "two-factor": {
@@ -413,6 +430,10 @@
             "two-factor-recovery-used": {
                 "title": "تم استخدام رمز استرداد",
                 "body": "تم استخدام رمز استرداد لتسجيل الدخول إلى حسابك. أنشئ رموزًا جديدة إذا تبقّى القليل منها."
+            },
+            "email-changed": {
+                "title": "تم تغيير البريد الإلكتروني",
+                "body": "تم تغيير بريد حسابك من {{old_email}} إلى {{new_email}}. إن لم تكن أنت، غيّر كلمة المرور وتواصل مع الدعم فورًا."
             }
         },
         "empty-unread": "No unread notifications."
@@ -1013,6 +1034,20 @@
             "manage": "Manage connection",
             "not-found": "The bank connection of this account cannot be found (deleted?). Reconnect the bank from the bank connections.",
             "history": "Synchronization history"
+        }
+    },
+    "auth": {
+        "two-factor": {
+            "reset-description": "حسابك محمي بالمصادقة الثنائية: أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة.",
+            "messages": {
+                "reset-expired": "انتهت صلاحية التحقق. يُرجى البدء من جديد."
+            }
+        },
+        "form": {
+            "error": {
+                "email-unchanged": "هذا هو بريدك الإلكتروني الحالي بالفعل.",
+                "email-change-expired": "انتهت صلاحية الرمز أو أُدخلت رموز خاطئة كثيرة. يُرجى البدء من جديد."
+            }
         }
     }
 }

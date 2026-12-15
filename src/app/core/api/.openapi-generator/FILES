@@ -84,6 +84,9 @@ model/modelsCashFlowCounterparty.ts
 model/modelsCashFlowMonth.ts
 model/modelsCredentialsInput.ts
 model/modelsCredentialsStatus.ts
+model/modelsEmailChangeConfirmInput.ts
+model/modelsEmailChangeRequestInput.ts
+model/modelsEmailChangeRequestResponse.ts
 model/modelsImportCommitInput.ts
 model/modelsImportPresetColumn.ts
 model/modelsImportPresetInfo.ts
@@ -101,6 +104,7 @@ model/modelsMCPTokenCreated.ts
 model/modelsManualPriceInput.ts
 model/modelsNotification.ts
 model/modelsNotificationPage.ts
+model/modelsPasswordResetTwoFactorInput.ts
 model/modelsPermission.ts
 model/modelsPortfolioAllocation.ts
 model/modelsPortfolioAllocationItem.ts

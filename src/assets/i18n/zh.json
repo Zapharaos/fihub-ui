@@ -228,7 +228,8 @@
                 "title": "个人信息",
                 "first-name": "名",
                 "last-name": "姓",
-                "description": "This information is visible on your account."
+                "description": "This information is visible on your account.",
+                "change-email": "在“安全”中修改"
             },
             "session": {
                 "title": "当前会话",
@@ -301,6 +302,22 @@
             "recovery": {
                 "title": "恢复码",
                 "action": "重新生成"
+            },
+            "email": {
+                "title": "邮箱地址",
+                "page-title": "更改邮箱地址",
+                "page-description": "请先确认身份，然后输入新地址：新地址将收到确认码。",
+                "steps": {
+                    "address": "新地址",
+                    "confirm": "确认"
+                },
+                "current": "当前地址：{{email}}",
+                "code-sent": "请输入发送到 {{email}} 的验证码。",
+                "send-code": "发送验证码",
+                "submit": "更改邮箱",
+                "messages": {
+                    "changed": "您的邮箱地址已更改。"
+                }
             }
         },
         "two-factor": {
@@ -413,6 +430,10 @@
             "two-factor-recovery-used": {
                 "title": "已使用恢复码",
                 "body": "有人使用恢复码登录了您的账户。如果恢复码所剩无几，请生成新的恢复码。"
+            },
+            "email-changed": {
+                "title": "邮箱地址已更改",
+                "body": "您账户的邮箱已从 {{old_email}} 更改为 {{new_email}}。如果不是您本人操作，请立即更改密码并联系支持。"
             }
         },
         "empty-unread": "No unread notifications."
@@ -1013,6 +1034,20 @@
             "manage": "Manage connection",
             "not-found": "The bank connection of this account cannot be found (deleted?). Reconnect the bank from the bank connections.",
             "history": "Synchronization history"
+        }
+    },
+    "auth": {
+        "two-factor": {
+            "reset-description": "您的账户已启用双重身份验证：请输入身份验证器应用中的 6 位数验证码。",
+            "messages": {
+                "reset-expired": "验证已过期，请重新开始。"
+            }
+        },
+        "form": {
+            "error": {
+                "email-unchanged": "这已经是您的邮箱地址。",
+                "email-change-expired": "验证码已过期或输入错误次数过多，请重新开始。"
+            }
         }
     }
 }

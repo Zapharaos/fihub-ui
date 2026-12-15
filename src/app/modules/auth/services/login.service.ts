@@ -1,3 +1,5 @@
+import {SKIP_AUTH_REDIRECT} from "@core/services/auth.service";
+import {HttpContext} from "@angular/common/http";
 import {Injectable} from '@angular/core';
 import {ModelsUser, ModelsUserWithPassword} from "@core/api";
 import {firstValueFrom, from, Observable} from "rxjs";
@@ -43,7 +45,9 @@ export class LoginService {
    */
   verifyTwoFactor(challengeToken: string, code: string): Observable<ModelsUser> {
     return from((async () => {
-      await firstValueFrom(this.JwtAuthService.verifyTwoFactorLogin({challenge_token: challengeToken, code}));
+      await firstValueFrom(this.JwtAuthService.verifyTwoFactorLogin({challenge_token: challengeToken, code}, 'body', false,
+        // An expired challenge (401) is handled by the login page: no global "session expired" redirect
+        {context: new HttpContext().set(SKIP_AUTH_REDIRECT, true)}));
       return this.loadUser();
     })());
   }
