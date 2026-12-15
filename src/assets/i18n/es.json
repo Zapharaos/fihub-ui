@@ -301,7 +301,8 @@
             },
             "recovery": {
                 "title": "Códigos de recuperación",
-                "action": "Regenerar"
+                "action": "Regenerar",
+                "description": "Códigos de un solo uso para iniciar sesión, o restablecer tu contraseña, si ya no tienes tu aplicación de autenticación (móvil perdido o nuevo). Guárdalos en un lugar seguro."
             },
             "email": {
                 "title": "Correo electrónico",
@@ -317,7 +318,9 @@
                 "submit": "Cambiar el correo",
                 "messages": {
                     "changed": "Tu dirección de correo ha cambiado."
-                }
+                },
+                "change-address": "Usar otra dirección",
+                "start-over": "Empezar de nuevo"
             }
         },
         "two-factor": {

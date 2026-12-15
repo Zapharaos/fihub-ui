@@ -1248,7 +1248,8 @@
             },
             "recovery": {
                 "title": "Codes de récupération",
-                "action": "Régénérer"
+                "action": "Régénérer",
+                "description": "Codes à usage unique pour vous connecter, ou réinitialiser votre mot de passe, si vous n'avez plus votre application d'authentification (téléphone perdu ou changé). Conservez-les en lieu sûr."
             },
             "email": {
                 "title": "Adresse e-mail",
@@ -1264,7 +1265,9 @@
                 "submit": "Changer l'e-mail",
                 "messages": {
                     "changed": "Votre adresse e-mail a été modifiée."
-                }
+                },
+                "change-address": "Utiliser une autre adresse",
+                "start-over": "Recommencer"
             }
         },
         "two-factor": {

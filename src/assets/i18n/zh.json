@@ -301,7 +301,8 @@
             },
             "recovery": {
                 "title": "恢复码",
-                "action": "重新生成"
+                "action": "重新生成",
+                "description": "一次性代码，在您无法使用身份验证器应用（手机丢失或更换）时用于登录或重置密码。请妥善保管。"
             },
             "email": {
                 "title": "邮箱地址",
@@ -317,7 +318,9 @@
                 "submit": "更改邮箱",
                 "messages": {
                     "changed": "您的邮箱地址已更改。"
-                }
+                },
+                "change-address": "使用其他地址",
+                "start-over": "重新开始"
             }
         },
         "two-factor": {

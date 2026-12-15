@@ -301,7 +301,8 @@
             },
             "recovery": {
                 "title": "Codici di recupero",
-                "action": "Rigenera"
+                "action": "Rigenera",
+                "description": "Codici monouso per accedere, o reimpostare la password, se non hai più la tua app di autenticazione (telefono perso o cambiato). Conservali in un luogo sicuro."
             },
             "email": {
                 "title": "Indirizzo e-mail",
@@ -317,7 +318,9 @@
                 "submit": "Cambia l'e-mail",
                 "messages": {
                     "changed": "Il tuo indirizzo e-mail è stato modificato."
-                }
+                },
+                "change-address": "Usa un altro indirizzo",
+                "start-over": "Ricomincia"
             }
         },
         "two-factor": {

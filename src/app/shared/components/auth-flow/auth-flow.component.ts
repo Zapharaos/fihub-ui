@@ -148,6 +148,13 @@ export class AuthFlowComponent implements OnInit, AfterViewInit {
     this.authOtpStore.set(this.authRequestKey, {currentStepIndex: 0});
   }
 
+  /** Back to an earlier step, keeping the request data (e.g. to type another address) */
+  goToStep(index: number) {
+    const request = this.authOtpStore.get(this.authRequestKey);
+    this.readyForNextStep = true;
+    this.authOtpStore.set(this.authRequestKey, {...request, currentStepIndex: index});
+  }
+
   /** Re-applies the configuration of the current step (after the step changed its formConfig) */
   refreshStep() {
     const index = this.authOtpStore.get(this.authRequestKey)?.currentStepIndex ?? 0;

@@ -1248,7 +1248,8 @@
             },
             "recovery": {
                 "title": "Recovery codes",
-                "action": "Regenerate"
+                "action": "Regenerate",
+                "description": "Single-use codes to log in, or reset your password, if you no longer have your authenticator app (lost or new phone). Keep them somewhere safe."
             },
             "email": {
                 "title": "Email address",
@@ -1264,7 +1265,9 @@
                 "submit": "Change the email",
                 "messages": {
                     "changed": "Your email address has been changed."
-                }
+                },
+                "change-address": "Use another address",
+                "start-over": "Start over"
             }
         },
         "two-factor": {

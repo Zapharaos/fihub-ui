@@ -1,5 +1,5 @@
 import {NgTemplateOutlet} from '@angular/common';
-import {Component, DestroyRef, inject, OnInit, signal} from '@angular/core';
+import {Component, DestroyRef, inject, OnInit, signal, ViewChild} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {TranslatePipe} from '@ngx-translate/core';
 import {FormGroup} from "@angular/forms";
@@ -7,14 +7,15 @@ import {Router} from "@angular/router";
 import {firstValueFrom} from "rxjs";
 import {Step, StepList, Stepper} from 'primeng/stepper';
 import {Skeleton} from 'primeng/skeleton';
-import {AuthFlowComponent, AuthFlowStep} from "@shared/components/auth-flow/auth-flow.component";
+import {Button} from 'primeng/button';
+import {AuthFlowComponent, AuthFlowHandledError, AuthFlowStep} from "@shared/components/auth-flow/auth-flow.component";
 import {AuthFormFieldConfig} from "@shared/components/auth-form/auth-form.component";
 import {AuthOtpStore, AuthRequestKey} from "@shared/stores/auth-otp.service";
 import {TwoFactorService, UserService} from "@core/api";
 import {AuthService} from "@core/services/auth.service";
 import {NotificationService} from "@shared/services/notification.service";
 import {LanguageService} from "@shared/services/language.service";
-import {handleErrors} from "@shared/utils/errors";
+import {handleErrors, ResponseError} from "@shared/utils/errors";
 import {SecurityPageHeaderComponent} from "./security-page-header.component";
 import {PasswordChangeMethod} from "./change-password.component";
 
@@ -34,7 +35,7 @@ export enum EmailChangeStep {
  */
 @Component({
   selector: 'app-change-email',
-  imports: [AuthFlowComponent, NgTemplateOutlet, TranslatePipe, Stepper, StepList, Step, Skeleton, SecurityPageHeaderComponent],
+  imports: [AuthFlowComponent, NgTemplateOutlet, TranslatePipe, Button, Stepper, StepList, Step, Skeleton, SecurityPageHeaderComponent],
   template: `
     <div class="flex flex-col gap-6">
       <app-security-page-header title="profile.security.email.page-title" description="profile.security.email.page-description"/>
@@ -72,9 +73,17 @@ export enum EmailChangeStep {
           {{ 'profile.security.email.current' | translate: {email: currentEmail()} }}
         </p>
       } @else if (step() === Step.Confirm) {
-        <p class="text-sm text-surface-500 dark:text-surface-400 text-center max-w-[24rem] m-0">
-          {{ 'profile.security.email.code-sent' | translate: {email: newEmail()} }}
-        </p>
+        <div class="flex flex-col items-center gap-1 max-w-[24rem]">
+          <p class="text-sm text-surface-500 dark:text-surface-400 text-center m-0">
+            {{ 'profile.security.email.code-sent' | translate: {email: newEmail()} }}
+          </p>
+          <!-- Not stuck here: type another address (sends a new code) or start over -->
+          <div class="flex items-center justify-center">
+            <p-button [link]="true" (onClick)="changeAddress()" [label]="'profile.security.email.change-address' | translate"/>
+            <span class="font-black">⸱</span>
+            <p-button [link]="true" (onClick)="startOver()" [label]="'profile.security.email.start-over' | translate"/>
+          </div>
+        </div>
       }
     </ng-template>
   `,
@@ -90,6 +99,8 @@ export class ChangeEmailComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly Step = EmailChangeStep;
+  @ViewChild(AuthFlowComponent) authFlow?: AuthFlowComponent;
+
   protected readonly emailKey = AuthRequestKey.ChangeEmail;
   protected readonly totpKey = AuthRequestKey.ChangeEmailTotp;
 
@@ -177,6 +188,17 @@ export class ChangeEmailComponent implements OnInit {
     this.method.set(method);
   }
 
+  /** Step 3 -> step 2: the identity check stays valid (15 minutes), a new code goes to the new address */
+  protected changeAddress(): void {
+    const steps = this.method() === 'totp' ? this.totpSteps : this.emailSteps;
+    this.authFlow?.goToStep(steps.length - 2);
+  }
+
+  /** Back to the identity check, dropping the pending change */
+  protected startOver(): void {
+    this.authFlow?.restart();
+  }
+
   async generateOtp(key: AuthRequestKey): Promise<void> {
     const request = await firstValueFrom(this.userService.generateEmailChangeOTP({}, this.languageService.language?.code));
     if (request.method !== 'totp') {
@@ -202,10 +224,22 @@ export class ChangeEmailComponent implements OnInit {
   async requestChange(form: FormGroup): Promise<void> {
     const key = this.key();
     const email = String(form.value.email ?? '').trim();
-    const response = await firstValueFrom(this.userService.requestEmailChange(
-      {request_id: this.authOtpStore.get(key)?.requestID, email},
-      this.languageService.language?.code,
-    ));
+    let response;
+    try {
+      response = await firstValueFrom(this.userService.requestEmailChange(
+        {request_id: this.authOtpStore.get(key)?.requestID, email},
+        this.languageService.language?.code,
+      ));
+    } catch (error: unknown) {
+      const e = error as ResponseError;
+      if (e.status === 404 || e.error?.message === 'argument-invalid') {
+        // The identity check expired (15 minutes): start again
+        this.startOver();
+        this.notificationService.showToastWarn('auth.two-factor.messages.reset-expired');
+        throw new AuthFlowHandledError();
+      }
+      throw error;
+    }
     this.authOtpStore.set(key, {
       ...this.authOtpStore.get(key)!,
       newEmail: email,

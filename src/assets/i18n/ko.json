@@ -301,7 +301,8 @@
             },
             "recovery": {
                 "title": "복구 코드",
-                "action": "재생성"
+                "action": "재생성",
+                "description": "인증 앱을 더 이상 사용할 수 없을 때(휴대폰 분실 또는 교체) 로그인하거나 비밀번호를 재설정하는 일회용 코드입니다. 안전한 곳에 보관하세요."
             },
             "email": {
                 "title": "이메일 주소",
@@ -317,7 +318,9 @@
                 "submit": "이메일 변경",
                 "messages": {
                     "changed": "이메일 주소가 변경되었습니다."
-                }
+                },
+                "change-address": "다른 주소 사용",
+                "start-over": "다시 시작"
             }
         },
         "two-factor": {

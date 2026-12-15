@@ -93,6 +93,7 @@ export type TwoFactorCodeAction = 'disable' | 'regenerate';
           <span [class]="rowIcon"><i class="pi pi-key"></i></span>
           <div class="flex flex-col gap-0.5 flex-1 min-w-0">
             <h2 class="text-sm font-semibold m-0">{{ 'profile.security.recovery.title' | translate }}</h2>
+            <p class="text-xs text-surface-500 dark:text-surface-400 m-0">{{ 'profile.security.recovery.description' | translate }}</p>
             <p class="text-xs m-0" [class]="lowRecoveryCodes() ? 'text-orange-600 dark:text-orange-400' : 'text-surface-500 dark:text-surface-400'">
               {{ 'profile.two-factor.recovery.remaining' | translate: {count: status()?.recovery_codes_remaining ?? 0} }}
               @if (lowRecoveryCodes()) {

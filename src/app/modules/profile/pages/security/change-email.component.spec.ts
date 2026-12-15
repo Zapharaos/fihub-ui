@@ -1,12 +1,13 @@
 import {TestBed} from '@angular/core/testing';
 import {FormControl, FormGroup} from '@angular/forms';
 import {Router} from '@angular/router';
-import {of} from 'rxjs';
+import {of, throwError} from 'rxjs';
 import {TwoFactorService, UserService} from '@core/api';
 import {AuthService} from '@core/services/auth.service';
 import {NotificationService} from '@shared/services/notification.service';
 import {LanguageService} from '@shared/services/language.service';
 import {AuthOtpStore, AuthRequestKey} from '@shared/stores/auth-otp.service';
+import {AuthFlowComponent, AuthFlowHandledError} from '@shared/components/auth-flow/auth-flow.component';
 import {ChangeEmailComponent, EmailChangeStep} from './change-email.component';
 
 describe('ChangeEmailComponent', () => {
@@ -67,5 +68,25 @@ describe('ChangeEmailComponent', () => {
     expect(component['emailSteps']).toHaveLength(4);
     expect(component['emailSteps'][0].formConfig.allowPristineSubmit).toBe(true);
     expect(api['generateEmailChangeOTP']).not.toHaveBeenCalled();
+  });
+
+  it('step 3 is not a dead end: another address, or start over', () => {
+    component.useMethod('totp');
+    const flow = {goToStep: jest.fn(), restart: jest.fn()};
+    component.authFlow = flow as unknown as AuthFlowComponent;
+    component['changeAddress']();
+    expect(flow.goToStep).toHaveBeenCalledWith(1);
+    component['startOver']();
+    expect(flow.restart).toHaveBeenCalled();
+  });
+
+  it('starts over when the identity check expired', async () => {
+    component.useMethod('totp');
+    const flow = {goToStep: jest.fn(), restart: jest.fn()};
+    component.authFlow = flow as unknown as AuthFlowComponent;
+    api['requestEmailChange'].mockReturnValue(throwError(() => ({status: 404})));
+    await expect(component['totpSteps'][1].onSubmit(new FormGroup({email: new FormControl('new@test.ut')})))
+      .rejects.toBeInstanceOf(AuthFlowHandledError);
+    expect(flow.restart).toHaveBeenCalled();
   });
 });

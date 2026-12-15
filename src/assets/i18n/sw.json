@@ -301,7 +301,8 @@
             },
             "recovery": {
                 "title": "Misimbo ya urejeshaji",
-                "action": "Tengeneza upya"
+                "action": "Tengeneza upya",
+                "description": "Misimbo ya matumizi mara moja ya kuingia, au kuweka upya nenosiri, ikiwa huna tena programu yako ya uthibitishaji (simu imepotea au mpya). Ihifadhi mahali salama."
             },
             "email": {
                 "title": "Anwani ya barua pepe",
@@ -317,7 +318,9 @@
                 "submit": "Badilisha barua pepe",
                 "messages": {
                     "changed": "Anwani yako ya barua pepe imebadilishwa."
-                }
+                },
+                "change-address": "Tumia anwani nyingine",
+                "start-over": "Anza upya"
             }
         },
         "two-factor": {
