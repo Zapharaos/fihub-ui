@@ -71,6 +71,7 @@ describe('toNotificationView', () => {
     expect(recap.titleKey).toBe('notifications.types.recap-weekly.title');
     expect(recap.tone).toBe('info');
     expect(recap.params).toEqual({value: '1260', currency: 'EUR', change: '-60', change_percent: '-5',
-      from: '2027-01-25', to: '2027-01-31', best: 'AAA (10 %)', worst: '-'});
+      from: '2027-01-25', to: '2027-01-31', best: 'AAA (10 %)', worst: '-'});    expect(recap.link).toEqual({path: '/dashboard', query: {period: '7D'}});
+    expect(toNotificationView({type: 'portfolio_recap_yearly', data: {}}).link?.query).toEqual({period: '1Y'});
   });
 });

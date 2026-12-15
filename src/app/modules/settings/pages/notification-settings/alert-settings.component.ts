@@ -2,10 +2,9 @@ import {Component, computed, inject, signal} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {TranslatePipe} from '@ngx-translate/core';
 import {ToggleSwitch} from 'primeng/toggleswitch';
-import {Button} from 'primeng/button';
 import {InputNumber} from 'primeng/inputnumber';
 import {Message} from 'primeng/message';
-import {ModelsUserPreferences, NotificationService as NotificationApiService, UserService} from '@core/api';
+import {ModelsUserPreferences, UserService} from '@core/api';
 import {AuthService} from '@core/services/auth.service';
 import {NotificationService} from '@shared/services/notification.service';
 import {handleErrors, ResponseError} from '@shared/utils/errors';
@@ -13,7 +12,7 @@ import {handleErrors, ResponseError} from '@shared/utils/errors';
 /** Boolean alert preferences, in display order. */
 export const ALERT_TOGGLES = ['alert_strong_move', 'alert_sync_broken', 'alert_missing_price', 'alert_consent_expiring'] as const;
 /** Periodic recap preferences (opt-in), in display order. */
-export const RECAP_TOGGLES = ['recap_daily', 'recap_weekly', 'recap_monthly'] as const;
+export const RECAP_TOGGLES = ['recap_daily', 'recap_weekly', 'recap_monthly', 'recap_yearly'] as const;
 export type AlertToggle = typeof ALERT_TOGGLES[number] | typeof RECAP_TOGGLES[number];
 
 /** Default strong move threshold (percent). */
@@ -37,7 +36,7 @@ export function isAlertEnabled(user: ModelsUserPreferences | null | undefined, k
 @Component({
   selector: 'app-alert-settings',
   host: {class: 'flex flex-col gap-8'},
-  imports: [TranslatePipe, FormsModule, Button, ToggleSwitch, InputNumber, Message],
+  imports: [TranslatePipe, FormsModule, ToggleSwitch, InputNumber, Message],
   template: `
       <section class="flex flex-col gap-3">
         <div class="flex flex-col gap-0.5">
@@ -70,52 +69,13 @@ export function isAlertEnabled(user: ModelsUserPreferences | null | undefined, k
         </div>
       </section>
 
-      <section class="flex flex-col gap-3">
-        <div class="flex flex-col gap-0.5">
-          <h2 class="text-base font-semibold m-0">{{ 'settings.recaps.title' | translate }}</h2>
-          <p class="text-xs text-surface-500 dark:text-surface-400 m-0">{{ 'settings.recaps.description' | translate }}</p>
-        </div>
-        <div class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 divide-y divide-surface-200 dark:divide-surface-800">
-          @for (key of recapToggles; track key) {
-            <div class="flex flex-row items-center justify-between gap-4 p-5 sm:p-6">
-              <label class="flex flex-col gap-0.5" [for]="'recap-' + key">
-                <span class="text-sm font-medium">{{ 'settings.recaps.' + key + '.title' | translate }}</span>
-                <span class="text-xs text-surface-500 dark:text-surface-400">{{ 'settings.recaps.' + key + '.description' | translate }}</span>
-              </label>
-              <p-button size="small" severity="secondary" icon="pi pi-send" class="ml-auto shrink-0"
-                        [label]="'settings.recaps.send-example' | translate" [loading]="sendingExample() === key" (onClick)="sendExample(key)" />
-              <p-toggleswitch class="shrink-0" [inputId]="'recap-' + key" [ngModel]="alertEnabled(key)" [disabled]="savingAlerts()"
-                              (onChange)="onToggle(key, $event.checked)" />
-            </div>
-          }
-        </div>
-      </section>
   `,
 })
 export class AlertSettingsComponent {
   private readonly auth = inject(AuthService);
   private readonly userService = inject(UserService);
   private readonly toast = inject(NotificationService);
-  private readonly notificationApi = inject(NotificationApiService);
-  protected readonly sendingExample = signal<string | undefined>(undefined);
-
-  /** Sends now an example of a recap (recap_weekly -> weekly), in-app and to the channels of the rules. */
-  protected sendExample(key: string): void {
-    this.sendingExample.set(key);
-    this.notificationApi.sendTestRecap(key.replace('recap_', '')).subscribe({
-      next: () => {
-        this.sendingExample.set(undefined);
-        this.toast.showToastSuccess('settings.recaps.example-sent');
-      },
-      error: e => {
-        this.sendingExample.set(undefined);
-        handleErrors(e, this.toast);
-      },
-    });
-  }
-
   protected readonly alertToggles = ALERT_TOGGLES;
-  protected readonly recapToggles = RECAP_TOGGLES;
   protected readonly savingAlerts = signal(false);
   protected readonly thresholdInvalid = signal(false);
   protected readonly threshold = computed(() => this.auth.user()?.alert_move_threshold ?? DEFAULT_ALERT_THRESHOLD);

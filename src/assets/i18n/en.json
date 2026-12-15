@@ -808,7 +808,7 @@
         },
         "recaps": {
             "title": "Recaps",
-            "description": "Optional summaries of how your portfolio did over a period: value, performance excluding deposits and withdrawals, and the best and worst positions. Like alerts, they appear in the app and can be sent to your channels.",
+            "description": "Summaries of how your portfolio did over a period. Turn on the ones you want: they always appear in the app, and you can also send them to channels. Messages sent to channels stay short and link to the detailed view in Fihub.",
             "recap_daily": {
                 "title": "Daily recap",
                 "description": "Each morning: the value and performance of your portfolio the day before, with its best and worst position."
@@ -821,8 +821,13 @@
                 "title": "Monthly recap",
                 "description": "On the first of each month: how your portfolio did over the previous month."
             },
-            "send-example": "Send an example",
-            "example-sent": "Example sent: check your notifications and your channels."
+            "recap_yearly": {
+                "title": "Yearly recap",
+                "description": "On January 1: how your portfolio did over the previous year."
+            },
+            "in-app-only": "In the app only",
+            "channels": "Channel",
+            "channels-help": "Next to each recap, pick a channel to also receive it outside the app. A recap only goes to the channel picked here, whatever the Delivery tab says."
         }
     },
     "transactions": {
@@ -1517,9 +1522,14 @@
             "recap-monthly": {
                 "title": "Monthly portfolio recap",
                 "body": "Value {{value}} {{currency}}, {{change}} {{currency}} ({{change_percent}} %) from {{from}} to {{to}}, deposits excluded. Best: {{best}} · Worst: {{worst}}."
+            },
+            "recap-yearly": {
+                "title": "Yearly portfolio recap",
+                "body": "Value {{value}} {{currency}}, {{change}} {{currency}} ({{change_percent}} %) from {{from}} to {{to}}, deposits excluded. Best: {{best}} · Worst: {{worst}}."
             }
         },
-        "empty-unread": "No unread notifications."
+        "empty-unread": "No unread notifications.",
+        "view-details": "View details"
     },
     "privacy": {
         "hideAll": "Hide all amounts",
@@ -2576,7 +2586,7 @@
     },
     "notification-settings": {
         "title": "Notification settings",
-        "subtitle": "Choose where and how often you receive notifications.",
+        "subtitle": "Choose where notifications go, which alerts are raised and which recaps you get.",
         "types": {
             "email": "Email",
             "discord": "Discord",
@@ -2592,15 +2602,15 @@
             "url-keep": "Leave empty to keep the current URL.",
             "email-help": "Notifications are sent to your account email address.",
             "webhook-help": "A JSON POST is sent with this shape:",
-            "description": "The places outside Fihub where your notifications can be sent. Use Test to check a channel receives messages."
+            "description": "Where your notifications can be sent outside Fihub. Add a channel here first, then choose what it receives in the Delivery and Recaps tabs."
         },
         "rules": {
-            "title": "Delivery rules",
+            "title": "Delivery",
             "all": "All notifications",
             "no-channels": "Add a channel to configure delivery rules.",
             "description": "Choose, for each channel, which notifications it receives and how often: as they happen (instant), or grouped in one summary per day or per week. Set a value for all notifications, then refine it per category or per event if you want: the most specific choice wins, and \"Inherit\" follows the line above.",
             "all-help": "Default for every notification on this channel.",
-            "alert-off": "Alert turned off above: never raised."
+            "alert-off": "Turned off in the Alerts tab: never raised."
         },
         "values": {
             "inherit": "Inherit",
@@ -2726,6 +2736,10 @@
             "portfolio_recap_monthly": {
                 "title": "Monthly recap",
                 "description": "On the first of each month: how your portfolio did over the previous month."
+            },
+            "portfolio_recap_yearly": {
+                "title": "Yearly recap",
+                "description": "On January 1: how your portfolio did over the previous year."
             }
         },
         "category-help": {
@@ -2735,6 +2749,12 @@
             "bank": "The consent that lets Fihub read your bank accounts.",
             "analysis": "Issues found by the portfolio analysis.",
             "recaps": "Periodic summaries of your portfolio."
+        },
+        "tabs": {
+            "channels": "Channels",
+            "alerts": "Alerts",
+            "delivery": "Delivery",
+            "recaps": "Recaps"
         }
     }
 }

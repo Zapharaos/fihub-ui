@@ -58,9 +58,7 @@
             "recap_monthly": {
                 "title": "Monthly recap",
                 "description": "On the first of each month: how your portfolio did over the previous month."
-            },
-            "send-example": "Send an example",
-            "example-sent": "Example sent: check your notifications and your channels."
+            }
         }
     },
     "nav": {

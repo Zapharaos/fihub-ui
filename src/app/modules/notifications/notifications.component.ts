@@ -61,6 +61,10 @@ const PAGE_SIZE = 20;
                   {{ v.titleKey | translate }}
                 </span>
                 <span class="text-sm text-surface-600 dark:text-surface-300">{{ v.bodyKey | translate: v.params }}</span>
+                @if (v.link) {
+                  <a [routerLink]="v.link.path" [queryParams]="v.link.query" (click)="!n.read_at && markRead(n)"
+                     class="text-sm text-primary-500 hover:underline">{{ 'notifications.view-details' | translate }} <i class="pi pi-arrow-right text-xs"></i></a>
+                }
                 <span class="text-xs text-surface-400">{{ n.created_at | utcDate: dateTime }}</span>
               </div>
               <div class="flex items-center shrink-0">

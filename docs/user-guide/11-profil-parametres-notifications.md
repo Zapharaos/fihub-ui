@@ -55,28 +55,16 @@ Chaque jeton affiche son statut (Actif, Expiré, Révoqué), sa date de créatio
 - **Format de date** (sur cet appareil) : selon la langue, Jour/Mois/Année, Mois/Jour/Année, ISO (Année-Mois-Jour), Long.
 - **Devise d'analyse** : tous les montants sont convertis dans cette devise pour les statistiques.
 - **Masquer tous les montants**.
-- **Paramètres de notification** : lien vers la page qui regroupe les alertes, les canaux et les règles d'envoi (voir ci-dessous).
+- **Paramètres de notification** : lien vers la page qui regroupe les canaux, les alertes, les règles d'envoi et les récapitulatifs (voir ci-dessous).
 
 Une confirmation « Paramètres enregistrés. » s'affiche après chaque modification.
 
 ## Paramètres de notification (`/settings/notifications`)
 
-Accessible depuis **Paramètres** ou le bouton **Paramètres de notification** de la page Notifications. Les notifications s'affichent toujours dans Fihub ; cette page décide quelles alertes existent et si elles doivent aussi partir ailleurs. Chaque modification est enregistrée immédiatement.
+Accessible depuis **Paramètres** ou le bouton **Paramètres de notification** de la page Notifications. Les notifications s'affichent toujours dans Fihub ; cette page décide ce qui est déclenché et si cela part aussi ailleurs. Elle compte quatre onglets, et chaque modification est enregistrée immédiatement.
 
-### Ce qui déclenche une alerte
-Activez ou désactivez chaque alerte : **Fortes variations** (avec le **seuil de variation quotidienne**, de 0 à 100 %), **Synchronisation en échec**, **Cours manquants**, **Consentement bancaire expirant**. Une alerte désactivée n'est jamais créée, ni dans l'application ni sur vos canaux.
-
-### Récapitulatifs
-Des résumés facultatifs (désactivés par défaut) de l'évolution de votre portefeuille :
-
-- **Récap quotidien** : chaque matin, la journée de la veille.
-- **Récap hebdomadaire** : chaque lundi, la semaine écoulée (lundi à dimanche).
-- **Récap mensuel** : le 1er de chaque mois, le mois écoulé.
-
-Chacun indique la valeur du portefeuille en fin de période, sa variation hors versements et retraits (en montant et en %), le montant net versé, ainsi que la meilleure et la moins bonne ligne sur la période. Ils sont calculés avec les derniers cours connus au moment de l'envoi. Comme les autres notifications, ils s'affichent dans l'application et peuvent être envoyés sur vos canaux via la catégorie **Récapitulatifs** des règles d'envoi.
-
-### Canaux
-Un canal est un endroit en dehors de Fihub où recevoir vos notifications. **Créer** ouvre un formulaire :
+### Onglet Canaux
+Un canal est un endroit en dehors de Fihub où recevoir vos notifications. Ajoutez-en un ici d'abord, puis choisissez ce qu'il reçoit dans les onglets **Envoi** et **Récapitulatifs**. **Créer** ouvre un formulaire :
 
 - **Où envoyer** : **E-mail** (votre adresse de compte), **Discord**, **Slack** ou **Webhook** (tout service capable de recevoir un POST JSON). Le type ne change plus une fois le canal créé.
 - **Nom du canal** : pour le reconnaître, par exemple « Discord perso ».
@@ -88,14 +76,31 @@ Un canal est un endroit en dehors de Fihub où recevoir vos notifications. **Cr�
 
 Un webhook reçoit pour chaque notification un JSON de la forme `{"type", "title", "text", "data", "created_at", "username", "icon_url"}`.
 
-### Règles d'envoi
+### Onglet Alertes
+Activez ou désactivez chaque alerte : **Fortes variations** (avec le **seuil de variation quotidienne**, de 0 à 100 %), **Synchronisation en échec**, **Cours manquants**, **Consentement bancaire expirant**. Une alerte désactivée n'est jamais créée, ni dans l'application ni sur vos canaux.
+
+### Onglet Envoi
 Un tableau croise les notifications (lignes) et vos canaux (colonnes). Pour chaque case : **Désactivé**, **Immédiat**, **Quotidien** ou **Hebdomadaire**.
 
 - **Toutes les notifications** fixe la valeur par défaut d'un canal ; sans règle, un canal ne reçoit rien.
-- Dépliez une **catégorie** (Sécurité, Synchronisation, Alertes du portefeuille, Connexions bancaires, Analyse du portefeuille, Récapitulatifs) pour régler chaque **événement**.
+- Dépliez une **catégorie** (Sécurité, Synchronisation, Alertes du portefeuille, Connexions bancaires, Analyse du portefeuille) pour régler chaque **événement**.
 - **Hériter** reprend la valeur de la ligne au-dessus ; le choix le plus précis l'emporte (événement, puis catégorie, puis toutes).
 - **Immédiat** arrive en général en moins d'une minute. **Quotidien** regroupe tout dans un résumé envoyé chaque jour à 8 h (UTC), **Hebdomadaire** le lundi à 8 h (UTC).
-- Les lignes d'une alerte désactivée plus haut sont grisées : elle n'est jamais déclenchée.
+- Les lignes d'une alerte désactivée dans l'onglet Alertes sont grisées : elle n'est jamais déclenchée.
+
+Les récapitulatifs ne sont pas dans ce tableau : ils ont leur propre onglet.
+
+### Onglet Récapitulatifs
+Des résumés facultatifs (désactivés par défaut) de l'évolution de votre portefeuille :
+
+- **Récapitulatif quotidien** : chaque matin, la journée de la veille.
+- **Récapitulatif hebdomadaire** : chaque lundi, la semaine écoulée (lundi à dimanche).
+- **Récapitulatif mensuel** : le 1er de chaque mois, le mois écoulé.
+- **Récapitulatif annuel** : le 1er janvier, l'année écoulée.
+
+Pour chacun : l'interrupteur l'active, et la liste à côté choisit un canal où il est aussi envoyé (**Dans l'application uniquement** par défaut). Un récapitulatif ne va que sur le canal choisi ici, quel que soit le réglage de l'onglet Envoi.
+
+Dans l'application, un récapitulatif indique la valeur du portefeuille en fin de période, sa variation hors versements et retraits, et la meilleure et la moins bonne ligne. Le message envoyé sur un canal est court (valeur, variation, meilleure ligne) et se termine par un lien qui ouvre le tableau de bord sur cette période pour le détail. Dans la page Notifications, **Voir le détail** ouvre la même vue.
 
 > Les e-mails de notification peuvent être coupés par l'administrateur de l'instance. Les codes de connexion et de réinitialisation du mot de passe sont toujours envoyés.
 

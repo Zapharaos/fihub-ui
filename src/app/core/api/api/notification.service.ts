@@ -909,8 +909,8 @@ export class NotificationService {
 
     /**
      * Send an example recap
-     * Sends now the recap of the last complete period (daily, weekly or monthly), marked as a test, in-app and to the channels of the rules. Without portfolio data, sample figures are used.
-     * @param period daily, weekly or monthly
+     * Sends now the recap of the last complete period (daily, weekly, monthly or yearly), marked as a test, in-app and to the channels of the rules. Without portfolio data, sample figures are used.
+     * @param period daily, weekly, monthly or yearly
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */

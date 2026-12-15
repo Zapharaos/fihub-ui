@@ -907,21 +907,26 @@
         },
         "recaps": {
             "title": "Récapitulatifs",
-            "description": "Des résumés facultatifs de l'évolution de votre portefeuille sur une période : valeur, performance hors versements et retraits, meilleure et moins bonne ligne. Comme les alertes, ils s'affichent dans l'application et peuvent être envoyés sur vos canaux.",
+            "description": "Des résumés de l'évolution de votre portefeuille sur une période. Activez ceux que vous voulez : ils s'affichent toujours dans l'application et peuvent aussi être envoyés sur des canaux. Les messages envoyés sur les canaux restent courts et renvoient vers la vue détaillée dans Fihub.",
             "recap_daily": {
-                "title": "Récap quotidien",
+                "title": "Récapitulatif quotidien",
                 "description": "Chaque matin : la valeur et la performance de votre portefeuille la veille, avec sa meilleure et sa moins bonne ligne."
             },
             "recap_weekly": {
-                "title": "Récap hebdomadaire",
+                "title": "Récapitulatif hebdomadaire",
                 "description": "Chaque lundi : l'évolution de votre portefeuille sur la semaine écoulée."
             },
             "recap_monthly": {
-                "title": "Récap mensuel",
+                "title": "Récapitulatif mensuel",
                 "description": "Le premier de chaque mois : l'évolution de votre portefeuille sur le mois écoulé."
             },
-            "send-example": "Envoyer un exemple",
-            "example-sent": "Exemple envoyé : regardez vos notifications et vos canaux."
+            "recap_yearly": {
+                "title": "Récapitulatif annuel",
+                "description": "Le 1er janvier : l'évolution de votre portefeuille sur l'année écoulée."
+            },
+            "in-app-only": "Dans l'application uniquement",
+            "channels": "Canal",
+            "channels-help": "À côté de chaque récapitulatif, choisissez un canal pour le recevoir aussi hors de l'application. Un récapitulatif ne va que sur le canal choisi ici, quel que soit le réglage de l'onglet Envoi."
         }
     },
     "transactions": {
@@ -1507,19 +1512,24 @@
                 "body": "L'adresse e-mail de votre compte est passée de {{old_email}} à {{new_email}}. Si ce n'est pas vous, changez votre mot de passe et contactez le support immédiatement."
             },
             "recap-daily": {
-                "title": "Récap quotidien du portefeuille",
+                "title": "Récapitulatif quotidien du portefeuille",
                 "body": "Valeur {{value}} {{currency}}, {{change}} {{currency}} ({{change_percent}} %) du {{from}} au {{to}}, hors versements. Meilleure : {{best}} · Moins bonne : {{worst}}."
             },
             "recap-weekly": {
-                "title": "Récap hebdomadaire du portefeuille",
+                "title": "Récapitulatif hebdomadaire du portefeuille",
                 "body": "Valeur {{value}} {{currency}}, {{change}} {{currency}} ({{change_percent}} %) du {{from}} au {{to}}, hors versements. Meilleure : {{best}} · Moins bonne : {{worst}}."
             },
             "recap-monthly": {
-                "title": "Récap mensuel du portefeuille",
+                "title": "Récapitulatif mensuel du portefeuille",
+                "body": "Valeur {{value}} {{currency}}, {{change}} {{currency}} ({{change_percent}} %) du {{from}} au {{to}}, hors versements. Meilleure : {{best}} · Moins bonne : {{worst}}."
+            },
+            "recap-yearly": {
+                "title": "Récapitulatif annuel du portefeuille",
                 "body": "Valeur {{value}} {{currency}}, {{change}} {{currency}} ({{change_percent}} %) du {{from}} au {{to}}, hors versements. Meilleure : {{best}} · Moins bonne : {{worst}}."
             }
         },
-        "empty-unread": "Aucune notification non lue."
+        "empty-unread": "Aucune notification non lue.",
+        "view-details": "Voir le détail"
     },
     "privacy": {
         "hideAll": "Masquer tous les montants",
@@ -2576,7 +2586,7 @@
     },
     "notification-settings": {
         "title": "Paramètres de notification",
-        "subtitle": "Choisissez où et à quelle fréquence vous recevez les notifications.",
+        "subtitle": "Choisissez où vont les notifications, quelles alertes sont déclenchées et quels récapitulatifs vous recevez.",
         "types": {
             "email": "E-mail",
             "discord": "Discord",
@@ -2592,15 +2602,15 @@
             "url-keep": "Laisser vide pour conserver l'URL actuelle.",
             "email-help": "Les notifications sont envoyées à l'adresse e-mail de votre compte.",
             "webhook-help": "Un POST JSON est envoyé avec cette forme :",
-            "description": "Les endroits en dehors de Fihub où vos notifications peuvent être envoyées. Utilisez Tester pour vérifier qu'un canal reçoit bien les messages."
+            "description": "Les endroits hors de Fihub où vos notifications peuvent être envoyées. Ajoutez d'abord un canal ici, puis choisissez ce qu'il reçoit dans les onglets Envoi et Récapitulatifs."
         },
         "rules": {
-            "title": "Règles d'envoi",
+            "title": "Envoi",
             "all": "Toutes les notifications",
             "no-channels": "Ajoutez un canal pour configurer les règles d'envoi.",
             "description": "Choisissez, pour chaque canal, quelles notifications il reçoit et à quelle fréquence : au fil de l'eau (immédiat), ou regroupées dans un résumé par jour ou par semaine. Définissez une valeur pour toutes les notifications, puis affinez-la par catégorie ou par événement si besoin : le choix le plus précis l'emporte, et « Hériter » suit la ligne au-dessus.",
             "all-help": "Valeur par défaut pour toutes les notifications de ce canal.",
-            "alert-off": "Alerte désactivée ci-dessus : jamais déclenchée."
+            "alert-off": "Désactivée dans l'onglet Alertes : jamais déclenchée."
         },
         "values": {
             "inherit": "Hériter",
@@ -2716,16 +2726,20 @@
                 "description": "Quand l'analyse du portefeuille détecte un nouveau problème critique."
             },
             "portfolio_recap_daily": {
-                "title": "Récap quotidien",
+                "title": "Récapitulatif quotidien",
                 "description": "Chaque matin : la valeur et la performance de votre portefeuille la veille, avec sa meilleure et sa moins bonne ligne."
             },
             "portfolio_recap_weekly": {
-                "title": "Récap hebdomadaire",
+                "title": "Récapitulatif hebdomadaire",
                 "description": "Chaque lundi : l'évolution de votre portefeuille sur la semaine écoulée."
             },
             "portfolio_recap_monthly": {
-                "title": "Récap mensuel",
+                "title": "Récapitulatif mensuel",
                 "description": "Le premier de chaque mois : l'évolution de votre portefeuille sur le mois écoulé."
+            },
+            "portfolio_recap_yearly": {
+                "title": "Récapitulatif annuel",
+                "description": "Le 1er janvier : l'évolution de votre portefeuille sur l'année écoulée."
             }
         },
         "category-help": {
@@ -2735,6 +2749,12 @@
             "bank": "Le consentement qui permet à Fihub de lire vos comptes bancaires.",
             "analysis": "Problèmes relevés par l'analyse du portefeuille.",
             "recaps": "Résumés périodiques de votre portefeuille."
+        },
+        "tabs": {
+            "channels": "Canaux",
+            "alerts": "Alertes",
+            "delivery": "Envoi",
+            "recaps": "Récapitulatifs"
         }
     }
 }

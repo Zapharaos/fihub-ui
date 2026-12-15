@@ -41,6 +41,7 @@ export interface ModelsUserInputCreate {
     recap_daily?: boolean;
     recap_monthly?: boolean;
     recap_weekly?: boolean;
+    recap_yearly?: boolean;
     updated_at?: string;
 }
 

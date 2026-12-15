@@ -1,4 +1,4 @@
-import {Component, inject, OnInit, signal} from '@angular/core';
+import {Component, computed, inject, OnInit, signal} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {NgTemplateOutlet} from '@angular/common';
 import {forkJoin} from 'rxjs';
@@ -8,14 +8,15 @@ import {Dialog} from 'primeng/dialog';
 import {InputText} from 'primeng/inputtext';
 import {Select} from 'primeng/select';
 import {ToggleSwitch} from 'primeng/toggleswitch';
+import {Tab, TabList, TabPanel, TabPanels, Tabs} from 'primeng/tabs';
 import {
   HandlersNotificationChannelRequest as NotificationChannelInput, ModelsNotificationCatalog as NotificationCatalog,
-  ModelsNotificationChannel as NotificationChannel, NotificationService as NotificationApiService,
+  ModelsNotificationChannel as NotificationChannel, ModelsUserPreferences, NotificationService as NotificationApiService, UserService,
 } from '@core/api';
 import {NotificationService} from '@shared/services/notification.service';
 import {ConfirmService} from '@shared/services/confirm.service';
 import {handleErrors} from '@shared/utils/errors';
-import {AlertSettingsComponent, isAlertEnabled} from './alert-settings.component';
+import {AlertSettingsComponent, isAlertEnabled, RECAP_TOGGLES} from './alert-settings.component';
 import {AuthService} from '@core/services/auth.service';
 import {CellValue, cellKey, Cells, cellsToRules, effectiveCell, rulesToCells, ScopeKind} from './rules';
 
@@ -24,18 +25,27 @@ type ChannelType = 'email' | 'discord' | 'slack' | 'webhook';
 const DEFAULT_USERNAME = 'Fihub';
 const defaultIcon = () => `${typeof window !== 'undefined' ? window.location.origin : ''}/icons/icon-192.png`;
 
-/** User notification channels (email, Discord, Slack, webhook) and the delivery rules matrix. */
+/** Notification settings, one tab each: channels (where), alerts (what is raised), delivery (alerts to channels), recaps. */
 @Component({
   selector: 'app-notification-settings',
-  imports: [AlertSettingsComponent, FormsModule, NgTemplateOutlet, TranslatePipe, Button, Dialog, InputText, Select, ToggleSwitch],
+  imports: [AlertSettingsComponent, FormsModule, NgTemplateOutlet, TranslatePipe, Button, Dialog, InputText, Select, ToggleSwitch,
+    Tabs, TabList, Tab, TabPanels, TabPanel],
   template: `
-    <div class="flex flex-col gap-8">
+    <div class="flex flex-col gap-6">
       <header class="flex flex-col gap-1">
         <h1 class="text-xl font-semibold tracking-tight m-0">{{ 'notification-settings.title' | translate }}</h1>
+        <p class="text-sm text-surface-500 dark:text-surface-400 m-0">{{ 'notification-settings.subtitle' | translate }}</p>
       </header>
 
-      <app-alert-settings />
-
+      <p-tabs [(value)]="tab">
+        <p-tablist>
+          <p-tab value="channels"><i class="pi pi-send !text-xs mr-2"></i>{{ 'notification-settings.tabs.channels' | translate }}</p-tab>
+          <p-tab value="alerts"><i class="pi pi-bell !text-xs mr-2"></i>{{ 'notification-settings.tabs.alerts' | translate }}</p-tab>
+          <p-tab value="delivery"><i class="pi pi-sitemap !text-xs mr-2"></i>{{ 'notification-settings.tabs.delivery' | translate }}</p-tab>
+          <p-tab value="recaps"><i class="pi pi-chart-line !text-xs mr-2"></i>{{ 'notification-settings.tabs.recaps' | translate }}</p-tab>
+        </p-tablist>
+        <p-tabpanels class="!px-0">
+      <p-tabpanel value="channels">
       <section class="flex flex-col gap-3">
         <div class="flex items-center justify-between gap-3">
           <div class="flex flex-col gap-0.5">
@@ -44,9 +54,9 @@ const defaultIcon = () => `${typeof window !== 'undefined' ? window.location.ori
           </div>
           <p-button size="small" icon="pi pi-plus" [label]="'actions.create' | translate" (onClick)="openForm()" />
         </div>
-        <div class="rounded-xl border border-surface-200 dark:border-surface-800 divide-y divide-surface-200 dark:divide-surface-800">
+        <div class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 divide-y divide-surface-200 dark:divide-surface-800">
           @for (c of channels(); track c.id) {
-            <div class="flex flex-wrap items-center justify-between gap-3 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
               <div class="flex flex-col gap-0.5">
                 <span class="text-sm font-medium">{{ c.name }}</span>
                 <span class="text-xs text-surface-500 dark:text-surface-400">
@@ -61,28 +71,32 @@ const defaultIcon = () => `${typeof window !== 'undefined' ? window.location.ori
               </div>
             </div>
           } @empty {
-            <p class="text-sm text-surface-500 p-4 m-0">{{ 'notification-settings.channels.empty' | translate }}</p>
+            <p class="text-sm text-surface-500 dark:text-surface-400 p-5 sm:p-6 m-0">{{ 'notification-settings.channels.empty' | translate }}</p>
           }
         </div>
       </section>
+      </p-tabpanel>
 
+      <p-tabpanel value="alerts"><app-alert-settings /></p-tabpanel>
+
+      <p-tabpanel value="delivery">
       <section class="flex flex-col gap-3">
         <div class="flex flex-col gap-0.5">
           <h2 class="text-base font-semibold m-0">{{ 'notification-settings.rules.title' | translate }}</h2>
           <p class="text-xs text-surface-500 dark:text-surface-400 m-0">{{ 'notification-settings.rules.description' | translate }}</p>
         </div>
         @if (channels().length) {
-          <div class="overflow-x-auto rounded-xl border border-surface-200 dark:border-surface-800">
+          <div class="overflow-x-auto rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40">
             <table class="w-full text-sm">
               <thead>
                 <tr>
-                  <th class="text-left p-3"></th>
-                  @for (c of channels(); track c.id) { <th class="text-left p-3 font-medium">{{ c.name }}</th> }
+                  <th class="text-left px-5 py-3 sm:px-6"></th>
+                  @for (c of channels(); track c.id) { <th class="text-left p-3 text-sm font-medium">{{ c.name }}</th> }
                 </tr>
               </thead>
               <tbody>
                 <ng-container *ngTemplateOutlet="row; context: {kind: 'global', key: '', label: ('notification-settings.rules.all' | translate), description: ('notification-settings.rules.all-help' | translate)}" />
-                @for (cat of catalog().categories; track cat.key) {
+                @for (cat of routedCategories(); track cat.key) {
                   <ng-container *ngTemplateOutlet="row; context: {kind: 'category', key: cat.key, category: cat.key, label: categoryLabel(cat.key), description: ('notification-settings.category-help.' + cat.key | translate), expandable: true}" />
                   @if (expanded()[cat.key ?? '']) {
                     @for (ev of cat.events; track ev) {
@@ -95,14 +109,14 @@ const defaultIcon = () => `${typeof window !== 'undefined' ? window.location.ori
           </div>
           <ng-template #row let-kind="kind" let-key="key" let-category="category" let-event="event" let-label="label" let-description="description" let-expandable="expandable" let-indent="indent">
             <tr class="border-t border-surface-200 dark:border-surface-800" [class.opacity-50]="alertOff(event)">
-              <td class="p-3" [class.pl-8]="indent">
+              <td class="px-5 py-4 sm:px-6" [class.!pl-10]="indent">
                 @if (expandable) {
-                  <button type="button" class="bg-transparent border-0 cursor-pointer p-0 text-inherit font-medium" (click)="toggle(key)"
+                  <button type="button" class="bg-transparent border-0 cursor-pointer p-0 text-inherit text-sm font-medium" (click)="toggle(key)"
                           [attr.aria-expanded]="!!expanded()[key]">
                     <i class="pi text-xs mr-1" [class.pi-chevron-down]="expanded()[key]" [class.pi-chevron-right]="!expanded()[key]"></i>{{ label }}
                   </button>
                 } @else {
-                  <span class="font-medium">{{ label }}</span>
+                  <span class="text-sm font-medium">{{ label }}</span>
                 }
                 @if (alertOff(event)) {
                   <span class="block text-xs text-orange-600 dark:text-orange-400 mt-0.5">{{ 'notification-settings.rules.alert-off' | translate }}</span>
@@ -111,7 +125,7 @@ const defaultIcon = () => `${typeof window !== 'undefined' ? window.location.ori
                 }
               </td>
               @for (c of channels(); track c.id) {
-                <td class="p-2">
+                <td class="p-3">
                   <p-select size="small" appendTo="body" styleClass="w-40" [disabled]="alertOff(event) || savingRules()" [ariaLabel]="label + ' - ' + c.name"
                             [options]="kind === 'global' ? globalOptions : scopedOptions" optionLabel="label" optionValue="value"
                             [ngModel]="cell(kind, key, c.id)" (ngModelChange)="setCell(kind, key, c.id, $event)">
@@ -124,9 +138,41 @@ const defaultIcon = () => `${typeof window !== 'undefined' ? window.location.ori
             </tr>
           </ng-template>
         } @else {
-          <p class="text-sm text-surface-500 m-0">{{ 'notification-settings.rules.no-channels' | translate }}</p>
+          <div class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40"><p class="text-sm text-surface-500 dark:text-surface-400 p-5 sm:p-6 m-0">{{ 'notification-settings.rules.no-channels' | translate }}</p></div>
         }
       </section>
+      </p-tabpanel>
+
+      <p-tabpanel value="recaps">
+      <section class="flex flex-col gap-3">
+        <div class="flex flex-col gap-0.5">
+          <h2 class="text-base font-semibold m-0">{{ 'settings.recaps.title' | translate }}</h2>
+          <p class="text-xs text-surface-500 dark:text-surface-400 m-0">{{ 'settings.recaps.description' | translate }} {{ 'settings.recaps.channels-help' | translate }}</p>
+        </div>
+        <div class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 divide-y divide-surface-200 dark:divide-surface-800">
+          @for (key of recapToggles; track key) {
+            <div class="flex flex-col gap-3 p-5 sm:p-6">
+              <div class="flex flex-row items-center justify-between gap-4">
+                <label class="flex flex-col gap-0.5" [for]="'recap-' + key">
+                  <span class="text-sm font-medium">{{ 'settings.recaps.' + key + '.title' | translate }}</span>
+                  <span class="text-xs text-surface-500 dark:text-surface-400">{{ 'settings.recaps.' + key + '.description' | translate }}</span>
+                </label>
+                <div class="flex items-center gap-3 shrink-0">
+                  <p-select size="small" appendTo="body" styleClass="w-60" [options]="recapChannelOptions()" optionLabel="name" optionValue="id"
+                            [ariaLabel]="('settings.recaps.channels' | translate) + ' - ' + ('settings.recaps.' + key + '.title' | translate)"
+                            [disabled]="!recapEnabled(key) || savingRules()"
+                            [ngModel]="recapChannel()[key]" (ngModelChange)="setRecapChannel(key, $event)" />
+                  <p-toggleswitch [inputId]="'recap-' + key" [ngModel]="recapEnabled(key)" [disabled]="savingRecaps()"
+                                  (onChange)="setRecap(key, $event.checked)" />
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+      </p-tabpanel>
+        </p-tabpanels>
+      </p-tabs>
     </div>
 
     <p-dialog [header]="(editing ? 'actions.edit' : 'actions.create') | translate" [(visible)]="formVisible" [modal]="true" styleClass="w-full max-w-lg">
@@ -192,6 +238,11 @@ export class NotificationSettingsComponent implements OnInit {
   private readonly confirm = inject(ConfirmService);
   private readonly translate = inject(TranslateService);
   private readonly auth = inject(AuthService);
+  private readonly userService = inject(UserService);
+
+  protected tab = 'channels';
+  protected readonly recapToggles = RECAP_TOGGLES;
+  protected readonly savingRecaps = signal(false);
 
   /** An alert switched off above is never raised, so its rules are disabled. */
   protected alertOff(event?: string): boolean {
@@ -200,6 +251,8 @@ export class NotificationSettingsComponent implements OnInit {
 
   protected readonly channels = signal<NotificationChannel[]>([]);
   protected readonly catalog = signal<NotificationCatalog>({categories: []});
+  /** Recaps are linked to channels in their own tab, not through the delivery rules. */
+  protected readonly routedCategories = computed(() => (this.catalog().categories ?? []).filter(c => c.key !== 'recaps'));
   protected readonly cells = signal<Cells>({});
   protected readonly expanded = signal<Record<string, boolean>>({});
   protected readonly savingRules = signal(false);
@@ -260,6 +313,50 @@ export class NotificationSettingsComponent implements OnInit {
   protected effective(channelId = '', category?: string, event?: string): string {
     // the inherited value comes from the parent scope, not the cell itself
     return event ? effectiveCell(this.cells(), channelId, category, undefined) : effectiveCell(this.cells(), channelId);
+  }
+
+  protected recapEnabled(key: string): boolean {
+    return isAlertEnabled(this.auth.user(), key);
+  }
+
+  protected setRecap(key: string, enabled: boolean): void {
+    this.savingRecaps.set(true);
+    this.userService.updateUserPreferences({[key]: enabled} as ModelsUserPreferences).subscribe({
+      next: user => {
+        this.auth.currentUser = user;
+        this.savingRecaps.set(false);
+        this.toast.showToastSuccess('settings.saved');
+      },
+      error: e => {
+        this.savingRecaps.set(false);
+        handleErrors(e, this.toast);
+      },
+    });
+  }
+
+  /** "In the app only" (no channel) then the channels. */
+  protected readonly recapChannelOptions = computed(() => [
+    {id: '', name: this.translate.instant('settings.recaps.in-app-only')},
+    ...this.channels().map(c => ({id: c.id ?? '', name: c.name ?? ''})),
+  ]);
+
+  /** Per recap, the channel it is sent to ('' = in the app only): the one with an enabled rule on its event. */
+  protected readonly recapChannel = computed(() => {
+    const cells = this.cells();
+    const ids = this.channels().map(c => c.id ?? '');
+    return Object.fromEntries(RECAP_TOGGLES.map(key => [key, ids.find(id => {
+      const v = cells[cellKey('event', `portfolio_${key}`, id)];
+      return v && v !== 'inherit' && v !== 'off';
+    }) ?? '']));
+  });
+
+  protected setRecapChannel(key: string, id: string): void {
+    const cells = {...this.cells()};
+    for (const c of this.channels()) {
+      cells[cellKey('event', `portfolio_${key}`, c.id ?? '')] = c.id === id ? 'instant' : 'inherit';
+    }
+    this.cells.set(cells);
+    this.saveRules();
   }
 
   protected saveRules(): void {

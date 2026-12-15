@@ -2,7 +2,7 @@ import {EntityAvatarComponent} from '@shared/components/entity-avatar/entity-ava
 import {Component, computed, DestroyRef, inject, OnInit, signal} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormsModule} from '@angular/forms';
-import {RouterLink} from '@angular/router';
+import {ActivatedRoute, RouterLink} from '@angular/router';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ButtonModule} from 'primeng/button';
 import {SelectButton} from 'primeng/selectbutton';
@@ -44,6 +44,7 @@ import {BarInput, LineInput, num, StackInput} from '@shared/utils/portfolio-char
 import {
   monthsAgoStartDay,
   PeriodSelection,
+  PORTFOLIO_PERIODS,
   PortfolioPeriod,
   periodGranularity,
   periodStartDay,
@@ -83,6 +84,7 @@ export class OverviewComponent implements OnInit {
   protected readonly signClass = signClass;
 
   private readonly destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);
@@ -191,6 +193,12 @@ export class OverviewComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    // ?period=7D opens the dashboard on a period (links of the recap messages)
+    const period = this.route.snapshot.queryParamMap.get('period') as PortfolioPeriod;
+    if (PORTFOLIO_PERIODS.includes(period)) {
+      this.period = period;
+      this.granularity.set(periodGranularity(period));
+    }
     this.buildOptions();
     this.translateService.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.buildOptions());
     this.load();
