@@ -32,6 +32,12 @@ export function toNotificationView(n: ModelsNotification): NotificationView {
       return view('pi-link', 'success', 'broker-linked', {broker_name: str('broker_name')});
     case 'mcp_token_created':
       return view('pi-key', 'info', 'mcp-token-created', {name: str('name')});
+    case 'two_factor_enabled':
+      return view('pi-shield', 'success', 'two-factor-enabled', {});
+    case 'two_factor_disabled':
+      return view('pi-shield', 'warn', 'two-factor-disabled', {});
+    case 'two_factor_recovery_used':
+      return view('pi-key', 'warn', 'two-factor-recovery-used', {});
     case 'sync_completed':
       return view('pi-sync', 'success', 'sync-completed', {account_name: str('account_name'), imported: str('imported')});
     case 'sync_failed':

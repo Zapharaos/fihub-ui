@@ -379,7 +379,8 @@
             "messages": {
                 "send-success": "Un code de vérification a été envoyé à votre adresse e-mail.",
                 "request-active": "Un code de vérification a déjà été envoyé à votre adresse e-mail.",
-                "request-expired": "Votre demande a expiré. Veuillez en faire une nouvelle."
+                "request-expired": "Votre demande a expiré. Veuillez en faire une nouvelle.",
+                "use-authenticator": "Saisissez le code de votre application d'authentification."
             },
             "step": {
                 "init": {
@@ -403,6 +404,23 @@
                     "title": "Changer le mot de passe",
                     "submit": "Changer"
                 }
+            }
+        },
+        "two-factor": {
+            "title": "Authentification à deux facteurs",
+            "description": "Saisissez le code à 6 chiffres de votre application d'authentification.",
+            "recovery-description": "Saisissez l'un des codes de récupération enregistrés lors de l'activation. Chaque code n'est utilisable qu'une fois.",
+            "code-label": "Code d'authentification",
+            "recovery-label": "Code de récupération",
+            "submit": "Vérifier",
+            "use-recovery": "Utiliser un code de récupération",
+            "use-app": "Utiliser l'application d'authentification",
+            "back": "Retour à la connexion",
+            "error": {
+                "code-invalid": "Code invalide. Veuillez réessayer."
+            },
+            "messages": {
+                "challenge-expired": "Votre vérification a expiré. Veuillez vous reconnecter."
             }
         }
     },
@@ -1211,6 +1229,42 @@
         },
         "security": {
             "description": "Modifiez votre mot de passe après vérification par code à usage unique."
+        },
+        "two-factor": {
+            "title": "Authentification à deux facteurs",
+            "description": "Protégez votre compte avec un code issu d'une application d'authentification (Google Authenticator, Microsoft Authenticator, Aegis, 1Password...) en plus de votre mot de passe.",
+            "enabled": "Activée",
+            "disabled": "Désactivée",
+            "enable": "Activer",
+            "disable": "Désactiver",
+            "enabled-since": "Activée depuis le",
+            "setup": {
+                "qr-alt": "QR code d'authentification à deux facteurs",
+                "step-install": "Installez une application d'authentification sur votre téléphone.",
+                "step-scan": "Scannez ce QR code avec l'application.",
+                "step-code": "Saisissez le code à 6 chiffres affiché par l'application.",
+                "manual": "Impossible de scanner ? Saisissez cette clé manuellement :",
+                "copy-secret": "Copier la clé",
+                "confirm": "Activer"
+            },
+            "recovery": {
+                "save-warning": "Conservez ces codes de récupération en lieu sûr. Chacun permet de vous connecter une fois si vous perdez l'accès à votre application. Ils ne seront plus affichés.",
+                "copy": "Copier",
+                "download": "Télécharger",
+                "saved": "Je les ai enregistrés",
+                "remaining": "{{count}} code(s) de récupération restant(s)",
+                "low": "Il reste peu de codes de récupération : générez-en de nouveaux.",
+                "regenerate": "Régénérer les codes de récupération"
+            },
+            "prompt": {
+                "disable": "Saisissez un code de votre application d'authentification, ou un code de récupération, pour désactiver l'authentification à deux facteurs.",
+                "regenerate": "Saisissez un code de votre application d'authentification. Vos codes de récupération actuels ne fonctionneront plus."
+            },
+            "messages": {
+                "enabled": "Authentification à deux facteurs activée.",
+                "disabled": "Authentification à deux facteurs désactivée.",
+                "copied": "Copié dans le presse-papiers."
+            }
         }
     },
     "notifications": {
@@ -1288,6 +1342,18 @@
             "bank-consent-expired": {
                 "title": "Consentement bancaire expiré",
                 "body": "Le consentement de {{bankName}} a expiré. Reconnectez la banque pour reprendre la synchronisation."
+            },
+            "two-factor-enabled": {
+                "title": "Authentification à deux facteurs activée",
+                "body": "L'authentification à deux facteurs a été activée sur votre compte. Si ce n'est pas vous, contactez immédiatement le support."
+            },
+            "two-factor-disabled": {
+                "title": "Authentification à deux facteurs désactivée",
+                "body": "L'authentification à deux facteurs a été désactivée sur votre compte. Si ce n'est pas vous, changez immédiatement votre mot de passe."
+            },
+            "two-factor-recovery-used": {
+                "title": "Code de récupération utilisé",
+                "body": "Un code de récupération a été utilisé pour vous connecter. Générez de nouveaux codes s'il vous en reste peu."
             }
         },
         "empty-unread": "Aucune notification non lue."

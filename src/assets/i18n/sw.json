@@ -287,6 +287,42 @@
         },
         "security": {
             "description": "Change your password after one-time code verification."
+        },
+        "two-factor": {
+            "title": "Uthibitishaji wa hatua mbili",
+            "description": "Linda akaunti yako kwa msimbo kutoka kwenye programu ya uthibitishaji (Google Authenticator, Microsoft Authenticator, Aegis, 1Password...) pamoja na nenosiri lako.",
+            "enabled": "Umewashwa",
+            "disabled": "Umezimwa",
+            "enable": "Washa",
+            "disable": "Zima",
+            "enabled-since": "Umewashwa tangu",
+            "setup": {
+                "qr-alt": "Msimbo wa QR wa uthibitishaji wa hatua mbili",
+                "step-install": "Sakinisha programu ya uthibitishaji kwenye simu yako.",
+                "step-scan": "Changanua msimbo huu wa QR kwa programu.",
+                "step-code": "Weka msimbo wa tarakimu 6 unaoonyeshwa na programu.",
+                "manual": "Huwezi kuchanganua? Weka ufunguo huu mwenyewe:",
+                "copy-secret": "Nakili ufunguo",
+                "confirm": "Washa"
+            },
+            "recovery": {
+                "save-warning": "Hifadhi misimbo hii ya urejeshaji mahali salama. Kila mmoja hukuruhusu kuingia mara moja ukipoteza ufikiaji wa programu. Haitaonyeshwa tena.",
+                "copy": "Nakili",
+                "download": "Pakua",
+                "saved": "Nimeihifadhi",
+                "remaining": "Misimbo ya urejeshaji iliyobaki: {{count}}",
+                "low": "Misimbo ya urejeshaji imebaki michache: tengeneza mipya.",
+                "regenerate": "Tengeneza upya misimbo ya urejeshaji"
+            },
+            "prompt": {
+                "disable": "Weka msimbo kutoka kwenye programu ya uthibitishaji, au msimbo wa urejeshaji, ili kuzima uthibitishaji wa hatua mbili.",
+                "regenerate": "Weka msimbo kutoka kwenye programu ya uthibitishaji. Misimbo yako ya sasa ya urejeshaji itaacha kufanya kazi."
+            },
+            "messages": {
+                "enabled": "Uthibitishaji wa hatua mbili umewashwa.",
+                "disabled": "Uthibitishaji wa hatua mbili umezimwa.",
+                "copied": "Imenakiliwa kwenye ubao wa kunakili."
+            }
         }
     },
     "notifications": {
@@ -344,6 +380,18 @@
             "bank-consent-expired": {
                 "title": "Bank consent expired",
                 "body": "The consent of {{bankName}} has expired. Reconnect the bank to resume synchronization."
+            },
+            "two-factor-enabled": {
+                "title": "Uthibitishaji wa hatua mbili umewashwa",
+                "body": "Uthibitishaji wa hatua mbili umewashwa kwenye akaunti yako. Ikiwa si wewe, wasiliana na usaidizi mara moja."
+            },
+            "two-factor-disabled": {
+                "title": "Uthibitishaji wa hatua mbili umezimwa",
+                "body": "Uthibitishaji wa hatua mbili umezimwa kwenye akaunti yako. Ikiwa si wewe, badilisha nenosiri lako mara moja."
+            },
+            "two-factor-recovery-used": {
+                "title": "Msimbo wa urejeshaji umetumika",
+                "body": "Msimbo wa urejeshaji umetumika kuingia kwenye akaunti yako. Tengeneza mipya ikiwa imebaki michache."
             }
         },
         "empty-unread": "No unread notifications."

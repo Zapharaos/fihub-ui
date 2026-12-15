@@ -9,7 +9,24 @@
 - **Zone de danger** : **Supprimer le compte** efface définitivement le compte et toutes ses données.
 
 ### Sécurité
-Changement de mot de passe après vérification par **code à usage unique** envoyé par e-mail : envoyer la demande, saisir le code, choisir le nouveau mot de passe, **Changer**.
+
+#### Authentification à deux facteurs
+Protégez votre compte avec un code issu d'une application d'authentification (Google Authenticator, Microsoft Authenticator, Aegis, 1Password...) en plus du mot de passe. Elle est facultative.
+
+1. **Activer** : un QR code s'affiche.
+2. Scannez-le avec votre application (ou saisissez la clé affichée en dessous).
+3. Saisissez le code à 6 chiffres affiché par l'application, puis **Activer**.
+4. **Enregistrez les codes de récupération** : ils ne sont affichés qu'une fois. Chacun permet de vous connecter une fois si vous perdez votre téléphone. Copiez-les ou téléchargez-les et conservez-les en lieu sûr.
+
+Une fois activée, la connexion demande le code de l'application après le mot de passe. Sans votre téléphone, choisissez **Utiliser un code de récupération**.
+
+- **Régénérer les codes de récupération** (code de l'application requis) : les anciens ne fonctionnent plus. À faire quand il en reste peu.
+- **Désactiver** (code de l'application ou code de récupération requis).
+
+Si vous perdez à la fois votre téléphone et vos codes de récupération, contactez l'administrateur de votre instance Fihub.
+
+#### Mot de passe
+Changement de mot de passe après vérification par **code à usage unique** : envoyer la demande, saisir le code, choisir le nouveau mot de passe, **Changer**. Le code est envoyé par e-mail ou, si l'authentification à deux facteurs est activée, c'est le code affiché par votre application d'authentification (aucun e-mail n'est envoyé).
 
 ### Sessions
 Liste des appareils connectés (date de connexion, dernière activité). **Révoquer** une session ou **Déconnecter les autres sessions**.

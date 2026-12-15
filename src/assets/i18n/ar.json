@@ -287,6 +287,42 @@
         },
         "security": {
             "description": "Change your password after one-time code verification."
+        },
+        "two-factor": {
+            "title": "المصادقة الثنائية",
+            "description": "احمِ حسابك برمز من تطبيق مصادقة (Google Authenticator وMicrosoft Authenticator وAegis و1Password...) إضافةً إلى كلمة المرور.",
+            "enabled": "مفعّلة",
+            "disabled": "معطّلة",
+            "enable": "تفعيل",
+            "disable": "تعطيل",
+            "enabled-since": "مفعّلة منذ",
+            "setup": {
+                "qr-alt": "رمز QR للمصادقة الثنائية",
+                "step-install": "ثبّت تطبيق مصادقة على هاتفك.",
+                "step-scan": "امسح رمز QR هذا بالتطبيق.",
+                "step-code": "أدخل الرمز المكوّن من 6 أرقام الذي يعرضه التطبيق.",
+                "manual": "لا يمكنك المسح؟ أدخل هذا المفتاح يدويًا:",
+                "copy-secret": "نسخ المفتاح",
+                "confirm": "تفعيل"
+            },
+            "recovery": {
+                "save-warning": "احفظ رموز الاسترداد هذه في مكان آمن. يتيح لك كل رمز تسجيل الدخول مرة واحدة إذا فقدت الوصول إلى التطبيق. لن تُعرض مرة أخرى.",
+                "copy": "نسخ",
+                "download": "تنزيل",
+                "saved": "لقد حفظتها",
+                "remaining": "رموز الاسترداد المتبقية: {{count}}",
+                "low": "تبقّى عدد قليل من رموز الاسترداد: أنشئ رموزًا جديدة.",
+                "regenerate": "إعادة إنشاء رموز الاسترداد"
+            },
+            "prompt": {
+                "disable": "أدخل رمزًا من تطبيق المصادقة أو رمز استرداد لتعطيل المصادقة الثنائية.",
+                "regenerate": "أدخل رمزًا من تطبيق المصادقة. ستتوقف رموز الاسترداد الحالية عن العمل."
+            },
+            "messages": {
+                "enabled": "تم تفعيل المصادقة الثنائية.",
+                "disabled": "تم تعطيل المصادقة الثنائية.",
+                "copied": "تم النسخ إلى الحافظة."
+            }
         }
     },
     "notifications": {
@@ -344,6 +380,18 @@
             "bank-consent-expired": {
                 "title": "Bank consent expired",
                 "body": "The consent of {{bankName}} has expired. Reconnect the bank to resume synchronization."
+            },
+            "two-factor-enabled": {
+                "title": "تم تفعيل المصادقة الثنائية",
+                "body": "تم تفعيل المصادقة الثنائية على حسابك. إن لم تكن أنت، تواصل مع الدعم فورًا."
+            },
+            "two-factor-disabled": {
+                "title": "تم تعطيل المصادقة الثنائية",
+                "body": "تم تعطيل المصادقة الثنائية على حسابك. إن لم تكن أنت، غيّر كلمة المرور فورًا."
+            },
+            "two-factor-recovery-used": {
+                "title": "تم استخدام رمز استرداد",
+                "body": "تم استخدام رمز استرداد لتسجيل الدخول إلى حسابك. أنشئ رموزًا جديدة إذا تبقّى القليل منها."
             }
         },
         "empty-unread": "No unread notifications."

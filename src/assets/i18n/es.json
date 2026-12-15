@@ -287,6 +287,42 @@
         },
         "security": {
             "description": "Change your password after one-time code verification."
+        },
+        "two-factor": {
+            "title": "Autenticación en dos pasos",
+            "description": "Protege tu cuenta con un código de una aplicación de autenticación (Google Authenticator, Microsoft Authenticator, Aegis, 1Password...) además de tu contraseña.",
+            "enabled": "Activada",
+            "disabled": "Desactivada",
+            "enable": "Activar",
+            "disable": "Desactivar",
+            "enabled-since": "Activada desde",
+            "setup": {
+                "qr-alt": "Código QR de autenticación en dos pasos",
+                "step-install": "Instala una aplicación de autenticación en tu teléfono.",
+                "step-scan": "Escanea este código QR con la aplicación.",
+                "step-code": "Introduce el código de 6 dígitos que muestra la aplicación.",
+                "manual": "¿No puedes escanear? Introduce esta clave manualmente:",
+                "copy-secret": "Copiar la clave",
+                "confirm": "Activar"
+            },
+            "recovery": {
+                "save-warning": "Guarda estos códigos de recuperación en un lugar seguro. Cada uno te permite iniciar sesión una vez si pierdes el acceso a tu aplicación. No se volverán a mostrar.",
+                "copy": "Copiar",
+                "download": "Descargar",
+                "saved": "Ya los he guardado",
+                "remaining": "Quedan {{count}} código(s) de recuperación",
+                "low": "Quedan pocos códigos de recuperación: genera otros nuevos.",
+                "regenerate": "Regenerar códigos de recuperación"
+            },
+            "prompt": {
+                "disable": "Introduce un código de tu aplicación de autenticación, o un código de recuperación, para desactivar la autenticación en dos pasos.",
+                "regenerate": "Introduce un código de tu aplicación de autenticación. Tus códigos de recuperación actuales dejarán de funcionar."
+            },
+            "messages": {
+                "enabled": "Autenticación en dos pasos activada.",
+                "disabled": "Autenticación en dos pasos desactivada.",
+                "copied": "Copiado al portapapeles."
+            }
         }
     },
     "notifications": {
@@ -344,6 +380,18 @@
             "bank-consent-expired": {
                 "title": "Bank consent expired",
                 "body": "The consent of {{bankName}} has expired. Reconnect the bank to resume synchronization."
+            },
+            "two-factor-enabled": {
+                "title": "Autenticación en dos pasos activada",
+                "body": "Se activó la autenticación en dos pasos en tu cuenta. Si no fuiste tú, contacta con soporte de inmediato."
+            },
+            "two-factor-disabled": {
+                "title": "Autenticación en dos pasos desactivada",
+                "body": "Se desactivó la autenticación en dos pasos en tu cuenta. Si no fuiste tú, cambia tu contraseña de inmediato."
+            },
+            "two-factor-recovery-used": {
+                "title": "Código de recuperación usado",
+                "body": "Se usó un código de recuperación para iniciar sesión en tu cuenta. Genera nuevos códigos si te quedan pocos."
             }
         },
         "empty-unread": "No unread notifications."

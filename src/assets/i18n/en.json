@@ -375,7 +375,8 @@
             "messages": {
                 "send-success": "A verification code has been sent to your email address.",
                 "request-active": "A verification code was already sent to your email address.",
-                "request-expired": "Your request has expired. Please request a new one."
+                "request-expired": "Your request has expired. Please request a new one.",
+                "use-authenticator": "Enter the code from your authenticator app."
             },
             "step": {
                 "init": {
@@ -399,6 +400,23 @@
                     "title": "Change password",
                     "submit": "Change"
                 }
+            }
+        },
+        "two-factor": {
+            "title": "Two-factor authentication",
+            "description": "Enter the 6-digit code from your authenticator app.",
+            "recovery-description": "Enter one of the recovery codes you saved when enabling two-factor authentication. Each code can be used once.",
+            "code-label": "Authentication code",
+            "recovery-label": "Recovery code",
+            "submit": "Verify",
+            "use-recovery": "Use a recovery code",
+            "use-app": "Use the authenticator app",
+            "back": "Back to login",
+            "error": {
+                "code-invalid": "Invalid code. Please try again."
+            },
+            "messages": {
+                "challenge-expired": "Your verification expired. Please log in again."
             }
         }
     },
@@ -1211,6 +1229,42 @@
         },
         "security": {
             "description": "Change your password after one-time code verification."
+        },
+        "two-factor": {
+            "title": "Two-factor authentication",
+            "description": "Protect your account with a code from an authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password...) in addition to your password.",
+            "enabled": "Enabled",
+            "disabled": "Disabled",
+            "enable": "Enable",
+            "disable": "Disable",
+            "enabled-since": "Enabled since",
+            "setup": {
+                "qr-alt": "Two-factor authentication QR code",
+                "step-install": "Install an authenticator app on your phone.",
+                "step-scan": "Scan this QR code with the app.",
+                "step-code": "Enter the 6-digit code displayed by the app.",
+                "manual": "Cannot scan? Enter this key manually:",
+                "copy-secret": "Copy the key",
+                "confirm": "Enable"
+            },
+            "recovery": {
+                "save-warning": "Save these recovery codes in a safe place. Each one lets you log in once if you lose access to your authenticator app. They will not be shown again.",
+                "copy": "Copy",
+                "download": "Download",
+                "saved": "I have saved them",
+                "remaining": "{{count}} recovery code(s) left",
+                "low": "Few recovery codes left: generate new ones.",
+                "regenerate": "Regenerate recovery codes"
+            },
+            "prompt": {
+                "disable": "Enter a code from your authenticator app, or a recovery code, to disable two-factor authentication.",
+                "regenerate": "Enter a code from your authenticator app. Your current recovery codes will stop working."
+            },
+            "messages": {
+                "enabled": "Two-factor authentication enabled.",
+                "disabled": "Two-factor authentication disabled.",
+                "copied": "Copied to clipboard."
+            }
         }
     },
     "notifications": {
@@ -1288,6 +1342,18 @@
             "bank-consent-expired": {
                 "title": "Bank consent expired",
                 "body": "The consent of {{bankName}} has expired. Reconnect the bank to resume synchronization."
+            },
+            "two-factor-enabled": {
+                "title": "Two-factor authentication enabled",
+                "body": "Two-factor authentication was enabled on your account. If this was not you, contact support immediately."
+            },
+            "two-factor-disabled": {
+                "title": "Two-factor authentication disabled",
+                "body": "Two-factor authentication was disabled on your account. If this was not you, change your password immediately."
+            },
+            "two-factor-recovery-used": {
+                "title": "Recovery code used",
+                "body": "A recovery code was used to log in to your account. Generate new codes if you are running low."
             }
         },
         "empty-unread": "No unread notifications."

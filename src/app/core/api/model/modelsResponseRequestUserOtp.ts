@@ -13,5 +13,13 @@ export interface ModelsResponseRequestUserOtp {
     error?: string;
     expires_at?: string;
     identifier?: string;
+    /**
+     * Method is where the code comes from: "email" (sent by email) or "totp" (the user's authenticator app, when two-factor authentication is enabled; no email is sent and expires_at is empty)
+     */
+    method?: ModelsResponseRequestUserOtpMethodEnum;
 }
+export enum ModelsResponseRequestUserOtpMethodEnum {
+    Email = 'email',
+    Totp = 'totp'
+};
 

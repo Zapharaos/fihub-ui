@@ -287,6 +287,42 @@
         },
         "security": {
             "description": "Change your password after one-time code verification."
+        },
+        "two-factor": {
+            "title": "दो-चरणीय प्रमाणीकरण",
+            "description": "पासवर्ड के साथ ऑथेंटिकेटर ऐप (Google Authenticator, Microsoft Authenticator, Aegis, 1Password...) के कोड से अपने खाते को सुरक्षित करें।",
+            "enabled": "चालू",
+            "disabled": "बंद",
+            "enable": "चालू करें",
+            "disable": "बंद करें",
+            "enabled-since": "चालू होने की तिथि",
+            "setup": {
+                "qr-alt": "दो-चरणीय प्रमाणीकरण QR कोड",
+                "step-install": "अपने फ़ोन पर एक ऑथेंटिकेटर ऐप इंस्टॉल करें।",
+                "step-scan": "ऐप से यह QR कोड स्कैन करें।",
+                "step-code": "ऐप में दिखाया गया 6 अंकों का कोड दर्ज करें।",
+                "manual": "स्कैन नहीं कर पा रहे? यह कुंजी मैन्युअल रूप से दर्ज करें:",
+                "copy-secret": "कुंजी कॉपी करें",
+                "confirm": "चालू करें"
+            },
+            "recovery": {
+                "save-warning": "इन रिकवरी कोड को सुरक्षित स्थान पर सहेजें। ऐप तक पहुँच खोने पर हर कोड से एक बार लॉग इन किया जा सकता है। ये दोबारा नहीं दिखाए जाएँगे।",
+                "copy": "कॉपी करें",
+                "download": "डाउनलोड करें",
+                "saved": "मैंने इन्हें सहेज लिया है",
+                "remaining": "{{count}} रिकवरी कोड शेष",
+                "low": "कुछ ही रिकवरी कोड बचे हैं: नए बनाएँ।",
+                "regenerate": "रिकवरी कोड फिर से बनाएँ"
+            },
+            "prompt": {
+                "disable": "दो-चरणीय प्रमाणीकरण बंद करने के लिए ऑथेंटिकेटर ऐप का कोड या रिकवरी कोड दर्ज करें।",
+                "regenerate": "ऑथेंटिकेटर ऐप का कोड दर्ज करें। आपके मौजूदा रिकवरी कोड काम करना बंद कर देंगे।"
+            },
+            "messages": {
+                "enabled": "दो-चरणीय प्रमाणीकरण चालू किया गया।",
+                "disabled": "दो-चरणीय प्रमाणीकरण बंद किया गया।",
+                "copied": "क्लिपबोर्ड पर कॉपी किया गया।"
+            }
         }
     },
     "notifications": {
@@ -344,6 +380,18 @@
             "bank-consent-expired": {
                 "title": "Bank consent expired",
                 "body": "The consent of {{bankName}} has expired. Reconnect the bank to resume synchronization."
+            },
+            "two-factor-enabled": {
+                "title": "दो-चरणीय प्रमाणीकरण चालू",
+                "body": "आपके खाते पर दो-चरणीय प्रमाणीकरण चालू किया गया। यदि यह आप नहीं थे, तो तुरंत सहायता से संपर्क करें।"
+            },
+            "two-factor-disabled": {
+                "title": "दो-चरणीय प्रमाणीकरण बंद",
+                "body": "आपके खाते पर दो-चरणीय प्रमाणीकरण बंद किया गया। यदि यह आप नहीं थे, तो तुरंत अपना पासवर्ड बदलें।"
+            },
+            "two-factor-recovery-used": {
+                "title": "रिकवरी कोड उपयोग किया गया",
+                "body": "आपके खाते में लॉग इन करने के लिए एक रिकवरी कोड का उपयोग किया गया। कम कोड बचे हों तो नए बनाएँ।"
             }
         },
         "empty-unread": "No unread notifications."

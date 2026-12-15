@@ -8,12 +8,14 @@ import {Router} from "@angular/router";
 import {AuthService} from "@core/api";
 import {NotificationService} from "@shared/services/notification.service";
 import {LanguageService} from "@shared/services/language.service";
+import {TwoFactorComponent} from "@modules/profile/components/two-factor/two-factor.component";
 
 @Component({
   selector: 'app-password',
     imports: [
         AuthFlowComponent,
         TranslatePipe,
+        TwoFactorComponent,
     ],
   templateUrl: './password.component.html',
   styleUrl: './password.component.scss'
@@ -62,7 +64,10 @@ export class PasswordComponent {
     )
 
     // Show a notification based on the request status
-    if (request.error === 'request-active') {
+    if (request.method === 'totp') {
+      // Two-factor authentication enabled: the code comes from the authenticator app, no email is sent
+      this.notificationService.showToastSuccess('auth.otp-flow.messages.use-authenticator');
+    } else if (request.error === 'request-active') {
       this.notificationService.showToastWarn('auth.otp-flow.messages.request-active');
     } else {
       this.notificationService.showToastSuccess('auth.otp-flow.messages.send-success');

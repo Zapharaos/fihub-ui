@@ -287,6 +287,42 @@
         },
         "security": {
             "description": "Change your password after one-time code verification."
+        },
+        "two-factor": {
+            "title": "双重身份验证",
+            "description": "除密码外，使用身份验证器应用（Google Authenticator、Microsoft Authenticator、Aegis、1Password 等）生成的验证码保护您的账户。",
+            "enabled": "已启用",
+            "disabled": "已停用",
+            "enable": "启用",
+            "disable": "停用",
+            "enabled-since": "启用时间",
+            "setup": {
+                "qr-alt": "双重身份验证二维码",
+                "step-install": "在手机上安装身份验证器应用。",
+                "step-scan": "使用该应用扫描此二维码。",
+                "step-code": "输入应用显示的 6 位验证码。",
+                "manual": "无法扫描？请手动输入此密钥：",
+                "copy-secret": "复制密钥",
+                "confirm": "启用"
+            },
+            "recovery": {
+                "save-warning": "请将这些恢复码保存在安全的地方。如果无法使用身份验证器应用，每个恢复码可用于登录一次。它们不会再次显示。",
+                "copy": "复制",
+                "download": "下载",
+                "saved": "我已保存",
+                "remaining": "剩余 {{count}} 个恢复码",
+                "low": "恢复码所剩无几：请生成新的恢复码。",
+                "regenerate": "重新生成恢复码"
+            },
+            "prompt": {
+                "disable": "输入身份验证器应用中的验证码或恢复码以停用双重身份验证。",
+                "regenerate": "输入身份验证器应用中的验证码。当前的恢复码将失效。"
+            },
+            "messages": {
+                "enabled": "已启用双重身份验证。",
+                "disabled": "已停用双重身份验证。",
+                "copied": "已复制到剪贴板。"
+            }
         }
     },
     "notifications": {
@@ -344,6 +380,18 @@
             "bank-consent-expired": {
                 "title": "Bank consent expired",
                 "body": "The consent of {{bankName}} has expired. Reconnect the bank to resume synchronization."
+            },
+            "two-factor-enabled": {
+                "title": "已启用双重身份验证",
+                "body": "您的账户已启用双重身份验证。如果不是您本人操作，请立即联系支持。"
+            },
+            "two-factor-disabled": {
+                "title": "已停用双重身份验证",
+                "body": "您的账户已停用双重身份验证。如果不是您本人操作，请立即更改密码。"
+            },
+            "two-factor-recovery-used": {
+                "title": "已使用恢复码",
+                "body": "有人使用恢复码登录了您的账户。如果恢复码所剩无几，请生成新的恢复码。"
             }
         },
         "empty-unread": "No unread notifications."

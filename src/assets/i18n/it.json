@@ -287,6 +287,42 @@
         },
         "security": {
             "description": "Change your password after one-time code verification."
+        },
+        "two-factor": {
+            "title": "Autenticazione a due fattori",
+            "description": "Proteggi il tuo account con un codice di un'app di autenticazione (Google Authenticator, Microsoft Authenticator, Aegis, 1Password...) oltre alla password.",
+            "enabled": "Attiva",
+            "disabled": "Disattivata",
+            "enable": "Attiva",
+            "disable": "Disattiva",
+            "enabled-since": "Attiva dal",
+            "setup": {
+                "qr-alt": "Codice QR di autenticazione a due fattori",
+                "step-install": "Installa un'app di autenticazione sul telefono.",
+                "step-scan": "Scansiona questo codice QR con l'app.",
+                "step-code": "Inserisci il codice a 6 cifre mostrato dall'app.",
+                "manual": "Non riesci a scansionare? Inserisci questa chiave manualmente:",
+                "copy-secret": "Copia la chiave",
+                "confirm": "Attiva"
+            },
+            "recovery": {
+                "save-warning": "Conserva questi codici di recupero in un luogo sicuro. Ognuno ti permette di accedere una volta se perdi l'accesso all'app. Non verranno più mostrati.",
+                "copy": "Copia",
+                "download": "Scarica",
+                "saved": "Li ho salvati",
+                "remaining": "{{count}} codice/i di recupero rimanenti",
+                "low": "Restano pochi codici di recupero: generane di nuovi.",
+                "regenerate": "Rigenera i codici di recupero"
+            },
+            "prompt": {
+                "disable": "Inserisci un codice dell'app di autenticazione, o un codice di recupero, per disattivare l'autenticazione a due fattori.",
+                "regenerate": "Inserisci un codice dell'app di autenticazione. I codici di recupero attuali non funzioneranno più."
+            },
+            "messages": {
+                "enabled": "Autenticazione a due fattori attivata.",
+                "disabled": "Autenticazione a due fattori disattivata.",
+                "copied": "Copiato negli appunti."
+            }
         }
     },
     "notifications": {
@@ -344,6 +380,18 @@
             "bank-consent-expired": {
                 "title": "Bank consent expired",
                 "body": "The consent of {{bankName}} has expired. Reconnect the bank to resume synchronization."
+            },
+            "two-factor-enabled": {
+                "title": "Autenticazione a due fattori attivata",
+                "body": "L'autenticazione a due fattori è stata attivata sul tuo account. Se non sei stato tu, contatta subito l'assistenza."
+            },
+            "two-factor-disabled": {
+                "title": "Autenticazione a due fattori disattivata",
+                "body": "L'autenticazione a due fattori è stata disattivata sul tuo account. Se non sei stato tu, cambia subito la password."
+            },
+            "two-factor-recovery-used": {
+                "title": "Codice di recupero utilizzato",
+                "body": "È stato utilizzato un codice di recupero per accedere al tuo account. Genera nuovi codici se ne restano pochi."
             }
         },
         "empty-unread": "No unread notifications."

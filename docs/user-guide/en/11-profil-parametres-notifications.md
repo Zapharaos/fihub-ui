@@ -9,7 +9,24 @@
 - **Danger zone**: **Delete account** permanently erases the account and all its data.
 
 ### Security
-Change your password after verification with a **one-time code** sent by email: send the request, enter the code, choose the new password, **Change**.
+
+#### Two-factor authentication
+Protect your account with a code from an authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password...) in addition to your password. It is optional.
+
+1. **Enable**: a QR code is displayed.
+2. Scan it with your authenticator app (or type the key shown below it).
+3. Enter the 6-digit code displayed by the app, then **Enable**.
+4. **Save the recovery codes**: they are shown only once. Each one lets you log in once if you lose your phone. Copy or download them and keep them somewhere safe.
+
+Once enabled, logging in asks for the code of the app after the password. If you do not have your phone, choose **Use a recovery code**.
+
+- **Regenerate recovery codes** (requires a code from the app): the old ones stop working. Do it when few codes are left.
+- **Disable** (requires a code from the app or a recovery code).
+
+If you lose both your phone and your recovery codes, contact the administrator of your Fihub instance.
+
+#### Password
+Change your password after verification with a **one-time code**: send the request, enter the code, choose the new password, **Change**. The code is sent by email, or, when two-factor authentication is enabled, it is the code displayed by your authenticator app (no email is sent).
 
 ### Sessions
 List of connected devices (sign-in date, last activity). **Revoke** a session or **Sign out other sessions**.
