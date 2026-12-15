@@ -8,7 +8,7 @@
           <label for="sso-enabled" class="font-medium">{{ 'admin.sso.enabled' | translate }}</label>
           <span class="text-xs text-surface-500">{{ 'admin.sso.enabled-hint' | translate }}</span>
         </div>
-        <p-toggleswitch inputId="sso-enabled" name="enabled" [(ngModel)]="settings.enabled" />
+        <p-toggleswitch class="shrink-0" inputId="sso-enabled" name="enabled" [(ngModel)]="settings.enabled" />
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -41,9 +41,18 @@
                  [placeholder]="(settings.client_secret_set ? 'admin.sso.client-secret-set' : '') | translate" />
         </div>
         <div class="flex flex-col gap-1 md:col-span-2">
-          <label for="sso-redirect" class="text-sm">{{ 'admin.sso.redirect-url' | translate }}</label>
-          <input pInputText id="sso-redirect" name="redirect_url" [(ngModel)]="settings.redirect_url"
-                 placeholder="https://api.example.com/api/v1/auth/oidc/callback" />
+          <label for="sso-redirect-url-0" class="text-sm">{{ 'admin.sso.redirect-url' | translate }}</label>
+          @for (url of urls.redirect_url; track $index) {
+            <div class="flex items-center gap-2">
+              <input pInputText class="flex-1" [id]="'sso-redirect-url-' + $index" [name]="'redirect_url_' + $index"
+                     [ngModel]="url" (ngModelChange)="urls.redirect_url[$index] = $event"
+                     placeholder="https://api.example.com/api/v1/auth/oidc/callback" />
+              <p-button icon="pi pi-times" [text]="true" severity="secondary" (onClick)="removeUrl('redirect_url', $index)"
+                        [ariaLabel]="'admin.sso.remove-url' | translate" />
+            </div>
+          }
+          <p-button icon="pi pi-plus" [label]="'admin.sso.add-url' | translate" [text]="true" size="small"
+                    class="self-start" (onClick)="addUrl('redirect_url')" />
           <span class="text-xs text-surface-500">{{ 'admin.sso.redirect-url-hint' | translate }}</span>
         </div>
         <div class="flex flex-col gap-1 md:col-span-2">
@@ -90,14 +99,14 @@
           <label for="sso-skip-email" class="text-sm">{{ 'admin.sso.skip-email-verified' | translate }}</label>
           <span class="text-xs text-surface-500">{{ 'admin.sso.skip-email-verified-hint' | translate }}</span>
         </div>
-        <p-toggleswitch inputId="sso-skip-email" name="skip_email_verified" [(ngModel)]="settings.skip_email_verified" />
+        <p-toggleswitch class="shrink-0" inputId="sso-skip-email" name="skip_email_verified" [(ngModel)]="settings.skip_email_verified" />
       </div>
       <div class="flex items-center justify-between gap-4">
         <div class="flex flex-col gap-1">
           <label for="sso-skip-issuer" class="text-sm">{{ 'admin.sso.skip-issuer-check' | translate }}</label>
           <span class="text-xs text-surface-500">{{ 'admin.sso.skip-issuer-check-hint' | translate }}</span>
         </div>
-        <p-toggleswitch inputId="sso-skip-issuer" name="skip_issuer_check" [(ngModel)]="settings.skip_issuer_check" />
+        <p-toggleswitch class="shrink-0" inputId="sso-skip-issuer" name="skip_issuer_check" [(ngModel)]="settings.skip_issuer_check" />
       </div>
     </section>
 

@@ -329,7 +329,9 @@
             "client-secret": "Client secret",
             "client-secret-set": "Stored: leave empty to keep it",
             "redirect-url": "Redirect URL",
-            "redirect-url-hint": "The API callback (…/api/v1/auth/oidc/callback), to register at the provider as well.",
+            "redirect-url-hint": "The API callback (…/api/v1/auth/oidc/callback), to register at the provider as well. Add one URL per domain fihub is served on.",
+            "add-url": "Add a URL",
+            "remove-url": "Remove this URL",
             "additional-scopes": "Additional scopes",
             "additional-scopes-hint": "One per line, requested with openid, email and profile (e.g. groups).",
             "roles-title": "Roles",
@@ -861,6 +863,7 @@
                 "currency": "Currency",
                 "fee-currency": "Fee currency",
                 "notes": "Notes",
+                "exclude-from-balance": "Historical only: do not change the balance",
                 "account": "Select an account",
                 "time": "Time (optional)"
             },

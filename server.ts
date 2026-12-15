@@ -96,7 +96,8 @@ export function app(): express.Express {
         scriptSrc: ["'self'"],
         // PrimeNG themes and Angular inject inline styles
         styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
-        imgSrc: ["'self'", 'data:', 'blob:', ...(apiOrigin ? [apiOrigin] : [])],
+        // https: the admin may set an external image (e.g. the SSO provider icon)
+        imgSrc: ["'self'", 'data:', 'blob:', 'https:', ...(apiOrigin ? [apiOrigin] : [])],
         fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com'],
         connectSrc: ["'self'", ...(apiOrigin ? [apiOrigin] : [])],
         ...(isProduction ? { upgradeInsecureRequests: [] } : {}),
