@@ -92,6 +92,12 @@
             "tiles": {
                 "manage": "Manage",
                 "brokers-hint": "{{disabled}} disabled"
+            },
+            "signup": {
+                "title": "Signups",
+                "hint": "Allow new accounts (email signup and first single sign-on login).",
+                "locked": "Disabled by the server configuration (SIGNUP_ENABLED).",
+                "update-error": "The signup setting could not be saved."
             }
         },
         "brokers": {
@@ -371,7 +377,8 @@
         "register": {
             "title": "Welcome to Fihub",
             "agreement": "I accept the Terms of Use & Privacy Policy.",
-            "submit": "Register"
+            "submit": "Register",
+            "disabled": "Signups are closed on this instance."
         },
         "otp-flow": {
             "messages": {
@@ -424,6 +431,22 @@
                 "reset-expired": "The verification expired. Please start again."
             },
             "reset-description": "Your account has two-factor authentication: enter the 6-digit code from your authenticator app."
+        },
+        "sso": {
+            "button": "Continue with {{provider}}",
+            "default-provider": "single sign-on",
+            "errors": {
+                "state-invalid": "Single sign-on expired, please try again.",
+                "provider-unavailable": "The identity provider is unreachable.",
+                "provider-denied": "The identity provider refused the login.",
+                "exchange-failed": "Single sign-on failed, please try again.",
+                "token-invalid": "The identity provider answer is invalid.",
+                "email-missing": "The identity provider did not share your email.",
+                "email-unverified": "Your email is not verified by the identity provider.",
+                "signup-disabled": "No account exists for this email and signups are closed.",
+                "login-failed": "Single sign-on failed.",
+                "role-sync-failed": "Your roles could not be synchronized, contact an administrator."
+            }
         }
     },
     "brokers": {

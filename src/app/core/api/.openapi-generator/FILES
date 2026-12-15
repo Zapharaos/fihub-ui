@@ -2,6 +2,7 @@
 README.md
 api.module.ts
 api/accounts.service.ts
+api/admin.service.ts
 api/analysis.service.ts
 api/api.ts
 api/assets.service.ts
@@ -68,6 +69,7 @@ model/modelsAssetSearchResult.ts
 model/modelsAssetType.ts
 model/modelsAuditEvent.ts
 model/modelsAuditEventPage.ts
+model/modelsAuthConfig.ts
 model/modelsBankASPSP.ts
 model/modelsBankAuthURL.ts
 model/modelsBankConnection.ts
@@ -141,6 +143,7 @@ model/modelsResponseValidateUserOtp.ts
 model/modelsRole.ts
 model/modelsRoleWithPermissions.ts
 model/modelsSession.ts
+model/modelsSignupSettingsInput.ts
 model/modelsSyncConfig.ts
 model/modelsSyncProvider.ts
 model/modelsSyncProviderConfig.ts

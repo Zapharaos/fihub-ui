@@ -3,7 +3,12 @@
     [title]="'auth.login.title'"
     [fieldConfig]="authFormFieldConfig"
     (formSubmit)="login($event)"
-  ></app-auth-form>
+  >
+    @if (authConfig()?.oidc_enabled) {
+      <p-button severity="secondary" [outlined]="true" styleClass="w-full" icon="pi pi-sign-in" (onClick)="loginWithSSO()"
+                [label]="'auth.sso.button' | translate: {provider: authConfig()?.oidc_provider_name || ('auth.sso.default-provider' | translate)}"/>
+    }
+  </app-auth-form>
 } @else {
   <!-- Second factor: same OTP form as the email verification, or a recovery code.
        One form instance per mode, so each one builds its own controls. -->

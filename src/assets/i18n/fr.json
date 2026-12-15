@@ -96,6 +96,12 @@
             "tiles": {
                 "manage": "Gérer",
                 "brokers-hint": "{{disabled}} désactivé(s)"
+            },
+            "signup": {
+                "title": "Inscriptions",
+                "hint": "Autoriser les nouveaux comptes (inscription par email et première connexion unique).",
+                "locked": "Désactivées par la configuration du serveur (SIGNUP_ENABLED).",
+                "update-error": "Le réglage des inscriptions n'a pas pu être enregistré."
             }
         },
         "brokers": {
@@ -375,7 +381,8 @@
         "register": {
             "title": "Bienvenue sur Fihub",
             "agreement": "J'accepte les conditions d'utilisation et la politique de confidentialité.",
-            "submit": "S'inscrire"
+            "submit": "S'inscrire",
+            "disabled": "Les inscriptions sont fermées sur cette instance."
         },
         "otp-flow": {
             "messages": {
@@ -428,6 +435,22 @@
                 "reset-expired": "La vérification a expiré. Veuillez recommencer."
             },
             "reset-description": "Votre compte est protégé par l'authentification à deux facteurs : saisissez le code à 6 chiffres de votre application d'authentification."
+        },
+        "sso": {
+            "button": "Continuer avec {{provider}}",
+            "default-provider": "l'authentification unique",
+            "errors": {
+                "state-invalid": "La connexion unique a expiré, veuillez réessayer.",
+                "provider-unavailable": "Le fournisseur d'identité est injoignable.",
+                "provider-denied": "Le fournisseur d'identité a refusé la connexion.",
+                "exchange-failed": "La connexion unique a échoué, veuillez réessayer.",
+                "token-invalid": "La réponse du fournisseur d'identité est invalide.",
+                "email-missing": "Le fournisseur d'identité n'a pas partagé votre email.",
+                "email-unverified": "Votre email n'est pas vérifié par le fournisseur d'identité.",
+                "signup-disabled": "Aucun compte n'existe pour cet email et les inscriptions sont fermées.",
+                "login-failed": "La connexion unique a échoué.",
+                "role-sync-failed": "Vos rôles n'ont pas pu être synchronisés, contactez un administrateur."
+            }
         }
     },
     "assets": {

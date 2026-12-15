@@ -26,4 +26,17 @@
       }
     </div>
   }
+
+  @if (authConfig(); as config) {
+    <div class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex items-center justify-between gap-4">
+      <div class="flex flex-col gap-1">
+        <label for="signup-enabled" class="font-medium">{{ 'admin.overview.signup.title' | translate }}</label>
+        <span class="text-xs text-surface-500">
+          {{ (config.signup_locked ? 'admin.overview.signup.locked' : 'admin.overview.signup.hint') | translate }}
+        </span>
+      </div>
+      <p-toggleswitch inputId="signup-enabled" [ngModel]="config.signup_enabled" [disabled]="!!config.signup_locked"
+                      (ngModelChange)="setSignupEnabled($event)" />
+    </div>
+  }
 </div>

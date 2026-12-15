@@ -3,7 +3,10 @@ import {RouterLink} from "@angular/router";
 import {TranslatePipe} from "@ngx-translate/core";
 import {StatCardsSkeletonComponent} from "@shared/components/stat-cards-skeleton/stat-cards-skeleton.component";
 import {catchError, of} from "rxjs";
-import {BrokerService, ModelsBroker, RoleService, UserService} from "@core/api";
+import {AdminService, AuthService as AuthApiService, BrokerService, ModelsAuthConfig, ModelsBroker, RoleService, UserService} from "@core/api";
+import {FormsModule} from "@angular/forms";
+import {ToggleSwitch} from "primeng/toggleswitch";
+import {NotificationService} from "@shared/services/notification.service";
 import {AuthService} from "@core/services/auth.service";
 
 interface AdminTile {
@@ -18,23 +21,41 @@ interface AdminTile {
 /** Admin overview: stat tiles (real counts from the API) linking to each admin section. */
 @Component({
   selector: 'app-overview',
-  imports: [RouterLink, TranslatePipe, StatCardsSkeletonComponent],
+  imports: [RouterLink, TranslatePipe, StatCardsSkeletonComponent, FormsModule, ToggleSwitch],
   templateUrl: './overview.component.html',
   styleUrl: './overview.component.scss'
 })
 export class OverviewComponent implements OnInit {
   protected readonly loading = signal(true);
   protected readonly tiles = signal<AdminTile[]>([]);
+  /** Signup setting, shown to the admins allowed to change it */
+  protected readonly authConfig = signal<ModelsAuthConfig | null>(null);
 
   constructor(
     private authService: AuthService,
     private userService: UserService,
     private roleService: RoleService,
     private brokerService: BrokerService,
+    private authApiService: AuthApiService,
+    private adminService: AdminService,
+    private notificationService: NotificationService,
   ) {}
+
+  protected setSignupEnabled(enabled: boolean): void {
+    this.adminService.setSignupEnabled({enabled}).subscribe({
+      next: (config) => this.authConfig.set(config),
+      error: () => {
+        this.notificationService.showToastError('admin.overview.signup.update-error');
+        this.authConfig.update(c => c ? {...c} : c); // restore the switch
+      },
+    });
+  }
 
   ngOnInit(): void {
     const can = (p: string) => this.authService.currentUserHasPermission(p);
+    if (can('admin.settings.update')) {
+      this.authApiService.authConfig().subscribe(config => this.authConfig.set(config));
+    }
     const safe = <T>(obs: import('rxjs').Observable<T>) => obs.pipe(catchError(() => of(undefined)));
     let pending = 3;
     const tiles: Record<string, AdminTile> = {};
