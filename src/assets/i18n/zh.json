@@ -228,7 +228,8 @@
                 "title": "个人信息",
                 "first-name": "名",
                 "last-name": "姓",
-                "description": "This information is visible on your account."
+                "description": "This information is visible on your account.",
+                "change-email": "在“安全”中修改"
             },
             "session": {
                 "title": "当前会话",
@@ -286,7 +287,83 @@
             }
         },
         "security": {
-            "description": "Change your password after one-time code verification."
+            "description": "使用发送到您邮箱的验证码确认身份，然后设置新密码。",
+            "description-totp": "使用身份验证器应用中的验证码确认身份，然后设置新密码。",
+            "password": {
+                "title": "密码",
+                "description": "更改您用于登录的密码。",
+                "action": "更改",
+                "page-title": "更改密码"
+            },
+            "steps": {
+                "verify": "验证",
+                "password": "新密码"
+            },
+            "recovery": {
+                "title": "恢复码",
+                "action": "重新生成",
+                "description": "一次性代码，在您无法使用身份验证器应用（手机丢失或更换）时用于登录或重置密码。请妥善保管。"
+            },
+            "email": {
+                "title": "邮箱地址",
+                "page-title": "更改邮箱地址",
+                "page-description": "请先确认身份，然后输入新地址：新地址将收到确认码。",
+                "steps": {
+                    "address": "新地址",
+                    "confirm": "确认"
+                },
+                "current": "当前地址：{{email}}",
+                "code-sent": "请输入发送到 {{email}} 的验证码。",
+                "send-code": "发送验证码",
+                "submit": "更改邮箱",
+                "messages": {
+                    "changed": "您的邮箱地址已更改。"
+                },
+                "change-address": "使用其他地址",
+                "have-code": "我已收到发送至 {{email}} 的代码"
+            }
+        },
+        "two-factor": {
+            "title": "双重身份验证",
+            "description": "除密码外，使用身份验证器应用（Google Authenticator、Microsoft Authenticator、Aegis、1Password 等）生成的验证码保护您的账户。",
+            "enabled": "已启用",
+            "disabled": "已停用",
+            "enable": "启用",
+            "disable": "停用",
+            "enabled-since": "启用时间",
+            "setup": {
+                "qr-alt": "双重身份验证二维码",
+                "step-install": "在手机上安装身份验证器应用。",
+                "step-scan": "使用该应用扫描此二维码。",
+                "step-code": "输入应用显示的 6 位验证码。",
+                "manual": "无法扫描？请手动输入此密钥：",
+                "copy-secret": "复制密钥",
+                "confirm": "启用",
+                "page-title": "启用双重身份验证",
+                "steps": {
+                    "link": "关联您的应用",
+                    "recovery": "恢复码"
+                }
+            },
+            "recovery": {
+                "save-warning": "请将这些恢复码保存在安全的地方。如果无法使用身份验证器应用，每个恢复码可用于登录一次。它们不会再次显示。",
+                "copy": "复制",
+                "download": "下载",
+                "saved": "我已保存",
+                "remaining": "剩余 {{count}} 个恢复码",
+                "low": "恢复码所剩无几：请生成新的恢复码。",
+                "regenerate": "重新生成恢复码"
+            },
+            "prompt": {
+                "disable": "输入身份验证器应用中的验证码或恢复码以停用双重身份验证。",
+                "regenerate": "输入身份验证器应用中的验证码。当前的恢复码将失效。"
+            },
+            "messages": {
+                "enabled": "已启用双重身份验证。",
+                "disabled": "已停用双重身份验证。",
+                "copied": "已复制到剪贴板。"
+            },
+            "disable-title": "停用双重身份验证"
         }
     },
     "notifications": {
@@ -344,6 +421,22 @@
             "bank-consent-expired": {
                 "title": "Bank consent expired",
                 "body": "The consent of {{bankName}} has expired. Reconnect the bank to resume synchronization."
+            },
+            "two-factor-enabled": {
+                "title": "已启用双重身份验证",
+                "body": "您的账户已启用双重身份验证。如果不是您本人操作，请立即联系支持。"
+            },
+            "two-factor-disabled": {
+                "title": "已停用双重身份验证",
+                "body": "您的账户已停用双重身份验证。如果不是您本人操作，请立即更改密码。"
+            },
+            "two-factor-recovery-used": {
+                "title": "已使用恢复码",
+                "body": "有人使用恢复码登录了您的账户。如果恢复码所剩无几，请生成新的恢复码。"
+            },
+            "email-changed": {
+                "title": "邮箱地址已更改",
+                "body": "您账户的邮箱已从 {{old_email}} 更改为 {{new_email}}。如果不是您本人操作，请立即更改密码并联系支持。"
             }
         },
         "empty-unread": "No unread notifications."
@@ -944,6 +1037,23 @@
             "manage": "Manage connection",
             "not-found": "The bank connection of this account cannot be found (deleted?). Reconnect the bank from the bank connections.",
             "history": "Synchronization history"
+        }
+    },
+    "auth": {
+        "two-factor": {
+            "reset-description": "您的账户已启用双重身份验证：请输入身份验证器应用中的 6 位数验证码。",
+            "messages": {
+                "reset-expired": "验证已过期，请重新开始。"
+            }
+        },
+        "form": {
+            "error": {
+                "email-unchanged": "这已经是您的邮箱地址。",
+                "email-change-expired": "验证码已过期或输入错误次数过多，请重新开始。"
+            }
+        },
+        "otp-flow": {
+            "start-over": "重新开始"
         }
     }
 }

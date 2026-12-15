@@ -228,7 +228,8 @@
                 "title": "Taarifa binafsi",
                 "first-name": "Jina la kwanza",
                 "last-name": "Jina la ukoo",
-                "description": "This information is visible on your account."
+                "description": "This information is visible on your account.",
+                "change-email": "Ibadilishe kwenye Usalama"
             },
             "session": {
                 "title": "Kipindi cha sasa",
@@ -286,7 +287,83 @@
             }
         },
         "security": {
-            "description": "Change your password after one-time code verification."
+            "description": "Thibitisha utambulisho wako kwa msimbo uliotumwa kwenye barua pepe yako, kisha chagua nenosiri jipya.",
+            "description-totp": "Thibitisha utambulisho wako kwa msimbo kutoka kwenye programu yako ya uthibitishaji, kisha chagua nenosiri jipya.",
+            "password": {
+                "title": "Nenosiri",
+                "description": "Badilisha nenosiri unalotumia kuingia.",
+                "action": "Badilisha",
+                "page-title": "Badilisha nenosiri lako"
+            },
+            "steps": {
+                "verify": "Uthibitisho",
+                "password": "Nenosiri jipya"
+            },
+            "recovery": {
+                "title": "Misimbo ya urejeshaji",
+                "action": "Tengeneza upya",
+                "description": "Misimbo ya matumizi mara moja ya kuingia, au kuweka upya nenosiri, ikiwa huna tena programu yako ya uthibitishaji (simu imepotea au mpya). Ihifadhi mahali salama."
+            },
+            "email": {
+                "title": "Anwani ya barua pepe",
+                "page-title": "Badilisha anwani yako ya barua pepe",
+                "page-description": "Thibitisha utambulisho wako, kisha weka anwani mpya: itapokea msimbo wa kuithibitisha.",
+                "steps": {
+                    "address": "Anwani mpya",
+                    "confirm": "Uthibitisho"
+                },
+                "current": "Anwani ya sasa: {{email}}",
+                "code-sent": "Weka msimbo uliotumwa kwa {{email}}.",
+                "send-code": "Tuma msimbo",
+                "submit": "Badilisha barua pepe",
+                "messages": {
+                    "changed": "Anwani yako ya barua pepe imebadilishwa."
+                },
+                "change-address": "Tumia anwani nyingine",
+                "have-code": "Tayari nina msimbo uliotumwa kwa {{email}}"
+            }
+        },
+        "two-factor": {
+            "title": "Uthibitishaji wa hatua mbili",
+            "description": "Linda akaunti yako kwa msimbo kutoka kwenye programu ya uthibitishaji (Google Authenticator, Microsoft Authenticator, Aegis, 1Password...) pamoja na nenosiri lako.",
+            "enabled": "Umewashwa",
+            "disabled": "Umezimwa",
+            "enable": "Washa",
+            "disable": "Zima",
+            "enabled-since": "Umewashwa tangu",
+            "setup": {
+                "qr-alt": "Msimbo wa QR wa uthibitishaji wa hatua mbili",
+                "step-install": "Sakinisha programu ya uthibitishaji kwenye simu yako.",
+                "step-scan": "Changanua msimbo huu wa QR kwa programu.",
+                "step-code": "Weka msimbo wa tarakimu 6 unaoonyeshwa na programu.",
+                "manual": "Huwezi kuchanganua? Weka ufunguo huu mwenyewe:",
+                "copy-secret": "Nakili ufunguo",
+                "confirm": "Washa",
+                "page-title": "Washa uthibitishaji wa hatua mbili",
+                "steps": {
+                    "link": "Unganisha programu yako",
+                    "recovery": "Misimbo ya urejeshaji"
+                }
+            },
+            "recovery": {
+                "save-warning": "Hifadhi misimbo hii ya urejeshaji mahali salama. Kila mmoja hukuruhusu kuingia mara moja ukipoteza ufikiaji wa programu. Haitaonyeshwa tena.",
+                "copy": "Nakili",
+                "download": "Pakua",
+                "saved": "Nimeihifadhi",
+                "remaining": "Misimbo ya urejeshaji iliyobaki: {{count}}",
+                "low": "Misimbo ya urejeshaji imebaki michache: tengeneza mipya.",
+                "regenerate": "Tengeneza upya misimbo ya urejeshaji"
+            },
+            "prompt": {
+                "disable": "Weka msimbo kutoka kwenye programu ya uthibitishaji, au msimbo wa urejeshaji, ili kuzima uthibitishaji wa hatua mbili.",
+                "regenerate": "Weka msimbo kutoka kwenye programu ya uthibitishaji. Misimbo yako ya sasa ya urejeshaji itaacha kufanya kazi."
+            },
+            "messages": {
+                "enabled": "Uthibitishaji wa hatua mbili umewashwa.",
+                "disabled": "Uthibitishaji wa hatua mbili umezimwa.",
+                "copied": "Imenakiliwa kwenye ubao wa kunakili."
+            },
+            "disable-title": "Zima uthibitishaji wa hatua mbili"
         }
     },
     "notifications": {
@@ -344,6 +421,22 @@
             "bank-consent-expired": {
                 "title": "Bank consent expired",
                 "body": "The consent of {{bankName}} has expired. Reconnect the bank to resume synchronization."
+            },
+            "two-factor-enabled": {
+                "title": "Uthibitishaji wa hatua mbili umewashwa",
+                "body": "Uthibitishaji wa hatua mbili umewashwa kwenye akaunti yako. Ikiwa si wewe, wasiliana na usaidizi mara moja."
+            },
+            "two-factor-disabled": {
+                "title": "Uthibitishaji wa hatua mbili umezimwa",
+                "body": "Uthibitishaji wa hatua mbili umezimwa kwenye akaunti yako. Ikiwa si wewe, badilisha nenosiri lako mara moja."
+            },
+            "two-factor-recovery-used": {
+                "title": "Msimbo wa urejeshaji umetumika",
+                "body": "Msimbo wa urejeshaji umetumika kuingia kwenye akaunti yako. Tengeneza mipya ikiwa imebaki michache."
+            },
+            "email-changed": {
+                "title": "Barua pepe imebadilishwa",
+                "body": "Barua pepe ya akaunti yako imebadilishwa kutoka {{old_email}} hadi {{new_email}}. Kama si wewe, badilisha nenosiri na wasiliana na msaada mara moja."
             }
         },
         "empty-unread": "No unread notifications."
@@ -944,6 +1037,23 @@
             "manage": "Manage connection",
             "not-found": "The bank connection of this account cannot be found (deleted?). Reconnect the bank from the bank connections.",
             "history": "Synchronization history"
+        }
+    },
+    "auth": {
+        "two-factor": {
+            "reset-description": "Akaunti yako ina uthibitishaji wa hatua mbili: weka msimbo wa tarakimu 6 kutoka kwenye programu yako ya uthibitishaji.",
+            "messages": {
+                "reset-expired": "Uthibitisho umeisha muda. Tafadhali anza upya."
+            }
+        },
+        "form": {
+            "error": {
+                "email-unchanged": "Hii tayari ni anwani yako ya barua pepe.",
+                "email-change-expired": "Msimbo umeisha muda au misimbo mingi isiyo sahihi imewekwa. Tafadhali anza upya."
+            }
+        },
+        "otp-flow": {
+            "start-over": "Anza upya"
         }
     }
 }

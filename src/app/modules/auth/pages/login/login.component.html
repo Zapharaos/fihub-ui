@@ -1,5 +1,38 @@
-<app-auth-form
-  [title]="'auth.login.title'"
-  [fieldConfig]="authFormFieldConfig"
-  (formSubmit)="login($event)"
-></app-auth-form>
+@if (challengeToken() === null) {
+  <app-auth-form
+    [title]="'auth.login.title'"
+    [fieldConfig]="authFormFieldConfig"
+    (formSubmit)="login($event)"
+  ></app-auth-form>
+} @else {
+  <!-- Second factor: same OTP form as the email verification, or a recovery code.
+       One form instance per mode, so each one builds its own controls. -->
+  @if (useRecoveryCode()) {
+    <app-auth-form
+      [title]="'auth.two-factor.title'"
+      [description]="'auth.two-factor.recovery-description'"
+      [fieldConfig]="recoveryFieldConfig"
+      (formSubmit)="verifyCode($event)"
+    >
+      <ng-container *ngTemplateOutlet="twoFactorLinks"/>
+    </app-auth-form>
+  } @else {
+    <app-auth-form
+      [title]="'auth.two-factor.title'"
+      [description]="'auth.two-factor.description'"
+      [fieldConfig]="totpFieldConfig"
+      (formSubmit)="verifyCode($event)"
+    >
+      <ng-container *ngTemplateOutlet="twoFactorLinks"/>
+    </app-auth-form>
+  }
+}
+
+<ng-template #twoFactorLinks>
+    <div class="flex items-center justify-center">
+      <p-button [link]="true" (onClick)="toggleRecoveryCode()"
+                [label]="(useRecoveryCode() ? 'auth.two-factor.use-app' : 'auth.two-factor.use-recovery') | translate"/>
+      <span class="font-black">⸱</span>
+      <p-button [link]="true" (onClick)="cancelTwoFactor()" [label]="'auth.two-factor.back' | translate"/>
+    </div>
+</ng-template>

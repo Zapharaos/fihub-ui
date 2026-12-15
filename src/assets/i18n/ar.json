@@ -228,7 +228,8 @@
                 "title": "المعلومات الشخصية",
                 "first-name": "الاسم الأول",
                 "last-name": "اسم العائلة",
-                "description": "This information is visible on your account."
+                "description": "This information is visible on your account.",
+                "change-email": "تغييره في الأمان"
             },
             "session": {
                 "title": "الجلسة الحالية",
@@ -286,7 +287,83 @@
             }
         },
         "security": {
-            "description": "Change your password after one-time code verification."
+            "description": "أكّد هويتك برمز مُرسل إلى بريدك الإلكتروني، ثم اختر كلمة مرور جديدة.",
+            "description-totp": "أكّد هويتك بالرمز من تطبيق المصادقة، ثم اختر كلمة مرور جديدة.",
+            "password": {
+                "title": "كلمة المرور",
+                "description": "غيّر كلمة المرور التي تستخدمها لتسجيل الدخول.",
+                "action": "تغيير",
+                "page-title": "تغيير كلمة المرور"
+            },
+            "steps": {
+                "verify": "التحقق",
+                "password": "كلمة مرور جديدة"
+            },
+            "recovery": {
+                "title": "رموز الاسترداد",
+                "action": "إعادة الإنشاء",
+                "description": "رموز تُستخدم مرة واحدة لتسجيل الدخول أو إعادة تعيين كلمة المرور إذا لم يعد لديك تطبيق المصادقة (هاتف مفقود أو جديد). احفظها في مكان آمن."
+            },
+            "email": {
+                "title": "البريد الإلكتروني",
+                "page-title": "تغيير بريدك الإلكتروني",
+                "page-description": "أكّد هويتك ثم أدخل العنوان الجديد: سيصله رمز لتأكيده.",
+                "steps": {
+                    "address": "العنوان الجديد",
+                    "confirm": "التأكيد"
+                },
+                "current": "العنوان الحالي: {{email}}",
+                "code-sent": "أدخل الرمز المُرسل إلى {{email}}.",
+                "send-code": "إرسال رمز",
+                "submit": "تغيير البريد",
+                "messages": {
+                    "changed": "تم تغيير بريدك الإلكتروني."
+                },
+                "change-address": "استخدام عنوان آخر",
+                "have-code": "لدي بالفعل الرمز المرسل إلى {{email}}"
+            }
+        },
+        "two-factor": {
+            "title": "المصادقة الثنائية",
+            "description": "احمِ حسابك برمز من تطبيق مصادقة (Google Authenticator وMicrosoft Authenticator وAegis و1Password...) إضافةً إلى كلمة المرور.",
+            "enabled": "مفعّلة",
+            "disabled": "معطّلة",
+            "enable": "تفعيل",
+            "disable": "تعطيل",
+            "enabled-since": "مفعّلة منذ",
+            "setup": {
+                "qr-alt": "رمز QR للمصادقة الثنائية",
+                "step-install": "ثبّت تطبيق مصادقة على هاتفك.",
+                "step-scan": "امسح رمز QR هذا بالتطبيق.",
+                "step-code": "أدخل الرمز المكوّن من 6 أرقام الذي يعرضه التطبيق.",
+                "manual": "لا يمكنك المسح؟ أدخل هذا المفتاح يدويًا:",
+                "copy-secret": "نسخ المفتاح",
+                "confirm": "تفعيل",
+                "page-title": "تفعيل المصادقة الثنائية",
+                "steps": {
+                    "link": "اربط تطبيقك",
+                    "recovery": "رموز الاسترداد"
+                }
+            },
+            "recovery": {
+                "save-warning": "احفظ رموز الاسترداد هذه في مكان آمن. يتيح لك كل رمز تسجيل الدخول مرة واحدة إذا فقدت الوصول إلى التطبيق. لن تُعرض مرة أخرى.",
+                "copy": "نسخ",
+                "download": "تنزيل",
+                "saved": "لقد حفظتها",
+                "remaining": "رموز الاسترداد المتبقية: {{count}}",
+                "low": "تبقّى عدد قليل من رموز الاسترداد: أنشئ رموزًا جديدة.",
+                "regenerate": "إعادة إنشاء رموز الاسترداد"
+            },
+            "prompt": {
+                "disable": "أدخل رمزًا من تطبيق المصادقة أو رمز استرداد لتعطيل المصادقة الثنائية.",
+                "regenerate": "أدخل رمزًا من تطبيق المصادقة. ستتوقف رموز الاسترداد الحالية عن العمل."
+            },
+            "messages": {
+                "enabled": "تم تفعيل المصادقة الثنائية.",
+                "disabled": "تم تعطيل المصادقة الثنائية.",
+                "copied": "تم النسخ إلى الحافظة."
+            },
+            "disable-title": "إيقاف المصادقة الثنائية"
         }
     },
     "notifications": {
@@ -344,6 +421,22 @@
             "bank-consent-expired": {
                 "title": "Bank consent expired",
                 "body": "The consent of {{bankName}} has expired. Reconnect the bank to resume synchronization."
+            },
+            "two-factor-enabled": {
+                "title": "تم تفعيل المصادقة الثنائية",
+                "body": "تم تفعيل المصادقة الثنائية على حسابك. إن لم تكن أنت، تواصل مع الدعم فورًا."
+            },
+            "two-factor-disabled": {
+                "title": "تم تعطيل المصادقة الثنائية",
+                "body": "تم تعطيل المصادقة الثنائية على حسابك. إن لم تكن أنت، غيّر كلمة المرور فورًا."
+            },
+            "two-factor-recovery-used": {
+                "title": "تم استخدام رمز استرداد",
+                "body": "تم استخدام رمز استرداد لتسجيل الدخول إلى حسابك. أنشئ رموزًا جديدة إذا تبقّى القليل منها."
+            },
+            "email-changed": {
+                "title": "تم تغيير البريد الإلكتروني",
+                "body": "تم تغيير بريد حسابك من {{old_email}} إلى {{new_email}}. إن لم تكن أنت، غيّر كلمة المرور وتواصل مع الدعم فورًا."
             }
         },
         "empty-unread": "No unread notifications."
@@ -944,6 +1037,23 @@
             "manage": "Manage connection",
             "not-found": "The bank connection of this account cannot be found (deleted?). Reconnect the bank from the bank connections.",
             "history": "Synchronization history"
+        }
+    },
+    "auth": {
+        "two-factor": {
+            "reset-description": "حسابك محمي بالمصادقة الثنائية: أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة.",
+            "messages": {
+                "reset-expired": "انتهت صلاحية التحقق. يُرجى البدء من جديد."
+            }
+        },
+        "form": {
+            "error": {
+                "email-unchanged": "هذا هو بريدك الإلكتروني الحالي بالفعل.",
+                "email-change-expired": "انتهت صلاحية الرمز أو أُدخلت رموز خاطئة كثيرة. يُرجى البدء من جديد."
+            }
+        },
+        "otp-flow": {
+            "start-over": "البدء من جديد"
         }
     }
 }

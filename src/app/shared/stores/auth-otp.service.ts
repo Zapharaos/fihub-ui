@@ -8,10 +8,17 @@ export interface AuthOtpStoreRequest {
   requestID?: string;
   expiresAt?: string;
   currentStepIndex?: number;
+  /** Forgotten password: two-factor authentication is enabled, requestID is pending until the second factor */
+  twoFactorRequired?: boolean;
+  /** Email change: the new address, which received a confirmation code */
+  newEmail?: string;
 }
 
 export enum AuthRequestKey {
   ChangePassword = 'changePassword',
+  ChangePasswordTotp = 'changePasswordTotp',
+  ChangeEmail = 'changeEmail',
+  ChangeEmailTotp = 'changeEmailTotp',
   ResetPassword = 'resetPassword',
   RegisterUser = 'registerUser',
 }

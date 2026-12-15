@@ -228,7 +228,8 @@
                 "title": "개인 정보",
                 "first-name": "이름",
                 "last-name": "성",
-                "description": "This information is visible on your account."
+                "description": "This information is visible on your account.",
+                "change-email": "보안에서 변경"
             },
             "session": {
                 "title": "현재 세션",
@@ -286,7 +287,83 @@
             }
         },
         "security": {
-            "description": "Change your password after one-time code verification."
+            "description": "이메일로 받은 코드로 본인 확인 후 새 비밀번호를 설정하세요.",
+            "description-totp": "인증 앱의 코드로 본인 확인 후 새 비밀번호를 설정하세요.",
+            "password": {
+                "title": "비밀번호",
+                "description": "로그인에 사용하는 비밀번호를 변경합니다.",
+                "action": "변경",
+                "page-title": "비밀번호 변경"
+            },
+            "steps": {
+                "verify": "확인",
+                "password": "새 비밀번호"
+            },
+            "recovery": {
+                "title": "복구 코드",
+                "action": "재생성",
+                "description": "인증 앱을 더 이상 사용할 수 없을 때(휴대폰 분실 또는 교체) 로그인하거나 비밀번호를 재설정하는 일회용 코드입니다. 안전한 곳에 보관하세요."
+            },
+            "email": {
+                "title": "이메일 주소",
+                "page-title": "이메일 주소 변경",
+                "page-description": "본인 확인 후 새 주소를 입력하세요: 확인 코드가 전송됩니다.",
+                "steps": {
+                    "address": "새 주소",
+                    "confirm": "확인"
+                },
+                "current": "현재 주소: {{email}}",
+                "code-sent": "{{email}}(으)로 보낸 코드를 입력하세요.",
+                "send-code": "코드 보내기",
+                "submit": "이메일 변경",
+                "messages": {
+                    "changed": "이메일 주소가 변경되었습니다."
+                },
+                "change-address": "다른 주소 사용",
+                "have-code": "{{email}}(으)로 받은 코드가 이미 있습니다"
+            }
+        },
+        "two-factor": {
+            "title": "2단계 인증",
+            "description": "비밀번호와 함께 인증 앱(Google Authenticator, Microsoft Authenticator, Aegis, 1Password 등)의 코드로 계정을 보호하세요.",
+            "enabled": "활성화됨",
+            "disabled": "비활성화됨",
+            "enable": "활성화",
+            "disable": "비활성화",
+            "enabled-since": "활성화 일시",
+            "setup": {
+                "qr-alt": "2단계 인증 QR 코드",
+                "step-install": "휴대폰에 인증 앱을 설치하세요.",
+                "step-scan": "앱으로 이 QR 코드를 스캔하세요.",
+                "step-code": "앱에 표시된 6자리 코드를 입력하세요.",
+                "manual": "스캔할 수 없나요? 이 키를 직접 입력하세요:",
+                "copy-secret": "키 복사",
+                "confirm": "활성화",
+                "page-title": "2단계 인증 사용",
+                "steps": {
+                    "link": "앱 연결",
+                    "recovery": "복구 코드"
+                }
+            },
+            "recovery": {
+                "save-warning": "이 복구 코드를 안전한 곳에 보관하세요. 인증 앱에 접근할 수 없을 때 각 코드로 한 번 로그인할 수 있습니다. 다시 표시되지 않습니다.",
+                "copy": "복사",
+                "download": "다운로드",
+                "saved": "저장했습니다",
+                "remaining": "남은 복구 코드 {{count}}개",
+                "low": "복구 코드가 얼마 남지 않았습니다. 새로 생성하세요.",
+                "regenerate": "복구 코드 재생성"
+            },
+            "prompt": {
+                "disable": "2단계 인증을 비활성화하려면 인증 앱의 코드 또는 복구 코드를 입력하세요.",
+                "regenerate": "인증 앱의 코드를 입력하세요. 현재 복구 코드는 더 이상 사용할 수 없습니다."
+            },
+            "messages": {
+                "enabled": "2단계 인증이 활성화되었습니다.",
+                "disabled": "2단계 인증이 비활성화되었습니다.",
+                "copied": "클립보드에 복사되었습니다."
+            },
+            "disable-title": "2단계 인증 해제"
         }
     },
     "notifications": {
@@ -344,6 +421,22 @@
             "bank-consent-expired": {
                 "title": "Bank consent expired",
                 "body": "The consent of {{bankName}} has expired. Reconnect the bank to resume synchronization."
+            },
+            "two-factor-enabled": {
+                "title": "2단계 인증 활성화",
+                "body": "계정에서 2단계 인증이 활성화되었습니다. 본인이 아니라면 즉시 지원팀에 문의하세요."
+            },
+            "two-factor-disabled": {
+                "title": "2단계 인증 비활성화",
+                "body": "계정에서 2단계 인증이 비활성화되었습니다. 본인이 아니라면 즉시 비밀번호를 변경하세요."
+            },
+            "two-factor-recovery-used": {
+                "title": "복구 코드 사용됨",
+                "body": "복구 코드로 계정에 로그인했습니다. 남은 코드가 적다면 새로 생성하세요."
+            },
+            "email-changed": {
+                "title": "이메일 주소 변경됨",
+                "body": "계정 이메일이 {{old_email}}에서 {{new_email}}(으)로 변경되었습니다. 본인이 아니라면 즉시 비밀번호를 변경하고 지원팀에 문의하세요."
             }
         },
         "empty-unread": "No unread notifications."
@@ -944,6 +1037,23 @@
             "manage": "Manage connection",
             "not-found": "The bank connection of this account cannot be found (deleted?). Reconnect the bank from the bank connections.",
             "history": "Synchronization history"
+        }
+    },
+    "auth": {
+        "two-factor": {
+            "reset-description": "계정에 2단계 인증이 설정되어 있습니다: 인증 앱의 6자리 코드를 입력하세요.",
+            "messages": {
+                "reset-expired": "인증이 만료되었습니다. 다시 시작하세요."
+            }
+        },
+        "form": {
+            "error": {
+                "email-unchanged": "이미 사용 중인 이메일 주소입니다.",
+                "email-change-expired": "코드가 만료되었거나 잘못된 코드를 너무 많이 입력했습니다. 다시 시작하세요."
+            }
+        },
+        "otp-flow": {
+            "start-over": "다시 시작"
         }
     }
 }

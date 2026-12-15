@@ -39,11 +39,10 @@
 
     <div class="flex flex-col gap-5">
       <div class="flex flex-col gap-1.5">
-        <label for="email" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'auth.form.email' | translate }}</label>
-        <div class="flex gap-2">
-          <input pInputText id="email" type="email" class="w-full" [value]="user?.email ?? ''" readonly/>
-          <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-pencil" (onClick)="onEditUserDetails()"
-                    [ariaLabel]="'actions.edit' | translate"/>
+        <span class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'auth.form.email' | translate }}</span>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <span class="text-surface-700 dark:text-surface-200">{{ user?.email }}</span>
+          <a routerLink="/profile/security/email" class="text-primary-500 hover:underline text-xs">{{ 'profile.account.info.change-email' | translate }}</a>
         </div>
       </div>
 
@@ -84,32 +83,3 @@
               label="{{ 'settings.account.actions.delete-account' | translate }}"/>
   </section>
 </div>
-
-<ng-template #dialogContent>
-  <app-auth-form (formSubmit)="submitForm($event)"></app-auth-form>
-</ng-template>
-
-<p-dialog [modal]="true"
-          [(visible)]="dialogVisible"
-          [draggable]="false"
-          [style]="{ width: '450px' }"
-          (onHide)="closeDialog()"
-          header="{{ dialogService.getLabelTitle() | translate }}">
-
-  <ng-container *ngTemplateOutlet="dialogContent"></ng-container>
-
-  <ng-template #footer>
-    <div class="w-[24rem] flex gap-3 justify-end m-auto">
-      <p-button (click)="closeDialog()"
-                [loading]="loading"
-                severity="secondary"
-                icon="pi pi-times"
-                label="{{dialogService.getLabelClose() | translate}}"/>
-      <p-button (click)="dialogService.submit()"
-                [disabled]="formService.isSubmitDisabled()"
-                [loading]="loading"
-                icon="pi pi-check"
-                label="{{dialogService.getLabelSubmit() | translate}}"/>
-    </div>
-  </ng-template>
-</p-dialog>

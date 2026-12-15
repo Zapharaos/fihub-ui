@@ -27,7 +27,8 @@ The reset uses a **verification code sent by email**:
 
 1. Enter your email and click **Send request**.
 2. Copy the **Verification code** you received, then **Verify**.
-3. Choose a new password and confirm with **Reset**.
+3. If two-factor authentication is enabled on the account, enter the code of your authenticator app (or choose **Use a recovery code**). The email code alone is not enough: someone with access to your mailbox cannot take over your account.
+4. Choose a new password and confirm with **Reset**.
 
 If a code has already been sent, the app tells you. If the request has expired, start again from step 1.
 

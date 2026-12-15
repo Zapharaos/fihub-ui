@@ -228,7 +228,8 @@
                 "title": "व्यक्तिगत जानकारी",
                 "first-name": "पहला नाम",
                 "last-name": "उपनाम",
-                "description": "This information is visible on your account."
+                "description": "This information is visible on your account.",
+                "change-email": "सुरक्षा में बदलें"
             },
             "session": {
                 "title": "वर्तमान सत्र",
@@ -286,7 +287,83 @@
             }
         },
         "security": {
-            "description": "Change your password after one-time code verification."
+            "description": "अपने ईमेल पर भेजे गए कोड से अपनी पहचान सत्यापित करें, फिर नया पासवर्ड चुनें।",
+            "description-totp": "अपने ऑथेंटिकेटर ऐप के कोड से अपनी पहचान सत्यापित करें, फिर नया पासवर्ड चुनें।",
+            "password": {
+                "title": "पासवर्ड",
+                "description": "लॉग इन के लिए उपयोग होने वाला पासवर्ड बदलें।",
+                "action": "बदलें",
+                "page-title": "अपना पासवर्ड बदलें"
+            },
+            "steps": {
+                "verify": "सत्यापन",
+                "password": "नया पासवर्ड"
+            },
+            "recovery": {
+                "title": "रिकवरी कोड",
+                "action": "फिर से बनाएँ",
+                "description": "एक बार उपयोग होने वाले कोड, जिनसे आप लॉग इन या पासवर्ड रीसेट कर सकते हैं अगर आपका ऑथेंटिकेटर ऐप अब आपके पास नहीं है (फ़ोन खो गया या बदल गया)। इन्हें सुरक्षित रखें।"
+            },
+            "email": {
+                "title": "ईमेल पता",
+                "page-title": "अपना ईमेल पता बदलें",
+                "page-description": "अपनी पहचान सत्यापित करें, फिर नया पता डालें: उस पर पुष्टि कोड भेजा जाएगा।",
+                "steps": {
+                    "address": "नया पता",
+                    "confirm": "पुष्टि"
+                },
+                "current": "वर्तमान पता: {{email}}",
+                "code-sent": "{{email}} पर भेजा गया कोड डालें।",
+                "send-code": "कोड भेजें",
+                "submit": "ईमेल बदलें",
+                "messages": {
+                    "changed": "आपका ईमेल पता बदल दिया गया है।"
+                },
+                "change-address": "दूसरा पता उपयोग करें",
+                "have-code": "मेरे पास {{email}} पर भेजा गया कोड पहले से है"
+            }
+        },
+        "two-factor": {
+            "title": "दो-चरणीय प्रमाणीकरण",
+            "description": "पासवर्ड के साथ ऑथेंटिकेटर ऐप (Google Authenticator, Microsoft Authenticator, Aegis, 1Password...) के कोड से अपने खाते को सुरक्षित करें।",
+            "enabled": "चालू",
+            "disabled": "बंद",
+            "enable": "चालू करें",
+            "disable": "बंद करें",
+            "enabled-since": "चालू होने की तिथि",
+            "setup": {
+                "qr-alt": "दो-चरणीय प्रमाणीकरण QR कोड",
+                "step-install": "अपने फ़ोन पर एक ऑथेंटिकेटर ऐप इंस्टॉल करें।",
+                "step-scan": "ऐप से यह QR कोड स्कैन करें।",
+                "step-code": "ऐप में दिखाया गया 6 अंकों का कोड दर्ज करें।",
+                "manual": "स्कैन नहीं कर पा रहे? यह कुंजी मैन्युअल रूप से दर्ज करें:",
+                "copy-secret": "कुंजी कॉपी करें",
+                "confirm": "चालू करें",
+                "page-title": "दो-चरणीय प्रमाणीकरण चालू करें",
+                "steps": {
+                    "link": "अपना ऐप जोड़ें",
+                    "recovery": "रिकवरी कोड"
+                }
+            },
+            "recovery": {
+                "save-warning": "इन रिकवरी कोड को सुरक्षित स्थान पर सहेजें। ऐप तक पहुँच खोने पर हर कोड से एक बार लॉग इन किया जा सकता है। ये दोबारा नहीं दिखाए जाएँगे।",
+                "copy": "कॉपी करें",
+                "download": "डाउनलोड करें",
+                "saved": "मैंने इन्हें सहेज लिया है",
+                "remaining": "{{count}} रिकवरी कोड शेष",
+                "low": "कुछ ही रिकवरी कोड बचे हैं: नए बनाएँ।",
+                "regenerate": "रिकवरी कोड फिर से बनाएँ"
+            },
+            "prompt": {
+                "disable": "दो-चरणीय प्रमाणीकरण बंद करने के लिए ऑथेंटिकेटर ऐप का कोड या रिकवरी कोड दर्ज करें।",
+                "regenerate": "ऑथेंटिकेटर ऐप का कोड दर्ज करें। आपके मौजूदा रिकवरी कोड काम करना बंद कर देंगे।"
+            },
+            "messages": {
+                "enabled": "दो-चरणीय प्रमाणीकरण चालू किया गया।",
+                "disabled": "दो-चरणीय प्रमाणीकरण बंद किया गया।",
+                "copied": "क्लिपबोर्ड पर कॉपी किया गया।"
+            },
+            "disable-title": "दो-चरणीय प्रमाणीकरण बंद करें"
         }
     },
     "notifications": {
@@ -344,6 +421,22 @@
             "bank-consent-expired": {
                 "title": "Bank consent expired",
                 "body": "The consent of {{bankName}} has expired. Reconnect the bank to resume synchronization."
+            },
+            "two-factor-enabled": {
+                "title": "दो-चरणीय प्रमाणीकरण चालू",
+                "body": "आपके खाते पर दो-चरणीय प्रमाणीकरण चालू किया गया। यदि यह आप नहीं थे, तो तुरंत सहायता से संपर्क करें।"
+            },
+            "two-factor-disabled": {
+                "title": "दो-चरणीय प्रमाणीकरण बंद",
+                "body": "आपके खाते पर दो-चरणीय प्रमाणीकरण बंद किया गया। यदि यह आप नहीं थे, तो तुरंत अपना पासवर्ड बदलें।"
+            },
+            "two-factor-recovery-used": {
+                "title": "रिकवरी कोड उपयोग किया गया",
+                "body": "आपके खाते में लॉग इन करने के लिए एक रिकवरी कोड का उपयोग किया गया। कम कोड बचे हों तो नए बनाएँ।"
+            },
+            "email-changed": {
+                "title": "ईमेल पता बदला गया",
+                "body": "आपके खाते का ईमेल {{old_email}} से {{new_email}} में बदला गया। अगर यह आपने नहीं किया, तो तुरंत पासवर्ड बदलें और सहायता से संपर्क करें।"
             }
         },
         "empty-unread": "No unread notifications."
@@ -944,6 +1037,23 @@
             "manage": "Manage connection",
             "not-found": "The bank connection of this account cannot be found (deleted?). Reconnect the bank from the bank connections.",
             "history": "Synchronization history"
+        }
+    },
+    "auth": {
+        "two-factor": {
+            "reset-description": "आपके खाते में दो-चरणीय प्रमाणीकरण चालू है: अपने ऑथेंटिकेटर ऐप का 6 अंकों का कोड डालें।",
+            "messages": {
+                "reset-expired": "सत्यापन की समय-सीमा समाप्त हो गई। फिर से शुरू करें।"
+            }
+        },
+        "form": {
+            "error": {
+                "email-unchanged": "यह पहले से आपका ईमेल पता है।",
+                "email-change-expired": "कोड की समय-सीमा समाप्त हो गई या बहुत अधिक गलत कोड डाले गए। फिर से शुरू करें।"
+            }
+        },
+        "otp-flow": {
+            "start-over": "फिर से शुरू करें"
         }
     }
 }
