@@ -11,6 +11,7 @@ import {ResponseError} from '@shared/utils/errors';
 
 /** List settings edited as one entry per line */
 type ListField = 'additional_scopes' | 'allowed_roles' | 'admin_roles' | 'role_mapping';
+type UrlField = 'redirect_url';
 
 /** Single sign-on (OpenID Connect) settings of the instance */
 @Component({
@@ -24,6 +25,8 @@ export class AdminSsoComponent implements OnInit {
   protected settings: ModelsOIDCSettings = {};
   /** Textarea contents of the list settings */
   protected lists: Record<ListField, string> = {additional_scopes: '', allowed_roles: '', admin_roles: '', role_mapping: ''};
+  /** One field per URL (one per domain); the API takes them comma separated */
+  protected urls: Record<UrlField, string[]> = {redirect_url: ['']};
   /** Write only: empty keeps the stored secret */
   protected clientSecret = '';
 
@@ -49,6 +52,7 @@ export class AdminSsoComponent implements OnInit {
       allowed_roles: toList(this.lists.allowed_roles),
       admin_roles: toList(this.lists.admin_roles),
       role_mapping: toList(this.lists.role_mapping),
+      redirect_url: this.joinUrls('redirect_url'),
     }).subscribe({
       next: settings => {
         this.load(settings);
@@ -69,6 +73,25 @@ export class AdminSsoComponent implements OnInit {
     for (const field of Object.keys(this.lists) as ListField[]) {
       this.lists[field] = (settings[field] ?? []).join('\n');
     }
+    for (const field of Object.keys(this.urls) as UrlField[]) {
+      const urls = (settings[field] ?? '').split(',').map(v => v.trim()).filter(Boolean);
+      this.urls[field] = urls.length ? urls : [''];
+    }
     this.loading.set(false);
+  }
+
+  protected addUrl(field: UrlField): void {
+    this.urls[field].push('');
+  }
+
+  protected removeUrl(field: UrlField, index: number): void {
+    this.urls[field].splice(index, 1);
+    if (!this.urls[field].length) {
+      this.urls[field].push('');
+    }
+  }
+
+  private joinUrls(field: UrlField): string {
+    return this.urls[field].map(v => v.trim()).filter(Boolean).join(',');
   }
 }

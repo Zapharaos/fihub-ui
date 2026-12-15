@@ -31,6 +31,7 @@ export interface ModelsTransaction {
     created_at?: string;
     currency?: string;
     date?: string;
+    exclude_from_balance?: boolean;
     external_id?: string;
     fee?: string;
     fee_currency?: string;

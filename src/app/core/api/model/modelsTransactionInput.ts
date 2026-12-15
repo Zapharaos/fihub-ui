@@ -15,6 +15,10 @@ export interface ModelsTransactionInput {
     asset_id?: string;
     currency?: string;
     date?: string;
+    /**
+     * ExcludeFromBalance keeps a historical transaction out of the computed balances
+     */
+    exclude_from_balance?: boolean;
     fee?: string;
     fee_currency?: string;
     notes?: string;

@@ -61,7 +61,20 @@ describe('Transactions FormLayoutComponent', () => {
       fee: '0.5',
       fee_currency: 'EUR',
       notes: 'first buy',
+      exclude_from_balance: false,
     });
+  });
+
+  it('should submit without asset, quantity, price nor fee', () => {
+    const component = createComponent();
+    component.ngOnInit();
+    fill({asset: null, quantity: '', price: '', fee: '', exclude_from_balance: true});
+
+    component.submit();
+
+    expect(transactionsService.createTransaction).toHaveBeenCalledWith(expect.objectContaining({
+      asset_id: undefined, quantity: undefined, price: undefined, fee: '0', exclude_from_balance: true,
+    }));
   });
 
   it('should send the fee currency and the unit price when provided', () => {

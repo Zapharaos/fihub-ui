@@ -127,6 +127,12 @@
       </div>
     </div>
 
+    <!-- Exclude from balance -->
+    <div class="col-span-12 flex items-center gap-2">
+      <p-checkbox [binary]="true" formControlName="exclude_from_balance" inputId="exclude_from_balance" />
+      <label for="exclude_from_balance">{{'transactions.form.label.exclude-from-balance' | translate}}</label>
+    </div>
+
     <!-- Notes -->
     <div class="col-span-12 flex flex-col gap-2">
       <label for="notes" class="font-medium">{{'transactions.form.label.notes' | translate}}</label>

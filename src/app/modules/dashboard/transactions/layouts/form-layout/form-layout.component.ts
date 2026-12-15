@@ -22,6 +22,7 @@ import {DatePicker} from "primeng/datepicker";
 import {Button} from "primeng/button";
 import {InputText} from "primeng/inputtext";
 import {Textarea} from "primeng/textarea";
+import {Checkbox} from "primeng/checkbox";
 import {ActivatedRoute, Router} from "@angular/router";
 import {NavigationService} from "@shared/services/navigation.service";
 import {TransactionStore} from "@modules/dashboard/transactions/stores/transaction.service";
@@ -45,6 +46,7 @@ export const NOTES_MAX_LENGTH = 500;
     DatePicker,
     InputText,
     Textarea,
+    Checkbox,
     Button,
     AssetSelectComponent,
     AccountSelectComponent,
@@ -97,14 +99,15 @@ export class FormLayoutComponent implements OnInit {
       date: [null, Validators.required],
       time: [null as Date | null],
       transaction_type: [null, Validators.required],
-      asset: [null, Validators.required],
-      quantity: ['', [Validators.required, decimalValidator()]],
-      price: ['', [Validators.required, decimalValidator()]],
+      asset: [null],
+      quantity: ['', [decimalValidator()]],
+      price: ['', [decimalValidator()]],
       price_unit: ['', [decimalValidator()]],
       currency: [DEFAULT_CURRENCY, [Validators.required, currencyValidator()]],
-      fee: ['0', [Validators.required, decimalValidator()]],
+      fee: ['0', [decimalValidator()]],
       fee_currency: ['', [currencyValidator()]],
       notes: ['', [Validators.maxLength(NOTES_MAX_LENGTH)]],
+      exclude_from_balance: [false],
     }));
   }
 
@@ -192,6 +195,7 @@ export class FormLayoutComponent implements OnInit {
       fee: transaction?.fee ?? '0',
       fee_currency: transaction?.fee_currency && transaction.fee_currency !== transaction.currency ? transaction.fee_currency : '',
       notes: transaction?.notes ?? '',
+      exclude_from_balance: transaction?.exclude_from_balance ?? false,
     });
   }
 
@@ -224,6 +228,7 @@ export class FormLayoutComponent implements OnInit {
       fee: normalizeDecimal(value.fee) ?? '0',
       fee_currency: normalizeCurrency(value.fee_currency) ?? currency,
       notes: notes || undefined,
+      exclude_from_balance: !!value.exclude_from_balance,
     };
   }
 
