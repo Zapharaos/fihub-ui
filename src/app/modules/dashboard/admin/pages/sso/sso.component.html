@@ -17,6 +17,16 @@
           <input pInputText id="sso-name" name="provider_name" [(ngModel)]="settings.provider_name" placeholder="Tinyauth" />
         </div>
         <div class="flex flex-col gap-1">
+          <label for="sso-icon" class="text-sm">{{ 'admin.sso.icon-url' | translate }}</label>
+          <div class="flex items-center gap-2">
+            @if (settings.icon_url) {
+              <img [src]="settings.icon_url" alt="" class="w-6 h-6 object-contain" />
+            }
+            <input pInputText id="sso-icon" name="icon_url" class="flex-1" [(ngModel)]="settings.icon_url"
+                   placeholder="https://auth.example.com/logo.svg" />
+          </div>
+        </div>
+        <div class="flex flex-col gap-1">
           <label for="sso-issuer" class="text-sm">{{ 'admin.sso.issuer-url' | translate }}</label>
           <input pInputText id="sso-issuer" name="issuer_url" [(ngModel)]="settings.issuer_url" placeholder="https://auth.example.com" />
         </div>

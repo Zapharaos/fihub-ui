@@ -357,8 +357,10 @@
                 "save": "Les réglages de l'authentification unique n'ont pas pu être enregistrés.",
                 "oidc-settings-incomplete": "URL de l'émetteur, ID client et URL de redirection sont requis pour activer l'authentification unique.",
                 "oidc-role-mapping-invalid": "Chaque ligne de correspondance doit être « rôle fournisseur:rôle fihub ».",
-                "oidc-settings-invalid": "Réglages invalides."
-            }
+                "oidc-settings-invalid": "Réglages invalides.",
+                "oidc-icon-url-invalid": "L'icône doit être une URL http, https ou data:image."
+            },
+            "icon-url": "URL de l'icône (bouton de connexion)"
         }
     },
     "auth": {

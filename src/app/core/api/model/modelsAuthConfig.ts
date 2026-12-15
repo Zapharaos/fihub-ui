@@ -11,6 +11,7 @@
 
 export interface ModelsAuthConfig { 
     oidc_enabled?: boolean;
+    oidc_icon_url?: string;
     oidc_provider_name?: string;
     signup_enabled?: boolean;
     /**

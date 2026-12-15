@@ -17,6 +17,7 @@ export interface ModelsOIDCSettings {
     client_secret?: string;
     client_secret_set?: boolean;
     enabled?: boolean;
+    icon_url?: string;
     issuer_url?: string;
     provider_name?: string;
     redirect_url?: string;
