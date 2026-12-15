@@ -6,13 +6,14 @@ import {AuthService} from '@core/api';
 import {NotificationService} from '@shared/services/notification.service';
 import {LanguageService} from '@shared/services/language.service';
 import {AuthOtpStore, AuthRequestKey} from '@shared/stores/auth-otp.service';
-import {PasswordComponent} from './password.component';
+import {TwoFactorService} from '@core/api';
+import {ChangePasswordComponent} from './change-password.component';
 
-describe('PasswordComponent (security tab)', () => {
+describe('ChangePasswordComponent', () => {
   let api: Record<string, jest.Mock>;
   let toast: {showToastSuccess: jest.Mock; showToastWarn: jest.Mock};
   let store: AuthOtpStore;
-  let component: PasswordComponent;
+  let component: ChangePasswordComponent;
 
   beforeEach(() => {
     api = {
@@ -21,25 +22,35 @@ describe('PasswordComponent (security tab)', () => {
     };
     toast = {showToastSuccess: jest.fn(), showToastWarn: jest.fn()};
     TestBed.configureTestingModule({providers: [
-      PasswordComponent,
+      ChangePasswordComponent,
+      {provide: TwoFactorService, useValue: {getTwoFactorStatus: jest.fn().mockReturnValue(of({enabled: true}))}},
       {provide: AuthService, useValue: api},
       {provide: NotificationService, useValue: toast},
       {provide: LanguageService, useValue: {language: {code: 'en'}}},
       {provide: Router, useValue: {navigate: jest.fn().mockResolvedValue(true)}},
     ]});
-    component = TestBed.inject(PasswordComponent);
+    component = TestBed.inject(ChangePasswordComponent);
     store = TestBed.inject(AuthOtpStore);
   });
 
   const otpForm = (otp: string) => new FormGroup({otp: new FormControl(otp)});
 
-  it('sends nothing before the two-factor status is known', () => {
+  it('picks the authenticator code when two-factor authentication is enabled, without sending anything', () => {
     expect(component['method']()).toBeNull();
+    component.ngOnInit();
+    expect(component['method']()).toBe('totp');
     expect(api['generateChangePasswordOTP']).not.toHaveBeenCalled();
   });
 
+  it('moves the stepper to the new password once the code is verified', async () => {
+    component.useMethod('totp');
+    expect(component['step']()).toBe(1);
+    store.set(AuthRequestKey.ChangePasswordTotp, {currentStepIndex: 1});
+    expect(component['step']()).toBe(2);
+  });
+
   it('uses the email code when two-factor authentication is disabled, only once asked', async () => {
-    component.onTwoFactorStatus({enabled: false});
+    component.useMethod('email');
     expect(component['method']()).toBe('email');
     expect(api['generateChangePasswordOTP']).not.toHaveBeenCalled();
 
@@ -50,7 +61,7 @@ describe('PasswordComponent (security tab)', () => {
   });
 
   it('uses the authenticator code when two-factor authentication is enabled, without any email', async () => {
-    component.onTwoFactorStatus({enabled: true});
+    component.useMethod('totp');
     expect(component['method']()).toBe('totp');
 
     api['generateChangePasswordOTP'].mockReturnValue(of({identifier: 'u1', method: 'totp'}));
@@ -61,7 +72,7 @@ describe('PasswordComponent (security tab)', () => {
   });
 
   it('reuses the open request after a mistyped authenticator code (opening one is rate limited)', async () => {
-    component.onTwoFactorStatus({enabled: true});
+    component.useMethod('totp');
     api['generateChangePasswordOTP'].mockReturnValue(of({identifier: 'u1', method: 'totp', expires_at: '2999-01-01T00:00:00Z'}));
     api['validateChangePasswordOTP'].mockImplementationOnce(() => { throw new Error('two-factor-code-invalid'); });
 

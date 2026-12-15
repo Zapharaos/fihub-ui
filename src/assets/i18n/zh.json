@@ -287,7 +287,21 @@
         },
         "security": {
             "description": "使用发送到您邮箱的验证码确认身份，然后设置新密码。",
-            "description-totp": "使用身份验证器应用中的验证码确认身份，然后设置新密码。"
+            "description-totp": "使用身份验证器应用中的验证码确认身份，然后设置新密码。",
+            "password": {
+                "title": "密码",
+                "description": "更改您用于登录的密码。",
+                "action": "更改",
+                "page-title": "更改密码"
+            },
+            "steps": {
+                "verify": "验证",
+                "password": "新密码"
+            },
+            "recovery": {
+                "title": "恢复码",
+                "action": "重新生成"
+            }
         },
         "two-factor": {
             "title": "双重身份验证",
@@ -304,7 +318,12 @@
                 "step-code": "输入应用显示的 6 位验证码。",
                 "manual": "无法扫描？请手动输入此密钥：",
                 "copy-secret": "复制密钥",
-                "confirm": "启用"
+                "confirm": "启用",
+                "page-title": "启用双重身份验证",
+                "steps": {
+                    "link": "关联您的应用",
+                    "recovery": "恢复码"
+                }
             },
             "recovery": {
                 "save-warning": "请将这些恢复码保存在安全的地方。如果无法使用身份验证器应用，每个恢复码可用于登录一次。它们不会再次显示。",
@@ -323,7 +342,8 @@
                 "enabled": "已启用双重身份验证。",
                 "disabled": "已停用双重身份验证。",
                 "copied": "已复制到剪贴板。"
-            }
+            },
+            "disable-title": "停用双重身份验证"
         }
     },
     "notifications": {

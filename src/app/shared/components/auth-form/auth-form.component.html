@@ -9,7 +9,7 @@
     (ngSubmit)="onSubmitWrapper()"
     (keydown.enter)="onSubmitWrapper()"
     class="flex flex-col gap-12 rounded-md w-[24rem]"
-    [ngClass]="{'mt-8 p-10': !fieldConfig.cssFormRaw}">
+    [ngClass]="{'mt-8 p-10': !fieldConfig.cssFormRaw, 'form-raw': fieldConfig.cssFormRaw}">
 
     <!-- Form title -->
     @if (title || description) {

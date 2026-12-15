@@ -2,16 +2,20 @@ import {TestBed} from '@angular/core/testing';
 import {of, throwError} from 'rxjs';
 import {TwoFactorService} from '@core/api';
 import {NotificationService} from '@shared/services/notification.service';
-import {recoveryCodesFile, TwoFactorComponent} from './two-factor.component';
+import {Router} from '@angular/router';
+import {recoveryCodesFile} from '@modules/profile/components/two-factor/recovery-codes.component';
+import {SecurityComponent} from './security.component';
+import {TwoFactorSetupComponent} from './two-factor-setup.component';
 
 /** Exposes the protected members to the tests */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- protected members reached by name
 type Testable = Record<string, any>;
 
-describe('TwoFactorComponent', () => {
+describe('Security tab and two-factor setup', () => {
   let api: Record<string, jest.Mock>;
   let toast: {showToastSuccess: jest.Mock; showToastError: jest.Mock};
   let component: Testable;
+  let router: {navigate: jest.Mock};
 
   const create = (enabled: boolean) => {
     api = {
@@ -24,48 +28,62 @@ describe('TwoFactorComponent', () => {
       regenerateRecoveryCodes: jest.fn().mockReturnValue(of({recovery_codes: ['eeeee-fffff']})),
     };
     toast = {showToastSuccess: jest.fn(), showToastError: jest.fn()};
+    router = {navigate: jest.fn().mockResolvedValue(true)};
     TestBed.configureTestingModule({providers: [
       {provide: TwoFactorService, useValue: api}, {provide: NotificationService, useValue: toast},
+      {provide: Router, useValue: router},
     ]});
-    component = TestBed.runInInjectionContext(() => new TwoFactorComponent()) as unknown as Testable;
+    component = TestBed.runInInjectionContext(() => new SecurityComponent()) as unknown as Testable;
     component['ngOnInit']();
   };
 
   afterEach(() => TestBed.resetTestingModule());
 
-  it('loads the status', () => {
+  const setupPage = (): Testable => {
+    const page = TestBed.runInInjectionContext(() => new TwoFactorSetupComponent()) as unknown as Testable;
+    page['ngOnInit']();
+    return page;
+  };
+
+  it('loads the status and flags few recovery codes', () => {
     create(true);
     expect(component['status']()?.enabled).toBe(true);
     expect(component['loading']()).toBe(false);
+    expect(component['lowRecoveryCodes']()).toBe(true);
   });
 
-  it('enables: setup, confirm, then shows the recovery codes once', () => {
+  it('setup page: link the app, then show the recovery codes once', () => {
     create(false);
-    component['beginSetup']();
-    expect(component['setup']()?.secret).toBe('JBSWY3DPEHPK3PXP');
-    expect(component['groupSecret']('JBSWY3DPEHPK3PXP')).toBe('JBSW Y3DP EHPK 3PXP');
+    const page = setupPage();
+    expect(page['setup']()?.secret).toBe('JBSWY3DPEHPK3PXP');
+    expect(page['groupSecret']('JBSWY3DPEHPK3PXP')).toBe('JBSW Y3DP EHPK 3PXP');
 
-    component['code'] = ' 123456 ';
-    component['confirmSetup']();
+    page['onOtpChange']('123456');
     expect(api['confirmTwoFactorSetup']).toHaveBeenCalledWith({code: '123456'});
-    expect(component['setup']()).toBeNull();
-    expect(component['recoveryCodes']()).toEqual(['aaaaa-bbbbb', 'ccccc-ddddd']);
+    expect(page['recoveryCodes']()).toEqual(['aaaaa-bbbbb', 'ccccc-ddddd']);
+    expect(page['step']()).toBe(2);
     expect(toast.showToastSuccess).toHaveBeenCalledWith('profile.two-factor.messages.enabled');
 
-    component['closeRecoveryCodes']();
-    expect(component['recoveryCodes']()).toBeNull();
-    expect(api['getTwoFactorStatus']).toHaveBeenCalledTimes(2);
+    page['finish']();
+    expect(router.navigate).toHaveBeenCalledWith(['/profile/security']);
   });
 
-  it('flags a wrong setup code without leaving the setup', () => {
+  it('setup page: flags a wrong code and stays on the first step', () => {
     create(false);
-    component['beginSetup']();
+    const page = setupPage();
     api['confirmTwoFactorSetup'].mockReturnValue(throwError(() => ({status: 400, error: {message: 'two-factor-code-invalid'}})));
-    component['code'] = '000000';
-    component['confirmSetup']();
-    expect(component['codeError']()).toBe(true);
-    expect(component['setup']()).not.toBeNull();
-    expect(component['busy']()).toBe(false);
+    page['onOtpChange']('000000');
+    expect(page['codeError']()).toBe(true);
+    expect(page['code']).toBe('');
+    expect(page['step']()).toBe(1);
+    expect(page['busy']()).toBe(false);
+  });
+
+  it('setup page: back to the Security tab when the setup cannot start', () => {
+    create(true);
+    api['beginTwoFactorSetup'].mockReturnValue(throwError(() => ({status: 409, error: {message: 'two-factor-already-enabled'}})));
+    setupPage();
+    expect(router.navigate).toHaveBeenCalledWith(['/profile/security']);
   });
 
   it('disables with a code', () => {
@@ -85,6 +103,10 @@ describe('TwoFactorComponent', () => {
     component['submitPrompt']();
     expect(api['regenerateRecoveryCodes']).toHaveBeenCalledWith({code: '123456'});
     expect(component['recoveryCodes']()).toEqual(['eeeee-fffff']);
+
+    component['closeRecoveryCodes']();
+    expect(component['recoveryCodes']()).toBeNull();
+    expect(api['getTwoFactorStatus']).toHaveBeenCalledTimes(2);
   });
 
   it('does not submit an empty code', () => {

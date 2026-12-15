@@ -287,7 +287,21 @@
         },
         "security": {
             "description": "이메일로 받은 코드로 본인 확인 후 새 비밀번호를 설정하세요.",
-            "description-totp": "인증 앱의 코드로 본인 확인 후 새 비밀번호를 설정하세요."
+            "description-totp": "인증 앱의 코드로 본인 확인 후 새 비밀번호를 설정하세요.",
+            "password": {
+                "title": "비밀번호",
+                "description": "로그인에 사용하는 비밀번호를 변경합니다.",
+                "action": "변경",
+                "page-title": "비밀번호 변경"
+            },
+            "steps": {
+                "verify": "확인",
+                "password": "새 비밀번호"
+            },
+            "recovery": {
+                "title": "복구 코드",
+                "action": "재생성"
+            }
         },
         "two-factor": {
             "title": "2단계 인증",
@@ -304,7 +318,12 @@
                 "step-code": "앱에 표시된 6자리 코드를 입력하세요.",
                 "manual": "스캔할 수 없나요? 이 키를 직접 입력하세요:",
                 "copy-secret": "키 복사",
-                "confirm": "활성화"
+                "confirm": "활성화",
+                "page-title": "2단계 인증 사용",
+                "steps": {
+                    "link": "앱 연결",
+                    "recovery": "복구 코드"
+                }
             },
             "recovery": {
                 "save-warning": "이 복구 코드를 안전한 곳에 보관하세요. 인증 앱에 접근할 수 없을 때 각 코드로 한 번 로그인할 수 있습니다. 다시 표시되지 않습니다.",
@@ -323,7 +342,8 @@
                 "enabled": "2단계 인증이 활성화되었습니다.",
                 "disabled": "2단계 인증이 비활성화되었습니다.",
                 "copied": "클립보드에 복사되었습니다."
-            }
+            },
+            "disable-title": "2단계 인증 해제"
         }
     },
     "notifications": {

@@ -10,23 +10,27 @@
 
 ### Sécurité
 
+Une ligne par réglage : mot de passe, authentification à deux facteurs et, une fois celle-ci activée, codes de récupération. Le changement de mot de passe et l'activation de l'authentification à deux facteurs s'ouvrent sur leur propre page, en étapes.
+
 #### Authentification à deux facteurs
 Protégez votre compte avec un code issu d'une application d'authentification (Google Authenticator, Microsoft Authenticator, Aegis, 1Password...) en plus du mot de passe. Elle est facultative.
 
-1. **Activer** : un QR code s'affiche.
+1. **Activer** ouvre une page en deux étapes. Étape 1, **Associer votre application** : un QR code s'affiche.
 2. Scannez-le avec votre application (ou saisissez la clé affichée en dessous).
 3. Saisissez le code à 6 chiffres affiché par l'application, puis **Activer**.
-4. **Enregistrez les codes de récupération** : ils ne sont affichés qu'une fois. Chacun permet de vous connecter une fois si vous perdez votre téléphone. Copiez-les ou téléchargez-les et conservez-les en lieu sûr.
+4. Étape 2, **Enregistrez les codes de récupération** : ils ne sont affichés qu'une fois. Chacun permet de vous connecter une fois si vous perdez votre téléphone. Copiez-les ou téléchargez-les et conservez-les en lieu sûr.
 
 Une fois activée, la connexion demande le code de l'application après le mot de passe. Sans votre téléphone, choisissez **Utiliser un code de récupération**.
 
-- **Régénérer les codes de récupération** (code de l'application requis) : les anciens ne fonctionnent plus. À faire quand il en reste peu.
+- **Codes de récupération** > **Régénérer** (code de l'application requis) : les anciens ne fonctionnent plus. À faire quand il en reste peu.
 - **Désactiver** (code de l'application ou code de récupération requis).
 
 Si vous perdez à la fois votre téléphone et vos codes de récupération, contactez l'administrateur de votre instance Fihub.
 
 #### Mot de passe
-Changement de mot de passe après vérification par **code à usage unique** : envoyer la demande, saisir le code, choisir le nouveau mot de passe, **Changer**. Le code est envoyé par e-mail ou, si l'authentification à deux facteurs est activée, c'est le code affiché par votre application d'authentification (aucun e-mail n'est envoyé).
+**Modifier** ouvre une page en deux étapes :
+1. **Vérification** : si l'authentification à deux facteurs est activée, saisissez le code de votre application d'authentification (aucun e-mail n'est envoyé). Sinon, cliquez sur **M'envoyer un code par e-mail** et saisissez le code reçu.
+2. **Nouveau mot de passe** : choisissez-le et confirmez-le, puis **Changer**.
 
 ### Sessions
 Liste des appareils connectés (date de connexion, dernière activité). **Révoquer** une session ou **Déconnecter les autres sessions**.

@@ -287,7 +287,21 @@
         },
         "security": {
             "description": "Confirma tu identidad con un código enviado a tu correo electrónico y elige una nueva contraseña.",
-            "description-totp": "Confirma tu identidad con el código de tu aplicación de autenticación y elige una nueva contraseña."
+            "description-totp": "Confirma tu identidad con el código de tu aplicación de autenticación y elige una nueva contraseña.",
+            "password": {
+                "title": "Contraseña",
+                "description": "Cambia la contraseña que usas para iniciar sesión.",
+                "action": "Cambiar",
+                "page-title": "Cambiar tu contraseña"
+            },
+            "steps": {
+                "verify": "Verificación",
+                "password": "Nueva contraseña"
+            },
+            "recovery": {
+                "title": "Códigos de recuperación",
+                "action": "Regenerar"
+            }
         },
         "two-factor": {
             "title": "Autenticación en dos pasos",
@@ -304,7 +318,12 @@
                 "step-code": "Introduce el código de 6 dígitos que muestra la aplicación.",
                 "manual": "¿No puedes escanear? Introduce esta clave manualmente:",
                 "copy-secret": "Copiar la clave",
-                "confirm": "Activar"
+                "confirm": "Activar",
+                "page-title": "Activar la autenticación en dos pasos",
+                "steps": {
+                    "link": "Vincular tu aplicación",
+                    "recovery": "Códigos de recuperación"
+                }
             },
             "recovery": {
                 "save-warning": "Guarda estos códigos de recuperación en un lugar seguro. Cada uno te permite iniciar sesión una vez si pierdes el acceso a tu aplicación. No se volverán a mostrar.",
@@ -323,7 +342,8 @@
                 "enabled": "Autenticación en dos pasos activada.",
                 "disabled": "Autenticación en dos pasos desactivada.",
                 "copied": "Copiado al portapapeles."
-            }
+            },
+            "disable-title": "Desactivar la autenticación en dos pasos"
         }
     },
     "notifications": {

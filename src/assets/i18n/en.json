@@ -1230,7 +1230,21 @@
         },
         "security": {
             "description": "Verify it's you with a code sent to your email address, then choose a new password.",
-            "description-totp": "Verify it's you with the code from your authenticator app, then choose a new password."
+            "description-totp": "Verify it's you with the code from your authenticator app, then choose a new password.",
+            "password": {
+                "title": "Password",
+                "description": "Change the password you use to log in.",
+                "action": "Change",
+                "page-title": "Change your password"
+            },
+            "steps": {
+                "verify": "Verification",
+                "password": "New password"
+            },
+            "recovery": {
+                "title": "Recovery codes",
+                "action": "Regenerate"
+            }
         },
         "two-factor": {
             "title": "Two-factor authentication",
@@ -1247,7 +1261,12 @@
                 "step-code": "Enter the 6-digit code displayed by the app.",
                 "manual": "Cannot scan? Enter this key manually:",
                 "copy-secret": "Copy the key",
-                "confirm": "Enable"
+                "confirm": "Enable",
+                "page-title": "Enable two-factor authentication",
+                "steps": {
+                    "link": "Link your app",
+                    "recovery": "Recovery codes"
+                }
             },
             "recovery": {
                 "save-warning": "Save these recovery codes in a safe place. Each one lets you log in once if you lose access to your authenticator app. They will not be shown again.",
@@ -1266,7 +1285,8 @@
                 "enabled": "Two-factor authentication enabled.",
                 "disabled": "Two-factor authentication disabled.",
                 "copied": "Copied to clipboard."
-            }
+            },
+            "disable-title": "Disable two-factor authentication"
         }
     },
     "notifications": {

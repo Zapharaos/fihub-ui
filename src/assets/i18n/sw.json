@@ -287,7 +287,21 @@
         },
         "security": {
             "description": "Thibitisha utambulisho wako kwa msimbo uliotumwa kwenye barua pepe yako, kisha chagua nenosiri jipya.",
-            "description-totp": "Thibitisha utambulisho wako kwa msimbo kutoka kwenye programu yako ya uthibitishaji, kisha chagua nenosiri jipya."
+            "description-totp": "Thibitisha utambulisho wako kwa msimbo kutoka kwenye programu yako ya uthibitishaji, kisha chagua nenosiri jipya.",
+            "password": {
+                "title": "Nenosiri",
+                "description": "Badilisha nenosiri unalotumia kuingia.",
+                "action": "Badilisha",
+                "page-title": "Badilisha nenosiri lako"
+            },
+            "steps": {
+                "verify": "Uthibitisho",
+                "password": "Nenosiri jipya"
+            },
+            "recovery": {
+                "title": "Misimbo ya urejeshaji",
+                "action": "Tengeneza upya"
+            }
         },
         "two-factor": {
             "title": "Uthibitishaji wa hatua mbili",
@@ -304,7 +318,12 @@
                 "step-code": "Weka msimbo wa tarakimu 6 unaoonyeshwa na programu.",
                 "manual": "Huwezi kuchanganua? Weka ufunguo huu mwenyewe:",
                 "copy-secret": "Nakili ufunguo",
-                "confirm": "Washa"
+                "confirm": "Washa",
+                "page-title": "Washa uthibitishaji wa hatua mbili",
+                "steps": {
+                    "link": "Unganisha programu yako",
+                    "recovery": "Misimbo ya urejeshaji"
+                }
             },
             "recovery": {
                 "save-warning": "Hifadhi misimbo hii ya urejeshaji mahali salama. Kila mmoja hukuruhusu kuingia mara moja ukipoteza ufikiaji wa programu. Haitaonyeshwa tena.",
@@ -323,7 +342,8 @@
                 "enabled": "Uthibitishaji wa hatua mbili umewashwa.",
                 "disabled": "Uthibitishaji wa hatua mbili umezimwa.",
                 "copied": "Imenakiliwa kwenye ubao wa kunakili."
-            }
+            },
+            "disable-title": "Zima uthibitishaji wa hatua mbili"
         }
     },
     "notifications": {

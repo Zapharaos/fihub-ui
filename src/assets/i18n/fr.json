@@ -1230,7 +1230,21 @@
         },
         "security": {
             "description": "Confirmez votre identité avec un code envoyé à votre adresse e-mail, puis choisissez un nouveau mot de passe.",
-            "description-totp": "Confirmez votre identité avec le code de votre application d'authentification, puis choisissez un nouveau mot de passe."
+            "description-totp": "Confirmez votre identité avec le code de votre application d'authentification, puis choisissez un nouveau mot de passe.",
+            "password": {
+                "title": "Mot de passe",
+                "description": "Modifiez le mot de passe utilisé pour vous connecter.",
+                "action": "Modifier",
+                "page-title": "Changer votre mot de passe"
+            },
+            "steps": {
+                "verify": "Vérification",
+                "password": "Nouveau mot de passe"
+            },
+            "recovery": {
+                "title": "Codes de récupération",
+                "action": "Régénérer"
+            }
         },
         "two-factor": {
             "title": "Authentification à deux facteurs",
@@ -1247,7 +1261,12 @@
                 "step-code": "Saisissez le code à 6 chiffres affiché par l'application.",
                 "manual": "Impossible de scanner ? Saisissez cette clé manuellement :",
                 "copy-secret": "Copier la clé",
-                "confirm": "Activer"
+                "confirm": "Activer",
+                "page-title": "Activer l'authentification à deux facteurs",
+                "steps": {
+                    "link": "Associer votre application",
+                    "recovery": "Codes de récupération"
+                }
             },
             "recovery": {
                 "save-warning": "Conservez ces codes de récupération en lieu sûr. Chacun permet de vous connecter une fois si vous perdez l'accès à votre application. Ils ne seront plus affichés.",
@@ -1266,7 +1285,8 @@
                 "enabled": "Authentification à deux facteurs activée.",
                 "disabled": "Authentification à deux facteurs désactivée.",
                 "copied": "Copié dans le presse-papiers."
-            }
+            },
+            "disable-title": "Désactiver l'authentification à deux facteurs"
         }
     },
     "notifications": {

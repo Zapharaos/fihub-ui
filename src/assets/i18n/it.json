@@ -287,7 +287,21 @@
         },
         "security": {
             "description": "Conferma la tua identità con un codice inviato al tuo indirizzo e-mail, poi scegli una nuova password.",
-            "description-totp": "Conferma la tua identità con il codice della tua app di autenticazione, poi scegli una nuova password."
+            "description-totp": "Conferma la tua identità con il codice della tua app di autenticazione, poi scegli una nuova password.",
+            "password": {
+                "title": "Password",
+                "description": "Modifica la password che usi per accedere.",
+                "action": "Modifica",
+                "page-title": "Cambia la tua password"
+            },
+            "steps": {
+                "verify": "Verifica",
+                "password": "Nuova password"
+            },
+            "recovery": {
+                "title": "Codici di recupero",
+                "action": "Rigenera"
+            }
         },
         "two-factor": {
             "title": "Autenticazione a due fattori",
@@ -304,7 +318,12 @@
                 "step-code": "Inserisci il codice a 6 cifre mostrato dall'app.",
                 "manual": "Non riesci a scansionare? Inserisci questa chiave manualmente:",
                 "copy-secret": "Copia la chiave",
-                "confirm": "Attiva"
+                "confirm": "Attiva",
+                "page-title": "Attiva l'autenticazione a due fattori",
+                "steps": {
+                    "link": "Collega la tua app",
+                    "recovery": "Codici di recupero"
+                }
             },
             "recovery": {
                 "save-warning": "Conserva questi codici di recupero in un luogo sicuro. Ognuno ti permette di accedere una volta se perdi l'accesso all'app. Non verranno più mostrati.",
@@ -323,7 +342,8 @@
                 "enabled": "Autenticazione a due fattori attivata.",
                 "disabled": "Autenticazione a due fattori disattivata.",
                 "copied": "Copiato negli appunti."
-            }
+            },
+            "disable-title": "Disattiva l'autenticazione a due fattori"
         }
     },
     "notifications": {
