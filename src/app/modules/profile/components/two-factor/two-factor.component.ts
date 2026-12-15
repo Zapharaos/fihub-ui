@@ -1,9 +1,10 @@
-import {Component, inject, OnInit, signal} from '@angular/core';
+import {Component, inject, OnInit, output, signal} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {TranslatePipe} from '@ngx-translate/core';
 import {Button} from 'primeng/button';
 import {Dialog} from 'primeng/dialog';
 import {InputText} from 'primeng/inputtext';
+import {InputOtp} from 'primeng/inputotp';
 import {Message} from 'primeng/message';
 import {ProgressSpinner} from 'primeng/progressspinner';
 import {ModelsTwoFactorSetup, ModelsTwoFactorStatus, TwoFactorService} from '@core/api';
@@ -28,7 +29,7 @@ export function recoveryCodesFile(codes: string[], issuer = 'Fihub'): string {
  */
 @Component({
   selector: 'app-two-factor',
-  imports: [TranslatePipe, FormsModule, Button, Dialog, InputText, Message, ProgressSpinner, UtcDatePipe],
+  imports: [TranslatePipe, FormsModule, Button, Dialog, InputText, InputOtp, Message, ProgressSpinner, UtcDatePipe],
   template: `
     <section class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-6 sm:p-8">
       <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
@@ -98,19 +99,19 @@ export function recoveryCodesFile(codes: string[], issuer = 'Fihub'): string {
                           [ariaLabel]="'profile.two-factor.setup.copy-secret' | translate"/>
               </div>
             </div>
-            <form class="flex flex-col gap-2" (ngSubmit)="confirmSetup()">
+            <form class="flex flex-col gap-2 w-full max-w-[24rem]" (ngSubmit)="confirmSetup()">
               <label for="two-factor-setup-code" class="text-sm font-medium">{{ 'auth.two-factor.code-label' | translate }}</label>
-              <div class="flex gap-2">
-                <input pInputText id="two-factor-setup-code" name="code" inputmode="numeric" autocomplete="one-time-code"
-                       maxlength="7" placeholder="123456" class="w-40" [(ngModel)]="code"/>
-                <p-button type="submit" size="small" [loading]="busy()" [disabled]="!code.trim()"
-                          [label]="'profile.two-factor.setup.confirm' | translate"/>
-                <p-button size="small" severity="secondary" [text]="true" [disabled]="busy()" (onClick)="cancelSetup()"
-                          [label]="'actions.cancel' | translate"/>
-              </div>
+              <p-input-otp id="two-factor-setup-code" name="code" [integerOnly]="true" [length]="6" class="flex justify-between"
+                           [(ngModel)]="code" (onChange)="onOtpChange($event.value, confirmSetup.bind(this))"/>
               @if (codeError()) {
                 <p-message severity="error" variant="simple" size="small">{{ 'auth.two-factor.error.code-invalid' | translate }}</p-message>
               }
+              <div class="flex gap-2 justify-end pt-1">
+                <p-button size="small" severity="secondary" [text]="true" [disabled]="busy()" (onClick)="cancelSetup()"
+                          [label]="'actions.cancel' | translate"/>
+                <p-button type="submit" size="small" [loading]="busy()" [disabled]="!isCompleteCode(code)"
+                          [label]="'profile.two-factor.setup.confirm' | translate"/>
+              </div>
             </form>
           </div>
         </div>
@@ -144,15 +145,26 @@ export function recoveryCodesFile(codes: string[], issuer = 'Fihub'): string {
         <p class="text-sm m-0 text-surface-600 dark:text-surface-300">
           {{ (prompt() === 'disable' ? 'profile.two-factor.prompt.disable' : 'profile.two-factor.prompt.regenerate') | translate }}
         </p>
-        <input pInputText id="two-factor-prompt-code" name="code" autocomplete="one-time-code" maxlength="11"
-               [placeholder]="prompt() === 'disable' ? '123456 / xxxxx-xxxxx' : '123456'" [(ngModel)]="code" fluid/>
+        @if (promptRecovery()) {
+          <label for="two-factor-prompt-recovery" class="text-sm font-medium">{{ 'auth.two-factor.recovery-label' | translate }}</label>
+          <input pInputText id="two-factor-prompt-recovery" name="code" autocomplete="off" autocapitalize="off" spellcheck="false"
+                 maxlength="11" placeholder="xxxxx-xxxxx" [(ngModel)]="code" fluid/>
+        } @else {
+          <label for="two-factor-prompt-code" class="text-sm font-medium">{{ 'auth.two-factor.code-label' | translate }}</label>
+          <p-input-otp id="two-factor-prompt-code" name="code" [integerOnly]="true" [length]="6" class="flex justify-between"
+                       [(ngModel)]="code" (onChange)="onOtpChange($event.value, submitPrompt.bind(this))"/>
+        }
         @if (codeError()) {
           <p-message severity="error" variant="simple" size="small">{{ 'auth.two-factor.error.code-invalid' | translate }}</p-message>
+        }
+        @if (prompt() === 'disable') {
+          <p-button [link]="true" size="small" styleClass="p-0 self-start" (onClick)="togglePromptRecovery()"
+                    [label]="(promptRecovery() ? 'auth.two-factor.use-app' : 'auth.two-factor.use-recovery') | translate"/>
         }
         <div class="flex justify-end gap-2 pt-2">
           <p-button size="small" severity="secondary" [disabled]="busy()" (onClick)="closePrompt()" [label]="'actions.cancel' | translate"/>
           <p-button type="submit" size="small" [severity]="prompt() === 'disable' ? 'danger' : 'primary'" [loading]="busy()"
-                    [disabled]="!code.trim()" [label]="'actions.submit' | translate"/>
+                    [disabled]="promptRecovery() ? !code.trim() : !isCompleteCode(code)" [label]="'actions.submit' | translate"/>
         </div>
       </form>
     </p-dialog>
@@ -172,7 +184,12 @@ export class TwoFactorComponent implements OnInit {
   protected readonly recoveryCodes = signal<string[] | null>(null);
   protected readonly prompt = signal<TwoFactorCodeAction | null>(null);
   protected readonly codeError = signal(false);
+  /** The disable dialog also accepts a recovery code */
+  protected readonly promptRecovery = signal(false);
   protected code = '';
+
+  /** Emitted with the status once loaded and after every change */
+  readonly statusChange = output<ModelsTwoFactorStatus>();
 
   ngOnInit(): void {
     this.load();
@@ -183,6 +200,7 @@ export class TwoFactorComponent implements OnInit {
     this.api.getTwoFactorStatus().subscribe({
       next: (status) => {
         this.status.set(status);
+        this.statusChange.emit(status);
         this.loading.set(false);
       },
       error: (e: Error) => {
@@ -223,7 +241,7 @@ export class TwoFactorComponent implements OnInit {
       },
       error: (e: ResponseError) => {
         this.busy.set(false);
-        handleErrors(e, this.toast, () => this.codeError.set(true));
+        handleErrors(e, this.toast, () => { this.codeError.set(true); this.code = ''; });
       },
     });
   }
@@ -235,7 +253,26 @@ export class TwoFactorComponent implements OnInit {
     this.codeError.set(false);
   }
 
+  protected isCompleteCode(code: string | null | undefined): boolean {
+    return /^\d{6}$/.test(code ?? '');
+  }
+
+  /** Same behaviour as the OTP forms: submits as soon as the 6 digits are typed */
+  protected onOtpChange(value: unknown, submit: () => void): void {
+    if (typeof value === 'string' && this.isCompleteCode(value) && !this.busy()) {
+      this.code = value;
+      submit();
+    }
+  }
+
+  protected togglePromptRecovery(): void {
+    this.promptRecovery.update(v => !v);
+    this.code = '';
+    this.codeError.set(false);
+  }
+
   protected openPrompt(action: TwoFactorCodeAction): void {
+    this.promptRecovery.set(false);
     this.code = '';
     this.codeError.set(false);
     this.prompt.set(action);
@@ -254,7 +291,7 @@ export class TwoFactorComponent implements OnInit {
     this.codeError.set(false);
     const onError = (e: ResponseError) => {
       this.busy.set(false);
-      handleErrors(e, this.toast, () => this.codeError.set(true));
+      handleErrors(e, this.toast, () => { this.codeError.set(true); if (!this.promptRecovery()) this.code = ''; });
     };
 
     if (action === 'disable') {

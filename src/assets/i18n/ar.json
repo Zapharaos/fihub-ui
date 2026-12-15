@@ -286,7 +286,8 @@
             }
         },
         "security": {
-            "description": "Change your password after one-time code verification."
+            "description": "أكّد هويتك برمز مُرسل إلى بريدك الإلكتروني، ثم اختر كلمة مرور جديدة.",
+            "description-totp": "أكّد هويتك بالرمز من تطبيق المصادقة، ثم اختر كلمة مرور جديدة."
         },
         "two-factor": {
             "title": "المصادقة الثنائية",

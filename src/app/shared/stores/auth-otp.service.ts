@@ -12,6 +12,7 @@ export interface AuthOtpStoreRequest {
 
 export enum AuthRequestKey {
   ChangePassword = 'changePassword',
+  ChangePasswordTotp = 'changePasswordTotp',
   ResetPassword = 'resetPassword',
   RegisterUser = 'registerUser',
 }

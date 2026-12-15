@@ -34,6 +34,14 @@ export interface AuthFormFieldConfig {
   hasPasswordFeedback?: boolean;
   hasConfirmation?: boolean;
   hasOtp?: boolean;
+  /** Label of the OTP field (default: "Verification code") */
+  otpLabel?: string;
+  /** Submit as soon as the 6 digits are typed */
+  autoSubmitOtp?: boolean;
+  /** Two-factor recovery code field ("xxxxx-xxxxx") */
+  hasRecoveryCode?: boolean;
+  /** Allow submitting an untouched form (e.g. a step made of the submit button only) */
+  allowPristineSubmit?: boolean;
   checkboxLabel?: string;
   submitLabel?: string;
   hasLoginLink?: boolean,
@@ -71,6 +79,8 @@ export interface AuthFormFieldConfig {
 })
 export class AuthFormComponent implements OnInit {
   @Input() title?: string | undefined;
+  /** Optional text displayed under the title */
+  @Input() description?: string | undefined;
   @Input() fieldConfig: AuthFormFieldConfig = {};
   @Output() formSubmit = new EventEmitter<FormGroup>();
 
@@ -103,6 +113,13 @@ export class AuthFormComponent implements OnInit {
     }
     // Emit submit event back to parent
     this.formSubmit.emit(this.formService.getForm());
+  }
+
+  /** Auto-submits the OTP once complete (fieldConfig.autoSubmitOtp) */
+  onOtpChange(value: unknown) {
+    if (this.fieldConfig.autoSubmitOtp && !this.loading && typeof value === 'string' && /^\d{6}$/.test(value)) {
+      this.onSubmitWrapper();
+    }
   }
 
   setLoading(loading: boolean) {
@@ -162,9 +179,15 @@ export class AuthFormComponent implements OnInit {
         this.formService.setFieldErrors('checkbox', ['submit-invalid']);
         break;
 
-      // OTP - Invalid
+      // OTP / two-factor code - Invalid
       case 'otp-invalid':
-        this.formService.setFieldErrors('otp', ['submit-invalid']);
+      case 'two-factor-code-invalid':
+        if (this.fieldConfig.hasRecoveryCode) {
+          this.formService.setFieldErrors('recovery_code', ['submit-invalid']);
+        } else {
+          this.formService.patchValue({otp: ''});
+          this.formService.setFieldErrors('otp', ['submit-invalid']);
+        }
         break;
 
       // Generic error
@@ -217,6 +240,11 @@ export class AuthFormComponent implements OnInit {
     // OTP
     if (this.fieldConfig.hasOtp) {
       this.formService.addControlOtp('otp', this.otp);
+    }
+
+    // Two-factor recovery code
+    if (this.fieldConfig.hasRecoveryCode) {
+      this.formService.addControl('recovery_code', '', [Validators.required, Validators.pattern(/^\s*[a-zA-Z0-9]{5}[\s-]?[a-zA-Z0-9]{5}\s*$/)]);
     }
   }
 

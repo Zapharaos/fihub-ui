@@ -286,7 +286,8 @@
             }
         },
         "security": {
-            "description": "Change your password after one-time code verification."
+            "description": "Thibitisha utambulisho wako kwa msimbo uliotumwa kwenye barua pepe yako, kisha chagua nenosiri jipya.",
+            "description-totp": "Thibitisha utambulisho wako kwa msimbo kutoka kwenye programu yako ya uthibitishaji, kisha chagua nenosiri jipya."
         },
         "two-factor": {
             "title": "Uthibitishaji wa hatua mbili",

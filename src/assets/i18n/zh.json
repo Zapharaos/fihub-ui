@@ -286,7 +286,8 @@
             }
         },
         "security": {
-            "description": "Change your password after one-time code verification."
+            "description": "使用发送到您邮箱的验证码确认身份，然后设置新密码。",
+            "description-totp": "使用身份验证器应用中的验证码确认身份，然后设置新密码。"
         },
         "two-factor": {
             "title": "双重身份验证",

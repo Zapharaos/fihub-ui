@@ -286,7 +286,8 @@
             }
         },
         "security": {
-            "description": "Change your password after one-time code verification."
+            "description": "이메일로 받은 코드로 본인 확인 후 새 비밀번호를 설정하세요.",
+            "description-totp": "인증 앱의 코드로 본인 확인 후 새 비밀번호를 설정하세요."
         },
         "two-factor": {
             "title": "2단계 인증",

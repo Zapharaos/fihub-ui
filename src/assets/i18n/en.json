@@ -398,7 +398,8 @@
                 },
                 "change": {
                     "title": "Change password",
-                    "submit": "Change"
+                    "submit": "Change",
+                    "send-code": "Send me a code by email"
                 }
             }
         },
@@ -1228,7 +1229,8 @@
             }
         },
         "security": {
-            "description": "Change your password after one-time code verification."
+            "description": "Verify it's you with a code sent to your email address, then choose a new password.",
+            "description-totp": "Verify it's you with the code from your authenticator app, then choose a new password."
         },
         "two-factor": {
             "title": "Two-factor authentication",

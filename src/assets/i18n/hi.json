@@ -286,7 +286,8 @@
             }
         },
         "security": {
-            "description": "Change your password after one-time code verification."
+            "description": "अपने ईमेल पर भेजे गए कोड से अपनी पहचान सत्यापित करें, फिर नया पासवर्ड चुनें।",
+            "description-totp": "अपने ऑथेंटिकेटर ऐप के कोड से अपनी पहचान सत्यापित करें, फिर नया पासवर्ड चुनें।"
         },
         "two-factor": {
             "title": "दो-चरणीय प्रमाणीकरण",

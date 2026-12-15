@@ -5,44 +5,34 @@
     (formSubmit)="login($event)"
   ></app-auth-form>
 } @else {
-  <!-- Second factor: code from the authenticator app, or a recovery code -->
-  <div class="flex flex-col items-center justify-center gap-3 w-full">
-    <form (ngSubmit)="verifyCode()" class="flex flex-col gap-8 rounded-md w-[24rem] mt-8 p-10">
-      <div class="flex flex-col gap-2">
-        <h2 class="font-bold text-2xl m-0">{{ 'auth.two-factor.title' | translate }}</h2>
-        <p class="text-sm text-surface-500 dark:text-surface-400 m-0">
-          {{ (useRecoveryCode() ? 'auth.two-factor.recovery-description' : 'auth.two-factor.description') | translate }}
-        </p>
-      </div>
-
-      <div class="flex flex-col gap-2">
-        <label for="two-factor-code">
-          {{ (useRecoveryCode() ? 'auth.two-factor.recovery-label' : 'auth.two-factor.code-label') | translate }}
-        </label>
-        @if (useRecoveryCode()) {
-          <input pInputText id="two-factor-code" name="code" type="text" autocomplete="off" autocapitalize="off"
-                 spellcheck="false" maxlength="11" placeholder="xxxxx-xxxxx" [(ngModel)]="code" fluid autofocus/>
-        } @else {
-          <input pInputText id="two-factor-code" name="code" type="text" inputmode="numeric" pattern="[0-9 ]*"
-                 autocomplete="one-time-code" maxlength="7" placeholder="123456" [(ngModel)]="code" fluid autofocus/>
-        }
-        @if (codeError(); as error) {
-          <p-message severity="error" variant="simple" size="small">{{ error | translate }}</p-message>
-        }
-      </div>
-
-      <div class="flex flex-col gap-3">
-        <p-button type="submit" [loading]="verifying()" [disabled]="!code.trim()" styleClass="w-full"
-                  label="{{ 'auth.two-factor.submit' | translate }}"/>
-        <div class="flex justify-between text-sm">
-          <button type="button" class="bg-transparent border-0 p-0 cursor-pointer text-primary-500 hover:underline" (click)="toggleRecoveryCode()">
-            {{ (useRecoveryCode() ? 'auth.two-factor.use-app' : 'auth.two-factor.use-recovery') | translate }}
-          </button>
-          <button type="button" class="bg-transparent border-0 p-0 cursor-pointer text-surface-500 hover:underline" (click)="cancelTwoFactor()">
-            {{ 'auth.two-factor.back' | translate }}
-          </button>
-        </div>
-      </div>
-    </form>
-  </div>
+  <!-- Second factor: same OTP form as the email verification, or a recovery code.
+       One form instance per mode, so each one builds its own controls. -->
+  @if (useRecoveryCode()) {
+    <app-auth-form
+      [title]="'auth.two-factor.title'"
+      [description]="'auth.two-factor.recovery-description'"
+      [fieldConfig]="recoveryFieldConfig"
+      (formSubmit)="verifyCode($event)"
+    >
+      <ng-container *ngTemplateOutlet="twoFactorLinks"/>
+    </app-auth-form>
+  } @else {
+    <app-auth-form
+      [title]="'auth.two-factor.title'"
+      [description]="'auth.two-factor.description'"
+      [fieldConfig]="totpFieldConfig"
+      (formSubmit)="verifyCode($event)"
+    >
+      <ng-container *ngTemplateOutlet="twoFactorLinks"/>
+    </app-auth-form>
+  }
 }
+
+<ng-template #twoFactorLinks>
+    <div class="flex items-center justify-center">
+      <p-button [link]="true" (onClick)="toggleRecoveryCode()"
+                [label]="(useRecoveryCode() ? 'auth.two-factor.use-app' : 'auth.two-factor.use-recovery') | translate"/>
+      <span class="font-black">⸱</span>
+      <p-button [link]="true" (onClick)="cancelTwoFactor()" [label]="'auth.two-factor.back' | translate"/>
+    </div>
+</ng-template>

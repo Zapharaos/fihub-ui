@@ -2,26 +2,23 @@ import {Component, signal, ViewChild} from '@angular/core';
 import {Router} from "@angular/router";
 import {ModelsUser, ModelsUserWithPassword} from "@core/api";
 import {finalize} from "rxjs";
-import {FormGroup, FormsModule} from "@angular/forms";
+import {FormGroup} from "@angular/forms";
+import {NgTemplateOutlet} from "@angular/common";
 import {TranslatePipe} from "@ngx-translate/core";
 import {Button} from "primeng/button";
-import {InputText} from "primeng/inputtext";
-import {Message} from "primeng/message";
 import {AuthFormComponent, AuthFormFieldConfig} from "@shared/components/auth-form/auth-form.component";
 import {LoginService} from "@modules/auth/services/login.service";
 import {AuthService} from "@core/services/auth.service";
 import {NotificationService} from "@shared/services/notification.service";
-import {handleErrors, ResponseError} from "@shared/utils/errors";
+import {ResponseError} from "@shared/utils/errors";
 
 @Component({
     selector: 'app-login',
     imports: [
         AuthFormComponent,
-        FormsModule,
+        NgTemplateOutlet,
         TranslatePipe,
         Button,
-        InputText,
-        Message,
     ],
     templateUrl: './login.component.html',
     styleUrl: './login.component.scss'
@@ -36,14 +33,24 @@ export class LoginComponent {
     hasPasswordLink: true,
   };
 
+  /** Second step: code from the authenticator app (submitted as soon as the 6 digits are typed) */
+  protected readonly totpFieldConfig: AuthFormFieldConfig = {
+    hasOtp: true,
+    autoSubmitOtp: true,
+    otpLabel: 'auth.two-factor.code-label',
+    submitLabel: 'auth.two-factor.submit',
+  };
+  /** Second step: single use recovery code */
+  protected readonly recoveryFieldConfig: AuthFormFieldConfig = {
+    hasRecoveryCode: true,
+    submitLabel: 'auth.two-factor.submit',
+  };
+
   @ViewChild(AuthFormComponent) authFormComponent!: AuthFormComponent;
 
-  /** Second step: set when the password was accepted and two-factor authentication is enabled */
+  /** Set when the password was accepted and two-factor authentication is enabled */
   protected readonly challengeToken = signal<string | null>(null);
   protected readonly useRecoveryCode = signal(false);
-  protected readonly verifying = signal(false);
-  protected readonly codeError = signal<string | null>(null);
-  protected code = '';
   private email = '';
 
   constructor(
@@ -69,8 +76,6 @@ export class LoginComponent {
       next: (result) => {
         if (result.challengeToken) {
           // Password accepted: ask for the second factor
-          this.code = '';
-          this.codeError.set(null);
           this.useRecoveryCode.set(false);
           this.challengeToken.set(result.challengeToken);
           return;
@@ -84,15 +89,14 @@ export class LoginComponent {
     })
   }
 
-  protected verifyCode(): void {
+  protected verifyCode(form: FormGroup): void {
     const challenge = this.challengeToken();
-    const code = this.code.trim();
-    if (!challenge || !code || this.verifying()) {
+    const code = String(this.useRecoveryCode() ? form.value.recovery_code : form.value.otp ?? '').trim();
+    if (!challenge || !code) {
       return;
     }
-    this.verifying.set(true);
-    this.codeError.set(null);
-    this.loginService.verifyTwoFactor(challenge, code).pipe(finalize(() => this.verifying.set(false))).subscribe({
+    this.authFormComponent.setLoading(true);
+    this.loginService.verifyTwoFactor(challenge, code).pipe(finalize(() => this.authFormComponent?.setLoading(false))).subscribe({
       next: (user) => this.onLoggedIn(user),
       error: (error: ResponseError) => {
         if (error.status === 401) {
@@ -101,24 +105,18 @@ export class LoginComponent {
           this.notificationService.showToastWarn('auth.two-factor.messages.challenge-expired');
           return;
         }
-        handleErrors(error, this.notificationService, () => {
-          this.codeError.set('auth.two-factor.error.code-invalid');
-          this.code = '';
-        });
+        // Wrong code: flagged on the field by the form (two-factor-code-invalid)
+        this.authFormComponent.handleError(error);
       },
     });
   }
 
   protected toggleRecoveryCode(): void {
     this.useRecoveryCode.update(v => !v);
-    this.code = '';
-    this.codeError.set(null);
   }
 
   protected cancelTwoFactor(): void {
     this.challengeToken.set(null);
-    this.code = '';
-    this.codeError.set(null);
   }
 
   private onLoggedIn(user: ModelsUser): void {

@@ -402,7 +402,8 @@
                 },
                 "change": {
                     "title": "Changer le mot de passe",
-                    "submit": "Changer"
+                    "submit": "Changer",
+                    "send-code": "M'envoyer un code par e-mail"
                 }
             }
         },
@@ -1228,7 +1229,8 @@
             }
         },
         "security": {
-            "description": "Modifiez votre mot de passe après vérification par code à usage unique."
+            "description": "Confirmez votre identité avec un code envoyé à votre adresse e-mail, puis choisissez un nouveau mot de passe.",
+            "description-totp": "Confirmez votre identité avec le code de votre application d'authentification, puis choisissez un nouveau mot de passe."
         },
         "two-factor": {
             "title": "Authentification à deux facteurs",

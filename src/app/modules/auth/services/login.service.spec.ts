@@ -6,7 +6,7 @@ import {LoginService} from './login.service';
 
 describe('LoginService', () => {
   let jwt: Record<string, jest.Mock>;
-  let auth: Record<string, any>;
+  let auth: {clearSession: jest.Mock; setLoaded: jest.Mock; loadSession: jest.Mock; currentUser: {email: string}};
   let service: LoginService;
 
   beforeEach(() => {

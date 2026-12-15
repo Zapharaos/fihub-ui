@@ -12,14 +12,21 @@
     [ngClass]="{'mt-8 p-10': !fieldConfig.cssFormRaw}">
 
     <!-- Form title -->
-    @if (title) {
-      <h2 class="font-bold text-2xl">
-        {{title | translate}}
-      </h2>
+    @if (title || description) {
+      <div class="flex flex-col gap-2">
+        @if (title) {
+          <h2 class="font-bold text-2xl">
+            {{title | translate}}
+          </h2>
+        }
+        @if (description) {
+          <p class="text-sm text-surface-500 dark:text-surface-400 m-0">{{ description | translate }}</p>
+        }
+      </div>
     }
 
     <!-- Form fields -->
-    <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-4 empty:hidden">
 
       <!-- Message - Error -->
       @if (messageError) {
@@ -176,12 +183,30 @@
 
               @if (fieldConfig.hasOtp) {
                 <div class="flex flex-col gap-2">
-                  <label for="otp">{{'auth.otp-flow.step.verification.label' | translate}}</label>
-                  <p-input-otp formControlName="otp" [integerOnly]="true" [length]="6" class="flex justify-between"/>
+                  <label for="otp">{{ (fieldConfig.otpLabel ?? 'auth.otp-flow.step.verification.label') | translate }}</label>
+                  <p-input-otp formControlName="otp" [integerOnly]="true" [length]="6" class="flex justify-between"
+                               (onChange)="onOtpChange($event.value)"/>
                   @if (formService.hasSpecifiedErrors('otp', ['required'], ['submit-invalid'])) {
                     <p-message
                       severity="error" variant="simple" size="small">
                       {{'auth.form.error.verification' | translate}}
+                    </p-message>
+                  }
+                </div>
+              }
+
+              <!-- Two-factor recovery code -->
+              @if (fieldConfig.hasRecoveryCode) {
+                <div class="flex flex-col gap-2">
+                  <label for="recovery_code">{{ 'auth.two-factor.recovery-label' | translate }}</label>
+                  <p-iconfield>
+                    <p-inputicon styleClass="pi pi-key" />
+                    <input formControlName="recovery_code" pInputText type="text" id="recovery_code" autocomplete="off"
+                           autocapitalize="off" spellcheck="false" maxlength="11" placeholder="xxxxx-xxxxx" fluid />
+                  </p-iconfield>
+                  @if (formService.hasSpecifiedErrors('recovery_code', ['required', 'pattern'], ['submit-invalid'])) {
+                    <p-message severity="error" variant="simple" size="small">
+                      {{ 'auth.two-factor.error.code-invalid' | translate }}
                     </p-message>
                   }
                 </div>
@@ -193,7 +218,7 @@
               <div class="flex flex-col gap-3">
                 <p-button
                   (click)="onSubmitWrapper()"
-                  [disabled]="formService.isSubmitDisabled()"
+                  [disabled]="fieldConfig.allowPristineSubmit ? formService.isInvalid() : formService.isSubmitDisabled()"
                   [loading]="loading"
                   label="{{ fieldConfig.submitLabel ?? '' | translate }}"
                   styleClass="w-full"
@@ -230,4 +255,6 @@
                   />
               }
             </div>
+            <!-- Extra content (e.g. alternative actions) -->
+            <ng-content/>
           </div>

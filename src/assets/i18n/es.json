@@ -286,7 +286,8 @@
             }
         },
         "security": {
-            "description": "Change your password after one-time code verification."
+            "description": "Confirma tu identidad con un código enviado a tu correo electrónico y elige una nueva contraseña.",
+            "description-totp": "Confirma tu identidad con el código de tu aplicación de autenticación y elige una nueva contraseña."
         },
         "two-factor": {
             "title": "Autenticación en dos pasos",

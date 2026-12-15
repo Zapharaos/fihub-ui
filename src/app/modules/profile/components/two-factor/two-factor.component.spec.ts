@@ -5,6 +5,7 @@ import {NotificationService} from '@shared/services/notification.service';
 import {recoveryCodesFile, TwoFactorComponent} from './two-factor.component';
 
 /** Exposes the protected members to the tests */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- protected members reached by name
 type Testable = Record<string, any>;
 
 describe('TwoFactorComponent', () => {

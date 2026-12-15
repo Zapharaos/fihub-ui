@@ -286,7 +286,8 @@
             }
         },
         "security": {
-            "description": "Change your password after one-time code verification."
+            "description": "Подтвердите личность кодом, отправленным на вашу почту, затем выберите новый пароль.",
+            "description-totp": "Подтвердите личность кодом из приложения-аутентификатора, затем выберите новый пароль."
         },
         "two-factor": {
             "title": "Двухфакторная аутентификация",
