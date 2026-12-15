@@ -322,6 +322,43 @@
             "by-provider": "Par fournisseur",
             "by-error": "Par erreur",
             "runs": "Toutes les exécutions"
+        },
+        "sso": {
+            "title": "Authentification unique",
+            "enabled": "Activer l'authentification unique",
+            "enabled-hint": "Affiche un bouton de connexion pour le fournisseur OpenID Connect ci-dessous.",
+            "provider-name": "Nom du fournisseur (bouton de connexion)",
+            "issuer-url": "URL de l'émetteur",
+            "client-id": "ID client",
+            "client-secret": "Secret client",
+            "client-secret-set": "Enregistré : laisser vide pour le garder",
+            "redirect-url": "URL de redirection",
+            "redirect-url-hint": "Le callback de l'API (…/api/v1/auth/oidc/callback), à déclarer aussi chez le fournisseur.",
+            "additional-scopes": "Scopes supplémentaires",
+            "additional-scopes-hint": "Un par ligne, demandés avec openid, email et profile (ex. groups).",
+            "roles-title": "Rôles",
+            "role-claim": "Claim des rôles",
+            "role-claim-hint": "Chemin des rôles dans la réponse du fournisseur : groups (Authelia, tinyauth), realm_access.roles (Keycloak). \\. pour un point littéral. Par défaut : groups.",
+            "allowed-roles": "Rôles",
+            "allowed-roles-hint": "Un par ligne. Il en faut un pour se connecter. Vide : aucune vérification.",
+            "admin-roles": "Rôles administrateur",
+            "admin-roles-hint": "Un par ligne. L'un d'eux donne le rôle superadmin, retiré sinon. Vide : les droits admin ne sont pas gérés.",
+            "role-mapping": "Correspondance des rôles",
+            "role-mapping-hint": "Un « rôle fournisseur:rôle fihub » par ligne, synchronisé à chaque connexion. Les autres rôles ne sont pas modifiés.",
+            "insecure-title": "Options non sécurisées",
+            "skip-email-verified": "Faire confiance aux emails non vérifiés",
+            "skip-email-verified-hint": "Accepte la connexion quand le fournisseur ne marque pas l'email comme vérifié. Seulement si le fournisseur maîtrise les emails : le compte existant avec cet email est ouvert.",
+            "skip-issuer-check": "Ne pas valider le nom de l'émetteur",
+            "skip-issuer-check-hint": "Accepte un émetteur différent de l'URL ci-dessus (certains fournisseurs derrière un proxy).",
+            "messages": {
+                "saved": "Réglages de l'authentification unique enregistrés."
+            },
+            "errors": {
+                "save": "Les réglages de l'authentification unique n'ont pas pu être enregistrés.",
+                "oidc-settings-incomplete": "URL de l'émetteur, ID client et URL de redirection sont requis pour activer l'authentification unique.",
+                "oidc-role-mapping-invalid": "Chaque ligne de correspondance doit être « rôle fournisseur:rôle fihub ».",
+                "oidc-settings-invalid": "Réglages invalides."
+            }
         }
     },
     "auth": {
@@ -449,7 +486,8 @@
                 "email-unverified": "Votre email n'est pas vérifié par le fournisseur d'identité.",
                 "signup-disabled": "Aucun compte n'existe pour cet email et les inscriptions sont fermées.",
                 "login-failed": "La connexion unique a échoué.",
-                "role-sync-failed": "Vos rôles n'ont pas pu être synchronisés, contactez un administrateur."
+                "role-sync-failed": "Vos rôles n'ont pas pu être synchronisés, contactez un administrateur.",
+                "role-denied": "Votre compte n'a aucun des rôles autorisés à se connecter."
             }
         }
     },

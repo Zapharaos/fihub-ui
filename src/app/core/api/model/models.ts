@@ -76,6 +76,7 @@ export * from './modelsMCPTokenCreated';
 export * from './modelsManualPriceInput';
 export * from './modelsNotification';
 export * from './modelsNotificationPage';
+export * from './modelsOIDCSettings';
 export * from './modelsPasswordResetTwoFactorInput';
 export * from './modelsPermission';
 export * from './modelsPortfolioAllocation';

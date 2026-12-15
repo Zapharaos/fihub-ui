@@ -1,0 +1,98 @@
+@if (!loading()) {
+  <form class="flex flex-col gap-6 max-w-3xl" (ngSubmit)="save()">
+
+    <!-- Provider -->
+    <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-4">
+      <div class="flex items-center justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <label for="sso-enabled" class="font-medium">{{ 'admin.sso.enabled' | translate }}</label>
+          <span class="text-xs text-surface-500">{{ 'admin.sso.enabled-hint' | translate }}</span>
+        </div>
+        <p-toggleswitch inputId="sso-enabled" name="enabled" [(ngModel)]="settings.enabled" />
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="flex flex-col gap-1">
+          <label for="sso-name" class="text-sm">{{ 'admin.sso.provider-name' | translate }}</label>
+          <input pInputText id="sso-name" name="provider_name" [(ngModel)]="settings.provider_name" placeholder="Tinyauth" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="sso-issuer" class="text-sm">{{ 'admin.sso.issuer-url' | translate }}</label>
+          <input pInputText id="sso-issuer" name="issuer_url" [(ngModel)]="settings.issuer_url" placeholder="https://auth.example.com" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="sso-client-id" class="text-sm">{{ 'admin.sso.client-id' | translate }}</label>
+          <input pInputText id="sso-client-id" name="client_id" [(ngModel)]="settings.client_id" autocomplete="off" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="sso-client-secret" class="text-sm">{{ 'admin.sso.client-secret' | translate }}</label>
+          <input pInputText id="sso-client-secret" name="client_secret" type="password" autocomplete="new-password"
+                 [(ngModel)]="clientSecret"
+                 [placeholder]="(settings.client_secret_set ? 'admin.sso.client-secret-set' : '') | translate" />
+        </div>
+        <div class="flex flex-col gap-1 md:col-span-2">
+          <label for="sso-redirect" class="text-sm">{{ 'admin.sso.redirect-url' | translate }}</label>
+          <input pInputText id="sso-redirect" name="redirect_url" [(ngModel)]="settings.redirect_url"
+                 placeholder="https://api.example.com/api/v1/auth/oidc/callback" />
+          <span class="text-xs text-surface-500">{{ 'admin.sso.redirect-url-hint' | translate }}</span>
+        </div>
+        <div class="flex flex-col gap-1 md:col-span-2">
+          <label for="sso-scopes" class="text-sm">{{ 'admin.sso.additional-scopes' | translate }}</label>
+          <textarea pTextarea id="sso-scopes" name="additional_scopes" rows="2" [(ngModel)]="lists.additional_scopes"></textarea>
+          <span class="text-xs text-surface-500">{{ 'admin.sso.additional-scopes-hint' | translate }}</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Roles -->
+    <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-4">
+      <h2 class="font-medium m-0">{{ 'admin.sso.roles-title' | translate }}</h2>
+      <div class="flex flex-col gap-1">
+        <label for="sso-role-claim" class="text-sm">{{ 'admin.sso.role-claim' | translate }}</label>
+        <input pInputText id="sso-role-claim" name="role_claim" [(ngModel)]="settings.role_claim" placeholder="groups" />
+        <span class="text-xs text-surface-500">{{ 'admin.sso.role-claim-hint' | translate }}</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="flex flex-col gap-1">
+          <label for="sso-allowed" class="text-sm">{{ 'admin.sso.allowed-roles' | translate }}</label>
+          <textarea pTextarea id="sso-allowed" name="allowed_roles" rows="3" [(ngModel)]="lists.allowed_roles"></textarea>
+          <span class="text-xs text-surface-500">{{ 'admin.sso.allowed-roles-hint' | translate }}</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="sso-admin" class="text-sm">{{ 'admin.sso.admin-roles' | translate }}</label>
+          <textarea pTextarea id="sso-admin" name="admin_roles" rows="3" [(ngModel)]="lists.admin_roles"></textarea>
+          <span class="text-xs text-surface-500">{{ 'admin.sso.admin-roles-hint' | translate }}</span>
+        </div>
+      </div>
+      <div class="flex flex-col gap-1">
+        <label for="sso-mapping" class="text-sm">{{ 'admin.sso.role-mapping' | translate }}</label>
+        <textarea pTextarea id="sso-mapping" name="role_mapping" rows="3" [(ngModel)]="lists.role_mapping"
+                  placeholder="fihub_users:user"></textarea>
+        <span class="text-xs text-surface-500">{{ 'admin.sso.role-mapping-hint' | translate }}</span>
+      </div>
+    </section>
+
+    <!-- Insecure options -->
+    <section class="rounded-xl border border-orange-300 dark:border-orange-800 p-4 flex flex-col gap-4">
+      <h2 class="font-medium m-0">{{ 'admin.sso.insecure-title' | translate }}</h2>
+      <div class="flex items-center justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <label for="sso-skip-email" class="text-sm">{{ 'admin.sso.skip-email-verified' | translate }}</label>
+          <span class="text-xs text-surface-500">{{ 'admin.sso.skip-email-verified-hint' | translate }}</span>
+        </div>
+        <p-toggleswitch inputId="sso-skip-email" name="skip_email_verified" [(ngModel)]="settings.skip_email_verified" />
+      </div>
+      <div class="flex items-center justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <label for="sso-skip-issuer" class="text-sm">{{ 'admin.sso.skip-issuer-check' | translate }}</label>
+          <span class="text-xs text-surface-500">{{ 'admin.sso.skip-issuer-check-hint' | translate }}</span>
+        </div>
+        <p-toggleswitch inputId="sso-skip-issuer" name="skip_issuer_check" [(ngModel)]="settings.skip_issuer_check" />
+      </div>
+    </section>
+
+    <div>
+      <p-button type="submit" [label]="'actions.save' | translate" icon="pi pi-check" [loading]="saving()" />
+    </div>
+  </form>
+}

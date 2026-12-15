@@ -106,6 +106,7 @@ model/modelsMCPTokenCreated.ts
 model/modelsManualPriceInput.ts
 model/modelsNotification.ts
 model/modelsNotificationPage.ts
+model/modelsOIDCSettings.ts
 model/modelsPasswordResetTwoFactorInput.ts
 model/modelsPermission.ts
 model/modelsPortfolioAllocation.ts
