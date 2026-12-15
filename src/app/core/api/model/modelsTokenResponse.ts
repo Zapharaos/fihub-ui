@@ -9,9 +9,6 @@
  */
 
 
-/**
- * Returned by the login endpoint. When two-factor authentication is enabled, Token is empty and TwoFactorRequired is true: the client must then post the code with ChallengeToken.
- */
 export interface ModelsTokenResponse { 
     challenge_token?: string;
     token?: string;

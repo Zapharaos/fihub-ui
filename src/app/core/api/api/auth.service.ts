@@ -23,15 +23,15 @@ import { ModelsResponseRequestUserOtp } from '../model/modelsResponseRequestUser
 // @ts-ignore
 import { ModelsResponseValidateUserOtp } from '../model/modelsResponseValidateUserOtp';
 // @ts-ignore
+import { ModelsTokenResponse } from '../model/modelsTokenResponse';
+// @ts-ignore
+import { ModelsTwoFactorLoginInput } from '../model/modelsTwoFactorLoginInput';
+// @ts-ignore
 import { ModelsUserInputChangePassword } from '../model/modelsUserInputChangePassword';
 // @ts-ignore
 import { ModelsUserInputCreate } from '../model/modelsUserInputCreate';
 // @ts-ignore
 import { ModelsUserInputResetPassword } from '../model/modelsUserInputResetPassword';
-// @ts-ignore
-import { ModelsTokenResponse } from '../model/modelsTokenResponse';
-// @ts-ignore
-import { ModelsTwoFactorLoginInput } from '../model/modelsTwoFactorLoginInput';
 // @ts-ignore
 import { ModelsUserWithPassword } from '../model/modelsUserWithPassword';
 // @ts-ignore

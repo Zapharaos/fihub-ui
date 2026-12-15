@@ -20,6 +20,7 @@ api/security.service.ts
 api/session.service.ts
 api/sync.service.ts
 api/transactions.service.ts
+api/twoFactor.service.ts
 api/user.service.ts
 configuration.ts
 encoder.ts
@@ -149,6 +150,7 @@ model/modelsSyncStats.ts
 model/modelsSyncStatsCount.ts
 model/modelsSyncTestResult.ts
 model/modelsSyncTrigger.ts
+model/modelsTokenResponse.ts
 model/modelsTransaction.ts
 model/modelsTransactionDetail.ts
 model/modelsTransactionEffect.ts
@@ -162,6 +164,11 @@ model/modelsTransactionStatsPoint.ts
 model/modelsTransactionStatsPosition.ts
 model/modelsTransactionStatsTotals.ts
 model/modelsTransactionType.ts
+model/modelsTwoFactorCodeInput.ts
+model/modelsTwoFactorLoginInput.ts
+model/modelsTwoFactorRecoveryCodes.ts
+model/modelsTwoFactorSetup.ts
+model/modelsTwoFactorStatus.ts
 model/modelsUser.ts
 model/modelsUserInputChangePassword.ts
 model/modelsUserInputCreate.ts
