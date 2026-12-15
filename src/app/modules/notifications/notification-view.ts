@@ -6,7 +6,12 @@ export interface NotificationView {
   titleKey: string;
   bodyKey: string;
   params: Record<string, string>;
+  /** In-app page with the details (router path and query). */
+  link?: {path: string; query?: Record<string, string>};
 }
+
+/** Dashboard period showing each recap period (same as the link of the channel messages). */
+const RECAP_PERIODS: Record<string, string> = {daily: '1D', weekly: '7D', monthly: '1M', yearly: '1Y'};
 
 function view(icon: string, tone: NotificationView['tone'], key: string, params: Record<string, string>): NotificationView {
   return {
@@ -69,6 +74,21 @@ export function toNotificationView(n: ModelsNotification): NotificationView {
       const symbol = typeof params['symbol'] === 'string' ? params['symbol'] : '';
       return view('pi-exclamation-circle', 'warn', symbol ? 'analysis-signal-critical-asset' : 'analysis-signal-critical',
         {symbol, rule: str('rule'), date: str('date')});
+    }
+    case 'portfolio_recap_daily':
+    case 'portfolio_recap_weekly':
+    case 'portfolio_recap_monthly':
+    case 'portfolio_recap_yearly': {
+      const mover = (k: string) => {
+        const m = (data[k] ?? {}) as Record<string, unknown>;
+        return typeof m['symbol'] === 'string' ? `${m['symbol']} (${m['change_percent']} %)` : '-';
+      };
+      const recap = view('pi-chart-line', str('change').startsWith('-') ? 'info' : 'success', n.type.replace(/_/g, '-').replace('portfolio-', ''), {
+        value: str('value'), currency: str('currency'), change: str('change'), change_percent: str('change_percent') || '-',
+        from: str('from'), to: str('to'), best: mover('best'), worst: mover('worst'),
+      });
+      const period = RECAP_PERIODS[n.type.replace('portfolio_recap_', '')];
+      return {...recap, link: {path: '/dashboard', query: {period}}};
     }
     default:
       return view('pi-bell', 'info', 'unknown', {});

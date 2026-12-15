@@ -62,4 +62,16 @@ describe('toNotificationView', () => {
     expect(toNotificationView({type: 'analysis_signal_critical', data: {rule: 'idle_cash'}}).titleKey)
       .toBe('notifications.types.analysis-signal-critical.title');
   });
+
+  it('should map the portfolio recaps, with a dash for a missing mover', () => {
+    const recap = toNotificationView({type: 'portfolio_recap_weekly', data: {
+      value: 1260, currency: 'EUR', change: -60, change_percent: -5, from: '2027-01-25', to: '2027-01-31',
+      best: {symbol: 'AAA', change_percent: 10},
+    }});
+    expect(recap.titleKey).toBe('notifications.types.recap-weekly.title');
+    expect(recap.tone).toBe('info');
+    expect(recap.params).toEqual({value: '1260', currency: 'EUR', change: '-60', change_percent: '-5',
+      from: '2027-01-25', to: '2027-01-31', best: 'AAA (10 %)', worst: '-'});    expect(recap.link).toEqual({path: '/dashboard', query: {period: '7D'}});
+    expect(toNotificationView({type: 'portfolio_recap_yearly', data: {}}).link?.query).toEqual({period: '1Y'});
+  });
 });

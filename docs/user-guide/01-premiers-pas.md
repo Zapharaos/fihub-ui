@@ -21,6 +21,16 @@ Saisissez votre e-mail et votre mot de passe puis **Se connecter**. En cas d'err
 
 Lorsque votre session expire, vous êtes renvoyé vers la connexion avec le message « Votre session a expiré. Veuillez vous reconnecter. » Une connexion depuis un nouvel appareil génère une notification **Nouvelle connexion**.
 
+### Connexion unique (SSO)
+
+Si l'administrateur de votre instance l'a activée, la page de connexion affiche un bouton **Continuer avec** suivi du nom du fournisseur (par exemple votre annuaire d'entreprise). Il vous redirige vers ce fournisseur, puis vous ramène connecté dans Fihub.
+
+- Si un compte Fihub existe déjà avec la même adresse e-mail, c'est ce compte qui est ouvert.
+- Sinon, un compte est créé avec votre nom et votre e-mail, à condition que les inscriptions soient ouvertes.
+- Vos rôles peuvent être fixés par le fournisseur et mis à jour à chaque connexion.
+
+Messages possibles : « Aucun compte n'existe pour cet email et les inscriptions sont fermées », « Votre compte n'a aucun des rôles autorisés à se connecter », « La connexion unique a expiré, veuillez réessayer ». En cas de doute, contactez l'administrateur.
+
 ## Mot de passe oublié (`/auth/password`)
 
 La réinitialisation se fait par **code de vérification envoyé par e-mail** :

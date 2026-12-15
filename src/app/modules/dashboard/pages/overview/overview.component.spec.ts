@@ -1,8 +1,27 @@
 import {TestBed} from '@angular/core/testing';
+import {ActivatedRoute, convertToParamMap} from '@angular/router';
 import {of} from 'rxjs';
 import {OverviewComponent} from './overview.component';
 
 describe('OverviewComponent', () => {
+  const withQuery = (query: Record<string, string>) => TestBed.configureTestingModule({
+    providers: [{provide: ActivatedRoute, useValue: {snapshot: {queryParamMap: convertToParamMap(query)}}}],
+  });
+
+  beforeEach(() => withQuery({}));
+
+  it('should open on the period of the query (recap links) and ignore unknown ones', () => {
+    TestBed.resetTestingModule();
+    withQuery({period: '7D'});
+    const translateService = {instant: jest.fn((k: string) => k), getCurrentLang: () => 'en', onLangChange: of()};
+    const component = TestBed.runInInjectionContext(() =>
+      new OverviewComponent({} as never, {} as never, {} as never, translateService as never)) as unknown as {
+      period: string; load: () => void; ngOnInit: () => void;
+    };
+    component.load = () => undefined;
+    component.ngOnInit();
+    expect(component.period).toBe('7D');
+  });
   it('should request the recent transactions sorted by date (sort, not search)', () => {
     const transactionsService = {
       getTransactions: jest.fn().mockReturnValue(of({items: [], total: 0})),

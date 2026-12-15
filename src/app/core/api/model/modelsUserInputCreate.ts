@@ -35,6 +35,13 @@ export interface ModelsUserInputCreate {
     last_name?: string;
     otp_request_id?: string;
     password?: string;
+    /**
+     * Periodic portfolio recaps (opt-in)
+     */
+    recap_daily?: boolean;
+    recap_monthly?: boolean;
+    recap_weekly?: boolean;
+    recap_yearly?: boolean;
     updated_at?: string;
 }
 

@@ -32,6 +32,13 @@ export interface ModelsUserWithPassword {
     hide_amounts?: boolean;
     last_name?: string;
     password?: string;
+    /**
+     * Periodic portfolio recaps (opt-in)
+     */
+    recap_daily?: boolean;
+    recap_monthly?: boolean;
+    recap_weekly?: boolean;
+    recap_yearly?: boolean;
     updated_at?: string;
 }
 

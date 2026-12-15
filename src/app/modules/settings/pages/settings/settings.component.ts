@@ -1,11 +1,10 @@
 import {Component, computed, inject, signal} from '@angular/core';
 import {FormsModule} from '@angular/forms';
+import {RouterLink} from '@angular/router';
 import {TranslatePipe} from '@ngx-translate/core';
 import {Select} from 'primeng/select';
 import {ToggleSwitch} from 'primeng/toggleswitch';
-import {InputNumber} from 'primeng/inputnumber';
-import {Message} from 'primeng/message';
-import {ModelsUserPreferences, UserService} from '@core/api';
+import {UserService} from '@core/api';
 import {AuthService} from '@core/services/auth.service';
 import {LanguageSelectorComponent} from '@shared/components/language-selector/language-selector.component';
 import {ThemeSelectorComponent} from '@shared/components/theme-selector/theme-selector.component';
@@ -14,19 +13,7 @@ import {DateFormatService} from '@shared/services/date-format.service';
 import {DATE_FORMAT_PREFERENCES, DateFormatPreference, formatUtcDate} from '@shared/utils/date';
 import {TranslateService} from '@ngx-translate/core';
 import {NotificationService} from '@shared/services/notification.service';
-import {handleErrors, ResponseError} from '@shared/utils/errors';
-
-/** Boolean alert preferences, in display order. */
-export const ALERT_TOGGLES = ['alert_strong_move', 'alert_sync_broken', 'alert_missing_price', 'alert_consent_expiring'] as const;
-export type AlertToggle = typeof ALERT_TOGGLES[number];
-
-/** Default strong move threshold (percent). */
-export const DEFAULT_ALERT_THRESHOLD = 5;
-
-/** Whether a strong move threshold is valid (percent, > 0 and <= 100). */
-export function isValidAlertThreshold(value: number | null | undefined): value is number {
-  return typeof value === 'number' && isFinite(value) && value > 0 && value <= 100;
-}
+import {handleErrors} from '@shared/utils/errors';
 
 /** Currencies with published daily reference rates (ECB via Frankfurter). */
 export const ANALYSIS_CURRENCIES = [
@@ -37,7 +24,7 @@ export const ANALYSIS_CURRENCIES = [
 /** Application settings (appearance, analysis currency, privacy), separate from the user profile. */
 @Component({
   selector: 'app-settings',
-  imports: [TranslatePipe, FormsModule, Select, ToggleSwitch, InputNumber, Message, LanguageSelectorComponent, ThemeSelectorComponent],
+  imports: [TranslatePipe, FormsModule, RouterLink, Select, ToggleSwitch, LanguageSelectorComponent, ThemeSelectorComponent],
   template: `
     <div class="flex flex-col gap-8">
       <header class="flex flex-col gap-1">
@@ -93,36 +80,14 @@ export const ANALYSIS_CURRENCIES = [
         </div>
       </section>
 
-      <section class="flex flex-col gap-3">
-        <div class="flex flex-col gap-0.5">
-          <h2 class="text-base font-semibold m-0">{{ 'settings.alerts.title' | translate }}</h2>
-          <p class="text-xs text-surface-500 dark:text-surface-400 m-0">{{ 'settings.alerts.description' | translate }}</p>
-        </div>
-        <div class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 divide-y divide-surface-200 dark:divide-surface-800">
-          @for (key of alertToggles; track key) {
-            <div class="flex flex-col gap-3 p-5 sm:p-6">
-              <div class="flex flex-row items-center justify-between gap-4">
-                <label class="flex flex-col gap-0.5" [for]="'alert-' + key">
-                  <span class="text-sm font-medium">{{ 'settings.alerts.' + key + '.title' | translate }}</span>
-                  <span class="text-xs text-surface-500 dark:text-surface-400">{{ 'settings.alerts.' + key + '.description' | translate }}</span>
-                </label>
-                <p-toggleswitch [inputId]="'alert-' + key" [ngModel]="alertEnabled(key)" [disabled]="savingAlerts()"
-                                (onChange)="onToggle(key, $event.checked)" />
-              </div>
-              @if (key === 'alert_strong_move' && alertEnabled(key)) {
-                <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-                  <label for="alert-threshold" class="text-sm">{{ 'settings.alerts.threshold' | translate }}</label>
-                  <p-inputnumber inputId="alert-threshold" [ngModel]="threshold()" (onBlur)="onThresholdBlur($event)" suffix=" %"
-                                 [min]="0.1" [max]="100" [minFractionDigits]="0" [maxFractionDigits]="2" [disabled]="savingAlerts()" size="small" />
-                </div>
-                @if (thresholdInvalid()) {
-                  <p-message severity="error" variant="simple" size="small">{{ 'settings.alerts.threshold-invalid' | translate }}</p-message>
-                }
-              }
-            </div>
-          }
-        </div>
-      </section>
+      <a routerLink="/settings/notifications" class="flex items-center justify-between gap-4 p-5 sm:p-6 rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 no-underline text-inherit hover:border-primary-500">
+        <span class="flex flex-col gap-0.5">
+          <span class="text-sm font-medium">{{ 'notification-settings.title' | translate }}</span>
+          <span class="text-xs text-surface-500 dark:text-surface-400">{{ 'notification-settings.subtitle' | translate }}</span>
+        </span>
+        <i class="pi pi-chevron-right text-surface-400"></i>
+      </a>
+
     </div>
   `,
 })
@@ -145,53 +110,6 @@ export class SettingsComponent {
   protected readonly analysisCurrency = computed(() => this.auth.user()?.analysis_currency || 'EUR');
   protected readonly savingCurrency = signal(false);
   protected readonly savingPrivacy = signal(false);
-
-  protected readonly alertToggles = ALERT_TOGGLES;
-  protected readonly savingAlerts = signal(false);
-  protected readonly thresholdInvalid = signal(false);
-  protected readonly threshold = computed(() => this.auth.user()?.alert_move_threshold ?? DEFAULT_ALERT_THRESHOLD);
-
-  protected alertEnabled(key: AlertToggle): boolean {
-    return this.auth.user()?.[key] ?? true;
-  }
-
-  protected onToggle(key: AlertToggle, enabled: boolean): void {
-    this.saveAlerts({[key]: enabled});
-  }
-
-  protected onThresholdBlur(event: Event): void {
-    const raw = (event.target as HTMLInputElement | null)?.value ?? '';
-    const value = parseFloat(raw.replace(/[^\d,.-]/g, '').replace(',', '.'));
-    if (!isValidAlertThreshold(value)) {
-      this.thresholdInvalid.set(true);
-      return;
-    }
-    this.thresholdInvalid.set(false);
-    if (value !== this.threshold()) {
-      this.saveAlerts({alert_move_threshold: value});
-    }
-  }
-
-  protected saveAlerts(preferences: ModelsUserPreferences): void {
-    this.savingAlerts.set(true);
-    this.userService.updateUserPreferences(preferences).subscribe({
-      next: (user) => {
-        this.auth.currentUser = user;
-        this.savingAlerts.set(false);
-        this.toast.showToastSuccess('settings.saved');
-      },
-      error: (error: ResponseError) => {
-        this.savingAlerts.set(false);
-        handleErrors(error, this.toast, () => {
-          if ((error.error?.message ?? '') === 'alert-threshold-invalid') {
-            this.thresholdInvalid.set(true);
-          } else {
-            this.toast.showToastError('http.400.detail', undefined, 'http.400.summary');
-          }
-        });
-      },
-    });
-  }
 
   /** e.g. "Jour/Mois/Année — 31/12/2026". */
   protected dateFormatLabel(format: DateFormatPreference): string {

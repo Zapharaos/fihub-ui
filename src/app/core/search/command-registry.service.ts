@@ -95,6 +95,7 @@ export class CommandRegistryService {
       nav('admin-brokers', 'admin', 'pi pi-wallet', 'admin.brokers.title', '/dashboard/admin/brokers', undefined, can('front.admin.brokers')),
       nav('admin-users', 'admin', 'pi pi-users', 'admin.users.title', '/dashboard/admin/users', undefined, can('front.admin.users')),
       nav('admin-roles', 'admin', 'pi pi-id-card', 'admin.roles.title', '/dashboard/admin/roles', undefined, can('front.admin.roles')),
+      nav('admin-email', 'admin', 'pi pi-envelope', 'admin.email.title', '/dashboard/admin/email', undefined, can('admin.settings.read')),
     ];
   }
 }

@@ -1,3 +1,4 @@
+import {RouterLink} from '@angular/router';
 import {Component, inject, OnInit, signal} from '@angular/core';
 import {TranslatePipe} from '@ngx-translate/core';
 import {Button} from 'primeng/button';
@@ -17,7 +18,7 @@ const PAGE_SIZE = 20;
 /** Notification inbox: list, read/unread state, mark all read, delete. */
 @Component({
   selector: 'app-notifications',
-  imports: [TranslatePipe, Button, ToggleSwitch, Paginator, FormsModule, UtcDatePipe, ListSkeletonComponent],
+  imports: [RouterLink, TranslatePipe, Button, ToggleSwitch, Paginator, FormsModule, UtcDatePipe, ListSkeletonComponent],
   template: `
     <div class="flex flex-col gap-6">
       <header class="flex flex-wrap items-center justify-between gap-3">
@@ -37,6 +38,8 @@ const PAGE_SIZE = 20;
             [label]="'notifications.mark-all' | translate"
             [disabled]="unread() === 0"
             (onClick)="markAll()" />
+          <p-button size="small" severity="secondary" icon="pi pi-cog" routerLink="/settings/notifications"
+                    [label]="'notification-settings.title' | translate" />
         </div>
       </header>
 
@@ -58,6 +61,10 @@ const PAGE_SIZE = 20;
                   {{ v.titleKey | translate }}
                 </span>
                 <span class="text-sm text-surface-600 dark:text-surface-300">{{ v.bodyKey | translate: v.params }}</span>
+                @if (v.link) {
+                  <a [routerLink]="v.link.path" [queryParams]="v.link.query" (click)="!n.read_at && markRead(n)"
+                     class="text-sm text-primary-500 hover:underline">{{ 'notifications.view-details' | translate }} <i class="pi pi-arrow-right text-xs"></i></a>
+                }
                 <span class="text-xs text-surface-400">{{ n.created_at | utcDate: dateTime }}</span>
               </div>
               <div class="flex items-center shrink-0">

@@ -45,6 +45,7 @@ export class AdminLayoutComponent {
     {path: '/dashboard/admin/users', label: 'admin.users.title', permission: 'front.admin.users'},
     {path: '/dashboard/admin/roles', label: 'admin.roles.title', permission: 'front.admin.roles'},
     {path: '/dashboard/admin/sync', label: 'admin.sync.title', permission: 'front.admin.sync'},
+    {path: '/dashboard/admin/email', label: 'admin.email.title', permission: 'admin.settings.read'},
     {path: '/dashboard/admin/audit', label: 'admin.audit.title', permission: 'front.admin.audit'},
     {path: '/dashboard/admin/sso', label: 'admin.sso.title', permission: 'admin.settings.update'},
   ];
