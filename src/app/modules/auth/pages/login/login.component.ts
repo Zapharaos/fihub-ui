@@ -1,6 +1,8 @@
-import {Component, signal, ViewChild} from '@angular/core';
-import {Router} from "@angular/router";
-import {ModelsUser, ModelsUserWithPassword} from "@core/api";
+import {isPlatformBrowser} from '@angular/common';
+import {Component, inject, OnInit, PLATFORM_ID, signal, ViewChild} from '@angular/core';
+import {ActivatedRoute, Router} from "@angular/router";
+import {AuthService as AuthApiService, ModelsAuthConfig, ModelsUser, ModelsUserWithPassword} from "@core/api";
+import {apiUrl} from "@core/config/api-url";
 import {finalize} from "rxjs";
 import {FormGroup} from "@angular/forms";
 import {NgTemplateOutlet} from "@angular/common";
@@ -23,13 +25,13 @@ import {ResponseError} from "@shared/utils/errors";
     templateUrl: './login.component.html',
     styleUrl: './login.component.scss'
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
 
   authFormFieldConfig: AuthFormFieldConfig = {
     hasEmail: true,
     hasPassword: true,
     submitLabel: "auth.login.submit",
-    hasRegisterLink: true,
+    hasRegisterLink: false, // shown once the API confirms that signups are open
     hasPasswordLink: true,
   };
 
@@ -53,12 +55,43 @@ export class LoginComponent {
   protected readonly useRecoveryCode = signal(false);
   private email = '';
 
+  /** Public settings: single sign-on button and signup link */
+  protected readonly authConfig = signal<ModelsAuthConfig | null>(null);
+
+  private readonly platformId = inject(PLATFORM_ID);
+
   constructor(
+    private route: ActivatedRoute,
+    private authApiService: AuthApiService,
     private router: Router,
     private authService: AuthService,
     private loginService: LoginService,
     private notificationService: NotificationService
   ) { }
+
+  ngOnInit(): void {
+    // Prerendering has no API to call
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    // Failed single sign-on: the API sends the browser back here with the reason
+    const ssoError = this.route.snapshot.queryParamMap.get('sso_error');
+    if (ssoError) {
+      this.notificationService.showToastError(`auth.sso.errors.${ssoError}`);
+    }
+    this.authApiService.authConfig().subscribe({
+      next: (config) => {
+        this.authConfig.set(config);
+        this.authFormFieldConfig = {...this.authFormFieldConfig, hasRegisterLink: !!config.signup_enabled};
+      },
+      error: () => this.authConfig.set(null),
+    });
+  }
+
+  /** Full page navigation: the API redirects to the identity provider, then back to the dashboard */
+  protected loginWithSSO(): void {
+    window.location.href = `${apiUrl()}/api/v1/auth/oidc/login`;
+  }
 
   login(userForm: FormGroup) {
 

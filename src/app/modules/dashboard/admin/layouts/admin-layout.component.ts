@@ -46,6 +46,7 @@ export class AdminLayoutComponent {
     {path: '/dashboard/admin/roles', label: 'admin.roles.title', permission: 'front.admin.roles'},
     {path: '/dashboard/admin/sync', label: 'admin.sync.title', permission: 'front.admin.sync'},
     {path: '/dashboard/admin/audit', label: 'admin.audit.title', permission: 'front.admin.audit'},
+    {path: '/dashboard/admin/sso', label: 'admin.sso.title', permission: 'admin.settings.update'},
   ];
 
   protected visibleTabs(): AdminTab[] {

@@ -38,6 +38,14 @@ export const routes: Routes = [
         }
       },
       {
+        path: 'sso',
+        loadComponent: () => import('./pages/sso/sso.component').then(m => m.AdminSsoComponent),
+        canActivate: [permissionGuard],
+        data: {
+          permission: 'admin.settings.update',
+        }
+      },
+      {
         path: 'roles',
         loadChildren: () => import('./roles/roles.routes').then(m => m.routes),
       },

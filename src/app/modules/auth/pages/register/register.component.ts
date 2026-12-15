@@ -1,4 +1,5 @@
-import {Component} from '@angular/core';
+import {isPlatformBrowser} from '@angular/common';
+import {Component, inject, OnInit, PLATFORM_ID} from '@angular/core';
 import {Router} from "@angular/router";
 import {firstValueFrom} from "rxjs";
 import {AuthService} from "@core/api";
@@ -16,7 +17,7 @@ import {LanguageService} from "@shared/services/language.service";
     templateUrl: './register.component.html',
     styleUrl: './register.component.scss'
 })
-export class RegisterComponent {
+export class RegisterComponent implements OnInit {
 
   protected readonly authRequestKey: AuthRequestKey = AuthRequestKey.RegisterUser;
   steps: AuthFlowStep[] = [
@@ -47,6 +48,8 @@ export class RegisterComponent {
     }
   ];
 
+  private readonly platformId = inject(PLATFORM_ID);
+
   constructor(
     private router: Router,
     private authService: AuthService,
@@ -54,6 +57,20 @@ export class RegisterComponent {
     private authOtpStore: AuthOtpStore,
     private languageService: LanguageService,
   ) { }
+
+  ngOnInit(): void {
+    // Prerendering has no API to call
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    // Signups closed by the instance: back to the login page (the API refuses them anyway)
+    this.authService.authConfig().subscribe(config => {
+      if (!config.signup_enabled) {
+        this.notificationService.showToastWarn('auth.register.disabled');
+        this.router.navigate(['/auth']);
+      }
+    });
+  }
 
   async initiate(userForm: FormGroup): Promise<void> {
     // Call the API to generate a user signup OTP

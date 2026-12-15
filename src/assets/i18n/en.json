@@ -92,6 +92,12 @@
             "tiles": {
                 "manage": "Manage",
                 "brokers-hint": "{{disabled}} disabled"
+            },
+            "signup": {
+                "title": "Signups",
+                "hint": "Allow new accounts (email signup and first single sign-on login).",
+                "locked": "Disabled by the server configuration (SIGNUP_ENABLED).",
+                "update-error": "The signup setting could not be saved."
             }
         },
         "brokers": {
@@ -312,6 +318,45 @@
             "by-provider": "By provider",
             "by-error": "By error",
             "runs": "All runs"
+        },
+        "sso": {
+            "title": "Single sign-on",
+            "enabled": "Enable single sign-on",
+            "enabled-hint": "Shows a login button for the OpenID Connect provider below.",
+            "provider-name": "Provider name (login button)",
+            "issuer-url": "Issuer URL",
+            "client-id": "Client ID",
+            "client-secret": "Client secret",
+            "client-secret-set": "Stored: leave empty to keep it",
+            "redirect-url": "Redirect URL",
+            "redirect-url-hint": "The API callback (…/api/v1/auth/oidc/callback), to register at the provider as well.",
+            "additional-scopes": "Additional scopes",
+            "additional-scopes-hint": "One per line, requested with openid, email and profile (e.g. groups).",
+            "roles-title": "Roles",
+            "role-claim": "Role claim",
+            "role-claim-hint": "Path of the roles in the provider answer: groups (Authelia, tinyauth), realm_access.roles (Keycloak). Use \\. for a literal dot. Default: groups.",
+            "allowed-roles": "Roles",
+            "allowed-roles-hint": "One per line. A user needs one of them to log in. Empty: no check.",
+            "admin-roles": "Admin roles",
+            "admin-roles-hint": "One per line. One of them grants the superadmin role, removed otherwise. Empty: admin rights are not managed.",
+            "role-mapping": "Role mapping",
+            "role-mapping-hint": "One \"provider role:fihub role\" per line, synced at every login. Other roles are left untouched.",
+            "insecure-title": "Insecure options",
+            "skip-email-verified": "Trust unverified emails",
+            "skip-email-verified-hint": "Accept a login when the provider does not mark the email as verified. Only if the provider owns the emails: the existing account with this email is opened.",
+            "skip-issuer-check": "Do not validate the issuer name",
+            "skip-issuer-check-hint": "Accept an issuer different from the URL above (some providers behind a proxy).",
+            "messages": {
+                "saved": "Single sign-on settings saved."
+            },
+            "errors": {
+                "save": "The single sign-on settings could not be saved.",
+                "oidc-settings-incomplete": "Issuer URL, client ID and redirect URL are required to enable single sign-on.",
+                "oidc-role-mapping-invalid": "Each role mapping line must be \"provider role:fihub role\".",
+                "oidc-settings-invalid": "Invalid settings.",
+                "oidc-icon-url-invalid": "The icon must be an http, https or data:image URL."
+            },
+            "icon-url": "Icon URL (login button)"
         }
     },
     "auth": {
@@ -371,7 +416,8 @@
         "register": {
             "title": "Welcome to Fihub",
             "agreement": "I accept the Terms of Use & Privacy Policy.",
-            "submit": "Register"
+            "submit": "Register",
+            "disabled": "Signups are closed on this instance."
         },
         "otp-flow": {
             "messages": {
@@ -424,6 +470,23 @@
                 "reset-expired": "The verification expired. Please start again."
             },
             "reset-description": "Your account has two-factor authentication: enter the 6-digit code from your authenticator app."
+        },
+        "sso": {
+            "button": "Continue with {{provider}}",
+            "default-provider": "single sign-on",
+            "errors": {
+                "state-invalid": "Single sign-on expired, please try again.",
+                "provider-unavailable": "The identity provider is unreachable.",
+                "provider-denied": "The identity provider refused the login.",
+                "exchange-failed": "Single sign-on failed, please try again.",
+                "token-invalid": "The identity provider answer is invalid.",
+                "email-missing": "The identity provider did not share your email.",
+                "email-unverified": "Your email is not verified by the identity provider.",
+                "signup-disabled": "No account exists for this email and signups are closed.",
+                "login-failed": "Single sign-on failed.",
+                "role-sync-failed": "Your roles could not be synchronized, contact an administrator.",
+                "role-denied": "Your account has none of the roles allowed to log in."
+            }
         }
     },
     "brokers": {

@@ -3,7 +3,17 @@
     [title]="'auth.login.title'"
     [fieldConfig]="authFormFieldConfig"
     (formSubmit)="login($event)"
-  ></app-auth-form>
+  >
+    @if (authConfig()?.oidc_enabled) {
+      <p-button authActions severity="secondary" [outlined]="true" styleClass="w-full" (onClick)="loginWithSSO()"
+                [icon]="authConfig()?.oidc_icon_url ? '' : 'pi pi-sign-in'"
+                [label]="'auth.sso.button' | translate: {provider: authConfig()?.oidc_provider_name || ('auth.sso.default-provider' | translate)}">
+        @if (authConfig()?.oidc_icon_url; as iconUrl) {
+          <ng-template #icon><img [src]="iconUrl" alt="" class="w-5 h-5 object-contain" /></ng-template>
+        }
+      </p-button>
+    }
+  </app-auth-form>
 } @else {
   <!-- Second factor: same OTP form as the email verification, or a recovery code.
        One form instance per mode, so each one builds its own controls. -->
