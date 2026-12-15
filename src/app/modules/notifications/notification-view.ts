@@ -70,6 +70,18 @@ export function toNotificationView(n: ModelsNotification): NotificationView {
       return view('pi-exclamation-circle', 'warn', symbol ? 'analysis-signal-critical-asset' : 'analysis-signal-critical',
         {symbol, rule: str('rule'), date: str('date')});
     }
+    case 'portfolio_recap_daily':
+    case 'portfolio_recap_weekly':
+    case 'portfolio_recap_monthly': {
+      const mover = (k: string) => {
+        const m = (data[k] ?? {}) as Record<string, unknown>;
+        return typeof m['symbol'] === 'string' ? `${m['symbol']} (${m['change_percent']} %)` : '-';
+      };
+      return view('pi-chart-line', str('change').startsWith('-') ? 'info' : 'success', n.type.replace(/_/g, '-').replace('portfolio-', ''), {
+        value: str('value'), currency: str('currency'), change: str('change'), change_percent: str('change_percent') || '-',
+        from: str('from'), to: str('to'), best: mover('best'), worst: mover('worst'),
+      });
+    }
     default:
       return view('pi-bell', 'info', 'unknown', {});
   }

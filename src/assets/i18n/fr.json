@@ -361,6 +361,25 @@
                 "oidc-icon-url-invalid": "L'icône doit être une URL http, https ou data:image."
             },
             "icon-url": "URL de l'icône (bouton de connexion)"
+        },
+        "email": {
+            "title": "Paramètres e-mail",
+            "enabled": "Envoyer les e-mails de notification",
+            "enabled-help": "Concerne uniquement les e-mails de notification. Les codes de connexion et réinitialisations de mot de passe sont toujours envoyés.",
+            "provider": "Fournisseur",
+            "sender-name": "Nom de l'expéditeur",
+            "sender-email": "E-mail de l'expéditeur",
+            "api-key": "Clé API",
+            "api-key-configured": "Configurée",
+            "api-key-keep": "Laisser vide pour conserver la clé actuelle.",
+            "status": "Statut",
+            "effective-provider": "Fournisseur effectif",
+            "source": "Source",
+            "app-env": "Environnement",
+            "non-production": "Hors production, les e-mails sont uniquement journalisés, pas envoyés.",
+            "test": "Envoyer un e-mail de test",
+            "test-sent": "E-mail de test envoyé.",
+            "saved": "Paramètres e-mail enregistrés."
         }
     },
     "auth": {
@@ -854,8 +873,8 @@
             "description": "Tous vos montants sont convertis dans cette devise pour les statistiques, au taux du jour de chaque achat."
         },
         "alerts": {
-            "title": "Alertes",
-            "description": "Notifications envoyées quand quelque chose mérite votre attention.",
+            "title": "Ce qui déclenche une alerte",
+            "description": "Choisissez les alertes que Fihub surveille pour vous. Une alerte désactivée n'est jamais créée, ni dans l'application ni sur vos canaux.",
             "threshold": "Seuil de variation quotidienne",
             "threshold-invalid": "Le seuil doit être compris entre 0 et 100 %.",
             "alert_strong_move": {
@@ -885,6 +904,24 @@
                 "ymd": "ISO (Année-Mois-Jour)",
                 "long": "Long"
             }
+        },
+        "recaps": {
+            "title": "Récapitulatifs",
+            "description": "Des résumés facultatifs de l'évolution de votre portefeuille sur une période : valeur, performance hors versements et retraits, meilleure et moins bonne ligne. Comme les alertes, ils s'affichent dans l'application et peuvent être envoyés sur vos canaux.",
+            "recap_daily": {
+                "title": "Récap quotidien",
+                "description": "Chaque matin : la valeur et la performance de votre portefeuille la veille, avec sa meilleure et sa moins bonne ligne."
+            },
+            "recap_weekly": {
+                "title": "Récap hebdomadaire",
+                "description": "Chaque lundi : l'évolution de votre portefeuille sur la semaine écoulée."
+            },
+            "recap_monthly": {
+                "title": "Récap mensuel",
+                "description": "Le premier de chaque mois : l'évolution de votre portefeuille sur le mois écoulé."
+            },
+            "send-example": "Envoyer un exemple",
+            "example-sent": "Exemple envoyé : regardez vos notifications et vos canaux."
         }
     },
     "transactions": {
@@ -1468,6 +1505,18 @@
             "email-changed": {
                 "title": "Adresse e-mail modifiée",
                 "body": "L'adresse e-mail de votre compte est passée de {{old_email}} à {{new_email}}. Si ce n'est pas vous, changez votre mot de passe et contactez le support immédiatement."
+            },
+            "recap-daily": {
+                "title": "Récap quotidien du portefeuille",
+                "body": "Valeur {{value}} {{currency}}, {{change}} {{currency}} ({{change_percent}} %) du {{from}} au {{to}}, hors versements. Meilleure : {{best}} · Moins bonne : {{worst}}."
+            },
+            "recap-weekly": {
+                "title": "Récap hebdomadaire du portefeuille",
+                "body": "Valeur {{value}} {{currency}}, {{change}} {{currency}} ({{change_percent}} %) du {{from}} au {{to}}, hors versements. Meilleure : {{best}} · Moins bonne : {{worst}}."
+            },
+            "recap-monthly": {
+                "title": "Récap mensuel du portefeuille",
+                "body": "Valeur {{value}} {{currency}}, {{change}} {{currency}} ({{change_percent}} %) du {{from}} au {{to}}, hors versements. Meilleure : {{best}} · Moins bonne : {{worst}}."
             }
         },
         "empty-unread": "Aucune notification non lue."
@@ -2524,5 +2573,168 @@
             "unknown": "Une erreur est survenue avec la connexion bancaire."
         },
         "connect-button": "Connecter une banque"
+    },
+    "notification-settings": {
+        "title": "Paramètres de notification",
+        "subtitle": "Choisissez où et à quelle fréquence vous recevez les notifications.",
+        "types": {
+            "email": "E-mail",
+            "discord": "Discord",
+            "slack": "Slack",
+            "webhook": "Webhook"
+        },
+        "channels": {
+            "title": "Canaux",
+            "empty": "Aucun canal pour l'instant.",
+            "disabled": "Désactivé",
+            "test": "Tester",
+            "test-sent": "Notification de test envoyée.",
+            "url-keep": "Laisser vide pour conserver l'URL actuelle.",
+            "email-help": "Les notifications sont envoyées à l'adresse e-mail de votre compte.",
+            "webhook-help": "Un POST JSON est envoyé avec cette forme :",
+            "description": "Les endroits en dehors de Fihub où vos notifications peuvent être envoyées. Utilisez Tester pour vérifier qu'un canal reçoit bien les messages."
+        },
+        "rules": {
+            "title": "Règles d'envoi",
+            "all": "Toutes les notifications",
+            "no-channels": "Ajoutez un canal pour configurer les règles d'envoi.",
+            "description": "Choisissez, pour chaque canal, quelles notifications il reçoit et à quelle fréquence : au fil de l'eau (immédiat), ou regroupées dans un résumé par jour ou par semaine. Définissez une valeur pour toutes les notifications, puis affinez-la par catégorie ou par événement si besoin : le choix le plus précis l'emporte, et « Hériter » suit la ligne au-dessus.",
+            "all-help": "Valeur par défaut pour toutes les notifications de ce canal.",
+            "alert-off": "Alerte désactivée ci-dessus : jamais déclenchée."
+        },
+        "values": {
+            "inherit": "Hériter",
+            "off": "Désactivé",
+            "instant": "Immédiat",
+            "daily": "Quotidien",
+            "weekly": "Hebdomadaire"
+        },
+        "categories": {
+            "security": "Sécurité",
+            "sync": "Synchronisation",
+            "alerts": "Alertes du portefeuille",
+            "bank": "Connexions bancaires",
+            "analysis": "Analyse du portefeuille",
+            "recaps": "Récapitulatifs"
+        },
+        "fields": {
+            "type": {
+                "title": "Où envoyer",
+                "description": "Le service qui reçoit les notifications. Il ne peut plus être changé une fois le canal créé."
+            },
+            "name": {
+                "title": "Nom du canal",
+                "description": "Un nom pour reconnaître ce canal dans vos paramètres, par exemple « Discord perso »."
+            },
+            "url": {
+                "title": "Adresse du webhook",
+                "discord": "Dans Discord : paramètres du salon > Intégrations > Webhooks > Nouveau webhook, puis copiez son URL.",
+                "slack": "Dans Slack : créez un Incoming Webhook pour votre espace de travail et copiez son URL.",
+                "webhook": "L'adresse https qui recevra un POST JSON pour chaque notification.",
+                "email": ""
+            },
+            "username": {
+                "title": "Nom de l'expéditeur",
+                "description": "Le nom affiché comme auteur des messages. Fihub par défaut."
+            },
+            "icon": {
+                "title": "Image de l'expéditeur",
+                "description": "Adresse de l'image affichée à côté des messages (https). L'icône Fihub par défaut."
+            },
+            "enabled": {
+                "title": "Actif",
+                "description": "Désactivez pour mettre ce canal en pause sans supprimer ni lui ni ses règles."
+            }
+        },
+        "events": {
+            "login_new_device": {
+                "title": "Connexion depuis un nouvel appareil",
+                "description": "Quand quelqu'un se connecte à votre compte depuis un appareil ou un navigateur jamais vu."
+            },
+            "password_changed": {
+                "title": "Mot de passe modifié",
+                "description": "Quand le mot de passe de votre compte est modifié ou réinitialisé."
+            },
+            "mcp_token_created": {
+                "title": "Nouveau jeton d'accès MCP",
+                "description": "Quand un jeton d'accès pour assistants IA (MCP) est créé sur votre compte."
+            },
+            "two_factor_enabled": {
+                "title": "Double authentification activée",
+                "description": "Quand la double authentification est activée sur votre compte."
+            },
+            "two_factor_disabled": {
+                "title": "Double authentification désactivée",
+                "description": "Quand la double authentification est désactivée sur votre compte."
+            },
+            "two_factor_recovery_used": {
+                "title": "Code de secours utilisé",
+                "description": "Quand un code de secours de double authentification est utilisé pour se connecter."
+            },
+            "email_changed": {
+                "title": "Adresse e-mail modifiée",
+                "description": "Quand l'adresse e-mail de votre compte est modifiée."
+            },
+            "sync_completed": {
+                "title": "Synchronisation terminée",
+                "description": "Quand la synchronisation d'un compte se termine et importe des transactions."
+            },
+            "sync_failed": {
+                "title": "Synchronisation échouée",
+                "description": "Quand la synchronisation d'un compte échoue."
+            },
+            "broker_linked": {
+                "title": "Courtier lié",
+                "description": "Quand un courtier est lié à votre compte."
+            },
+            "alert_sync_broken": {
+                "title": "Synchronisation en panne",
+                "description": "Quand la synchronisation d'un compte échoue à plusieurs reprises."
+            },
+            "alert_strong_move": {
+                "title": "Forte variation",
+                "description": "Quand votre portefeuille ou une position varie de plus que votre seuil sur une journée."
+            },
+            "alert_missing_price": {
+                "title": "Prix manquant",
+                "description": "Quand un actif que vous détenez n'a pas de prix récent."
+            },
+            "alert_consent_expiring": {
+                "title": "Accès bientôt expiré",
+                "description": "Quand l'accès à un compte synchronisé est sur le point d'expirer."
+            },
+            "bank_consent_expiring": {
+                "title": "Consentement bancaire bientôt expiré",
+                "description": "Quand le consentement donné à votre banque arrive à expiration (14, 7 et 1 jour avant)."
+            },
+            "bank_consent_expired": {
+                "title": "Consentement bancaire expiré",
+                "description": "Quand le consentement donné à votre banque a expiré et que la synchronisation s'arrête."
+            },
+            "analysis_signal_critical": {
+                "title": "Signal d'analyse critique",
+                "description": "Quand l'analyse du portefeuille détecte un nouveau problème critique."
+            },
+            "portfolio_recap_daily": {
+                "title": "Récap quotidien",
+                "description": "Chaque matin : la valeur et la performance de votre portefeuille la veille, avec sa meilleure et sa moins bonne ligne."
+            },
+            "portfolio_recap_weekly": {
+                "title": "Récap hebdomadaire",
+                "description": "Chaque lundi : l'évolution de votre portefeuille sur la semaine écoulée."
+            },
+            "portfolio_recap_monthly": {
+                "title": "Récap mensuel",
+                "description": "Le premier de chaque mois : l'évolution de votre portefeuille sur le mois écoulé."
+            }
+        },
+        "category-help": {
+            "security": "Connexions et changements de sécurité de votre compte.",
+            "sync": "Synchronisations des comptes et des courtiers.",
+            "alerts": "Variations de marché et problèmes de données sur votre portefeuille.",
+            "bank": "Le consentement qui permet à Fihub de lire vos comptes bancaires.",
+            "analysis": "Problèmes relevés par l'analyse du portefeuille.",
+            "recaps": "Résumés périodiques de votre portefeuille."
+        }
     }
 }

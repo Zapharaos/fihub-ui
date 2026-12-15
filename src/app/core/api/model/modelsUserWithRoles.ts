@@ -32,6 +32,12 @@ export interface ModelsUserWithRoles {
     has_avatar?: boolean;
     hide_amounts?: boolean;
     last_name?: string;
+    /**
+     * Periodic portfolio recaps (opt-in)
+     */
+    recap_daily?: boolean;
+    recap_monthly?: boolean;
+    recap_weekly?: boolean;
     roles?: Array<ModelsRole>;
     updated_at?: string;
 }

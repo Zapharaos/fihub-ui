@@ -21,6 +21,46 @@
         "analysis-currency": {
             "title": "Valuta di analisi",
             "description": "Tutti i tuoi importi vengono convertiti in questa valuta per le statistiche, al tasso del giorno di ogni acquisto."
+        },
+        "alerts": {
+            "title": "What raises an alert",
+            "description": "Choose which alerts Fihub watches for you. An alert turned off is never raised, neither in the app nor on your channels.",
+            "threshold": "Daily move threshold",
+            "threshold-invalid": "The threshold must be between 0 and 100 %.",
+            "alert_strong_move": {
+                "title": "Strong moves",
+                "description": "When the portfolio or a position moves more than the threshold in a day."
+            },
+            "alert_sync_broken": {
+                "title": "Broken synchronization",
+                "description": "When an account synchronization keeps failing."
+            },
+            "alert_missing_price": {
+                "title": "Missing prices",
+                "description": "When a held asset has no recent price."
+            },
+            "alert_consent_expiring": {
+                "title": "Expiring bank consent",
+                "description": "When the access to a bank account is about to expire."
+            }
+        },
+        "recaps": {
+            "title": "Recaps",
+            "description": "Optional summaries of how your portfolio did over a period: value, performance excluding deposits and withdrawals, and the best and worst positions. Like alerts, they appear in the app and can be sent to your channels.",
+            "recap_daily": {
+                "title": "Daily recap",
+                "description": "Each morning: the value and performance of your portfolio the day before, with its best and worst position."
+            },
+            "recap_weekly": {
+                "title": "Weekly recap",
+                "description": "Every Monday: how your portfolio did over the previous week."
+            },
+            "recap_monthly": {
+                "title": "Monthly recap",
+                "description": "On the first of each month: how your portfolio did over the previous month."
+            },
+            "send-example": "Send an example",
+            "example-sent": "Example sent: check your notifications and your channels."
         }
     },
     "nav": {
@@ -197,6 +237,25 @@
             "logins": "Logins",
             "suspicious": "Suspicious",
             "share": "Share"
+        },
+        "email": {
+            "title": "Email settings",
+            "enabled": "Send notification emails",
+            "enabled-help": "Only affects notification emails. Login codes and password resets are always sent.",
+            "provider": "Provider",
+            "sender-name": "Sender name",
+            "sender-email": "Sender email",
+            "api-key": "API key",
+            "api-key-configured": "Configured",
+            "api-key-keep": "Leave empty to keep the current key.",
+            "status": "Status",
+            "effective-provider": "Effective provider",
+            "source": "Source",
+            "app-env": "Environment",
+            "non-production": "Outside production, emails are only logged, not sent.",
+            "test": "Send test email",
+            "test-sent": "Test email sent.",
+            "saved": "Email settings saved."
         }
     },
     "profile": {
@@ -437,6 +496,18 @@
             "email-changed": {
                 "title": "Indirizzo e-mail modificato",
                 "body": "L'e-mail del tuo account è passata da {{old_email}} a {{new_email}}. Se non sei stato tu, cambia la password e contatta subito il supporto."
+            },
+            "recap-daily": {
+                "title": "Daily portfolio recap",
+                "body": "Value {{value}} {{currency}}, {{change}} {{currency}} ({{change_percent}} %) from {{from}} to {{to}}, deposits excluded. Best: {{best}} · Worst: {{worst}}."
+            },
+            "recap-weekly": {
+                "title": "Weekly portfolio recap",
+                "body": "Value {{value}} {{currency}}, {{change}} {{currency}} ({{change_percent}} %) from {{from}} to {{to}}, deposits excluded. Best: {{best}} · Worst: {{worst}}."
+            },
+            "recap-monthly": {
+                "title": "Monthly portfolio recap",
+                "body": "Value {{value}} {{currency}}, {{change}} {{currency}} ({{change_percent}} %) from {{from}} to {{to}}, deposits excluded. Best: {{best}} · Worst: {{worst}}."
             }
         },
         "empty-unread": "No unread notifications."
@@ -1054,6 +1125,169 @@
         },
         "otp-flow": {
             "start-over": "Ricomincia"
+        }
+    },
+    "notification-settings": {
+        "title": "Notification settings",
+        "subtitle": "Choose where and how often you receive notifications.",
+        "types": {
+            "email": "Email",
+            "discord": "Discord",
+            "slack": "Slack",
+            "webhook": "Webhook"
+        },
+        "channels": {
+            "title": "Channels",
+            "empty": "No channel yet.",
+            "disabled": "Disabled",
+            "test": "Test",
+            "test-sent": "Test notification sent.",
+            "url-keep": "Leave empty to keep the current URL.",
+            "email-help": "Notifications are sent to your account email address.",
+            "webhook-help": "A JSON POST is sent with this shape:",
+            "description": "The places outside Fihub where your notifications can be sent. Use Test to check a channel receives messages."
+        },
+        "rules": {
+            "title": "Delivery rules",
+            "all": "All notifications",
+            "no-channels": "Add a channel to configure delivery rules.",
+            "description": "Choose, for each channel, which notifications it receives and how often: as they happen (instant), or grouped in one summary per day or per week. Set a value for all notifications, then refine it per category or per event if you want: the most specific choice wins, and \"Inherit\" follows the line above.",
+            "all-help": "Default for every notification on this channel.",
+            "alert-off": "Alert turned off above: never raised."
+        },
+        "values": {
+            "inherit": "Inherit",
+            "off": "Off",
+            "instant": "Instant",
+            "daily": "Daily",
+            "weekly": "Weekly"
+        },
+        "categories": {
+            "security": "Security",
+            "sync": "Synchronization",
+            "alerts": "Portfolio alerts",
+            "bank": "Bank connections",
+            "analysis": "Portfolio analysis",
+            "recaps": "Recaps"
+        },
+        "fields": {
+            "type": {
+                "title": "Where to send",
+                "description": "The service that receives the notifications. It cannot be changed once the channel is created."
+            },
+            "name": {
+                "title": "Channel name",
+                "description": "A name to recognise this channel in your settings, for example \"Personal Discord\"."
+            },
+            "url": {
+                "title": "Webhook address",
+                "discord": "In Discord: channel settings > Integrations > Webhooks > New webhook, then copy its URL.",
+                "slack": "In Slack: create an Incoming Webhook for your workspace and copy its URL.",
+                "webhook": "The https address that will receive a JSON POST for each notification.",
+                "email": ""
+            },
+            "username": {
+                "title": "Sender name",
+                "description": "The name shown as the author of the messages. Defaults to Fihub."
+            },
+            "icon": {
+                "title": "Sender image",
+                "description": "Address of the image shown next to the messages (https). Defaults to the Fihub icon."
+            },
+            "enabled": {
+                "title": "Active",
+                "description": "Turn off to pause this channel without deleting it or its rules."
+            }
+        },
+        "events": {
+            "login_new_device": {
+                "title": "Sign-in from a new device",
+                "description": "When someone signs in to your account from a device or browser not seen before."
+            },
+            "password_changed": {
+                "title": "Password changed",
+                "description": "When your account password is changed or reset."
+            },
+            "mcp_token_created": {
+                "title": "New MCP access token",
+                "description": "When an access token for AI assistants (MCP) is created on your account."
+            },
+            "two_factor_enabled": {
+                "title": "Two-factor authentication enabled",
+                "description": "When two-factor authentication is turned on for your account."
+            },
+            "two_factor_disabled": {
+                "title": "Two-factor authentication disabled",
+                "description": "When two-factor authentication is turned off for your account."
+            },
+            "two_factor_recovery_used": {
+                "title": "Recovery code used",
+                "description": "When a two-factor recovery code is used to sign in."
+            },
+            "email_changed": {
+                "title": "Email address changed",
+                "description": "When the email address of your account is changed."
+            },
+            "sync_completed": {
+                "title": "Synchronization completed",
+                "description": "When an account synchronization finishes and imports transactions."
+            },
+            "sync_failed": {
+                "title": "Synchronization failed",
+                "description": "When an account synchronization fails."
+            },
+            "broker_linked": {
+                "title": "Broker linked",
+                "description": "When a broker is linked to your account."
+            },
+            "alert_sync_broken": {
+                "title": "Broken synchronization",
+                "description": "When an account synchronization keeps failing over several attempts."
+            },
+            "alert_strong_move": {
+                "title": "Strong move",
+                "description": "When your portfolio or a position moves more than your threshold in a day."
+            },
+            "alert_missing_price": {
+                "title": "Missing price",
+                "description": "When an asset you hold has no recent price."
+            },
+            "alert_consent_expiring": {
+                "title": "Expiring account access",
+                "description": "When the access to a synchronized account is about to expire."
+            },
+            "bank_consent_expiring": {
+                "title": "Bank consent expiring",
+                "description": "When the consent given to your bank is about to expire (14, 7 and 1 day before)."
+            },
+            "bank_consent_expired": {
+                "title": "Bank consent expired",
+                "description": "When the consent given to your bank has expired and synchronization stops."
+            },
+            "analysis_signal_critical": {
+                "title": "Critical analysis signal",
+                "description": "When the portfolio analysis detects a new critical issue."
+            },
+            "portfolio_recap_daily": {
+                "title": "Daily recap",
+                "description": "Each morning: the value and performance of your portfolio the day before, with its best and worst position."
+            },
+            "portfolio_recap_weekly": {
+                "title": "Weekly recap",
+                "description": "Every Monday: how your portfolio did over the previous week."
+            },
+            "portfolio_recap_monthly": {
+                "title": "Monthly recap",
+                "description": "On the first of each month: how your portfolio did over the previous month."
+            }
+        },
+        "category-help": {
+            "security": "Sign-ins and changes to your account security.",
+            "sync": "Account and broker synchronizations.",
+            "alerts": "Market moves and data issues on your portfolio.",
+            "bank": "The consent that lets Fihub read your bank accounts.",
+            "analysis": "Issues found by the portfolio analysis.",
+            "recaps": "Periodic summaries of your portfolio."
         }
     }
 }

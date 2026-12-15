@@ -46,6 +46,14 @@ export const routes: Routes = [
         }
       },
       {
+        path: 'email',
+        loadComponent: () => import('./pages/email-settings/email-settings.component').then(m => m.EmailSettingsComponent),
+        canActivate: [permissionGuard],
+        data: {
+          permission: 'admin.settings.read',
+        }
+      },
+      {
         path: 'roles',
         loadChildren: () => import('./roles/roles.routes').then(m => m.routes),
       },

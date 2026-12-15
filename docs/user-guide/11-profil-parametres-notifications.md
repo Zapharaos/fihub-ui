@@ -55,14 +55,54 @@ Chaque jeton affiche son statut (Actif, Expiré, Révoqué), sa date de créatio
 - **Format de date** (sur cet appareil) : selon la langue, Jour/Mois/Année, Mois/Jour/Année, ISO (Année-Mois-Jour), Long.
 - **Devise d'analyse** : tous les montants sont convertis dans cette devise pour les statistiques.
 - **Masquer tous les montants**.
-- **Alertes** : seuil de variation quotidienne (0 à 100 %) et activation de chaque alerte : fortes variations, synchronisation en échec, cours manquants, consentement bancaire expirant.
+- **Paramètres de notification** : lien vers la page qui regroupe les alertes, les canaux et les règles d'envoi (voir ci-dessous).
 
 Une confirmation « Paramètres enregistrés. » s'affiche après chaque modification.
+
+## Paramètres de notification (`/settings/notifications`)
+
+Accessible depuis **Paramètres** ou le bouton **Paramètres de notification** de la page Notifications. Les notifications s'affichent toujours dans Fihub ; cette page décide quelles alertes existent et si elles doivent aussi partir ailleurs. Chaque modification est enregistrée immédiatement.
+
+### Ce qui déclenche une alerte
+Activez ou désactivez chaque alerte : **Fortes variations** (avec le **seuil de variation quotidienne**, de 0 à 100 %), **Synchronisation en échec**, **Cours manquants**, **Consentement bancaire expirant**. Une alerte désactivée n'est jamais créée, ni dans l'application ni sur vos canaux.
+
+### Récapitulatifs
+Des résumés facultatifs (désactivés par défaut) de l'évolution de votre portefeuille :
+
+- **Récap quotidien** : chaque matin, la journée de la veille.
+- **Récap hebdomadaire** : chaque lundi, la semaine écoulée (lundi à dimanche).
+- **Récap mensuel** : le 1er de chaque mois, le mois écoulé.
+
+Chacun indique la valeur du portefeuille en fin de période, sa variation hors versements et retraits (en montant et en %), le montant net versé, ainsi que la meilleure et la moins bonne ligne sur la période. Ils sont calculés avec les derniers cours connus au moment de l'envoi. Comme les autres notifications, ils s'affichent dans l'application et peuvent être envoyés sur vos canaux via la catégorie **Récapitulatifs** des règles d'envoi.
+
+### Canaux
+Un canal est un endroit en dehors de Fihub où recevoir vos notifications. **Créer** ouvre un formulaire :
+
+- **Où envoyer** : **E-mail** (votre adresse de compte), **Discord**, **Slack** ou **Webhook** (tout service capable de recevoir un POST JSON). Le type ne change plus une fois le canal créé.
+- **Nom du canal** : pour le reconnaître, par exemple « Discord perso ».
+- **Adresse du webhook** (sauf e-mail) : une adresse `https`. Dans Discord : paramètres du salon > Intégrations > Webhooks > Nouveau webhook. Dans Slack : créez un *Incoming Webhook*. L'adresse est chiffrée et n'est plus affichée en entier ; laissez le champ vide en modification pour la conserver.
+- **Nom de l'expéditeur** et **Image de l'expéditeur** (sauf e-mail) : Fihub et l'icône Fihub par défaut.
+- **Actif** : met le canal en pause sans le supprimer.
+
+**Tester** envoie un message d'essai, depuis le formulaire (même avant d'enregistrer) ou depuis la liste.
+
+Un webhook reçoit pour chaque notification un JSON de la forme `{"type", "title", "text", "data", "created_at", "username", "icon_url"}`.
+
+### Règles d'envoi
+Un tableau croise les notifications (lignes) et vos canaux (colonnes). Pour chaque case : **Désactivé**, **Immédiat**, **Quotidien** ou **Hebdomadaire**.
+
+- **Toutes les notifications** fixe la valeur par défaut d'un canal ; sans règle, un canal ne reçoit rien.
+- Dépliez une **catégorie** (Sécurité, Synchronisation, Alertes du portefeuille, Connexions bancaires, Analyse du portefeuille, Récapitulatifs) pour régler chaque **événement**.
+- **Hériter** reprend la valeur de la ligne au-dessus ; le choix le plus précis l'emporte (événement, puis catégorie, puis toutes).
+- **Immédiat** arrive en général en moins d'une minute. **Quotidien** regroupe tout dans un résumé envoyé chaque jour à 8 h (UTC), **Hebdomadaire** le lundi à 8 h (UTC).
+- Les lignes d'une alerte désactivée plus haut sont grisées : elle n'est jamais déclenchée.
+
+> Les e-mails de notification peuvent être coupés par l'administrateur de l'instance. Les codes de connexion et de réinitialisation du mot de passe sont toujours envoyés.
 
 ## Notifications (`/notifications`)
 
 Le badge du menu indique le nombre de notifications non lues. Vous pouvez filtrer **Non lues uniquement**, **Marquer comme lu**, **Tout marquer comme lu** ou **Supprimer**.
 
-Types : nouvelle connexion, mot de passe modifié, broker lié, jeton MCP créé, synchronisation terminée ou en échec, forte variation (portefeuille ou actif), cours manquant, consentement bancaire expirant, signal critique de l'analyse.
+Types : nouvelle connexion, mot de passe modifié, adresse e-mail modifiée, double authentification activée ou désactivée, code de récupération utilisé, broker lié, jeton MCP créé, synchronisation terminée ou en échec, forte variation (portefeuille ou actif), cours manquant, consentement bancaire expirant, signal critique de l'analyse, récapitulatifs quotidien, hebdomadaire et mensuel.
 
-> Si vous recevez « Nouvelle connexion », « Mot de passe modifié » ou « Jeton MCP créé » sans en être à l'origine, changez votre mot de passe et révoquez vos sessions et jetons.
+> Si vous recevez « Nouvelle connexion », « Mot de passe modifié », « Adresse e-mail modifiée », « Code de récupération utilisé » ou « Jeton MCP créé » sans en être à l'origine, changez votre mot de passe et révoquez vos sessions et jetons.

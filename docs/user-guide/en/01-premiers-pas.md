@@ -21,6 +21,16 @@ Enter your email and password, then **Sign in**. On error: "Invalid email or pas
 
 When your session expires, you are sent back to the sign-in page with the message "Your session has expired. Please log in again." Signing in from a new device generates a **New sign-in** notification.
 
+### Single sign-on (SSO)
+
+If your instance administrator has enabled it, the sign-in page shows a **Continue with** button followed by the provider's name (for example your company directory). It sends you to that provider, then brings you back signed in to Fihub.
+
+- If a Fihub account already exists with the same email address, that account is opened.
+- Otherwise an account is created with your name and email, provided sign-ups are open.
+- Your roles can be set by the provider and are updated at each sign-in.
+
+Possible messages: "No account exists for this email and sign-ups are closed", "Your account has none of the roles allowed to sign in", "Single sign-on has expired, please try again". If in doubt, contact your administrator.
+
 ## Forgot password (`/auth/password`)
 
 The reset uses a **verification code sent by email**:

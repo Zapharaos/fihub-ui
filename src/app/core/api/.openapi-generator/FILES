@@ -48,6 +48,7 @@ model/analysisTargetDrift.ts
 model/handlersAssetAliasInput.ts
 model/handlersAssetConflictResponse.ts
 model/handlersMCPTokenRequest.ts
+model/handlersNotificationChannelRequest.ts
 model/handlersRebalanceInput.ts
 model/handlersRefreshPricesResponse.ts
 model/handlersSimulateSaleInput.ts
@@ -89,6 +90,8 @@ model/modelsCredentialsStatus.ts
 model/modelsEmailChangeConfirmInput.ts
 model/modelsEmailChangeRequestInput.ts
 model/modelsEmailChangeRequestResponse.ts
+model/modelsEmailSettings.ts
+model/modelsEmailSettingsInput.ts
 model/modelsImportCommitInput.ts
 model/modelsImportPresetColumn.ts
 model/modelsImportPresetInfo.ts
@@ -105,7 +108,11 @@ model/modelsMCPToken.ts
 model/modelsMCPTokenCreated.ts
 model/modelsManualPriceInput.ts
 model/modelsNotification.ts
+model/modelsNotificationCatalog.ts
+model/modelsNotificationCatalogCategory.ts
+model/modelsNotificationChannel.ts
 model/modelsNotificationPage.ts
+model/modelsNotificationRule.ts
 model/modelsOIDCSettings.ts
 model/modelsPasswordResetTwoFactorInput.ts
 model/modelsPermission.ts
