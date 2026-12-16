@@ -90,7 +90,7 @@ export function formatUtcDate(value: string | null | undefined, locale: string, 
   if (isNaN(d.getTime())) {
     return '';
   }
-  // A user-chosen format only applies to full dates (day + month + year), not to partial ones (e.g. "4" or "déc.")
+  // A user-chosen format only applies to full dates (day + month + year), not to partial ones (e.g. "4" or "Dec")
   const fullDate = !!options.dateStyle || (!!options.day && !!options.month && !!options.year);
   if (format === 'auto' || !fullDate) {
     return new Intl.DateTimeFormat(locale, {...options, timeZone: 'UTC'}).format(d);
@@ -223,8 +223,8 @@ export type DateGranularity = 'day' | 'week' | 'month';
 
 /**
  * Formats a chart date ("YYYY-MM" or "YYYY-MM-DD", UTC calendar day) for the current locale:
- *  - `axis`: short tick label — months "janv. 26", days / weeks "12 déc." (with a 2-digit year when `withYear`);
- *  - `full`: tooltip / legend — months "janvier 2026", days "12 déc. 2026", weeks "sem. du 7 déc. 2026"
+ *  - `axis`: short tick label — months "Jan 26", days / weeks "Dec 12" (with a 2-digit year when `withYear`);
+ *  - `full`: tooltip / legend — months "January 2026", days "Dec 12, 2026", weeks "Week of Dec 7, 2026"
  *    (`weekPrefix`, translated by the caller).
  * Returns the raw value when it cannot be parsed.
  */

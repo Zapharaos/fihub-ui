@@ -14,7 +14,7 @@ export const routes: Routes = [
   },
   {
     path: 'docs/bank',
-    redirectTo: '/aide/connexions-bancaires',
+    redirectTo: '/help/bank-connections',
     pathMatch: 'full',
   },
 ];

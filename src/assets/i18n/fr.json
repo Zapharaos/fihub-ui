@@ -2222,20 +2222,20 @@
         "loading": "Chargement…",
         "error": "Impossible de charger cette page d'aide.",
         "chapters": {
-            "sommaire": "Sommaire",
-            "premiers-pas": "Premiers pas",
+            "contents": "Sommaire",
+            "getting-started": "Premiers pas",
             "navigation": "Se repérer dans l'application",
-            "tableau-de-bord": "Tableau de bord",
-            "comptes-et-courtiers": "Comptes et courtiers",
+            "dashboard": "Tableau de bord",
+            "accounts-and-brokers": "Comptes et courtiers",
             "transactions": "Transactions",
             "imports": "Imports de fichiers",
-            "synchronisation": "Synchronisation",
-            "actifs": "Actifs",
-            "analyse": "Analyse du portefeuille",
-            "fiscalite": "Fiscalité",
-            "profil-parametres-notifications": "Profil, paramètres et notifications",
-            "faq-depannage": "FAQ et dépannage",
-            "connexions-bancaires": "Connexions bancaires (Enable Banking)"
+            "sync": "Synchronisation",
+            "assets": "Actifs",
+            "analysis": "Analyse du portefeuille",
+            "taxes": "Fiscalité",
+            "profile-settings-notifications": "Profil, paramètres et notifications",
+            "faq-troubleshooting": "FAQ et dépannage",
+            "bank-connections": "Connexions bancaires (Enable Banking)"
         }
     },
     "analysis": {

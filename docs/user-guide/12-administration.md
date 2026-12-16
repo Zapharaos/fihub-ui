@@ -1,14 +1,14 @@
 # 12. Administration (`/dashboard/admin`)
 
-Visible uniquement pour les comptes disposant des permissions correspondantes ; chaque section n'apparaît que si vous avez la permission associée.
+Only visible to accounts with the matching permissions; each section only appears if you have its permission.
 
-- **Vue d'ensemble** : tuiles d'accès aux sections disponibles.
-- **Courtiers** (`admin.brokers.list`) : créer, modifier (nom, image, statut **Désactivé** pour empêcher les utilisateurs d'interagir avec lui) ou supprimer un courtier. La suppression efface toutes les transactions associées.
-- **Rôles** (`admin.roles.*`) : créer et modifier des rôles en sélectionnant leurs permissions (valeur, portée, description), dans la limite d'un nombre maximum de permissions par rôle.
-- **Utilisateurs** (`admin.users.*`) : consulter les utilisateurs et modifier leurs rôles.
-- **Audit** (`admin.audit.list`) : vues **Historique** (toutes les actions, filtrables par recherche, type d'événement, statut et période), **Connexions suspectes** (pays différent de la session précédente) et **Pays** (connexions par pays).
-- **Supervision des synchros** (`front.admin.sync`) : santé des synchronisations de tous les utilisateurs sur une fenêtre de jours (exécutions, taux de succès, échecs, en cours, durée moyenne, transactions importées, répartition par jour, par fournisseur et par erreur).
+- **Overview**: tiles linking to the sections available to you.
+- **Brokers** (`admin.brokers.list`): create, edit (name, image, **Disabled** status to stop users from interacting with it) or delete a broker. Deleting a broker deletes all its transactions.
+- **Roles** (`admin.roles.*`): create and edit roles by selecting their permissions (value, scope, description), up to a maximum number of permissions per role.
+- **Users** (`admin.users.*`): view users and edit their roles.
+- **Audit** (`admin.audit.list`): **History** (every action, filterable by search, event type, status and period), **Suspicious sign-ins** (country different from the previous session) and **Countries** (sign-ins per country).
+- **Sync monitoring** (`front.admin.sync`): health of every user's synchronizations over a window of days (runs, success rate, failures, in progress, average duration, imported transactions, breakdown per day, per provider and per error).
+- **E-mails** (`admin.settings.read`, editing with `admin.settings.update`): turn notification e-mails on or off (sign-in and password-reset codes are always sent), choose the provider (SendGrid or Brevo), the sender name and address and the API key (encrypted, never shown again). Values saved here override the server configuration. A box shows the provider actually in use, where the settings come from and the environment (outside production, e-mails are only logged). **Send a test e-mail** sends one to your own address.
+- **Single sign-on** (`admin.settings.update`): connect an OpenID Connect provider (Authelia, Keycloak, tinyauth...). Fill in the sign-in button name and icon, the issuer URL, the client ID and secret, and the redirect URL (`…/api/v1/auth/oidc/callback`, which must also be registered with the provider). The **Roles** section can restrict sign-in to some provider roles, grant the superadmin role and map provider roles to Fihub roles, synchronized at each sign-in.
 
-Une page sans permission affiche « Vous n'avez pas la permission d'accéder à cette page. »
-- **E-mails** (`admin.settings.read`, modification avec `admin.settings.update`) : activer ou couper les e-mails de notification (les codes de connexion et de réinitialisation partent toujours), choisir le fournisseur (SendGrid ou Brevo), le nom et l'adresse d'expéditeur et la clé d'API (chiffrée, jamais réaffichée). Les valeurs enregistrées ici remplacent celles de la configuration du serveur. Un encadré indique le fournisseur réellement utilisé, l'origine des réglages et l'environnement (hors production, les e-mails sont seulement journalisés). **Envoyer un e-mail de test** l'envoie à votre propre adresse.
-- **Authentification unique** (`admin.settings.update`) : connecter un fournisseur OpenID Connect (Authelia, Keycloak, tinyauth...). Renseignez le nom et l'icône du bouton de connexion, l'URL de l'émetteur, l'ID et le secret client, et l'URL de redirection (`…/api/v1/auth/oidc/callback`, à déclarer aussi chez le fournisseur). La section **Rôles** permet de limiter la connexion à certains rôles du fournisseur, de donner le rôle superadmin et de faire correspondre des rôles fournisseur à des rôles Fihub, synchronisés à chaque connexion.
+A page you lack the permission for shows "You do not have permission to access this page."

@@ -986,20 +986,20 @@
         "loading": "Inapakia…",
         "error": "Imeshindwa kupakia ukurasa huu wa msaada.",
         "chapters": {
-            "sommaire": "Yaliyomo",
-            "premiers-pas": "Hatua za kwanza",
+            "contents": "Yaliyomo",
+            "getting-started": "Hatua za kwanza",
             "navigation": "Kuzunguka kwenye programu",
-            "tableau-de-bord": "Dashibodi",
-            "comptes-et-courtiers": "Akaunti na madalali",
+            "dashboard": "Dashibodi",
+            "accounts-and-brokers": "Akaunti na madalali",
             "transactions": "Miamala",
             "imports": "Kuingiza faili",
-            "synchronisation": "Usawazishaji",
-            "actifs": "Mali",
-            "analyse": "Uchambuzi wa jalada",
-            "fiscalite": "Kodi",
-            "profil-parametres-notifications": "Wasifu, mipangilio na arifa",
-            "faq-depannage": "Maswali ya kawaida na utatuzi",
-            "connexions-bancaires": "Bank connections (Enable Banking)"
+            "sync": "Usawazishaji",
+            "assets": "Mali",
+            "analysis": "Uchambuzi wa jalada",
+            "taxes": "Kodi",
+            "profile-settings-notifications": "Wasifu, mipangilio na arifa",
+            "faq-troubleshooting": "Maswali ya kawaida na utatuzi",
+            "bank-connections": "Bank connections (Enable Banking)"
         }
     },
     "bank": {

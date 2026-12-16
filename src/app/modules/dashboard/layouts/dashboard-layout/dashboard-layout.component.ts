@@ -49,7 +49,7 @@ export class DashboardLayoutComponent {
       {label: 'notifications.title', route: '/notifications', icon: 'pi-bell', badge: 'notifications'},
       {label: 'nav.group.administration', route: '/dashboard/admin', icon: 'pi-shield', permission: 'front.admin.overview'},
       {label: 'settings.title', route: '/settings', icon: 'pi-cog'},
-      {label: 'help.title', route: '/aide', icon: 'pi-question-circle'},
+      {label: 'help.title', route: '/help', icon: 'pi-question-circle'},
     ],
   };
 }

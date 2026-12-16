@@ -15,7 +15,7 @@ export const BANK_ERROR_CODES = [
 
 /** Route of the bank connections settings page and of the user guide. */
 export const BANK_SETTINGS_ROUTE = '/profile/bank';
-export const BANK_GUIDE_ROUTE = '/aide/connexions-bancaires';
+export const BANK_GUIDE_ROUTE = '/help/bank-connections';
 
 /** Redirect URL to register in the Enable Banking application (backend BANK_REDIRECT_URL). */
 export function bankRedirectUrl(apiUrl: string = runtimeApiUrl()): string {

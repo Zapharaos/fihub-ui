@@ -986,20 +986,20 @@
         "loading": "लोड हो रहा है…",
         "error": "यह सहायता पृष्ठ लोड नहीं हो सका।",
         "chapters": {
-            "sommaire": "विषय-सूची",
-            "premiers-pas": "शुरुआत करें",
+            "contents": "विषय-सूची",
+            "getting-started": "शुरुआत करें",
             "navigation": "ऐप में नेविगेट करना",
-            "tableau-de-bord": "डैशबोर्ड",
-            "comptes-et-courtiers": "खाते और ब्रोकर",
+            "dashboard": "डैशबोर्ड",
+            "accounts-and-brokers": "खाते और ब्रोकर",
             "transactions": "लेन-देन",
             "imports": "फ़ाइल आयात",
-            "synchronisation": "सिंक्रनाइज़ेशन",
-            "actifs": "एसेट",
-            "analyse": "पोर्टफोलियो विश्लेषण",
-            "fiscalite": "कर",
-            "profil-parametres-notifications": "प्रोफ़ाइल, सेटिंग्स और सूचनाएँ",
-            "faq-depannage": "FAQ और समस्या निवारण",
-            "connexions-bancaires": "Bank connections (Enable Banking)"
+            "sync": "सिंक्रनाइज़ेशन",
+            "assets": "एसेट",
+            "analysis": "पोर्टफोलियो विश्लेषण",
+            "taxes": "कर",
+            "profile-settings-notifications": "प्रोफ़ाइल, सेटिंग्स और सूचनाएँ",
+            "faq-troubleshooting": "FAQ और समस्या निवारण",
+            "bank-connections": "Bank connections (Enable Banking)"
         }
     },
     "bank": {

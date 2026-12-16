@@ -44,4 +44,4 @@ If a code has already been sent, the app tells you. If the request has expired, 
 
 ## Log out
 
-Use **Log out** in the application menu. You can also close your sessions remotely from **Profile > Sessions** ([chapter 11](11-profil-parametres-notifications.md)).
+Use **Log out** in the application menu. You can also close your sessions remotely from **Profile > Sessions** ([chapter 11](11-profile-settings-notifications.md)).

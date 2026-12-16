@@ -2279,20 +2279,20 @@
         "loading": "Loading…",
         "error": "Unable to load this help page.",
         "chapters": {
-            "sommaire": "Contents",
-            "premiers-pas": "Getting started",
+            "contents": "Contents",
+            "getting-started": "Getting started",
             "navigation": "Finding your way around",
-            "tableau-de-bord": "Dashboard",
-            "comptes-et-courtiers": "Accounts and brokers",
+            "dashboard": "Dashboard",
+            "accounts-and-brokers": "Accounts and brokers",
             "transactions": "Transactions",
             "imports": "File imports",
-            "synchronisation": "Synchronization",
-            "actifs": "Assets",
-            "analyse": "Portfolio analysis",
-            "fiscalite": "Tax",
-            "profil-parametres-notifications": "Profile, settings and notifications",
-            "faq-depannage": "FAQ and troubleshooting",
-            "connexions-bancaires": "Bank connections (Enable Banking)"
+            "sync": "Synchronization",
+            "assets": "Assets",
+            "analysis": "Portfolio analysis",
+            "taxes": "Tax",
+            "profile-settings-notifications": "Profile, settings and notifications",
+            "faq-troubleshooting": "FAQ and troubleshooting",
+            "bank-connections": "Bank connections (Enable Banking)"
         }
     },
     "analysis": {

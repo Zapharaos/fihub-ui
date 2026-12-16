@@ -986,20 +986,20 @@
         "loading": "Загрузка…",
         "error": "Не удалось загрузить эту страницу справки.",
         "chapters": {
-            "sommaire": "Содержание",
-            "premiers-pas": "Первые шаги",
+            "contents": "Содержание",
+            "getting-started": "Первые шаги",
             "navigation": "Навигация по приложению",
-            "tableau-de-bord": "Панель",
-            "comptes-et-courtiers": "Счета и брокеры",
+            "dashboard": "Панель",
+            "accounts-and-brokers": "Счета и брокеры",
             "transactions": "Транзакции",
             "imports": "Импорт файлов",
-            "synchronisation": "Синхронизация",
-            "actifs": "Активы",
-            "analyse": "Анализ портфеля",
-            "fiscalite": "Налоги",
-            "profil-parametres-notifications": "Профиль, настройки и уведомления",
-            "faq-depannage": "FAQ и устранение неполадок",
-            "connexions-bancaires": "Bank connections (Enable Banking)"
+            "sync": "Синхронизация",
+            "assets": "Активы",
+            "analysis": "Анализ портфеля",
+            "taxes": "Налоги",
+            "profile-settings-notifications": "Профиль, настройки и уведомления",
+            "faq-troubleshooting": "FAQ и устранение неполадок",
+            "bank-connections": "Bank connections (Enable Banking)"
         }
     },
     "bank": {

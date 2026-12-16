@@ -986,20 +986,20 @@
         "loading": "جارٍ التحميل…",
         "error": "تعذر تحميل صفحة المساعدة هذه.",
         "chapters": {
-            "sommaire": "الفهرس",
-            "premiers-pas": "الخطوات الأولى",
+            "contents": "الفهرس",
+            "getting-started": "الخطوات الأولى",
             "navigation": "التنقل في التطبيق",
-            "tableau-de-bord": "لوحة التحكم",
-            "comptes-et-courtiers": "الحسابات والوسطاء",
+            "dashboard": "لوحة التحكم",
+            "accounts-and-brokers": "الحسابات والوسطاء",
             "transactions": "المعاملات",
             "imports": "استيراد الملفات",
-            "synchronisation": "المزامنة",
-            "actifs": "الأصول",
-            "analyse": "تحليل المحفظة",
-            "fiscalite": "الضرائب",
-            "profil-parametres-notifications": "الملف الشخصي والإعدادات والإشعارات",
-            "faq-depannage": "الأسئلة الشائعة واستكشاف الأخطاء",
-            "connexions-bancaires": "Bank connections (Enable Banking)"
+            "sync": "المزامنة",
+            "assets": "الأصول",
+            "analysis": "تحليل المحفظة",
+            "taxes": "الضرائب",
+            "profile-settings-notifications": "الملف الشخصي والإعدادات والإشعارات",
+            "faq-troubleshooting": "الأسئلة الشائعة واستكشاف الأخطاء",
+            "bank-connections": "Bank connections (Enable Banking)"
         }
     },
     "bank": {

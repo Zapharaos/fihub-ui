@@ -1,34 +1,34 @@
-# 6. Imports de fichiers
+# 6. File imports
 
-## Assistant d'import (`/dashboard/imports/new`)
+## Import wizard (`/dashboard/imports/new`)
 
-Accessible via **Importer un fichier** (page Imports, liste des transactions ou menu d'un compte). Quatre étapes :
+Reachable through **Import a file** (Imports page, transaction list or an account's menu). Four steps:
 
-### 1. Fichier
-- **Compte de destination** (créez-en un d'abord si nécessaire).
-- **Format** : **Détection automatique** reconnaît les exports connus ; **Générique** permet d'indiquer vous-même les colonnes. Les formats marqués « non validé » sont proposés mais encore peu éprouvés. Un lien **Télécharger le modèle** fournit un fichier exemple.
-- **Fichier** : CSV ou XLSX, 10 Mio maximum, 50 000 lignes maximum. Glissez-déposez ou cliquez pour choisir.
+### 1. File
+- **Target account** (create one first if needed).
+- **Format**: **Automatic detection** recognizes known exports; **Generic** lets you specify the columns yourself. Formats marked "not validated" are offered but not yet well tested. A **Download the template** link provides a sample file.
+- **File**: CSV or XLSX, 10 MiB maximum, 50,000 rows maximum. Drag and drop or click to choose.
 
-### 2. Colonnes (format générique ou non reconnu)
-Associez chaque information à une colonne du fichier. Obligatoires : **date**, **symbole**, **quantité**. Également : type d'opération, ISIN, montant total, prix unitaire, devise, frais, devise des frais, identifiant unique, notes.
-- **Format de date** : « auto » ou un format Go (ex. `02/01/2006` pour JJ/MM/AAAA).
-- **Séparateur décimal**, **type par défaut**, **devise par défaut**.
-- **Correspondance des types** : associez les valeurs de votre colonne « type » (ex. « Achat », « BUY ») aux types Fihub.
+### 2. Columns (generic or unrecognized format)
+Map each piece of information to a column of the file. Required: **Date**, **Symbol**, **Quantity**. Also: operation type, ISIN, total amount, unit price, currency, fees, fee currency, unique identifier, notes.
+- **Date format**: "auto" or a Go layout (e.g. `02/01/2006` for DD/MM/YYYY).
+- **Decimal separator**, **Default type**, **Default currency**.
+- **Type mapping**: map the values of your "type" column (e.g. "Achat", "BUY") to Fihub types.
 
-### 3. Aperçu
-Chaque ligne a un statut **Nouvelle**, **Doublon** ou **Erreur** (avec le motif : date invalide, quantité manquante, ISIN invalide, doublon dans le fichier…). La synthèse indique aussi les **actifs à créer**. Filtrez par statut, cochez/décochez des lignes ou utilisez **Tout inclure / Tout exclure**, puis **Importer n transaction(s)**.
+### 3. Preview
+Each row has a **New**, **Duplicate** or **Error** status (with the reason: invalid date, missing quantity, invalid ISIN, duplicate within the file…). The summary also shows the **Assets to create**. Filter by status, tick/untick rows or use **Include all / Exclude all**, then **Import n transaction(s)**.
 
-> L'aperçu expire après **30 minutes** : au-delà, renvoyez le fichier.
+> The preview expires after **30 minutes**: after that, upload the file again.
 
-### 4. Résultat
-Nombre de transactions importées, exclues, doublons, erreurs et actifs créés, avec **Voir les transactions**.
+### 4. Result
+Number of transactions imported, excluded, duplicates, errors and assets created, with **See the transactions**.
 
-## Historique des imports (`/dashboard/imports`)
+## Import history (`/dashboard/imports`)
 
-Cette page n'est plus dans le menu : on y arrive depuis l'assistant d'import (bouton retour / fin d'import).
+This page is no longer in the menu: you reach it from the import wizard (back button / end of import).
 
-Liste de vos imports (date, compte, fichier, format). **Annuler l'import** supprime définitivement toutes les transactions créées par ce fichier : pratique pour corriger un mauvais import puis recommencer.
+List of your imports (date, account, file, format). **Cancel the import** permanently deletes all transactions created from that file: handy to fix a wrong import and start over.
 
-## Conseils
-- Les doublons sont détectés : réimporter le même fichier n'ajoute pas de transactions en double. Mappez la colonne **identifiant unique** si votre export en fournit une.
-- Importez un fichier par compte.
+## Tips
+- Duplicates are detected: re-importing the same file does not add duplicate transactions. Map the **Unique identifier** column if your export provides one.
+- Import one file per account.

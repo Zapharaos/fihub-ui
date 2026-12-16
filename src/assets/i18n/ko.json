@@ -986,20 +986,20 @@
         "loading": "로드 중…",
         "error": "이 도움말 페이지를 불러올 수 없습니다.",
         "chapters": {
-            "sommaire": "목차",
-            "premiers-pas": "시작하기",
+            "contents": "목차",
+            "getting-started": "시작하기",
             "navigation": "앱 둘러보기",
-            "tableau-de-bord": "대시보드",
-            "comptes-et-courtiers": "계좌 및 브로커",
+            "dashboard": "대시보드",
+            "accounts-and-brokers": "계좌 및 브로커",
             "transactions": "거래",
             "imports": "파일 가져오기",
-            "synchronisation": "동기화",
-            "actifs": "자산",
-            "analyse": "포트폴리오 분석",
-            "fiscalite": "세금",
-            "profil-parametres-notifications": "프로필, 설정 및 알림",
-            "faq-depannage": "FAQ 및 문제 해결",
-            "connexions-bancaires": "Bank connections (Enable Banking)"
+            "sync": "동기화",
+            "assets": "자산",
+            "analysis": "포트폴리오 분석",
+            "taxes": "세금",
+            "profile-settings-notifications": "프로필, 설정 및 알림",
+            "faq-troubleshooting": "FAQ 및 문제 해결",
+            "bank-connections": "Bank connections (Enable Banking)"
         }
     },
     "bank": {

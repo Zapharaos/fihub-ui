@@ -986,20 +986,20 @@
         "loading": "加载中…",
         "error": "无法加载此帮助页面。",
         "chapters": {
-            "sommaire": "目录",
-            "premiers-pas": "入门",
+            "contents": "目录",
+            "getting-started": "入门",
             "navigation": "熟悉应用",
-            "tableau-de-bord": "仪表盘",
-            "comptes-et-courtiers": "账户和经纪商",
+            "dashboard": "仪表盘",
+            "accounts-and-brokers": "账户和经纪商",
             "transactions": "交易",
             "imports": "文件导入",
-            "synchronisation": "同步",
-            "actifs": "资产",
-            "analyse": "投资组合分析",
-            "fiscalite": "税务",
-            "profil-parametres-notifications": "个人资料、设置和通知",
-            "faq-depannage": "常见问题与故障排除",
-            "connexions-bancaires": "Bank connections (Enable Banking)"
+            "sync": "同步",
+            "assets": "资产",
+            "analysis": "投资组合分析",
+            "taxes": "税务",
+            "profile-settings-notifications": "个人资料、设置和通知",
+            "faq-troubleshooting": "常见问题与故障排除",
+            "bank-connections": "Bank connections (Enable Banking)"
         }
     },
     "bank": {

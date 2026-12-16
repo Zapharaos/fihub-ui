@@ -1,38 +1,38 @@
-# 2. Se repérer dans l'application
+# 2. Finding your way around the app
 
-## Le menu principal
+## The main menu
 
-Une fois connecté, le menu latéral (ou la barre de navigation basse sur mobile) est organisé ainsi :
+Once signed in, the side menu (or the bottom navigation bar on mobile) is organized as follows:
 
-| Groupe | Entrée | Adresse |
+| Group | Entry | Address |
 |---|---|---|
-| — | Tableau de bord | `/dashboard` |
-| Patrimoine | Comptes | `/dashboard/accounts` |
-| | Actifs | `/dashboard/assets` |
-| | Courtiers | `/dashboard/brokers` |
+| — | Dashboard | `/dashboard` |
+| Wealth | Accounts | `/dashboard/accounts` |
+| | Assets | `/dashboard/assets` |
+| | Brokers | `/dashboard/brokers` |
 | | Transactions | `/dashboard/transactions` |
-| Analyses | Analyse | `/dashboard/analysis` |
-| | Fiscalité | `/dashboard/tax` |
-| Synchronisation | Historique des synchros | `/dashboard/sync` |
-| — | Notifications (badge du nombre de non lues) | `/notifications` |
-| — | Administration (si vous avez la permission) | `/dashboard/admin` |
-| — | Paramètres | `/settings` |
+| Analytics | Analysis | `/dashboard/analysis` |
+| | Tax | `/dashboard/tax` |
+| Synchronization | Sync history | `/dashboard/sync` |
+| — | Notifications (badge with the unread count) | `/notifications` |
+| — | Administration (if you have the permission) | `/dashboard/admin` |
+| — | Settings | `/settings` |
 
-Votre avatar donne accès au **Profil** (`/profile`).
+Your avatar gives access to your **Profile** (`/profile`).
 
-## Recherche rapide (palette de commandes)
+## Quick search (command palette)
 
-- Ouvrez-la avec **Ctrl + K** (**Cmd + K** sur Mac), avec la touche **/** (hors champ de saisie), ou via le bouton **Rechercher…**.
-- Tapez le nom d'une page ou d'une action ; naviguez avec les flèches et validez avec Entrée.
-- Les résultats sont groupés : **Navigation**, **Compte et réglages**, **Actions**, **Administration**. Les éléments **Récents** apparaissent en premier.
+- Open it with **Ctrl + K** (**Cmd + K** on Mac), with the **/** key (outside an input field), or with the **Search…** button.
+- Type the name of a page or an action; move with the arrow keys and confirm with Enter.
+- Results are grouped: **Navigation**, **Account & settings**, **Actions**, **Administration**. **Recent** items appear first.
 
-## Masquer les montants
+## Hide amounts
 
-Dans **Paramètres**, l'option **Masquer tous les montants** remplace les montants par des astérisques dans toute l'application, pratique pour partager votre écran.
+In **Settings**, the **Hide all amounts** option replaces amounts with asterisks throughout the app, handy when sharing your screen.
 
-## Éléments communs
+## Common elements
 
-- **Sélecteur de période** : 1J, 7J, 1M, 3M, YTD (depuis janvier), 1A, 3A, Tout, et parfois **Personnalisé**.
-- **Icônes d'aide** : survolez-les pour une explication des indicateurs (TWR, XIRR, volatilité…).
-- **Menus de ligne** dans les tableaux : actions disponibles pour l'élément (ouvrir, modifier, archiver, supprimer…).
-- Toute suppression irréversible demande une **confirmation**.
+- **Period selector**: 1D, 7D, 1M, 3M, YTD (since January), 1Y, 3Y, All, and sometimes **Custom**.
+- **Help icons**: hover over them for an explanation of the indicators (TWR, XIRR, volatility…).
+- **Row menus** in tables: actions available for the item (open, edit, archive, delete…).
+- Every irreversible deletion asks for a **Confirmation**.

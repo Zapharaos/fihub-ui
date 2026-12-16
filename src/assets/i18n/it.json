@@ -986,20 +986,20 @@
         "loading": "Caricamento…",
         "error": "Impossibile caricare questa pagina di aiuto.",
         "chapters": {
-            "sommaire": "Sommario",
-            "premiers-pas": "Primi passi",
+            "contents": "Sommario",
+            "getting-started": "Primi passi",
             "navigation": "Orientarsi nell'applicazione",
-            "tableau-de-bord": "Dashboard",
-            "comptes-et-courtiers": "Conti e broker",
+            "dashboard": "Dashboard",
+            "accounts-and-brokers": "Conti e broker",
             "transactions": "Transazioni",
             "imports": "Importazione di file",
-            "synchronisation": "Sincronizzazione",
-            "actifs": "Asset",
-            "analyse": "Analisi del portafoglio",
-            "fiscalite": "Fiscalità",
-            "profil-parametres-notifications": "Profilo, impostazioni e notifiche",
-            "faq-depannage": "FAQ e risoluzione dei problemi",
-            "connexions-bancaires": "Bank connections (Enable Banking)"
+            "sync": "Sincronizzazione",
+            "assets": "Asset",
+            "analysis": "Analisi del portafoglio",
+            "taxes": "Fiscalità",
+            "profile-settings-notifications": "Profilo, impostazioni e notifiche",
+            "faq-troubleshooting": "FAQ e risoluzione dei problemi",
+            "bank-connections": "Bank connections (Enable Banking)"
         }
     },
     "bank": {

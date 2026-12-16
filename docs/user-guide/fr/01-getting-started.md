@@ -44,4 +44,4 @@ Si un code a déjà été envoyé, l'application vous l'indique. Si la demande a
 
 ## Se déconnecter
 
-Utilisez **Se déconnecter** dans le menu de l'application. Vous pouvez aussi fermer vos sessions à distance depuis **Profil > Sessions** ([chapitre 11](11-profil-parametres-notifications.md)).
+Utilisez **Se déconnecter** dans le menu de l'application. Vous pouvez aussi fermer vos sessions à distance depuis **Profil > Sessions** ([chapitre 11](11-profile-settings-notifications.md)).
