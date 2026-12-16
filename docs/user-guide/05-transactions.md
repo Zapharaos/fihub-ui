@@ -1,55 +1,55 @@
 # 5. Transactions (`/dashboard/transactions`)
 
-## Types de transaction
+## Transaction types
 
-Achat, Vente, Dépôt, Retrait, Dividende, Intérêts, Frais, Transfert entrant, Transfert sortant, Récompense de staking, Division (split), Saveback, Arrondi (round-up), Plan d'investissement.
+Buy, Sell, Deposit, Withdrawal, Dividend, Interest, Fee, Transfer in, Transfer out, Staking reward, Split, Saveback, Round-up, Savings plan.
 
-Source d'une transaction : **Manuelle**, **Import CSV** ou **Synchronisation**.
+Source of a transaction: **Manual**, **CSV import** or **Synchronization**.
 
-## La liste
+## The list
 
-- Cartes de synthèse : nombre de transactions, investi (achats), produits de cession (ventes), revenus (dividendes, intérêts, récompenses), frais, calculés selon les filtres.
-- Colonnes : date, compte/courtier, type, actif, quantité, prix unitaire, total, frais.
-- Menu de ligne : ouvrir, modifier, supprimer, **Seulement cet actif** (filtre rapide).
+- Summary cards: number of transactions, invested (buys), sale proceeds (sells), income (dividends, interest, rewards), fees, computed according to the filters.
+- Columns: date, account/broker, type, asset, quantity, unit price, total, fees.
+- Row menu: open, edit, delete, **Only this asset** (quick filter).
 
-### Filtres
+### Filters
 
-Ouvrez le panneau **Filtres** :
-- recherche (actif, notes) ;
-- période : du / au, ou raccourcis (7 jours, 30 jours, ce mois-ci, mois dernier, depuis janvier, année dernière, 12 mois) ;
-- comptes, courtiers, actifs, types, sources, devises ;
-- montant min/max et quantité min/max.
+Open the **Filters** panel:
+- search (asset, notes);
+- period: from / to, or shortcuts (7 days, 30 days, this month, last month, year to date, last year, 12 months);
+- accounts, brokers, assets, types, sources, currencies;
+- min/max amount and min/max quantity.
 
-Cliquez sur **Voir les résultats**. Les filtres actifs apparaissent sous forme de puces que l'on peut **Retirer** individuellement ou **Tout effacer**. Les filtres « Synchronisation » et « Import de fichier » s'appliquent quand vous arrivez depuis une synchronisation ou un import.
+Click **Show results**. Active filters appear as chips that you can **Remove** one by one or **Clear all**. The "Synchronization" and "File import" filters apply when you arrive from a synchronization or an import.
 
-### Exporter
+### Export
 
-Bouton **Exporter** :
+**Export** button:
 1. **Format**.
-2. **Colonnes** : préréglage **Complet**, **Compact** ou **Fiscal** (pour la déclaration), ou **Choisir les colonnes** (y compris colonnes techniques : identifiants, fichier d'import, ID de synchronisation).
-3. **Périmètre** : appliquer les filtres actifs de la liste, ou tout exporter.
-4. **Options CSV** : séparateur (`,` `;` Tab `|`), séparateur décimal (1.5 / 1,5), ligne d'en-tête. Le préréglage **Excel FR** règle tout pour Excel en français.
-5. **Télécharger**. L'export est limité aux 50 000 premières transactions.
+2. **Columns**: **Full**, **Compact** or **Tax** preset (for your tax return), or **Pick the columns** (including technical columns: identifiers, import file, sync ID).
+3. **Scope**: apply the list's active filters, or export everything.
+4. **CSV options**: separator (`,` `;` Tab `|`), decimal separator (1.5 / 1,5), header row. The **Excel FR** preset sets everything up for French-language Excel.
+5. **Download**. The export is limited to the first 50,000 transactions.
 
-## Ajouter une transaction (`/dashboard/transactions/add`)
+## Add a transaction (`/dashboard/transactions/add`)
 
-1. **Compte** (obligatoire ; si vous n'en avez pas, créez-en un dans Comptes).
-2. **Type de transaction**.
-3. **Date** et **Heure (facultative)** : enregistrées telles quelles, quel que soit votre fuseau horaire.
-4. **Actif** : recherchez par symbole, nom ou ISIN. Les résultats sont groupés en **Mes actifs** et **Données de marché**. Si l'actif est introuvable, **Créer un actif** (symbole, nom, type, ISIN facultatif de 12 caractères).
-5. **Quantité**, **Montant total**, **Devise**.
-6. **Prix unitaire** : facultatif, calculé à partir du total et de la quantité s'il est vide.
-7. **Frais**, **Devise des frais** (identique à la devise par défaut), **Notes**.
+1. **Account** (required; if you don't have one, create it in Accounts).
+2. **Transaction type**.
+3. **Date** and **Time (optional)**: stored as entered, whatever your time zone.
+4. **Asset**: search by symbol, name or ISIN. Results are grouped into **My assets** and **Market data**. If the asset can't be found, **Create an asset** (symbol, name, type, optional 12-character ISIN).
+5. **Quantity**, **Total amount**, **Currency**.
+6. **Unit price**: optional, computed from the total and the quantity if left empty.
+7. **Fees**, **Fee currency** (same as the default currency), **Notes**.
 
-Validez avec **Ajouter la transaction**, ou **Ajouter et continuer** pour enchaîner plusieurs saisies.
+Confirm with **Add transaction**, or **Add and continue** to enter several in a row.
 
-Les nombres acceptent « . » ou « , » comme séparateur décimal (jusqu'à 18 décimales).
+Numbers accept "." or "," as the decimal separator (up to 18 decimals).
 
-## Détail d'une transaction (`/dashboard/transactions/:id`)
+## Transaction detail (`/dashboard/transactions/:id`)
 
-- Vue d'ensemble (date, compte, type, actif, quantité, montants, frais, devise, source, notes, ID externe).
-- **Effet sur la position** : quantité, PRU, prix de revient et plus/moins-value réalisée après l'opération.
-- **Origine** : saisie manuelle, fichier importé (avec lien vers les transactions du même import) ou synchronisation.
-- **Transactions sur cet actif** et métadonnées (créée le / modifiée le).
+- Overview (date, account, type, asset, quantity, amounts, fees, currency, source, notes, external ID).
+- **Effect on the position**: quantity, average cost, cost basis and realized gain/loss after the operation.
+- **Origin**: manual entry, imported file (with a link to the transactions from the same import) or synchronization.
+- **Transactions on this asset** and metadata (created on / updated on).
 
-**Modifier** ouvre le même formulaire que l'ajout ; **Supprimer** est irréversible.
+**Edit** opens the same form as adding; **Delete** is irreversible.

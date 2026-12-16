@@ -1,36 +1,21 @@
-# FihubUi
+![GitHub Release](https://img.shields.io/github/v/release/zapharaos/fihub-ui)
+![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/zapharaos/fihub-ui/angular.yml)
+![GitHub License](https://img.shields.io/github/license/zapharaos/fihub-ui)
 
-## Documentation utilisateur
+# fihub-ui
 
-Le guide utilisateur (en français) se trouve dans [docs/user-guide/](docs/user-guide/README.md).
+The web app of Fihub, a self-hosted portfolio tracker. It brings together the transactions of all your brokers, banks,
+crypto platforms and wallets, then shows the value, performance, allocation and tax summaries of your wealth.
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.2.12.
+Built with Angular 21 and server-side rendering (SSR). It needs the [Fihub backend](https://github.com/Zapharaos/fihub-backend).
 
-## Development server
+## Self-hosting
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+The easiest way to run the whole app (backend, database and this UI) is the Docker Compose setup of the backend:
+see [fihub-backend/deploy](https://github.com/Zapharaos/fihub-backend/tree/main/deploy). The UI image is
+`ghcr.io/zapharaos/fihub-ui`, listening on port `4000`.
 
-## Code scaffolding
-
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
-
-## Build
-
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
-
-## Running unit tests
-
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
-
-## Self-hosting: API URL
+### API URL
 
 The Docker image contains no URL. The API URL is read when the container starts:
 
@@ -39,6 +24,39 @@ The Docker image contains no URL. The API URL is read when the container starts:
 | empty (default) | The UI calls the API on its own origin (`https://your-domain/api/...`). Your reverse proxy routes `/api` to the backend. |
 | `https://api.example.com` | The API has its own domain. Also allow the UI origin in the backend CORS (`FIHUB_CORS_ALLOWED_ORIGIN`). |
 
-With `API_PROXY_TARGET=http://<backend>:8080`, the SSR server forwards `/api` to the backend itself: one port serves the whole app, no reverse proxy rule needed.
+With `API_PROXY_TARGET=http://<backend>:8080`, the SSR server forwards `/api` to the backend itself: one port serves
+the whole app, no reverse proxy rule needed.
 
-The SSR server serves this value to the browser in `/config.js`. An invalid value stops the container at startup with an explicit error.
+The SSR server serves this value to the browser in `/config.js`. An invalid value stops the container at startup with
+an explicit error.
+
+Other runtime variables (`NODE_ENV`, `PORT`, `ALLOWED_HOSTS`) are described in [.env.example](.env.example).
+
+## Development
+
+Prerequisites: Node.js and npm (a version supported by Angular 21), and a running Fihub API (by default on
+`http://localhost:8080`, see `src/environments/environment.ts`).
+
+```bash
+npm install
+npm start        # dev server on http://localhost:4200, reloads on every change
+```
+
+| Command | Purpose |
+|---|---|
+| `npm run build` | Production build into `dist/` |
+| `npm run serve:ssr:fihub-ui` | Serves the production build with SSR |
+| `npm test` | Unit tests (Jest) |
+| `npm run lint` | ESLint |
+
+The API client in `src/app/core/api` is generated from the backend Swagger spec: never edit it by hand. See the
+backend README to regenerate it.
+
+## User guide
+
+The user guide lives in [docs/user-guide](docs/user-guide/README.md) and is also shown in the app under **Help**
+(`/help`). English is the main version; a French translation is in [docs/user-guide/fr](docs/user-guide/fr/README.md).
+
+## License
+
+See [LICENSE](LICENSE).

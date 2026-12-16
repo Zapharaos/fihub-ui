@@ -1,32 +1,32 @@
-# Guide utilisateur Fihub
+# Fihub user guide
 
-Fihub rassemble les transactions de tous vos courtiers, banques, plateformes crypto et portefeuilles en un seul endroit, puis calcule la valeur, la performance, l'allocation et des synthèses fiscales de votre patrimoine.
+Fihub brings together the transactions from all your brokers, banks, crypto platforms and wallets in one place, then computes the value, performance, allocation and tax summaries of your wealth.
 
-Ce guide décrit les fonctionnalités telles qu'elles existent dans l'interface web (`fihub-ui`).
+This guide describes the features as they exist in the web interface (`fihub-ui`).
 
-## Sommaire
+## Contents
 
-1. [Premiers pas : inscription, connexion, mot de passe](01-premiers-pas.md)
-2. [Se repérer dans l'application](02-navigation.md) (menu, recherche rapide, masquage des montants)
-3. [Tableau de bord](03-tableau-de-bord.md)
-4. [Comptes et courtiers](04-comptes-et-courtiers.md)
-4 bis. [Connexions bancaires (Enable Banking)](04b-connexions-bancaires.md)
-5. [Transactions](05-transactions.md) (saisie, filtres, export)
-6. [Imports de fichiers CSV / XLSX](06-imports.md)
-7. [Synchronisation automatique](07-synchronisation.md)
-8. [Actifs](08-actifs.md)
-9. [Analyse du portefeuille](09-analyse.md)
-10. [Fiscalité](10-fiscalite.md)
-11. [Profil, paramètres et notifications](11-profil-parametres-notifications.md)
-13. [FAQ et dépannage](13-faq-depannage.md)
-14. [Lancer l'interface en local](14-developpement-local.md)
+1. [Getting started: sign-up, sign-in, password](01-getting-started.md)
+2. [Finding your way around the app](02-navigation.md) (menu, quick search, hiding amounts)
+3. [Dashboard](03-dashboard.md)
+4. [Accounts and brokers](04-accounts-and-brokers.md)
+4a. [Bank connections (Enable Banking)](04b-bank-connections.md)
+5. [Transactions](05-transactions.md) (entry, filters, export)
+6. [CSV / XLSX file imports](06-imports.md)
+7. [Automatic synchronization](07-sync.md)
+8. [Assets](08-assets.md)
+9. [Portfolio analysis](09-analysis.md)
+10. [Tax](10-taxes.md)
+11. [Profile, settings and notifications](11-profile-settings-notifications.md)
+13. [FAQ and troubleshooting](13-faq-troubleshooting.md)
+14. [Running the UI locally](14-local-development.md)
 
-## Parcours conseillé pour bien démarrer
+## Recommended path to get started
 
-1. Créez votre compte et connectez-vous ([chapitre 1](01-premiers-pas.md)).
-2. Dans **Paramètres**, choisissez votre **devise d'analyse**, la langue et le thème ([chapitre 11](11-profil-parametres-notifications.md)).
-3. Créez un **compte** pour chaque enveloppe réelle (PEA, CTO, assurance vie, plateforme crypto…) en renseignant son type et sa date d'ouverture ([chapitre 4](04-comptes-et-courtiers.md)).
-4. Alimentez chaque compte : **import de fichier** ([chapitre 6](06-imports.md)), **synchronisation** ([chapitre 7](07-synchronisation.md)) ou **saisie manuelle** ([chapitre 5](05-transactions.md)).
-5. Consultez le **tableau de bord**, l'**analyse** et la **fiscalité**.
+1. Create your account and sign in ([chapter 1](01-getting-started.md)).
+2. In **Settings**, choose your **Analysis currency**, the language and the theme ([chapter 11](11-profile-settings-notifications.md)).
+3. Create an **account** for each real wrapper (PEA, CTO, life insurance, crypto exchange…), filling in its type and opening date ([chapter 4](04-accounts-and-brokers.md)).
+4. Feed each account: **File import** ([chapter 6](06-imports.md)), **synchronization** ([chapter 7](07-sync.md)) or **manual entry** ([chapter 5](05-transactions.md)).
+5. Check the **Dashboard**, the **Analysis** and the **Tax** pages.
 
-> Fihub fournit des indicateurs calculés à partir de vos données. Ce ne sont ni des conseils en investissement ni des conseils fiscaux : vérifiez toujours les montants avant de déclarer ou d'agir.
+> Fihub provides indicators computed from your data. They are neither investment advice nor tax advice: always check the amounts before filing or acting.

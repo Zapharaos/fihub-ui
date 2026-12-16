@@ -32,7 +32,7 @@ Open [Profile → Banks](/profile/bank), enter the application ID, upload the `.
 Enable Banking relies on the European PSD2 directive, which only requires banks to open **payment accounts** (current accounts).
 
 - **Savings accounts (Livret A, LEP, LDDS…)**: imported only if your bank chooses to expose them. On the bank's consent screen, check that they are offered and selected.
-- **Securities accounts (PEA, CTO) and life insurance**: outside PSD2, they cannot be connected. Use the [file import](/aide/imports) or a broker sync instead.
+- **Securities accounts (PEA, CTO) and life insurance**: outside PSD2, they cannot be connected. Use the [file import](/help/imports) or a broker sync instead.
 
 ## 5. Automatic synchronization
 

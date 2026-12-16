@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import {authGuard, noAuthGuard} from "@shared/guards/auth.guard";
 import {DashboardLayoutComponent} from "@modules/dashboard/layouts/dashboard-layout/dashboard-layout.component";
 import {BasicLayoutComponent} from "@shared/layouts/basic-layout/basic-layout.component";
+import {LEGACY_HELP_SLUGS} from "@modules/help/help-chapters";
 
 export const routes: Routes = [
   {
@@ -40,7 +41,16 @@ export const routes: Routes = [
     loadChildren: () => import('./modules/profile/profile.routes').then(m => m.routes),
   },
   {
+    path: 'aide/:page',
+    redirectTo: ({params}) => `/help/${LEGACY_HELP_SLUGS[params['page']] ?? params['page']}`,
+  },
+  {
     path: 'aide',
+    redirectTo: '/help',
+    pathMatch: 'full',
+  },
+  {
+    path: 'help',
     canActivate: [authGuard],
     component: DashboardLayoutComponent,
     loadChildren: () => import('./modules/help/help.routes').then(m => m.routes),

@@ -1,5 +1,5 @@
 export interface HelpChapter {
-  /** URL slug used in /aide/:page */
+  /** URL slug used in /help/:page */
   slug: string;
   /** Markdown file name in assets/user-guide */
   file: string;
@@ -9,37 +9,37 @@ export interface HelpChapter {
 
 /** End-user chapters of docs/user-guide (local development and administration chapters excluded). */
 export const HELP_CHAPTERS: HelpChapter[] = [
-  {slug: 'sommaire', file: 'README.md', titleKey: 'help.chapters.sommaire'},
-  {slug: 'premiers-pas', file: '01-premiers-pas.md', titleKey: 'help.chapters.premiers-pas'},
+  {slug: 'contents', file: 'README.md', titleKey: 'help.chapters.contents'},
+  {slug: 'getting-started', file: '01-getting-started.md', titleKey: 'help.chapters.getting-started'},
   {slug: 'navigation', file: '02-navigation.md', titleKey: 'help.chapters.navigation'},
-  {slug: 'tableau-de-bord', file: '03-tableau-de-bord.md', titleKey: 'help.chapters.tableau-de-bord'},
-  {slug: 'comptes-et-courtiers', file: '04-comptes-et-courtiers.md', titleKey: 'help.chapters.comptes-et-courtiers'},
-  {slug: 'connexions-bancaires', file: '04b-connexions-bancaires.md', titleKey: 'help.chapters.connexions-bancaires'},
+  {slug: 'dashboard', file: '03-dashboard.md', titleKey: 'help.chapters.dashboard'},
+  {slug: 'accounts-and-brokers', file: '04-accounts-and-brokers.md', titleKey: 'help.chapters.accounts-and-brokers'},
+  {slug: 'bank-connections', file: '04b-bank-connections.md', titleKey: 'help.chapters.bank-connections'},
   {slug: 'transactions', file: '05-transactions.md', titleKey: 'help.chapters.transactions'},
   {slug: 'imports', file: '06-imports.md', titleKey: 'help.chapters.imports'},
-  {slug: 'synchronisation', file: '07-synchronisation.md', titleKey: 'help.chapters.synchronisation'},
-  {slug: 'actifs', file: '08-actifs.md', titleKey: 'help.chapters.actifs'},
-  {slug: 'analyse', file: '09-analyse.md', titleKey: 'help.chapters.analyse'},
-  {slug: 'fiscalite', file: '10-fiscalite.md', titleKey: 'help.chapters.fiscalite'},
-  {slug: 'profil-parametres-notifications', file: '11-profil-parametres-notifications.md', titleKey: 'help.chapters.profil-parametres-notifications'},
-  {slug: 'faq-depannage', file: '13-faq-depannage.md', titleKey: 'help.chapters.faq-depannage'},
+  {slug: 'sync', file: '07-sync.md', titleKey: 'help.chapters.sync'},
+  {slug: 'assets', file: '08-assets.md', titleKey: 'help.chapters.assets'},
+  {slug: 'analysis', file: '09-analysis.md', titleKey: 'help.chapters.analysis'},
+  {slug: 'taxes', file: '10-taxes.md', titleKey: 'help.chapters.taxes'},
+  {slug: 'profile-settings-notifications', file: '11-profile-settings-notifications.md', titleKey: 'help.chapters.profile-settings-notifications'},
+  {slug: 'faq-troubleshooting', file: '13-faq-troubleshooting.md', titleKey: 'help.chapters.faq-troubleshooting'},
 ];
 
 /** Languages with a translated user guide; the first one is the fallback (root folder). */
-export const HELP_LANGUAGES = ['fr', 'en'] as const;
+export const HELP_LANGUAGES = ['en', 'fr'] as const;
 
-/** Resolves the asset URL of a chapter for the given UI language, falling back to French. */
+/** Resolves the asset URL of a chapter for the given UI language, falling back to English. */
 export function helpAssetUrl(file: string, lang: string | null | undefined): string {
   const code = (lang ?? '').toLowerCase().split(/[-_]/)[0];
   const supported = (HELP_LANGUAGES as readonly string[]).includes(code) && code !== HELP_LANGUAGES[0];
   return `/assets/user-guide/${supported ? code + '/' : ''}${file}`;
 }
 
-export const HELP_BASE_ROUTE = '/aide';
+export const HELP_BASE_ROUTE = '/help';
 
 /**
- * Rewrites relative links to chapter markdown files (e.g. `05-transactions.md#filtres`)
- * into in-app routes (`/aide/transactions#filtres`). Links to unknown/excluded chapters
+ * Rewrites relative links to chapter markdown files (e.g. `05-transactions.md#filters`)
+ * into in-app routes (`/help/transactions#filters`). Links to unknown/excluded chapters
  * are pointed to the summary page.
  */
 export function rewriteHelpLink(href: string): string {
@@ -50,3 +50,18 @@ export function rewriteHelpLink(href: string): string {
   const chapter = HELP_CHAPTERS.find(c => c.file === match[1]);
   return `${HELP_BASE_ROUTE}/${chapter ? chapter.slug : HELP_CHAPTERS[0].slug}${match[2] ?? ''}`;
 }
+
+/** Old French slugs of /aide/:page, kept so existing links redirect to /help/:page. */
+export const LEGACY_HELP_SLUGS: Record<string, string> = {
+  'sommaire': 'contents',
+  'premiers-pas': 'getting-started',
+  'tableau-de-bord': 'dashboard',
+  'comptes-et-courtiers': 'accounts-and-brokers',
+  'connexions-bancaires': 'bank-connections',
+  'synchronisation': 'sync',
+  'actifs': 'assets',
+  'analyse': 'analysis',
+  'fiscalite': 'taxes',
+  'profil-parametres-notifications': 'profile-settings-notifications',
+  'faq-depannage': 'faq-troubleshooting',
+};

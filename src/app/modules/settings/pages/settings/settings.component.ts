@@ -111,7 +111,7 @@ export class SettingsComponent {
   protected readonly savingCurrency = signal(false);
   protected readonly savingPrivacy = signal(false);
 
-  /** e.g. "Jour/Mois/Année — 31/12/2026". */
+  /** e.g. "Day/Month/Year — 31/12/2026". */
   protected dateFormatLabel(format: DateFormatPreference): string {
     const lang = this.translate.getCurrentLang() ?? 'en';
     const sample = formatUtcDate(this.sampleDate, lang, {dateStyle: 'medium'}, format);
