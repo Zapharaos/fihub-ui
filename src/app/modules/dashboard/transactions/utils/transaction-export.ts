@@ -32,12 +32,36 @@ export const EXPORT_PRESET_COLUMNS: Record<ExportPreset, ExportColumn[]> = {
   tax: ['date', 'type', 'account', 'asset_symbol', 'asset_name', 'isin', 'quantity', 'price_unit', 'price', 'fee', 'currency'],
 };
 
+/** Where the export dialog is opened: the transactions list, or the brokers / accounts / assets lists (selection tree). */
+export type ExportKind = 'transactions' | 'brokers' | 'accounts' | 'assets';
+/** What is exported: transactions (GET /transaction/export) or positions (GET /export/positions). */
+export type ExportContent = 'transactions' | 'positions';
+
+export interface ExportKindConfig {
+  columns: readonly string[];
+  extraColumns: readonly string[];
+  /** Columns of each preset offered (mirrors the backend). */
+  presets: Partial<Record<ExportPreset, readonly string[]>>;
+}
+
+const POSITION_COLUMNS = ['asset_symbol', 'asset_name', 'asset_type', 'accounts', 'quantity', 'currency', 'average_cost', 'price',
+  'cost_basis', 'market_value', 'unrealized_pnl', 'unrealized_pnl_percent', 'realized_pnl', 'income', 'fees', 'weight'];
+
+export const EXPORT_KINDS: Record<ExportContent, ExportKindConfig> = {
+  transactions: {columns: EXPORT_COLUMNS, extraColumns: EXPORT_EXTRA_COLUMNS, presets: EXPORT_PRESET_COLUMNS},
+  positions: {columns: POSITION_COLUMNS, extraColumns: ['asset_id'], presets: {
+    full: POSITION_COLUMNS,
+    compact: ['asset_symbol', 'asset_name', 'quantity', 'average_cost', 'market_value', 'unrealized_pnl', 'unrealized_pnl_percent'],
+    tax: ['asset_symbol', 'asset_name', 'asset_type', 'accounts', 'quantity', 'currency', 'average_cost', 'cost_basis', 'realized_pnl', 'income', 'fees'],
+  }},
+};
+
 export interface ExportOptions {
   format: ExportFormat;
   /** `preset`: one of the presets; `custom`: the picked columns. */
   columnsMode: 'preset' | 'custom';
   preset: ExportPreset;
-  columns: ExportColumn[];
+  columns: string[];
   delimiter: ExportDelimiter;
   decimalSeparator: ExportDecimalSeparator;
   header: boolean;
@@ -50,21 +74,30 @@ export interface ExportOptions {
 
 /** Default options: French users get the "Excel FR" CSV flavor. */
 export function defaultExportOptions(lang: string | null | undefined, filters?: TransactionFilters): ExportOptions {
-  const fr = (lang ?? '').toLowerCase().startsWith('fr');
   return {
     format: 'csv', columnsMode: 'preset', preset: 'full', columns: [...EXPORT_PRESET_COLUMNS.full],
-    delimiter: fr ? 'semicolon' : 'comma', decimalSeparator: fr ? 'comma' : 'dot', header: true,
+    ...CSV_STYLES[defaultCsvStyle(lang)], header: true,
     useFilters: true, from: filters?.from, to: filters?.to,
   };
 }
 
-/** The "Excel FR" shortcut: semicolons and decimal commas. */
-export function withExcelFr(options: ExportOptions): ExportOptions {
-  return {...options, format: 'csv', delimiter: 'semicolon', decimalSeparator: 'comma', header: true};
+/** CSV styles: what Excel expects to open a CSV in columns, by locale of the spreadsheet. */
+export type CsvStyle = 'international' | 'european';
+export const CSV_STYLES: Record<CsvStyle, {delimiter: ExportDelimiter; decimalSeparator: ExportDecimalSeparator}> = {
+  international: {delimiter: 'comma', decimalSeparator: 'dot'},
+  european: {delimiter: 'semicolon', decimalSeparator: 'comma'},
+};
+/** Languages of the app whose Excel uses decimal commas (and semicolon delimiters). */
+const EUROPEAN_CSV_LANGS = ['fr', 'es', 'it', 'ru'];
+
+export function defaultCsvStyle(lang: string | null | undefined): CsvStyle {
+  return EUROPEAN_CSV_LANGS.includes((lang ?? '').toLowerCase().slice(0, 2)) ? 'european' : 'international';
 }
 
-export function isExcelFr(options: ExportOptions): boolean {
-  return options.format === 'csv' && options.delimiter === 'semicolon' && options.decimalSeparator === 'comma';
+/** The style the options match (undefined: custom delimiter / decimal separator). */
+export function csvStyleOf(options: ExportOptions): CsvStyle | undefined {
+  return (Object.keys(CSV_STYLES) as CsvStyle[]).find(style =>
+    CSV_STYLES[style].delimiter === options.delimiter && CSV_STYLES[style].decimalSeparator === options.decimalSeparator);
 }
 
 /** Arguments of TransactionsService.exportTransactions, by name. */
@@ -131,12 +164,17 @@ export function exportArgs(options: ExportOptions, filters: TransactionFilters, 
 }
 
 /**
- * Filename of an export: from the Content-Disposition header when readable, else "transactions-YYYYMMDD.<format>".
+ * Filename of an export: from the Content-Disposition header when readable, else "<prefix>-YYYYMMDD.<format>".
  */
-export function exportFilename(contentDisposition: string | null, format: ExportFormat, now = new Date()): string {
-  const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(contentDisposition ?? '');
-  if (match) {
-    return decodeURIComponent(match[1]);
+export function exportFilename(contentDisposition: string | null, format: ExportFormat, now = new Date(), prefix = 'transactions'): string {
+  // the exact UTF-8 name (filename*) first, else the ASCII one
+  const utf8 = /filename\*=UTF-8''([^;]+)/i.exec(contentDisposition ?? '');
+  if (utf8) {
+    return decodeURIComponent(utf8[1]);
   }
-  return `transactions-${toIsoDay(now).replace(/-/g, '')}.${format}`;
+  const ascii = /filename="?([^";]+)"?/i.exec(contentDisposition ?? '');
+  if (ascii) {
+    return ascii[1];
+  }
+  return `fihub_${prefix}_${toIsoDay(now)}.${format}`;
 }

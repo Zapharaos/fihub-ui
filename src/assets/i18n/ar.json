@@ -264,7 +264,8 @@
             "security": "الأمان",
             "sessions": "الجلسات",
             "mcp": "MCP",
-            "bank": "Banks"
+            "bank": "Banks",
+            "data": "البيانات"
         },
         "account": {
             "picture": {

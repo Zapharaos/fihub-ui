@@ -6,6 +6,8 @@
 ></app-dashboard-content-layout>
 
 <ng-template #actionsTemplate>
+  <p-button severity="secondary" [outlined]="true" icon="pi pi-download" (click)="openExport(selectedIds())"
+            [label]="(selected.length ? 'export.button-selected' : 'transactions.export.button') | translate: {count: selected.length}" />
   <p-button [routerLink]="'/dashboard/transactions/add'" icon="pi pi-plus" [label]="'transactions.add-button' | translate" />
 </ng-template>
 
@@ -68,10 +70,11 @@
   } @else if (positions().length === 0) {
     <p class="text-sm text-surface-500 m-0 p-4">{{ (search() ? 'assets.list.no-match' : 'assets.list.empty') | translate }}</p>
   } @else {
-    <p-table [value]="positions()" dataKey="asset_id" [expandedRowKeys]="expandedRows" [rowHover]="true" [scrollable]="true"
+    <p-table [value]="positions()" dataKey="asset_id" [(selection)]="selected" [expandedRowKeys]="expandedRows" [rowHover]="true" [scrollable]="true"
              styleClass="data-table" [tableStyle]="{'min-width': '44rem'}">
       <ng-template pTemplate="header">
         <tr>
+          <th class="w-10"><p-tableHeaderCheckbox /></th>
           <th class="w-10"></th>
           <th>{{ 'dashboard.positions.asset' | translate }}</th>
           <th class="num">{{ 'dashboard.positions.quantity' | translate }}</th>
@@ -80,10 +83,12 @@
           <th class="num">{{ 'dashboard.positions.unrealized-pnl' | translate }}</th>
           <th class="num hidden xl:table-cell">{{ 'dashboard.positions.realized-pnl' | translate }}<span class="cell-sub font-normal">{{ 'dashboard.positions.fees' | translate }}</span></th>
           <th class="num">{{ 'dashboard.positions.weight' | translate }}</th>
+          <th class="w-10"></th>
         </tr>
       </ng-template>
       <ng-template pTemplate="body" let-p let-expanded="expanded">
         <tr>
+          <td><p-tableCheckbox [value]="p" /></td>
           <td>
             @if ((p.accounts?.length ?? 0) > 0) {
               <p-button type="button" [text]="true" [rounded]="true" size="small" (click)="toggle(p)"
@@ -117,11 +122,14 @@
             <span class="cell-sub">{{ p.fees | money: currency() }}</span>
           </td>
           <td class="num text-surface-500">{{ p.weight | pct: 'percent' : 1 }}</td>
+          <td><p-button icon="pi pi-download" [text]="true" [rounded]="true" size="small" severity="secondary" (click)="openExport([p.asset_id])"
+                        [ariaLabel]="'transactions.export.button' | translate" /></td>
         </tr>
       </ng-template>
       <ng-template pTemplate="expandedrow" let-p>
         @for (a of p.accounts; track a.account_id) {
           <tr class="bg-surface-50 dark:bg-surface-900/40">
+            <td></td>
             <td></td>
             <td class="text-sm text-surface-500"><i class="pi pi-wallet text-xs mr-2"></i>{{ a.account_name }}</td>
             <td class="num text-sm">{{ a.quantity | decimalAmount }}</td>
@@ -130,9 +138,12 @@
             <td></td>
             <td class="hidden xl:table-cell"></td>
             <td></td>
+            <td></td>
           </tr>
         }
       </ng-template>
     </p-table>
   }
+
+  <app-transaction-export-dialog [(visible)]="exportVisible" kind="assets" [ids]="exportIds" />
 </ng-template>

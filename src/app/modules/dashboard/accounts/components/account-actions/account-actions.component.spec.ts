@@ -46,9 +46,9 @@ describe('AccountActionsComponent', () => {
   const labels = () => component.menu.filter(i => !i.separator).map(i => i.label);
 
   describe('menu', () => {
-    it('row mode has view / import / transactions, header mode does not', () => {
+    it('row mode has view / import / transactions / export, header mode does not', () => {
       expect(labels()).toEqual(['t:actions.view', 't:actions.edit', 't:accounts.sync.settings', 't:accounts.actions.import',
-        't:accounts.actions.transactions', 't:accounts.actions.archive', 't:actions.delete']);
+        't:accounts.actions.transactions', 't:transactions.export.button', 't:accounts.actions.archive', 't:actions.delete']);
       setAccount(account, 'header');
       expect(labels()).toEqual(['t:actions.edit', 't:accounts.sync.settings', 't:accounts.actions.archive', 't:actions.delete']);
     });

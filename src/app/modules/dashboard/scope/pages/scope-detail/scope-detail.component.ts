@@ -62,10 +62,12 @@ import {TransactionTypeComponent} from "@shared/components/transaction-type/tran
 import {AccountActionsComponent} from "@modules/dashboard/accounts/components/account-actions/account-actions.component";
 export type ScopeKind = 'account' | 'broker';
 
+import {TransactionExportDialogComponent} from "@modules/dashboard/transactions/components/export-dialog/export-dialog.component";
+
 /** Detail of an account or a broker: KPIs, value / performance chart, positions, recent transactions, sync (accounts). */
 @Component({
   selector: 'app-scope-detail',
-  imports: [TransactionTypeComponent, InfoHintComponent, AssetNamePipe, BackLinkDirective, 
+  imports: [TransactionExportDialogComponent, TransactionTypeComponent, InfoHintComponent, AssetNamePipe, BackLinkDirective, 
     FormsModule, RouterLink, TranslatePipe, Button, SelectButton, Skeleton, PercentValuePipe, PeriodSelectorComponent, Tag, TableModule,
     Tabs, TabList, Tab, TabPanels, TabPanel, MoneyPipe, DecimalAmountPipe, UtcDatePipe, LineChartComponent, StackedAreaChartComponent,
     EntityAvatarComponent, SyncRunsTableComponent, SyncStatusTagComponent, AccountActionsComponent,
@@ -95,6 +97,7 @@ export class ScopeDetailComponent implements OnInit {
 
   protected kind: ScopeKind = 'account';
   protected id = '';
+  protected exportVisible = false;
 
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);

@@ -264,7 +264,8 @@
             "security": "보안",
             "sessions": "세션",
             "mcp": "MCP",
-            "bank": "Banks"
+            "bank": "Banks",
+            "data": "데이터"
         },
         "account": {
             "picture": {

@@ -1074,11 +1074,9 @@
                 "import_filename": "Import file",
                 "sync_run_id": "Sync run ID"
             },
-            "scope": "Scope",
+            "scope": "Transactions to export",
             "use-filters": "Apply the {{count}} active filter(s) of the list",
-            "no-filters": "No list filter: every transaction of the period",
-            "csv-title": "CSV options",
-            "excel-fr": "Excel FR",
+            "no-filters": "No filter on the table: every transaction of the period. To export only some of them, filter the table first (Filters button), then export.",
             "delimiter": "Delimiter",
             "delimiters": {
                 "comma": ",",
@@ -1092,7 +1090,24 @@
                 "comma": "1,5"
             },
             "header": "Header row",
-            "download": "Download"
+            "download": "Download",
+            "all-transactions": "All transactions",
+            "filtered": "List filters ({{count}})",
+            "csv-style": "Separators",
+            "csv-styles": {
+                "international": {
+                    "label": "International",
+                    "hint": "English Excel, Google Sheets, Numbers"
+                },
+                "european": {
+                    "label": "European",
+                    "hint": "Excel in French and most European languages"
+                },
+                "custom": {
+                    "label": "Custom",
+                    "hint": "Pick the delimiter, decimal mark and header"
+                }
+            }
         },
         "import": {
             "button": "Import"
@@ -1263,7 +1278,8 @@
             "security": "Security",
             "sessions": "Sessions",
             "mcp": "MCP",
-            "bank": "Banks"
+            "bank": "Banks",
+            "data": "Data"
         },
         "account": {
             "picture": {
@@ -1420,6 +1436,42 @@
                 "copied": "Copied to clipboard."
             },
             "disable-title": "Disable two-factor authentication"
+        },
+        "data": {
+            "sections": {
+                "brokers": "Brokers",
+                "accounts": "Accounts",
+                "assets": "Assets",
+                "transactions": "Transactions"
+            },
+            "export": {
+                "title": "Export my data",
+                "description": "Pick what to back up and the levels: a JSON file Fihub can import again.",
+                "accounts": "Accounts",
+                "all-accounts": "All accounts"
+            },
+            "import": {
+                "title": "Import data",
+                "description": "Import a JSON file exported from Fihub. Existing brokers, accounts and assets are reused; duplicate transactions are skipped.",
+                "dropzone": "Drop the exported JSON file here or click to choose it",
+                "file": "JSON file",
+                "button": "Import",
+                "invalid-file": "The file is not valid JSON.",
+                "result": "Import result",
+                "brokers": "Brokers added: {{added}}",
+                "accounts": "Accounts: {{created}} created, {{existing}} existing",
+                "assets": "Assets: {{created}} created, {{existing}} existing",
+                "transactions": "Transactions: {{created}} created, {{skipped}} skipped",
+                "errors": "{{count}} error(s)",
+                "change": "Click or drop another file to replace it",
+                "preview": "This file holds",
+                "exported-at": "Exported on {{date}}",
+                "added": "{{count}} added",
+                "reused": "{{count}} reused",
+                "skipped": "{{count}} skipped"
+            },
+            "intro": "Download your brokers, accounts, assets and transactions, or restore them from a Fihub JSON file.",
+            "images-note": "Logos and images are not exported: they stay on the server and are matched on import."
         }
     },
     "notifications": {
@@ -1777,7 +1829,8 @@
             "manage": "Manage connection",
             "not-found": "The bank connection of this account cannot be found (deleted?). Reconnect the bank from the bank connections.",
             "history": "Synchronization history"
-        }
+        },
+        "add-manual": "Create manually"
     },
     "imports": {
         "title": "Imports",
@@ -2523,7 +2576,8 @@
             "configured": "Configured: application {{application_id}} ({{environment}}), key {{hint}}.",
             "saved": "Enable Banking credentials saved.",
             "removed": "Enable Banking credentials removed.",
-            "remove": "Remove the credentials"
+            "remove": "Remove the credentials",
+            "key-dropzone": "Drop your private key here or click to choose it"
         },
         "connections": {
             "title": "Connected banks",
@@ -2758,6 +2812,74 @@
             "alerts": "Alerts",
             "delivery": "Delivery",
             "recaps": "Recaps"
+        }
+    },
+    "export": {
+        "button-selected": "Export ({{count}})",
+        "brokers": {
+            "title": "Export brokers"
+        },
+        "accounts": {
+            "title": "Export accounts"
+        },
+        "assets": {
+            "title": "Export assets"
+        },
+        "what": "What to export",
+        "levels": "Levels",
+        "tree": {
+            "summary": "{{brokers}} brokers · {{accounts}} accounts · {{assets}} assets",
+            "select-all": "Select all",
+            "clear": "Clear",
+            "search": "Search",
+            "empty": "Nothing to export yet",
+            "archived": "Archived"
+        },
+        "positions": {
+            "presets": {
+                "full": {
+                    "hint": "Every column: quantity, PRU, price, cost, value, P&L, income, fees, weight"
+                },
+                "compact": {
+                    "hint": "Symbol, asset, quantity, PRU, value and P&L"
+                },
+                "tax": {
+                    "hint": "Cost basis, realized gains, income and fees"
+                }
+            },
+            "columns": {
+                "asset_symbol": "Symbol",
+                "asset_name": "Asset",
+                "asset_type": "Asset type",
+                "accounts": "Accounts",
+                "quantity": "Quantity",
+                "currency": "Currency",
+                "average_cost": "Average cost (PRU)",
+                "price": "Price",
+                "cost_basis": "Cost basis",
+                "market_value": "Market value",
+                "unrealized_pnl": "Unrealized P&L",
+                "unrealized_pnl_percent": "Unrealized P&L (%)",
+                "realized_pnl": "Realized P&L",
+                "income": "Income",
+                "fees": "Fees",
+                "weight": "Weight (%)",
+                "asset_id": "Asset ID"
+            }
+        },
+        "content": {
+            "period-hint": "The transactions of the selected accounts and assets; leave the dates empty for all of them.",
+            "transactions": {
+                "label": "Add the transactions",
+                "hint": "The operations of the selected accounts and assets, in the same file (XLSX: second sheet)"
+            },
+            "finer-filters": "For finer filters (type, amount, source…), filter the table of the",
+            "finer-filters-link": "Transactions page",
+            "csv-two-files": "A CSV holds a single table: the transactions come as a second file. XLSX and JSON hold both in one file.",
+            "columns": {
+                "positions": "Positions",
+                "transactions": "Transactions"
+            }
         }
     }
 }

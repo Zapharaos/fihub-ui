@@ -17,6 +17,7 @@ export const routes: Routes = [
       {path: 'security/two-factor', loadComponent: () => import('@modules/profile/pages/security/two-factor-setup.component').then(m => m.TwoFactorSetupComponent)},
       {path: 'sessions', component: SessionsComponent},
       {path: 'mcp', component: McpComponent},
+      {path: 'data', loadComponent: () => import('@modules/profile/pages/data.component').then(m => m.DataComponent)},
       {path: 'bank', loadComponent: () => import('@modules/profile/pages/bank.component').then(m => m.BankSettingsComponent)},
     ],
   },

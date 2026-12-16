@@ -264,7 +264,8 @@
             "security": "सुरक्षा",
             "sessions": "सत्र",
             "mcp": "MCP",
-            "bank": "Banks"
+            "bank": "Banks",
+            "data": "डेटा"
         },
         "account": {
             "picture": {

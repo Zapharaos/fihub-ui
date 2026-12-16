@@ -1,4 +1,4 @@
-import {Component, DestroyRef, inject, input, model, OnInit, output} from '@angular/core';
+import {Component, DestroyRef, computed, inject, input, model, OnInit, output} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormsModule} from '@angular/forms';
 import {debounceTime, distinctUntilChanged, Subject, switchMap, catchError, of} from 'rxjs';
@@ -83,13 +83,9 @@ export class TransactionFilterDrawerComponent implements OnInit {
     return [...byId.values()];
   }
 
-  protected get fromDate(): Date | null {
-    return fromIsoDay(this.filters().from);
-  }
-
-  protected get toDate(): Date | null {
-    return fromIsoDay(this.filters().to);
-  }
+  // computed, not getters: a new Date on every check makes the date pickers re-render endlessly (frozen page)
+  protected readonly fromDate = computed(() => fromIsoDay(this.filters().from));
+  protected readonly toDate = computed(() => fromIsoDay(this.filters().to));
 
   protected onAssetFilter(event: {filter?: string}): void {
     this.assetSearch$.next((event.filter ?? '').trim());

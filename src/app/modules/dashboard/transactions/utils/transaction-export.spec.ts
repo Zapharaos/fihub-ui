@@ -4,17 +4,17 @@ import {
   EXPORT_PRESET_COLUMNS,
   exportArgs,
   exportFilename,
-  isExcelFr,
-  withExcelFr
+  csvStyleOf,
 } from './transaction-export';
 
 describe('transaction export options', () => {
   const filters = {...defaultFilters(), accountIds: ['a1'], types: ['BUY' as const], from: '2026-01-01', to: '2026-01-31', search: 'apple'};
 
   it('should default to the Excel FR flavor in French', () => {
-    expect(isExcelFr(defaultExportOptions('fr'))).toBe(true);
-    expect(isExcelFr(defaultExportOptions('en'))).toBe(false);
-    expect(isExcelFr(withExcelFr({...defaultExportOptions('en'), format: 'xlsx'}))).toBe(true);
+    expect(csvStyleOf(defaultExportOptions('fr'))).toBe('european');
+    expect(csvStyleOf(defaultExportOptions('es-ES'))).toBe('european');
+    expect(csvStyleOf(defaultExportOptions('en'))).toBe('international');
+    expect(csvStyleOf({...defaultExportOptions('en'), delimiter: 'tab'})).toBeUndefined();
     expect(defaultExportOptions('en', filters).from).toBe('2026-01-01');
   });
 
@@ -57,7 +57,10 @@ describe('transaction export options', () => {
   });
 
   it('should compute a default export filename', () => {
-    expect(exportFilename(null, 'xlsx', new Date(2026, 11, 4))).toBe('transactions-20261204.xlsx');
+    expect(exportFilename(null, 'xlsx', new Date(2026, 11, 4))).toBe('fihub_transactions_2026-12-04.xlsx');
+    expect(exportFilename(`attachment; filename="fihub_comptes_Cr-dit.csv"; filename*=UTF-8''fihub_comptes_Cr%C3%A9dit.csv`, 'csv'))
+      .toBe('fihub_comptes_Crédit.csv');
+    expect(exportFilename('attachment; filename="fihub_positions_2026-12-15.json"', 'json')).toBe('fihub_positions_2026-12-15.json');
     expect(exportFilename("attachment; filename*=UTF-8''export%20a.csv", 'csv')).toBe('export a.csv');
   });
 });
