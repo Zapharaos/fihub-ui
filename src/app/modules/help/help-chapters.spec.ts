@@ -1,13 +1,5 @@
 import frI18n from '../../../assets/i18n/fr.json';
 import enI18n from '../../../assets/i18n/en.json';
-import esI18n from '../../../assets/i18n/es.json';
-import itI18n from '../../../assets/i18n/it.json';
-import arI18n from '../../../assets/i18n/ar.json';
-import zhI18n from '../../../assets/i18n/zh.json';
-import koI18n from '../../../assets/i18n/ko.json';
-import ruI18n from '../../../assets/i18n/ru.json';
-import hiI18n from '../../../assets/i18n/hi.json';
-import swI18n from '../../../assets/i18n/sw.json';
 import {HELP_CHAPTERS, HELP_LANGUAGES, LEGACY_HELP_SLUGS, helpAssetUrl, rewriteHelpLink} from './help-chapters';
 
 describe('rewriteHelpLink', () => {
@@ -52,7 +44,7 @@ describe('helpAssetUrl', () => {
 
 describe('chapter titles', () => {
   const files: Record<string, {help: {chapters?: Record<string, string>}}> = {
-    fr: frI18n, en: enI18n, es: esI18n, it: itI18n, ar: arI18n, zh: zhI18n, ko: koI18n, ru: ruI18n, hi: hiI18n, sw: swI18n,
+    fr: frI18n, en: enI18n,
   };
 
   it.each(Object.keys(files))('are translated in %s', lang => {

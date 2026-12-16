@@ -38,13 +38,9 @@ export class LanguageService {
     // Trying to retrieve the language from local storage
     const code = this.getLanguage();
 
-    // Nothing in local storage : defaults to preferred language
-    if (!code) {
-      const languageCode = this.translateService.getBrowserLang() || this.defaultLanguage;
-      this.language = this.languages.find(language => language.code === languageCode);
-    } else {
-      this.language = this.findLanguage(code);
-    }
+    // Saved language, else browser language, else the default (also when the saved or browser one is not supported)
+    this.language = this.findLanguage(code ?? this.translateService.getBrowserLang() ?? this.defaultLanguage)
+      ?? this.findLanguage(this.defaultLanguage);
 
     // Apply language without saving
     this.applyLanguage();
