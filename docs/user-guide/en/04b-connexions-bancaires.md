@@ -27,6 +27,13 @@ Open [Profile → Banks](/profile/bank), enter the application ID, upload the `.
 3. You are redirected to your bank to sign in and grant read access.
 4. Back on the **Accounts** page, a message confirms the connection; the accounts and their transactions are imported.
 
+### Which accounts are covered?
+
+Enable Banking relies on the European PSD2 directive, which only requires banks to open **payment accounts** (current accounts).
+
+- **Savings accounts (Livret A, LEP, LDDS…)**: imported only if your bank chooses to expose them. On the bank's consent screen, check that they are offered and selected.
+- **Securities accounts (PEA, CTO) and life insurance**: outside PSD2, they cannot be connected. Use the [file import](/aide/imports) or a broker sync instead.
+
 ## 5. Automatic synchronization
 
 Active connections are synchronized automatically in the background (every 6 hours by default). Duplicates are detected and skipped. You can also start a synchronization right away with the **Sync** button.
