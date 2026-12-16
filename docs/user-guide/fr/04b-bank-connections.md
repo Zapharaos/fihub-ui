@@ -32,7 +32,7 @@ Ouvrez [Profil → Banques](/profile/bank), saisissez l'application ID, déposez
 Enable Banking passe par la directive européenne DSP2, qui oblige les banques à ouvrir uniquement les **comptes de paiement** (compte courant).
 
 - **Livret A, LEP, LDDS et autres livrets** : importés seulement si votre banque choisit de les exposer. Sur l'écran de consentement de la banque, vérifiez qu'ils sont proposés et cochés.
-- **PEA, compte-titres (CTO), assurance-vie** : hors du champ de la DSP2, ils ne peuvent pas être connectés. Utilisez l'[import de fichiers](/aide/imports) ou la synchronisation d'un courtier.
+- **PEA, compte-titres (CTO), assurance-vie** : hors du champ de la DSP2, ils ne peuvent pas être connectés. Utilisez l'[import de fichiers](/help/imports) ou la synchronisation d'un courtier.
 
 ## 5. Synchronisation automatique
 
