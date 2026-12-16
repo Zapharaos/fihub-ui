@@ -64,26 +64,41 @@ type BankEnvironment = 'sandbox' | 'production';
 
           <form class="flex flex-col gap-4" (ngSubmit)="saveCredentials()">
             <div class="flex flex-col gap-1">
-              <label for="bank-app-id" class="text-sm font-medium">{{ 'bank.credentials.application-id' | translate }}</label>
-              <input pInputText id="bank-app-id" name="applicationId" pSize="small" autocomplete="off" [(ngModel)]="applicationId" />
-            </div>
-            <div class="flex flex-col gap-1">
-              <label for="bank-key" class="text-sm font-medium">{{ 'bank.credentials.private-key' | translate }}</label>
-              <input id="bank-key" type="file" accept=".pem,application/x-pem-file,text/plain" class="text-sm" (change)="onKeyFile($event)" />
-              @if (keyFileName()) {
-                <span class="text-xs text-surface-500">{{ 'bank.credentials.key-loaded' | translate: {name: keyFileName()} }}</span>
-              }
-              @if (keyInvalid()) {
-                <p-message severity="error" variant="simple" size="small">{{ 'bank.errors.bank-private-key-invalid' | translate }}</p-message>
-              }
-              <span class="text-xs text-surface-500 dark:text-surface-400">{{ 'bank.credentials.key-security' | translate }}</span>
-            </div>
-            <div class="flex flex-col gap-1">
               <span class="text-sm font-medium">{{ 'bank.credentials.environment' | translate }}</span>
               <p-selectbutton name="environment" size="small" [options]="environments" optionLabel="label" optionValue="value" [allowEmpty]="false"
                               [(ngModel)]="environment">
                 <ng-template #item let-item>{{ item.label | translate }}</ng-template>
               </p-selectbutton>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="bank-app-id" class="text-sm font-medium">{{ 'bank.credentials.application-id' | translate }}</label>
+              <input pInputText id="bank-app-id" name="applicationId" pSize="small" autocomplete="off" [(ngModel)]="applicationId" />
+            </div>
+            <div class="flex flex-col gap-1">
+              <span class="text-sm font-medium">{{ 'bank.credentials.private-key' | translate }}</span>
+              <label class="flex items-center gap-3 p-4 border-2 border-dashed rounded-xl cursor-pointer transition-colors text-surface-600 dark:text-surface-300 hover:border-primary-400 hover:bg-primary-500/5 focus-within:border-primary-500"
+                     [class]="keyInvalid() ? 'border-red-400' : dragOver ? 'border-primary-500 bg-primary-500/5' : 'border-surface-300 dark:border-surface-700'"
+                     (dragover)="$event.preventDefault(); dragOver = true" (dragleave)="dragOver = false"
+                     (drop)="$event.preventDefault(); dragOver = false; onKeyDrop($event)">
+                <span class="flex items-center justify-center w-10 h-10 shrink-0 rounded-lg bg-primary-500/10 text-primary-500">
+                  <i class="pi !text-lg" [class]="keyFileName() && !keyInvalid() ? 'pi-key' : 'pi-cloud-upload'"></i>
+                </span>
+                <span class="flex flex-col gap-0.5 min-w-0">
+                  @if (keyFileName()) {
+                    <span class="text-sm font-medium truncate">{{ keyFileName() }}</span>
+                    <small class="text-surface-500">{{ 'profile.data.import.change' | translate }}</small>
+                  } @else {
+                    <span class="text-sm">{{ 'bank.credentials.key-dropzone' | translate }}</span>
+                    <small class="text-surface-500">.pem</small>
+                  }
+                </span>
+                <input id="bank-key" type="file" class="sr-only" accept=".pem,application/x-pem-file,text/plain" (change)="onKeyFile($event)"
+                       [attr.aria-label]="'bank.credentials.private-key' | translate" />
+              </label>
+              @if (keyInvalid()) {
+                <p-message severity="error" variant="simple" size="small">{{ 'bank.errors.bank-private-key-invalid' | translate }}</p-message>
+              }
+              <span class="text-xs text-surface-500 dark:text-surface-400">{{ 'bank.credentials.key-security' | translate }}</span>
             </div>
             <div class="flex flex-wrap gap-2">
               <p-button type="submit" size="small" [label]="'actions.save' | translate" [loading]="savingCredentials()"
@@ -220,6 +235,15 @@ export class BankSettingsComponent implements OnInit {
         this.notifications.showToastError(bankErrorKey(err));
       },
     });
+  }
+
+  dragOver = false;
+
+  async onKeyDrop(event: DragEvent): Promise<void> {
+    const file = event.dataTransfer?.files?.[0];
+    if (file) {
+      await this.loadKey(file, file.name);
+    }
   }
 
   async onKeyFile(event: Event): Promise<void> {

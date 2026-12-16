@@ -30,7 +30,8 @@ import {handleErrors, ResponseError} from '@shared/utils/errors';
 import {LineInput, num} from '@shared/utils/portfolio-charts';
 import {PortfolioPeriod, periodStartDay, signClass} from '@shared/utils/portfolio';
 import {decimalValidator} from '@shared/validators/decimal';
-
+
+
 import {AssetAliasService} from "@shared/services/asset-alias.service";
 const PRICE_PERIODS: PortfolioPeriod[] = ['1M', '3M', 'YTD', '1Y', '3Y', 'ALL'];
 
@@ -46,9 +47,11 @@ function priceStartDay(period: PortfolioPeriod): string | undefined {
 }
 
 /** Asset detail: price history, position, manual closes (manual price source) and provider refresh. */
+import {TransactionExportDialogComponent} from "@modules/dashboard/transactions/components/export-dialog/export-dialog.component";
+
 @Component({
   selector: 'app-asset-detail',
-  imports: [BackLinkDirective, 
+  imports: [TransactionExportDialogComponent, BackLinkDirective, 
     FormsModule, ReactiveFormsModule, RouterLink, TranslatePipe, Button, DatePicker, InputText, Message, SelectButton, TableModule, Tag,
     LineChartComponent, ListSkeletonComponent, DecimalAmountPipe, MoneyPipe, UtcDatePipe, EntityAvatarComponent,
   ],
@@ -64,6 +67,7 @@ export class AssetDetailComponent implements OnInit {
   protected readonly refreshing = signal(false);
   protected readonly saving = signal(false);
   protected readonly asset = signal<ModelsAsset | undefined>(undefined);
+  protected exportVisible = false;
   protected readonly prices = signal<ModelsAssetPrice[]>([]);
   protected readonly position = signal<ModelsPortfolioAssetPosition | undefined>(undefined);
 
@@ -82,7 +86,7 @@ export class AssetDetailComponent implements OnInit {
   protected readonly manualPrices = computed(() => this.prices().filter(p => p.source === 'manual').slice().reverse());
 
   readonly form: FormGroup;
-  private id = '';
+  protected id = '';
 
   /** Logo administration (admin.assets.update). */
   protected readonly canEditLogo = inject(AuthService).currentUserHasPermission('admin.assets.update');

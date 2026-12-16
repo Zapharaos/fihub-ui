@@ -57,10 +57,13 @@
           </p>
         </div>
         </div>
+        <div class="flex flex-wrap items-center gap-2">
+        <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-download" [label]="'transactions.export.button' | translate" (click)="exportVisible = true" />
         @if (hasProvider()) {
           <p-button size="small" severity="secondary" [outlined]="true" icon="pi pi-refresh" [loading]="refreshing()"
                     [label]="'assets.detail.refresh' | translate" (click)="refresh()" />
         }
+        </div>
       </header>
       @if (logoEditing()) {
         <section class="section-card p-4 flex flex-col gap-3">
@@ -154,3 +157,6 @@
     }
   }
 </div>
+@if (exportVisible) {
+  <app-transaction-export-dialog [(visible)]="exportVisible" kind="assets" [ids]="[id]" />
+}

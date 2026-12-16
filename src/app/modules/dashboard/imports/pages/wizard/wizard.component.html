@@ -68,12 +68,12 @@
             <div class="flex flex-col gap-2">
               <span class="font-medium" id="import-file-label">{{ 'imports.wizard.label.file' | translate }}</span>
               <label for="import-file"
-                class="flex flex-col items-center justify-center gap-2 p-8 border-2 border-dashed rounded-lg cursor-pointer text-center"
-                [class.border-primary]="dragOver"
+                class="flex flex-col items-center justify-center gap-2 p-8 border-2 border-dashed rounded-xl cursor-pointer text-center transition-colors border-surface-300 dark:border-surface-700 text-surface-600 dark:text-surface-300 hover:border-primary-400 hover:bg-primary-500/5 focus-within:border-primary-500"
+                [class.!border-primary-500]="dragOver" [class.bg-primary-500/5]="dragOver"
                 (dragover)="onDragOver($event)"
                 (dragleave)="onDragLeave()"
                 (drop)="onDrop($event)">
-                <i class="pi pi-cloud-upload !text-3xl"></i>
+                <i class="pi pi-cloud-upload !text-3xl text-primary-500"></i>
                 @if (file) {
                   <span class="font-medium">{{ file.name }}</span>
                   <small class="text-light">{{ formatSize(file.size) }}</small>

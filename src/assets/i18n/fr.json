@@ -1043,11 +1043,9 @@
                 "import_filename": "Fichier d'import",
                 "sync_run_id": "ID synchronisation"
             },
-            "scope": "Périmètre",
+            "scope": "Transactions à exporter",
             "use-filters": "Appliquer les {{count}} filtre(s) actif(s) de la liste",
-            "no-filters": "Aucun filtre : toutes les transactions de la période",
-            "csv-title": "Options CSV",
-            "excel-fr": "Excel FR",
+            "no-filters": "Aucun filtre sur le tableau : toutes les transactions de la période. Pour n'en exporter qu'une partie, filtrez d'abord le tableau (bouton Filtres), puis exportez.",
             "delimiter": "Séparateur",
             "delimiters": {
                 "comma": ",",
@@ -1061,7 +1059,24 @@
                 "comma": "1,5"
             },
             "header": "Ligne d'en-tête",
-            "download": "Télécharger"
+            "download": "Télécharger",
+            "all-transactions": "Toutes les transactions",
+            "filtered": "Filtres de la liste ({{count}})",
+            "csv-style": "Séparateurs",
+            "csv-styles": {
+                "international": {
+                    "label": "International",
+                    "hint": "Excel en anglais, Google Sheets, Numbers"
+                },
+                "european": {
+                    "label": "Européen",
+                    "hint": "Excel en français et la plupart des langues européennes"
+                },
+                "custom": {
+                    "label": "Personnalisé",
+                    "hint": "Choisir le séparateur, la décimale et l’en-tête"
+                }
+            }
         },
         "table-column": {
             "date": "Date",
@@ -1263,7 +1278,8 @@
             "security": "Sécurité",
             "sessions": "Sessions",
             "mcp": "MCP",
-            "bank": "Banques"
+            "bank": "Banques",
+            "data": "Données"
         },
         "account": {
             "picture": {
@@ -1420,6 +1436,42 @@
                 "copied": "Copié dans le presse-papiers."
             },
             "disable-title": "Désactiver l'authentification à deux facteurs"
+        },
+        "data": {
+            "sections": {
+                "brokers": "Courtiers",
+                "accounts": "Comptes",
+                "assets": "Actifs",
+                "transactions": "Transactions"
+            },
+            "export": {
+                "title": "Exporter mes données",
+                "description": "Choisissez quoi sauvegarder et les niveaux : un fichier JSON que Fihub sait réimporter.",
+                "accounts": "Comptes",
+                "all-accounts": "Tous les comptes"
+            },
+            "import": {
+                "title": "Importer des données",
+                "description": "Importez un fichier JSON exporté depuis Fihub. Les courtiers, comptes et actifs existants sont réutilisés ; les transactions en double sont ignorées.",
+                "dropzone": "Déposez ici le fichier JSON exporté ou cliquez pour le choisir",
+                "file": "Fichier JSON",
+                "button": "Importer",
+                "invalid-file": "Le fichier n'est pas un JSON valide.",
+                "result": "Résultat de l'import",
+                "brokers": "Courtiers ajoutés : {{added}}",
+                "accounts": "Comptes : {{created}} créés, {{existing}} existants",
+                "assets": "Actifs : {{created}} créés, {{existing}} existants",
+                "transactions": "Transactions : {{created}} créées, {{skipped}} ignorées",
+                "errors": "{{count}} erreur(s)",
+                "change": "Cliquez ou déposez un autre fichier pour le remplacer",
+                "preview": "Ce fichier contient",
+                "exported-at": "Exporté le {{date}}",
+                "added": "{{count}} ajouté(s)",
+                "reused": "{{count}} réutilisé(s)",
+                "skipped": "{{count}} ignoré(s)"
+            },
+            "intro": "Téléchargez vos courtiers, comptes, actifs et transactions, ou restaurez-les depuis un fichier JSON Fihub.",
+            "images-note": "Les logos et images ne sont pas exportés : ils restent sur le serveur et sont retrouvés à l'import."
         }
     },
     "notifications": {
@@ -1777,7 +1829,8 @@
             "manage": "Gérer la connexion",
             "not-found": "La connexion bancaire de ce compte est introuvable (supprimée ?). Reconnectez la banque depuis les connexions bancaires.",
             "history": "Historique des synchronisations"
-        }
+        },
+        "add-manual": "Créer manuellement"
     },
     "imports": {
         "title": "Imports",
@@ -2523,7 +2576,8 @@
             "configured": "Configuré : application {{application_id}} ({{environment}}), clé {{hint}}.",
             "saved": "Identifiants Enable Banking enregistrés.",
             "removed": "Identifiants Enable Banking supprimés.",
-            "remove": "Supprimer les identifiants"
+            "remove": "Supprimer les identifiants",
+            "key-dropzone": "Déposez votre clé privée ici ou cliquez pour la choisir"
         },
         "connections": {
             "title": "Banques connectées",
@@ -2758,6 +2812,74 @@
             "alerts": "Alertes",
             "delivery": "Envoi",
             "recaps": "Récapitulatifs"
+        }
+    },
+    "export": {
+        "button-selected": "Exporter ({{count}})",
+        "brokers": {
+            "title": "Exporter les courtiers"
+        },
+        "accounts": {
+            "title": "Exporter les comptes"
+        },
+        "assets": {
+            "title": "Exporter les actifs"
+        },
+        "what": "Quoi exporter",
+        "levels": "Niveaux",
+        "tree": {
+            "summary": "{{brokers}} courtiers · {{accounts}} comptes · {{assets}} actifs",
+            "select-all": "Tout sélectionner",
+            "clear": "Vider",
+            "search": "Rechercher",
+            "empty": "Rien à exporter pour le moment",
+            "archived": "Archivé"
+        },
+        "positions": {
+            "presets": {
+                "full": {
+                    "hint": "Toutes les colonnes : quantité, PRU, cours, prix de revient, valeur, plus-values, revenus, frais, poids"
+                },
+                "compact": {
+                    "hint": "Symbole, actif, quantité, PRU, valeur et plus-value"
+                },
+                "tax": {
+                    "hint": "Prix de revient, plus-values réalisées, revenus et frais"
+                }
+            },
+            "columns": {
+                "asset_symbol": "Symbole",
+                "asset_name": "Actif",
+                "asset_type": "Type d'actif",
+                "accounts": "Comptes",
+                "quantity": "Quantité",
+                "currency": "Devise",
+                "average_cost": "PRU",
+                "price": "Cours",
+                "cost_basis": "Prix de revient",
+                "market_value": "Valeur",
+                "unrealized_pnl": "Plus-value latente",
+                "unrealized_pnl_percent": "Plus-value latente (%)",
+                "realized_pnl": "Plus-value réalisée",
+                "income": "Revenus",
+                "fees": "Frais",
+                "weight": "Poids (%)",
+                "asset_id": "ID de l'actif"
+            }
+        },
+        "content": {
+            "period-hint": "Les transactions des comptes et actifs sélectionnés ; laissez les dates vides pour toutes.",
+            "transactions": {
+                "label": "Ajouter les transactions",
+                "hint": "Les opérations des comptes et actifs sélectionnés, dans le même fichier (XLSX : second onglet)"
+            },
+            "finer-filters": "Pour des filtres plus fins (type, montant, source…), filtrez le tableau de la",
+            "finer-filters-link": "page Transactions",
+            "csv-two-files": "Un CSV ne contient qu'un tableau : les transactions arrivent dans un second fichier. XLSX et JSON contiennent les deux dans un seul fichier.",
+            "columns": {
+                "positions": "Positions",
+                "transactions": "Transactions"
+            }
         }
     }
 }

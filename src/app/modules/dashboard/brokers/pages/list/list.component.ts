@@ -25,7 +25,9 @@ import {ConfirmService} from "@shared/services/confirm.service";
 import {BrokerImageService, UserBrokerWithImage} from "@shared/services/broker-image.service";
 import {handleErrors} from "@shared/utils/errors";
 import {Skeleton} from "primeng/skeleton";
-
+import {TransactionExportDialogComponent} from "@modules/dashboard/transactions/components/export-dialog/export-dialog.component";
+
+
 import {AllocationDonutComponent} from "@modules/dashboard/pages/overview/allocation-donut.component";
 import {Allocation, allocationFrom, allocationTotal} from "@modules/dashboard/pages/overview/chart-utils";
 @Component({
@@ -44,6 +46,7 @@ import {Allocation, allocationFrom, allocationTotal} from "@modules/dashboard/pa
     RowMenuComponent,
     MoneyPipe,
     PercentValuePipe,
+    TransactionExportDialogComponent,
 ],
     templateUrl: './list.component.html',
     styleUrl: './list.component.scss'
@@ -65,6 +68,20 @@ export class ListComponent implements OnInit {
   baseCurrency: string | undefined;
   summariesLoading = true;
   private menus = new Map<string, MenuItem[]>();
+
+  /** Export dialog: selected rows (or the row of the menu), none = all. */
+  selected: UserBrokerWithImage[] = [];
+  exportVisible = false;
+  exportIds: string[] = [];
+
+  openExport(ids: string[]): void {
+    this.exportIds = ids;
+    this.exportVisible = true;
+  }
+
+  selectedIds(): string[] {
+    return this.selected.map(b => b.broker.id ?? '');
+  }
 
   constructor(
     private authService: AuthService,
@@ -138,6 +155,7 @@ export class ListComponent implements OnInit {
       items = [
         {label: t('actions.view'), icon: 'pi pi-eye', command: () => this.open(userBroker)},
         {label: t('accounts.actions.transactions'), icon: 'pi pi-list', command: () => this.router.navigate(['/dashboard/transactions'], {queryParams: {broker_id: id}})},
+        {label: t('transactions.export.button'), icon: 'pi pi-download', command: () => this.openExport([id])},
         {label: t('actions.edit'), icon: 'pi pi-pencil', visible: this.canEdit, command: () => {
           this.onRowEditInit(userBroker);
           this.dt?.initRowEdit(userBroker);

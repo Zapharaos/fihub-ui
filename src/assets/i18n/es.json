@@ -264,7 +264,8 @@
             "security": "Seguridad",
             "sessions": "Sesiones",
             "mcp": "MCP",
-            "bank": "Banks"
+            "bank": "Banks",
+            "data": "Datos"
         },
         "account": {
             "picture": {

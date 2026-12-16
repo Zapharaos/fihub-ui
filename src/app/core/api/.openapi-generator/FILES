@@ -10,7 +10,9 @@ api/audit.service.ts
 api/auth.service.ts
 api/bank.service.ts
 api/broker.service.ts
+api/export.service.ts
 api/image.service.ts
+api/import.service.ts
 api/imports.service.ts
 api/mCP.service.ts
 api/notification.service.ts
@@ -47,8 +49,16 @@ model/analysisSignalsReport.ts
 model/analysisTargetDrift.ts
 model/handlersAssetAliasInput.ts
 model/handlersAssetConflictResponse.ts
+model/handlersExportTreeAccount.ts
+model/handlersExportTreeAsset.ts
+model/handlersExportTreeBroker.ts
 model/handlersMCPTokenRequest.ts
 model/handlersNotificationChannelRequest.ts
+model/handlersProfileAccount.ts
+model/handlersProfileAsset.ts
+model/handlersProfileBroker.ts
+model/handlersProfileExport.ts
+model/handlersProfileImportResult.ts
 model/handlersRebalanceInput.ts
 model/handlersRefreshPricesResponse.ts
 model/handlersSimulateSaleInput.ts

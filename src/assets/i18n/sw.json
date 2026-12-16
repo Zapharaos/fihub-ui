@@ -264,7 +264,8 @@
             "security": "Usalama",
             "sessions": "Vipindi",
             "mcp": "MCP",
-            "bank": "Banks"
+            "bank": "Banks",
+            "data": "Data"
         },
         "account": {
             "picture": {

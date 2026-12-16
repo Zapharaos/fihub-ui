@@ -237,6 +237,27 @@ export class ListComponent implements OnInit {
   }
 
   /** Label of a chip (translation key or plain text) and its params. */
+  /** Active filters grouped by filter, for the export dialog (the period excluded: the dialog has its own fields). */
+  exportFilterGroups(): {title: string; values: string[]}[] {
+    const titles: Partial<Record<FilterChip['key'], string>> = {
+      accountIds: 'accounts', brokerIds: 'brokers', assetIds: 'assets', types: 'types', sources: 'sources', currencies: 'currencies',
+      minAmount: 'amount', minQuantity: 'quantity', syncRunId: 'sync-run', importId: 'import', search: 'search',
+    };
+    const groups = new Map<string, string[]>();
+    for (const chip of this.chips) {
+      const title = titles[chip.key];
+      if (title) {
+        const values = groups.get(title) ?? [];
+        // the sync run and import chips are only their title
+        if (chip.value !== undefined || title === 'amount' || title === 'quantity' || title === 'search') {
+          values.push(this.chipLabel(chip));
+        }
+        groups.set(title, values);
+      }
+    }
+    return [...groups].map(([title, values]) => ({title: 'transactions.filters.' + title, values}));
+  }
+
   chipLabel(chip: FilterChip): string {
     const t = (key: string, params?: object) => this.translateService.instant(key, params);
     switch (chip.key) {

@@ -26,12 +26,14 @@ import {AllocationDonutComponent} from "@modules/dashboard/pages/overview/alloca
 import {allocationFrom, allocationTotal} from "@modules/dashboard/pages/overview/chart-utils";
 import {AssetAliasService} from "@shared/services/asset-alias.service";
 import {TranslateService} from "@ngx-translate/core";
+import {TransactionExportDialogComponent} from "@modules/dashboard/transactions/components/export-dialog/export-dialog.component";
 /** Every asset currently held, across all accounts, with the per-account breakdown (expandable rows). */
 @Component({
   selector: 'app-assets-list',
   imports: [AllocationDonutComponent, AssetNamePipe, 
     FormsModule, RouterLink, TranslatePipe, TableModule, Tooltip, InputText, IconField, InputIcon, Button,
     DashboardContentLayoutComponent, ListSkeletonComponent, DecimalAmountPipe, PercentValuePipe, MoneyPipe,
+    TransactionExportDialogComponent,
   ],
   templateUrl: './list.component.html',
 })
@@ -44,6 +46,20 @@ export class AssetsListComponent implements OnInit {
   protected readonly data = signal<ModelsPortfolioPositions | undefined>(undefined);
   protected readonly search = signal('');
   protected expandedRows: Record<string, boolean> = {};
+
+  /** Export dialog: selected rows (or the row of the menu), none = all. */
+  selected: ModelsPortfolioPosition[] = [];
+  exportVisible = false;
+  exportIds: string[] = [];
+
+  openExport(ids: string[]): void {
+    this.exportIds = ids;
+    this.exportVisible = true;
+  }
+
+  selectedIds(): string[] {
+    return this.selected.map(p => p.asset_id ?? '');
+  }
 
   protected readonly currency = computed(() => this.data()?.base_currency);
   protected readonly totals = computed(() => this.data()?.totals);

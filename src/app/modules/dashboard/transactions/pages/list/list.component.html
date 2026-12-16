@@ -223,5 +223,6 @@
     (assetsLoaded)="onAssetsLoaded($event)"
     (filtersChange)="onDrawerChange($event)" />
 
-  <app-transaction-export-dialog [(visible)]="exportVisible" [filters]="filters" />
+  <app-transaction-export-dialog [(visible)]="exportVisible" [filters]="filters"
+    [filterGroups]="exportFilterGroups()" />
 </ng-template>

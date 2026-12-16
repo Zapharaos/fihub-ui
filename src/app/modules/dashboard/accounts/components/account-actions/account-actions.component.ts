@@ -82,6 +82,8 @@ export class AccountActionsComponent implements OnChanges, OnDestroy {
   @Output() deleted = new EventEmitter<void>();
   /** A sync of the account is running (true) or over (false). */
   @Output() syncingChange = new EventEmitter<boolean>();
+  /** Export of the account asked (row menu): the list opens its export dialog. */
+  @Output() exportRequested = new EventEmitter<void>();
 
   menu: MenuItem[] = [];
   dialogVisible = false;
@@ -160,6 +162,7 @@ export class AccountActionsComponent implements OnChanges, OnDestroy {
       items.push(
         {label: t('accounts.actions.import'), icon: 'pi pi-upload', command: () => this.router.navigate(['/dashboard/imports/new'], {queryParams: {account_id: account.id}})},
         {label: t('accounts.actions.transactions'), icon: 'pi pi-list', command: () => this.router.navigate(['/dashboard/transactions'], {queryParams: {account_id: account.id}})},
+        {label: t('transactions.export.button'), icon: 'pi pi-download', command: () => this.exportRequested.emit()},
       );
     }
     items.push(

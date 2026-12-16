@@ -10,6 +10,8 @@ import {Tag} from "primeng/tag";
 import {Skeleton} from "primeng/skeleton";
 import {ToggleSwitch} from "primeng/toggleswitch";
 import {Tooltip} from "primeng/tooltip";
+import {Menu} from "primeng/menu";
+import {MenuItem} from "primeng/api";
 import {ModelsPortfolioSummary, PortfolioService} from "@core/api";
 import {InputText} from "primeng/inputtext";
 import {EntityAvatarComponent} from "@shared/components/entity-avatar/entity-avatar.component";
@@ -32,6 +34,7 @@ import {
 import {BankService, ModelsAccount, ModelsBankConnection} from "@core/api";
 import {syncErrorKey, syncStatusSeverity} from "../../sync.utils";
 import {UtcDatePipe} from "@shared/pipes/utc-date.pipe";
+import {TransactionExportDialogComponent} from "@modules/dashboard/transactions/components/export-dialog/export-dialog.component";
 import {AccountGroup, accountTypeLabel, groupAccountsByBroker} from "@shared/utils/accounts";
 
 import {AllocationDonutComponent} from "@modules/dashboard/pages/overview/allocation-donut.component";
@@ -44,7 +47,7 @@ const COLLAPSED_KEY = 'accounts.collapsedBrokers';
 
 @Component({
   selector: 'app-accounts-list',
-  imports: [AllocationDonutComponent, 
+  imports: [Menu, AllocationDonutComponent, 
     DashboardContentLayoutComponent,
     TranslatePipe,
     FormsModule,
@@ -62,12 +65,28 @@ const COLLAPSED_KEY = 'accounts.collapsedBrokers';
     EntityAvatarComponent,
     MoneyPipe,
     SyncStatusTagComponent,
+    TransactionExportDialogComponent,
   ],
   templateUrl: './list.component.html',
 })
 export class ListComponent implements OnInit {
 
   protected readonly bankRoute = BANK_SETTINGS_ROUTE;
+
+  /** Ways to add an account (manual, file import, bank connection); rebuilt only when the language changes (stable menu). */
+  private addMenuCache: {lang?: string; items: MenuItem[]} = {items: []};
+
+  protected addMenu(): MenuItem[] {
+    const lang = this.translateService.getCurrentLang() ?? '';
+    if (this.addMenuCache.lang !== lang) {
+      this.addMenuCache = {lang, items: [
+        {label: this.translateService.instant('accounts.add-manual'), icon: 'pi pi-plus', command: () => this.openCreate()},
+        {label: this.translateService.instant('imports.new-button'), icon: 'pi pi-upload', routerLink: '/dashboard/imports/new'},
+        {label: this.translateService.instant('bank.connect-button'), icon: 'pi pi-building-columns', routerLink: BANK_SETTINGS_ROUTE},
+      ]};
+    }
+    return this.addMenuCache.items;
+  }
   protected readonly accountTypeLabel = accountTypeLabel;
   protected readonly syncErrorKey = syncErrorKey;
   protected readonly syncStatusSeverity = syncStatusSeverity;
@@ -91,6 +110,20 @@ export class ListComponent implements OnInit {
 
   dialogVisible = false;
   editedAccount: AccountWithImage | null = null;
+
+  /** Export dialog: selected rows (or the row of the menu), none = all. */
+  selected: AccountWithImage[] = [];
+  exportVisible = false;
+  exportIds: string[] = [];
+
+  openExport(ids: string[]): void {
+    this.exportIds = ids;
+    this.exportVisible = true;
+  }
+
+  selectedIds(): string[] {
+    return this.selected.map(a => a.id ?? '');
+  }
 
 
   constructor(

@@ -30,9 +30,9 @@
         }
       </div>
       <div class="grid grid-cols-2 gap-3">
-        <p-datepicker appendTo="body" size="small" [ngModel]="fromDate" (ngModelChange)="setDate('from', $event)" [maxDate]="toDate"
+        <p-datepicker appendTo="body" size="small" [ngModel]="fromDate()" (ngModelChange)="setDate('from', $event)" [maxDate]="toDate()"
                       [showButtonBar]="true" [showIcon]="true" [placeholder]="'transactions.filters.from' | translate" styleClass="w-full" />
-        <p-datepicker appendTo="body" size="small" [ngModel]="toDate" (ngModelChange)="setDate('to', $event)" [minDate]="fromDate"
+        <p-datepicker appendTo="body" size="small" [ngModel]="toDate()" (ngModelChange)="setDate('to', $event)" [minDate]="fromDate()"
                       [showButtonBar]="true" [showIcon]="true" [placeholder]="'transactions.filters.to' | translate" styleClass="w-full" />
       </div>
     </section>

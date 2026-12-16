@@ -264,7 +264,8 @@
             "security": "安全",
             "sessions": "会话",
             "mcp": "MCP",
-            "bank": "Banks"
+            "bank": "Banks",
+            "data": "数据"
         },
         "account": {
             "picture": {

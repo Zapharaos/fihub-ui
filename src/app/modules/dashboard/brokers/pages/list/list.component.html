@@ -6,6 +6,8 @@
 ></app-dashboard-content-layout>
 
 <ng-template #actionsTemplate>
+  <p-button severity="secondary" [outlined]="true" icon="pi pi-download" (click)="openExport(selectedIds())"
+            [label]="(selected.length ? 'export.button-selected' : 'transactions.export.button') | translate: {count: selected.length}" />
   <p-button [routerLink]="'/dashboard/brokers/add'" [disabled]="loading" label="{{'brokers.add-button' | translate}}" icon="pi pi-plus" />
 </ng-template>
 
@@ -61,10 +63,11 @@
   </div>
 
   <div class="section-card overflow-hidden">
-    <p-table styleClass="data-table !border-0 !rounded-none" #dt dataKey="broker.id" editMode="row" [value]="userBrokers" [globalFilterFields]="tablePropertiesFilter"
+    <p-table styleClass="data-table !border-0 !rounded-none" #dt dataKey="broker.id" editMode="row" [value]="userBrokers" [(selection)]="selected" [globalFilterFields]="tablePropertiesFilter"
              [loading]="loading" [showLoader]="false" [rowHover]="true" sortField="broker.name" [sortOrder]="1" [tableStyle]="{'min-width': '52rem'}">
       <ng-template pTemplate="header">
         <tr>
+          <th class="w-10"><p-tableHeaderCheckbox /></th>
           <th pSortableColumn="broker.name">{{ 'brokers.table-column.name' | translate }} <p-sortIcon field="broker.name" /></th>
           <th class="num">{{ 'brokers.table-column.accounts' | translate }}</th>
           <th class="num">{{ 'accounts.table-column.value' | translate }}</th>
@@ -78,6 +81,7 @@
       <ng-template pTemplate="loadingbody">
         @for (i of [1, 2, 3, 4]; track i) {
           <tr>
+            <td></td>
             <td><div class="flex items-center gap-3"><p-skeleton shape="circle" size="2.25rem" /><p-skeleton width="8rem" /></div></td>
             @for (j of [1, 2, 3, 4, 5]; track j) { <td><p-skeleton width="100%" /></td> }
             <td></td>
@@ -87,7 +91,7 @@
 
       <ng-template pTemplate="emptymessage">
         <tr>
-          <td colspan="7">
+          <td colspan="8">
             <div class="flex flex-col items-center gap-3 py-10 text-center">
               <span class="w-12 h-12 rounded-full bg-surface-100 dark:bg-surface-800 flex items-center justify-center"><i class="pi pi-building text-xl text-surface-400"></i></span>
               <span class="text-sm text-surface-500">{{ 'search.no-results' | translate }}</span>
@@ -99,6 +103,7 @@
       <ng-template pTemplate="body" let-userBroker let-editing="editing">
         @let sum = summary(userBroker);
         <tr [pEditableRow]="userBroker" class="cursor-pointer" tabindex="0" (click)="open(userBroker)" (keydown.enter)="open(userBroker)">
+          <td (click)="$event.stopPropagation()"><p-tableCheckbox [value]="userBroker" /></td>
           <td>
             <div class="flex items-center gap-3">
               <app-entity-avatar [src]="userBroker.broker.imageUrl" [name]="userBroker.broker.name" size="md" />
@@ -134,4 +139,6 @@
       </ng-template>
     </p-table>
   </div>
+
+  <app-transaction-export-dialog [(visible)]="exportVisible" kind="brokers" [ids]="exportIds" />
 </ng-template>

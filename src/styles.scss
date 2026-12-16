@@ -465,3 +465,22 @@ html.dark .p-datatable.data-table {
     @apply text-[11px] font-medium uppercase tracking-wide text-surface-500 dark:text-surface-400;
   }
 }
+
+/* Popup menus: a sensible width, smaller labels, and red destructive items (styleClass "text-red-500"), icon and hover included. */
+.p-menu.p-menu-overlay, .p-tieredmenu-overlay, .p-contextmenu {
+  min-width: 12rem;
+  font-size: 0.875rem;
+}
+.p-menu-item.text-red-500, .p-tieredmenu-item.text-red-500, .p-contextmenu-item.text-red-500 {
+  .p-menu-item-icon, .p-tieredmenu-item-icon, .p-contextmenu-item-icon, .p-menu-item-label, .p-tieredmenu-item-label,
+  .p-contextmenu-item-label {
+    color: var(--p-red-500);
+  }
+  .p-menu-item-content:hover, &.p-focus .p-menu-item-content,
+  .p-tieredmenu-item-content:hover, &.p-focus .p-tieredmenu-item-content,
+  .p-contextmenu-item-content:hover, &.p-focus .p-contextmenu-item-content {
+    background: color-mix(in srgb, var(--p-red-500) 10%, transparent);
+  }
+}
+/* A separator before the destructive item reads better than a flat list */
+.p-menu-separator, .p-tieredmenu-separator { margin: 0.25rem 0.375rem; }
