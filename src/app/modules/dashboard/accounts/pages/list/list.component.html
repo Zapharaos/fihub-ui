@@ -90,7 +90,7 @@
     </div>
 
     <div class="section-card overflow-hidden">
-      <p-table styleClass="data-table !border-0 !rounded-none" [tableStyle]="{ 'min-width': '64rem' }" [value]="rows" dataKey="id" [(selection)]="selected" [rowHover]="true"
+      <p-table styleClass="data-table !border-0 !rounded-none" [tableStyle]="{ 'min-width': '56rem' }" [value]="rows" dataKey="id" [(selection)]="selected" [rowHover]="true"
                rowGroupMode="subheader" groupRowsBy="broker.id">
         <ng-template #header>
           <tr>
@@ -98,10 +98,10 @@
             <th>{{ 'accounts.table-column.name' | translate }}</th>
             <th>{{ 'accounts.table-column.type' | translate }}</th>
             <th class="num">{{ 'accounts.table-column.value' | translate }}</th>
-            <th class="num">{{ 'accounts.table-column.pnl' | translate }}</th>
+            <th class="num !whitespace-normal">{{ 'accounts.table-column.pnl' | translate }}</th>
             <th class="num">{{ 'accounts.table-column.transactions' | translate }}</th>
             <th>{{ 'accounts.table-column.sync' | translate }}</th>
-            <th class="col-actions !w-24"></th>
+            <th class="col-actions !w-20 !pl-1 !pr-3"></th>
           </tr>
         </ng-template>
         <ng-template #groupheader let-account>
@@ -144,7 +144,7 @@
                     @if (account.has_credentials) { <i class="pi pi-key !text-[11px] text-surface-400" [pTooltip]="'accounts.credentials.configured-short' | translate"></i> }
                     @if (account.archived) { <p-tag severity="secondary" [value]="'accounts.archived' | translate" styleClass="!text-[10px]" /> }
                   </span>
-                  <span class="cell-sub truncate max-w-[16rem]">{{ secondaryText(account) }}</span>
+                  <span class="cell-sub truncate max-w-[10rem]" [title]="secondaryText(account)">{{ secondaryText(account) }}</span>
                 </div>
               </div>
             </td>
@@ -185,7 +185,7 @@
                 <span class="text-surface-400 text-xs">{{ 'accounts.sync.not-configured' | translate }}</span>
               }
             </td>
-            <td class="col-actions" (click)="$event.stopPropagation()">
+            <td class="col-actions !pl-1 !pr-3" (click)="$event.stopPropagation()">
               <app-account-actions [account]="account" [brokers]="brokers" (changed)="onSaved(); loadConnections()"
                                    (deleted)="onSaved()" (syncingChange)="onSyncingChange(account, $event)"
                                    (exportRequested)="openExport([account.id])" />

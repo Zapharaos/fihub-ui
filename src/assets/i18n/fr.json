@@ -95,13 +95,33 @@
             "empty": "Aucune section d'administration n'est disponible pour votre compte.",
             "tiles": {
                 "manage": "Gérer",
-                "brokers-hint": "{{disabled}} désactivé(s)"
+                "brokers-hint": "{{disabled}} désactivé(s)",
+                "users-hint": "+{{count}} sur les 30 derniers jours",
+                "sync": "Synchros (7 jours)",
+                "sync-hint": "{{total}} exécutions, {{errors}} erreurs"
             },
             "signup": {
                 "title": "Inscriptions",
                 "hint": "Autoriser les nouveaux comptes (inscription par email et première connexion unique).",
                 "locked": "Désactivées par la configuration du serveur (SIGNUP_ENABLED).",
                 "update-error": "Le réglage des inscriptions n'a pas pu être enregistré."
+            },
+            "view-all": "Tout voir",
+            "activity": {
+                "title": "Activité récente",
+                "description": "Les derniers événements du journal d'audit.",
+                "suspicious": "{{count}} connexion(s) suspecte(s) sur les 7 derniers jours"
+            },
+            "signups": {
+                "title": "Nouveaux utilisateurs",
+                "description": "Comptes créés sur les 30 derniers jours.",
+                "empty": "Aucun nouvel utilisateur sur les 30 derniers jours."
+            },
+            "config": {
+                "title": "Configuration",
+                "description": "Inscriptions et principales intégrations.",
+                "on": "Activé",
+                "off": "Désactivé"
             }
         },
         "brokers": {
@@ -200,7 +220,8 @@
             "actions": {
                 "submit-update": "Modifier les rôles",
                 "show-selected": "Afficher les rôles non sélectionnés",
-                "hide-selected": "Masquer les rôles non sélectionnés"
+                "hide-selected": "Masquer les rôles non sélectionnés",
+                "edit-roles": "Modifier les rôles"
             },
             "form": {
                 "label": {
@@ -217,12 +238,16 @@
                 }
             },
             "messages": {
-                "update-success": "Les rôles de l'utilisateur ont été modifiés."
+                "update-success": "Les rôles de l'utilisateur ont été modifiés.",
+                "delete-success": "L'utilisateur {{email}} a été supprimé."
             },
             "update": {
                 "back": "Utilisateurs",
                 "title": "Modifier l'utilisateur",
                 "sub-title": "Modifiez les rôles de l'utilisateur."
+            },
+            "delete": {
+                "message": "Supprimer l'utilisateur {{email}} et toutes ses données ? Cette action est irréversible."
             }
         },
         "subtitle": "Gérez les utilisateurs, les rôles et les brokers.",
@@ -382,6 +407,12 @@
             "test": "Envoyer un e-mail de test",
             "test-sent": "E-mail de test envoyé.",
             "saved": "Paramètres e-mail enregistrés."
+        },
+        "nav": {
+            "general": "Général",
+            "access": "Accès",
+            "data": "Données",
+            "system": "Système"
         }
     },
     "auth": {

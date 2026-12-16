@@ -1,42 +1,131 @@
 <div class="flex flex-col gap-6">
+  <!-- KPI tiles -->
   @if (loading()) {
-    <app-stat-cards-skeleton [count]="3" gridClass="grid grid-cols-1 sm:grid-cols-3 gap-3" />
-  } @else if (tiles().length === 0) {
-    <div class="rounded-xl border border-dashed border-surface-300 dark:border-surface-700 p-10 text-center text-sm text-surface-500">
-      {{ 'admin.overview.empty' | translate }}
-    </div>
-  } @else {
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+    <app-stat-cards-skeleton [count]="4" gridClass="grid grid-cols-2 xl:grid-cols-4 gap-3" />
+  } @else if (tiles().length) {
+    <div class="grid grid-cols-2 xl:grid-cols-4 gap-3">
       @for (tile of tiles(); track tile.key) {
         <a [routerLink]="tile.route"
-           class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-1 hover:border-primary-500/50 transition-colors no-underline text-inherit">
+           class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-4 flex flex-col gap-1 hover:border-primary-500/50 transition-colors no-underline text-inherit">
           <span class="flex items-center gap-2 text-xs text-surface-500">
             <i class="pi {{ tile.icon }} text-primary-500"></i>
-            {{ 'admin.' + tile.key + '.title' | translate }}
+            {{ tile.label | translate }}
           </span>
-          <span class="text-2xl font-semibold">{{ tile.value ?? '-' }}</span>
-          <span class="text-xs text-surface-500">
-            @if (tile.hint) {
-              {{ tile.hint | translate: tile.hintParams }}
-            } @else {
-              {{ 'admin.overview.tiles.manage' | translate }}
-            }
-          </span>
+          <span class="text-2xl font-semibold tabular-nums">{{ tile.value ?? '-' }}</span>
+          <span class="text-xs text-surface-500">{{ tile.hint | translate: tile.hintParams }}</span>
         </a>
       }
     </div>
   }
 
-  @if (authConfig(); as config) {
-    <div class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex items-center justify-between gap-4">
-      <div class="flex flex-col gap-1">
-        <label for="signup-enabled" class="font-medium">{{ 'admin.overview.signup.title' | translate }}</label>
-        <span class="text-xs text-surface-500">
-          {{ (config.signup_locked ? 'admin.overview.signup.locked' : 'admin.overview.signup.hint') | translate }}
-        </span>
-      </div>
-      <p-toggleswitch inputId="signup-enabled" [ngModel]="config.signup_enabled" [disabled]="!!config.signup_locked"
-                      (ngModelChange)="setSignupEnabled($event)" />
+  <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-6 items-start">
+    <!-- Recent activity -->
+    @if (events(); as list) {
+      <section class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-6 sm:p-8">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-6">
+          <div class="flex flex-col gap-0.5">
+            <h2 class="text-base font-semibold m-0">{{ 'admin.overview.activity.title' | translate }}</h2>
+            <p class="text-xs text-surface-500 dark:text-surface-400 m-0">{{ 'admin.overview.activity.description' | translate }}</p>
+          </div>
+          <a routerLink="/dashboard/admin/audit" class="text-primary-500 hover:underline text-xs">{{ 'admin.overview.view-all' | translate }}</a>
+        </div>
+        @if (suspicious()) {
+          <a routerLink="/dashboard/admin/audit"
+             class="flex items-center gap-2 mb-4 px-3 py-2 rounded-lg text-sm bg-orange-500/10 text-orange-600 dark:text-orange-400 no-underline">
+            <i class="pi pi-exclamation-triangle"></i>
+            {{ 'admin.overview.activity.suspicious' | translate: {count: suspicious()} }}
+          </a>
+        }
+        @if (list.length) {
+          <ul class="list-none m-0 p-0 flex flex-col divide-y divide-surface-200 dark:divide-surface-800">
+            @for (e of list; track e.id) {
+              <li class="flex items-center justify-between gap-3 py-2.5">
+                <div class="flex items-center gap-3 min-w-0">
+                  <p-tag [value]="typeLabel(e.event_type) | translate" [severity]="severity(e)" />
+                  <span class="text-sm truncate">{{ e.user_email || e.user_name || '-' }}</span>
+                </div>
+                <span class="text-xs text-surface-500 whitespace-nowrap">{{ e.occurred_at | utcDate: {dateStyle: 'short', timeStyle: 'short'} }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="text-sm text-surface-500 m-0">{{ 'admin.audit.empty' | translate }}</p>
+        }
+      </section>
+    }
+
+    <div class="flex flex-col gap-6">
+      <!-- Recent signups -->
+      @if (newUsers(); as users) {
+        <section class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-6 sm:p-8">
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-6">
+            <div class="flex flex-col gap-0.5">
+              <h2 class="text-base font-semibold m-0">{{ 'admin.overview.signups.title' | translate }}</h2>
+              <p class="text-xs text-surface-500 dark:text-surface-400 m-0">{{ 'admin.overview.signups.description' | translate }}</p>
+            </div>
+            <a routerLink="/dashboard/admin/users" class="text-primary-500 hover:underline text-xs">{{ 'admin.overview.view-all' | translate }}</a>
+          </div>
+          @if (users.length) {
+            <ul class="list-none m-0 p-0 flex flex-col gap-3">
+              @for (u of users; track u.ID) {
+                <li class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <app-user-avatar [name]="u.email ?? ''" sizeClass="w-8 h-8 text-[11px]" />
+                    <span class="text-sm truncate">{{ u.email }}</span>
+                  </div>
+                  <span class="text-xs text-surface-500 whitespace-nowrap">{{ u.created_at | utcDate }}</span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="text-sm text-surface-500 m-0">{{ 'admin.overview.signups.empty' | translate }}</p>
+          }
+        </section>
+      }
+
+      <!-- Configuration -->
+      @if (authConfig() || email() || sso()) {
+        <section class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-6 sm:p-8">
+          <div class="flex flex-col gap-0.5 mb-6">
+            <h2 class="text-base font-semibold m-0">{{ 'admin.overview.config.title' | translate }}</h2>
+            <p class="text-xs text-surface-500 dark:text-surface-400 m-0">{{ 'admin.overview.config.description' | translate }}</p>
+          </div>
+          <div class="flex flex-col gap-5">
+            @if (authConfig(); as config) {
+              <div class="flex items-center justify-between gap-4">
+                <div class="flex flex-col gap-1">
+                  <label for="signup-enabled" class="text-sm font-medium">{{ 'admin.overview.signup.title' | translate }}</label>
+                  <span class="text-xs text-surface-500 dark:text-surface-400">
+                    {{ (config.signup_locked ? 'admin.overview.signup.locked' : 'admin.overview.signup.hint') | translate }}
+                  </span>
+                </div>
+                <p-toggleswitch class="shrink-0" inputId="signup-enabled" [ngModel]="config.signup_enabled" [disabled]="!!config.signup_locked"
+                                (ngModelChange)="setSignupEnabled($event)" />
+              </div>
+            }
+            @if (email(); as e) {
+              <a routerLink="/dashboard/admin/email" class="flex items-center justify-between gap-4 no-underline text-inherit">
+                <span class="flex items-center gap-2 text-sm font-medium"><i class="pi pi-envelope text-surface-500"></i>{{ 'admin.email.title' | translate }}</span>
+                <p-tag [severity]="e.sending_enabled ? 'success' : 'secondary'"
+                       [value]="(e.sending_enabled ? 'admin.overview.config.on' : 'admin.overview.config.off') | translate" />
+              </a>
+            }
+            @if (sso(); as s) {
+              <a routerLink="/dashboard/admin/sso" class="flex items-center justify-between gap-4 no-underline text-inherit">
+                <span class="flex items-center gap-2 text-sm font-medium"><i class="pi pi-sign-in text-surface-500"></i>{{ 'admin.sso.title' | translate }}</span>
+                <p-tag [severity]="s.enabled ? 'success' : 'secondary'"
+                       [value]="(s.enabled ? 'admin.overview.config.on' : 'admin.overview.config.off') | translate" />
+              </a>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  </div>
+
+  @if (!loading() && !tiles().length && !events() && !authConfig() && !email()) {
+    <div class="rounded-xl border border-dashed border-surface-300 dark:border-surface-700 p-10 text-center text-sm text-surface-500">
+      {{ 'admin.overview.empty' | translate }}
     </div>
   }
 </div>

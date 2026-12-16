@@ -2,8 +2,8 @@
 
   <!-- Info -->
   <section class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-6 sm:p-8">
-    <h2 class="text-base font-semibold m-0 mb-5">{{ 'admin.roles.form.info' | translate }}</h2>
-    <div class="flex flex-col gap-4 max-w-md">
+    <h2 class="text-base font-semibold m-0 mb-6">{{ 'admin.roles.form.info' | translate }}</h2>
+    <div class="flex flex-col gap-5">
       <div class="flex flex-col gap-1.5">
         <label for="name" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'admin.roles.form.label.name' | translate }}</label>
         <input pInputText id="name" formControlName="name" autocomplete="off" class="w-full" />
@@ -16,7 +16,7 @@
 
   <!-- Permissions -->
   <section class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-6 sm:p-8">
-    <div class="flex flex-col gap-0.5 mb-5">
+    <div class="flex flex-col gap-0.5 mb-6">
       <h2 class="text-base font-semibold m-0">{{ 'admin.roles.form.label.permissions.title' | translate }}</h2>
       <p class="text-xs text-surface-500 dark:text-surface-400 m-0">{{ 'admin.roles.form.label.permissions.sub-title' | translate }}</p>
     </div>
@@ -93,7 +93,7 @@
   </section>
 
   <!--  Submit  -->
-  <div class="flex justify-end">
+  <div class="flex justify-end pt-1">
     <p-button [disabled]="formService.isSubmitDisabled()"
       [loading]="loading"
       (click)="submit()"
