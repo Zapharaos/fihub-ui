@@ -115,12 +115,6 @@
           <ng-container *ngTemplateOutlet="navContent"></ng-container>
         </div>
       </p-drawer>
-    } @else {
-      <!-- Public pages: no topbar, floating language / theme controls (like purch) -->
-      <div class="absolute top-4 right-4 z-20 flex items-center gap-2">
-        <app-theme-selector class="max-sm:hidden" />
-        <app-language-selector />
-      </div>
     }
 
     <div class="content-wrapper w-full max-w-6xl mx-auto px-4 sm:px-10 py-6 md:py-10 flex-grow"
@@ -130,6 +124,19 @@
       }
       <router-outlet></router-outlet>
     </div>
+
+    @if (!nav) {
+      <footer class="w-full max-w-6xl mx-auto px-4 sm:px-10 py-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-surface-500 dark:text-surface-400">
+        <span>© Fihub · MIT</span>
+        <a [href]="repoUrl" target="_blank" rel="noopener" class="hover:text-surface-800 dark:hover:text-surface-200">GitHub</a>
+        <a routerLink="/privacy" class="hover:text-surface-800 dark:hover:text-surface-200">{{ 'home.footer.privacy' | translate }}</a>
+        <a routerLink="/terms" class="hover:text-surface-800 dark:hover:text-surface-200">{{ 'home.footer.terms' | translate }}</a>
+        <div class="ml-auto flex items-center gap-2">
+          <app-theme-selector />
+          <app-language-selector />
+        </div>
+      </footer>
+    }
 
     @if (nav) {
       <app-bottom-nav [items]="mobileItems()" />
