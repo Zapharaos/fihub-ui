@@ -44,6 +44,7 @@ export class BasicLayoutComponent {
   protected readonly authService = inject(AuthService);
 
   protected readonly logoPath = "assets/svg/logo-initial.svg";
+  protected readonly repoUrl = "https://github.com/Zapharaos/fihub-backend";
   protected readonly linkClass = NAV_LINK_CLASS;
   protected readonly activeClass = NAV_LINK_ACTIVE_CLASS;
 

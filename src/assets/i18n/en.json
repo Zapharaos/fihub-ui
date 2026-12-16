@@ -1190,8 +1190,61 @@
         }
     },
     "home": {
-        "title": "Welcome to Fihub",
-        "sub-title": "Gather the transactions of all your brokers in one place."
+        "title": "Your portfolio and finances, on your own server",
+        "sub-title": "Fihub is an open-source, self-hosted tracker that gathers your brokers and bank accounts in one place.",
+        "github": "View on GitHub",
+        "features": {
+            "title": "What it does",
+            "portfolio": {
+                "title": "Positions and analysis",
+                "text": "See every position across brokers, with performance, allocation and signals."
+            },
+            "tax": {
+                "title": "Tax report",
+                "text": "Realised gains and income, ready for your yearly declaration."
+            },
+            "simulation": {
+                "title": "Sale simulation and rebalancing",
+                "text": "Check the outcome of a sale before you place it, and steer toward your target allocation."
+            },
+            "sync": {
+                "title": "Bank and broker sync",
+                "text": "Connect bank accounts and brokers to keep transactions and cash flow up to date."
+            },
+            "imports": {
+                "title": "Imports and export",
+                "text": "Import broker statements with presets, and export all your data whenever you want."
+            },
+            "security": {
+                "title": "Security",
+                "text": "Two-factor login with recovery codes, single sign-on through your OIDC provider, and an audit log of sensitive actions."
+            }
+        },
+        "privacy": {
+            "title": "Your data stays with you",
+            "own-server": "Runs on your server: your financial data never leaves it.",
+            "no-tracking": "No analytics, no ads, no third-party tracking.",
+            "open-code": "Every line is open source and can be audited.",
+            "export": "Export everything at any time: no lock-in."
+        },
+        "quickstart": {
+            "title": "Quick start",
+            "text": "Needs Docker. Then open the UI and create your account.",
+            "copy": "Copy commands"
+        },
+        "oss": {
+            "title": "Open source",
+            "text": "Fihub is MIT licensed. Issues, ideas and pull requests are welcome.",
+            "contribute": "Contribute on GitHub"
+        },
+        "footer": {
+            "privacy": "Privacy",
+            "terms": "Terms"
+        },
+        "shots": {
+            "dashboard": "Fihub dashboard: market value, profit and loss, value over time and allocation",
+            "analysis": "Fihub portfolio analysis: performance, risk, concentration and target allocation"
+        }
     },
     "assets": {
         "types": {
@@ -2911,6 +2964,65 @@
                 "positions": "Positions",
                 "transactions": "Transactions"
             }
+        }
+    },
+    "legal": {
+        "updated": "Last updated: December 16, 2026",
+        "privacy": {
+            "title": "Privacy notice",
+            "intro": "Fihub is open-source software that anyone can host. This notice describes what <strong>this instance</strong> stores and shares. The Fihub project itself receives none of your data.",
+            "sections": [
+                {
+                    "title": "Who is responsible",
+                    "body": "<p>The person or organisation running this instance (its administrator) is the data controller under the GDPR. Contact them for any question or request about your data. If you host Fihub only for yourself or your household, the GDPR does not apply to that use.</p>"
+                },
+                {
+                    "title": "What is stored",
+                    "body": "<ul><li><strong>Account:</strong> email, first and last name, password hash, preferences, two-factor secrets and recovery codes.</li><li><strong>Financial data:</strong> the accounts, transactions, assets and imports you add or sync.</li><li><strong>Security:</strong> sessions (IP address, browser, approximate country from a local GeoIP database) and an audit log of sensitive actions, kept 365 days by default.</li><li><strong>Bank and broker credentials</strong>, when you connect them, stored encrypted.</li></ul>"
+                },
+                {
+                    "title": "Why",
+                    "body": "<p>Only to provide the service you use (contract) and to keep accounts secure (legitimate interest). There is no advertising, no analytics and no profiling.</p>"
+                },
+                {
+                    "title": "Who receives data",
+                    "body": "<p>Data stays on this server, except when a feature needs a third party:</p><ul><li>Market prices: Yahoo Finance and CoinGecko receive asset symbols only.</li><li>Bank sync (Enable Banking), if you connect a bank.</li><li>Email delivery (Brevo or SendGrid), if the administrator enables email.</li><li>Single sign-on, if you sign in through an identity provider.</li><li>Notification channels you set up yourself (Discord, Slack, webhooks).</li></ul>"
+                },
+                {
+                    "title": "Cookies",
+                    "body": "<p>Only a cookie strictly needed to keep you signed in, plus your theme and language saved in your browser. No consent banner is needed because nothing is used for tracking.</p>"
+                },
+                {
+                    "title": "Your rights",
+                    "body": "<p>You can access, correct, export and delete your data. You can export transactions and delete your account yourself from your profile. For anything else, contact the administrator. In France you can also complain to the CNIL (cnil.fr).</p>"
+                }
+            ]
+        },
+        "terms": {
+            "title": "Terms of use",
+            "intro": "These terms apply to your use of <strong>this instance</strong> of Fihub. Its administrator may add their own rules.",
+            "sections": [
+                {
+                    "title": "The software",
+                    "body": "<p>Fihub is free, open-source software under the <a href=\"https://github.com/Zapharaos/fihub-backend/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">MIT licence</a>. It is provided as is, without warranty of any kind.</p>"
+                },
+                {
+                    "title": "Not financial advice",
+                    "body": "<p>Figures, analyses, signals, simulations and tax reports are computed from your data and may be incomplete or wrong. They are not investment, tax or legal advice. Check them before acting, in particular before filing a tax return.</p>"
+                },
+                {
+                    "title": "Your account",
+                    "body": "<p>Keep your credentials safe and enable two-factor login. You are responsible for the data you add and for using bank and broker connections in line with their own terms.</p>"
+                },
+                {
+                    "title": "Availability",
+                    "body": "<p>The administrator may change, suspend or stop this instance. Export your data regularly.</p>"
+                },
+                {
+                    "title": "Liability",
+                    "body": "<p>To the extent permitted by law, neither the Fihub contributors nor the administrator are liable for losses resulting from the use of the software, except as required by mandatory law.</p>"
+                }
+            ]
         }
     }
 }

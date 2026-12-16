@@ -14,6 +14,7 @@ import {LanguageService} from '@shared/services/language.service';
       optionLabel="name"
       ariaLabel="Language"
       appendTo="body"
+      size="small"
       styleClass="w-full" />
   `,
 })

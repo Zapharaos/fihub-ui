@@ -79,10 +79,6 @@
         "terms": "Conditions",
         "privacy": "Confidentialité"
     },
-    "home": {
-        "title": "Bienvenue sur Fihub",
-        "sub-title": "Rassemblez les transactions de tous vos courtiers en un seul endroit."
-    },
     "admin": {
         "title": "Administration",
         "overview": {
@@ -2911,6 +2907,122 @@
                 "positions": "Positions",
                 "transactions": "Transactions"
             }
+        }
+    },
+    "home": {
+        "title": "Votre portefeuille et vos finances, sur votre propre serveur",
+        "sub-title": "Fihub est un outil open source et auto-hébergé qui rassemble vos courtiers et vos comptes bancaires en un seul endroit.",
+        "github": "Voir sur GitHub",
+        "features": {
+            "title": "Fonctionnalités",
+            "portfolio": {
+                "title": "Positions et analyse",
+                "text": "Suivez chaque position, tous courtiers confondus, avec performance, allocation et signaux."
+            },
+            "tax": {
+                "title": "Rapport fiscal",
+                "text": "Plus-values réalisées et revenus, prêts pour votre déclaration annuelle."
+            },
+            "simulation": {
+                "title": "Simulation de vente et rééquilibrage",
+                "text": "Vérifiez le résultat d'une vente avant de la passer, et rapprochez-vous de votre allocation cible."
+            },
+            "sync": {
+                "title": "Synchronisation banques et courtiers",
+                "text": "Connectez vos comptes bancaires et courtiers pour garder transactions et flux de trésorerie à jour."
+            },
+            "imports": {
+                "title": "Imports et export",
+                "text": "Importez vos relevés de courtier avec des modèles, et exportez toutes vos données quand vous le souhaitez."
+            },
+            "security": {
+                "title": "Sécurité",
+                "text": "Double authentification avec codes de secours, connexion unique via votre fournisseur OIDC, et journal d'audit des actions sensibles."
+            }
+        },
+        "privacy": {
+            "title": "Vos données restent chez vous",
+            "own-server": "Tourne sur votre serveur : vos données financières ne le quittent jamais.",
+            "no-tracking": "Aucune analyse d'audience, aucune publicité, aucun traçage tiers.",
+            "open-code": "Tout le code est open source et peut être audité.",
+            "export": "Exportez tout à tout moment : aucun enfermement."
+        },
+        "quickstart": {
+            "title": "Démarrage rapide",
+            "text": "Nécessite Docker. Ouvrez ensuite l'interface et créez votre compte.",
+            "copy": "Copier les commandes"
+        },
+        "oss": {
+            "title": "Open source",
+            "text": "Fihub est sous licence MIT. Tickets, idées et pull requests sont les bienvenus.",
+            "contribute": "Contribuer sur GitHub"
+        },
+        "footer": {
+            "privacy": "Confidentialité",
+            "terms": "Conditions"
+        },
+        "shots": {
+            "dashboard": "Tableau de bord Fihub : valeur de marché, plus-values, évolution et allocation",
+            "analysis": "Analyse de portefeuille Fihub : performance, risque, concentration et allocation cible"
+        }
+    },
+    "legal": {
+        "updated": "Dernière mise à jour : 16 décembre 2026",
+        "privacy": {
+            "title": "Politique de confidentialité",
+            "intro": "Fihub est un logiciel open source que chacun peut héberger. Cette notice décrit ce que <strong>cette instance</strong> conserve et partage. Le projet Fihub lui-même ne reçoit aucune de vos données.",
+            "sections": [
+                {
+                    "title": "Responsable du traitement",
+                    "body": "<p>La personne ou l'organisation qui exploite cette instance (son administrateur) est responsable du traitement au sens du RGPD. Contactez-la pour toute question ou demande concernant vos données. Si vous hébergez Fihub uniquement pour vous ou votre foyer, le RGPD ne s'applique pas à cet usage.</p>"
+                },
+                {
+                    "title": "Données conservées",
+                    "body": "<ul><li><strong>Compte :</strong> e-mail, prénom et nom, empreinte du mot de passe, préférences, secrets de double authentification et codes de secours.</li><li><strong>Données financières :</strong> les comptes, transactions, actifs et imports que vous ajoutez ou synchronisez.</li><li><strong>Sécurité :</strong> sessions (adresse IP, navigateur, pays approximatif via une base GeoIP locale) et journal d'audit des actions sensibles, conservé 365 jours par défaut.</li><li><strong>Identifiants bancaires et de courtiers</strong>, si vous les connectez, stockés chiffrés.</li></ul>"
+                },
+                {
+                    "title": "Finalités",
+                    "body": "<p>Uniquement fournir le service que vous utilisez (exécution du contrat) et sécuriser les comptes (intérêt légitime). Aucune publicité, aucune mesure d'audience, aucun profilage.</p>"
+                },
+                {
+                    "title": "Destinataires",
+                    "body": "<p>Les données restent sur ce serveur, sauf lorsqu'une fonctionnalité nécessite un tiers :</p><ul><li>Cours de marché : Yahoo Finance et CoinGecko reçoivent uniquement les symboles des actifs.</li><li>Synchronisation bancaire (Enable Banking), si vous connectez une banque.</li><li>Envoi d'e-mails (Brevo ou SendGrid), si l'administrateur l'active.</li><li>Authentification unique, si vous vous connectez via un fournisseur d'identité.</li><li>Les canaux de notification que vous configurez vous-même (Discord, Slack, webhooks).</li></ul>"
+                },
+                {
+                    "title": "Cookies",
+                    "body": "<p>Uniquement un cookie strictement nécessaire pour rester connecté, ainsi que votre thème et votre langue enregistrés dans le navigateur. Aucun bandeau de consentement n'est requis puisque rien ne sert au suivi.</p>"
+                },
+                {
+                    "title": "Vos droits",
+                    "body": "<p>Vous pouvez accéder à vos données, les rectifier, les exporter et les supprimer. Vous pouvez exporter vos transactions et supprimer votre compte vous-même depuis votre profil. Pour le reste, contactez l'administrateur. Vous pouvez aussi adresser une réclamation à la CNIL (cnil.fr).</p>"
+                }
+            ]
+        },
+        "terms": {
+            "title": "Conditions d'utilisation",
+            "intro": "Ces conditions s'appliquent à votre utilisation de <strong>cette instance</strong> de Fihub. Son administrateur peut y ajouter ses propres règles.",
+            "sections": [
+                {
+                    "title": "Le logiciel",
+                    "body": "<p>Fihub est un logiciel libre et open source sous <a href=\"https://github.com/Zapharaos/fihub-backend/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">licence MIT</a>. Il est fourni en l'état, sans garantie d'aucune sorte.</p>"
+                },
+                {
+                    "title": "Pas un conseil financier",
+                    "body": "<p>Les chiffres, analyses, signaux, simulations et rapports fiscaux sont calculés à partir de vos données et peuvent être incomplets ou erronés. Ils ne constituent pas un conseil en investissement, fiscal ou juridique. Vérifiez-les avant d'agir, notamment avant votre déclaration de revenus.</p>"
+                },
+                {
+                    "title": "Votre compte",
+                    "body": "<p>Protégez vos identifiants et activez la double authentification. Vous êtes responsable des données que vous ajoutez et de l'usage des connexions bancaires et de courtiers dans le respect de leurs propres conditions.</p>"
+                },
+                {
+                    "title": "Disponibilité",
+                    "body": "<p>L'administrateur peut modifier, suspendre ou arrêter cette instance. Exportez régulièrement vos données.</p>"
+                },
+                {
+                    "title": "Responsabilité",
+                    "body": "<p>Dans les limites permises par la loi, ni les contributeurs de Fihub ni l'administrateur ne sont responsables des pertes liées à l'utilisation du logiciel, sauf disposition légale impérative.</p>"
+                }
+            ]
         }
     }
 }
