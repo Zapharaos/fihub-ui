@@ -37,6 +37,7 @@
           <th pSortableColumn="roleValues">{{ 'admin.users.table-column.roles' | translate }} <p-sortIcon field="roleValues" /></th>
           <th pSortableColumn="created_at">{{ 'admin.users.table-column.created' | translate }} <p-sortIcon field="created_at" /></th>
           <th pSortableColumn="updated_at">{{ 'admin.users.table-column.updated' | translate }} <p-sortIcon field="updated_at" /></th>
+          <th class="col-actions"></th>
         </tr>
       </ng-template>
 
@@ -47,13 +48,14 @@
             <td><p-skeleton width="100%"></p-skeleton></td>
             <td><p-skeleton width="100%"></p-skeleton></td>
             <td><p-skeleton width="100%"></p-skeleton></td>
+            <td></td>
           </tr>
         }
       </ng-template>
 
       <ng-template pTemplate="emptymessage">
           <tr>
-            <td colspan="4" class="text-center text-sm text-surface-500 py-10">{{ 'search.no-results' | translate }}</td>
+            <td colspan="5" class="text-center text-sm text-surface-500 py-10">{{ 'search.no-results' | translate }}</td>
           </tr>
         </ng-template>
 
@@ -90,6 +92,11 @@
         </td>
         <td class="text-surface-500 whitespace-nowrap">
           {{ user.updated_at | utcDate }}
+        </td>
+        <td class="col-actions" (click)="$event.stopPropagation()">
+          @if (rowMenu(user).length) {
+            <app-row-menu [items]="rowMenu(user)" />
+          }
         </td>
       </ng-template>
     </p-table>

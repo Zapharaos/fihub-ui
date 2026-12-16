@@ -91,13 +91,33 @@
             "empty": "No admin section is available for your account.",
             "tiles": {
                 "manage": "Manage",
-                "brokers-hint": "{{disabled}} disabled"
+                "brokers-hint": "{{disabled}} disabled",
+                "users-hint": "+{{count}} in the last 30 days",
+                "sync": "Syncs (7 days)",
+                "sync-hint": "{{total}} runs, {{errors}} errors"
             },
             "signup": {
                 "title": "Signups",
                 "hint": "Allow new accounts (email signup and first single sign-on login).",
                 "locked": "Disabled by the server configuration (SIGNUP_ENABLED).",
                 "update-error": "The signup setting could not be saved."
+            },
+            "view-all": "View all",
+            "activity": {
+                "title": "Recent activity",
+                "description": "The latest events from the audit trail.",
+                "suspicious": "{{count}} suspicious login(s) in the last 7 days"
+            },
+            "signups": {
+                "title": "New users",
+                "description": "Accounts created in the last 30 days.",
+                "empty": "No new users in the last 30 days."
+            },
+            "config": {
+                "title": "Configuration",
+                "description": "Signups and the main integrations.",
+                "on": "Enabled",
+                "off": "Disabled"
             }
         },
         "brokers": {
@@ -196,7 +216,8 @@
             "actions": {
                 "submit-update": "Update roles",
                 "show-selected": "Show non-selected roles",
-                "hide-selected": "Hide non-selected roles"
+                "hide-selected": "Hide non-selected roles",
+                "edit-roles": "Edit roles"
             },
             "form": {
                 "label": {
@@ -213,12 +234,16 @@
                 }
             },
             "messages": {
-                "update-success": "User roles have been updated."
+                "update-success": "User roles have been updated.",
+                "delete-success": "User {{email}} has been deleted."
             },
             "update": {
                 "back": "Users",
                 "title": "Update the user",
                 "sub-title": "Edit the user's roles."
+            },
+            "delete": {
+                "message": "Delete the user {{email}} and all their data? This cannot be undone."
             }
         },
         "subtitle": "Manage users, roles and brokers.",
@@ -378,6 +403,12 @@
             "test": "Send test email",
             "test-sent": "Test email sent.",
             "saved": "Email settings saved."
+        },
+        "nav": {
+            "general": "General",
+            "access": "Access",
+            "data": "Data",
+            "system": "System"
         }
     },
     "auth": {

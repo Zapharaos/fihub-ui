@@ -28,37 +28,39 @@ export function toEmailSettingsUpdate(s: EmailSettings, apiKey: string): EmailSe
   imports: [FormsModule, TranslatePipe, Button, InputText, Select, ToggleSwitch, Message],
   template: `
     @if (settings(); as s) {
-      <form class="flex flex-col gap-6 max-w-2xl" (ngSubmit)="save()">
-        <div class="flex flex-row items-center justify-between gap-4 rounded-xl border border-surface-200 dark:border-surface-800 p-4">
+      <form class="flex flex-col gap-6" (ngSubmit)="save()">
+        <section class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-6 sm:p-8 flex flex-col gap-5">
+          <div class="flex flex-row items-center justify-between gap-4">
           <label for="emails-enabled" class="flex flex-col gap-0.5">
             <span class="text-sm font-medium">{{ 'admin.email.enabled' | translate }}</span>
             <span class="text-xs text-surface-500 dark:text-surface-400">{{ 'admin.email.enabled-help' | translate }}</span>
           </label>
           <p-toggleswitch class="shrink-0" inputId="emails-enabled" name="emails_enabled" [(ngModel)]="s.emails_enabled" />
-        </div>
-        <div class="flex flex-col gap-1">
-          <label for="provider" class="text-sm font-medium">{{ 'admin.email.provider' | translate }}</label>
+          </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="provider" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'admin.email.provider' | translate }}</label>
           <p-select inputId="provider" name="provider" [options]="providers" [(ngModel)]="s.provider" styleClass="w-full" />
         </div>
-        <div class="flex flex-col gap-1">
-          <label for="sender-name" class="text-sm font-medium">{{ 'admin.email.sender-name' | translate }}</label>
-          <input pInputText id="sender-name" name="sender_name" [(ngModel)]="s.sender_name" />
+        <div class="flex flex-col gap-1.5">
+          <label for="sender-name" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'admin.email.sender-name' | translate }}</label>
+          <input pInputText class="w-full" id="sender-name" name="sender_name" [(ngModel)]="s.sender_name" />
         </div>
-        <div class="flex flex-col gap-1">
-          <label for="sender-email" class="text-sm font-medium">{{ 'admin.email.sender-email' | translate }}</label>
-          <input pInputText id="sender-email" name="sender_email" type="email" [(ngModel)]="s.sender_email" />
+        <div class="flex flex-col gap-1.5">
+          <label for="sender-email" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'admin.email.sender-email' | translate }}</label>
+          <input pInputText class="w-full" id="sender-email" name="sender_email" type="email" [(ngModel)]="s.sender_email" />
         </div>
-        <div class="flex flex-col gap-1">
-          <label for="api-key" class="text-sm font-medium">{{ 'admin.email.api-key' | translate }}</label>
-          <input pInputText id="api-key" name="api_key" type="password" autocomplete="new-password" [(ngModel)]="apiKey"
+        <div class="flex flex-col gap-1.5">
+          <label for="api-key" class="text-xs font-medium uppercase tracking-wide text-surface-500">{{ 'admin.email.api-key' | translate }}</label>
+          <input pInputText class="w-full" id="api-key" name="api_key" type="password" autocomplete="new-password" [(ngModel)]="apiKey"
                  [placeholder]="(s.api_key_set ? 'admin.email.api-key-configured' : '') | translate" />
           @if (s.api_key_set) {
             <span class="text-xs text-surface-500 dark:text-surface-400">{{ 'admin.email.api-key-keep' | translate }}</span>
           }
         </div>
+        </section>
 
-        <section class="rounded-xl border border-surface-200 dark:border-surface-800 p-4 flex flex-col gap-1 text-sm">
-          <span class="font-medium">{{ 'admin.email.status' | translate }}</span>
+        <section class="rounded-xl border border-surface-200 dark:border-surface-800 bg-surface-0 dark:bg-surface-900/40 p-6 sm:p-8 flex flex-col gap-1 text-sm">
+          <span class="text-base font-semibold mb-2">{{ 'admin.email.status' | translate }}</span>
           <span>{{ 'admin.email.effective-provider' | translate }}: {{ s.effective_provider ?? s.provider }}</span>
           <span>{{ 'admin.email.source' | translate }}: {{ s.source ?? '-' }}</span>
           <span>{{ 'admin.email.app-env' | translate }}: {{ s.app_env ?? '-' }}</span>
@@ -67,9 +69,9 @@ export function toEmailSettingsUpdate(s: EmailSettings, apiKey: string): EmailSe
           }
         </section>
 
-        <div class="flex gap-2">
-          <p-button type="submit" [label]="'actions.save' | translate" [loading]="saving()" />
-          <p-button type="button" severity="secondary" icon="pi pi-send" [label]="'admin.email.test' | translate"
+        <div class="flex justify-end gap-2 pt-1">
+          <p-button type="submit" size="small" [label]="'actions.save' | translate" [loading]="saving()" />
+          <p-button type="button" size="small" severity="secondary" icon="pi pi-send" [label]="'admin.email.test' | translate"
                     [loading]="testing()" (onClick)="test()" />
         </div>
       </form>
